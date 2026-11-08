@@ -1,0 +1,82 @@
+using System;
+using System.Collections.Generic;
+using Ronin7.Core;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Ronin7.Player
+{
+    /// <summary>
+    /// P10-02 (A16): input shell over <see cref="SkillPanelLogic"/>. Off-hand secondary button (Y; B when left-handed)
+    /// toggles the panel, an off-stick flick moves the highlight, the off-hand trigger picks. Drives the SkillPanel
+    /// time-scale channel (comfort-floored) and suspends the walking stick while browsing. Casting is NOT done here:
+    /// subscribe to <see cref="SkillPicked"/> / <see cref="Logic"/>.Fizzled and call <c>Logic.NotifyGestureDone()</c>.
+    /// Inputs are owned InputActions (no scene wiring).
+    /// </summary>
+    public class SkillPanelController : MonoBehaviour
+    {
+        /// <summary>Set by the cast flow: seconds of cooldown left for a skill id (null = all ready). Read at open time only.</summary>
+        public static Func<string, float> CooldownOf;
+
+        public SkillPanelLogic Logic { get; } = new SkillPanelLogic();
+        /// <summary>Raised with the skill id when the player pulls the trigger on a ready skill.</summary>
+        public event Action<string> SkillPicked;
+
+        private InputAction toggle, stick, pick;
+        private bool lh;
+        private StickFlick flick;
+
+        private void OnEnable() => Build(GameSettings.Active.LeftHanded);
+
+        private void Build(bool leftHanded)
+        {
+            Dispose();
+            lh = leftHanded;
+            string hand = lh ? "RightHand" : "LeftHand";
+            toggle = new InputAction("SkillPanel", InputActionType.Button, $"<XRController>{{{hand}}}/secondaryButton");
+            stick = new InputAction("SkillPanelStick", InputActionType.Value, $"<XRController>{{{hand}}}/thumbstick");
+            pick = new InputAction("SkillPanelPick", InputActionType.Button, $"<XRController>{{{hand}}}/triggerPressed");
+            toggle.Enable(); stick.Enable(); pick.Enable();
+        }
+
+        private void Dispose()
+        {
+            foreach (var a in new[] { toggle, stick, pick }) { a?.Disable(); a?.Dispose(); }
+            toggle = stick = pick = null;
+        }
+
+        private void OnDisable()
+        {
+            Dispose();
+            ContinuousLocomotion.StickSuspended = false;
+            TimeScaleArbiter.ClearRequest(TimeScaleChannel.SkillPanel);
+        }
+
+        private void Update()
+        {
+            // Skip while a modal/pause menu is up so the real-time browse timeout can't run behind it.
+            if (ArtSlots.Blocked) return;
+            if (GameSettings.Active.LeftHanded != lh && !Logic.IsOpen) Build(GameSettings.Active.LeftHanded);
+
+            if (toggle.WasPressedThisFrame()) Logic.Toggle(Logic.IsOpen ? null : OwnedActives());
+            int dir = flick.Update(stick.ReadValue<Vector2>().x);
+            if (dir != 0) Logic.MoveHighlight(dir);
+            if (pick.WasPressedThisFrame() && Logic.Pick()) SkillPicked?.Invoke(Logic.PickedSkill);
+
+            Logic.Tick(Time.unscaledDeltaTime);
+            Logic.SlowScale = ComfortOptions.SlowMoScale(SkillPanelLogic.PanelTimeScale, GameSettings.Active.SlowMoFloor);
+            float? req = Logic.CurrentTimeScaleRequest;
+            if (req.HasValue) TimeScaleArbiter.SetRequest(TimeScaleChannel.SkillPanel, req.Value);
+            else TimeScaleArbiter.ClearRequest(TimeScaleChannel.SkillPanel);
+            ContinuousLocomotion.StickSuspended = Logic.LocomotionSuspended;
+        }
+
+        private static List<PanelSkill> OwnedActives()
+        {
+            var list = new List<PanelSkill>(RunState.OwnedActives.Count);
+            foreach (string id in RunState.OwnedActives)
+                list.Add(new PanelSkill(id, CooldownOf != null ? CooldownOf(id) : 0f));
+            return list;
+        }
+    }
+}

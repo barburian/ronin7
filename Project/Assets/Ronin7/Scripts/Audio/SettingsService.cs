@@ -42,6 +42,7 @@ namespace Ronin7.Audio
         internal const string KeyDamageTaken = "ss.damageTaken";
         internal const string KeyEnemyCooldown = "ss.enemyCooldownScale";
         internal const string KeySubtitles = "ss.subtitles";
+        internal const string KeyGestureTips = "ss.gestureTips";
         internal const string KeyReplayTutorial = "ss.replayTutorial";
 
         private GameSettings settings;
@@ -208,6 +209,12 @@ namespace Ronin7.Audio
             Persist(); Apply();
         }
 
+        public void SetGestureTips(bool on)
+        {
+            settings.GestureTips = on;
+            Persist(); Apply();
+        }
+
         public void SetReplayTutorial(bool on)
         {
             settings.ReplayTutorial = on;
@@ -284,6 +291,7 @@ namespace Ronin7.Audio
                 DamageTaken = AccessibilityOptions.ClampDamageTaken(PlayerPrefs.GetFloat(KeyDamageTaken, d.DamageTaken)),
                 EnemyCooldownScale = AccessibilityOptions.ClampCooldownScale(PlayerPrefs.GetFloat(KeyEnemyCooldown, d.EnemyCooldownScale)),
                 Subtitles = PlayerPrefs.GetInt(KeySubtitles, d.Subtitles ? 1 : 0) != 0,
+                GestureTips = PlayerPrefs.GetInt(KeyGestureTips, d.GestureTips ? 1 : 0) != 0,
                 ReplayTutorial = PlayerPrefs.GetInt(KeyReplayTutorial, 0) != 0, // P6-06
             };
         }
@@ -312,6 +320,7 @@ namespace Ronin7.Audio
             PlayerPrefs.SetFloat(KeyDamageTaken, settings.DamageTaken);
             PlayerPrefs.SetFloat(KeyEnemyCooldown, settings.EnemyCooldownScale);
             PlayerPrefs.SetInt(KeySubtitles, settings.Subtitles ? 1 : 0);
+            PlayerPrefs.SetInt(KeyGestureTips, settings.GestureTips ? 1 : 0);
             PlayerPrefs.SetInt(KeyReplayTutorial, settings.ReplayTutorial ? 1 : 0);
             PlayerPrefs.Save();
         }

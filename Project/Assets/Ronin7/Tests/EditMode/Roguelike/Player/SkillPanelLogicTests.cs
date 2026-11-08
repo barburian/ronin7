@@ -166,5 +166,48 @@ namespace Ronin7.Tests.EditMode
             TimeScaleArbiter.ClearRequest(TimeScaleChannel.SkillPanel);
             Assert.AreEqual(0.4f, TimeScaleArbiter.EffectiveScale, 1e-5f);
         }
+            [Test]
+        public void SlowScale_FlooredValue_UsedOpenAndRampStartsThere()
+        {
+            p.SlowScale = ComfortOptions.SlowMoScale(SkillPanelLogic.PanelTimeScale, 0.4f);
+            Assert.AreEqual(0.4f, p.SlowScale, 1e-5f);
+            p.Toggle(Two);
+            Assert.AreEqual(0.4f, p.CurrentTimeScaleRequest.Value, 1e-5f);
+            p.Toggle(Two); // close -> ramp
+            Assert.AreEqual(0.4f, p.CurrentTimeScaleRequest.Value, 1e-5f);
+            p.Tick(SkillPanelLogic.RampSeconds * 0.5f);
+            Assert.AreEqual(0.7f, p.CurrentTimeScaleRequest.Value, 1e-4f);
+        }
+
+        [Test]
+        public void ChainHook_ShieldHeld_PromptsStow_BladeStillHolster()
+        {
+            Assert.AreEqual(SkillPanelLogic.StowShieldPrompt, SkillPanelLogic.HandPrompt(HandNeed.EmptyOffHand, false, true));
+            Assert.AreEqual(SkillPanelLogic.HolsterPrompt, SkillPanelLogic.HandPrompt(HandNeed.EmptyOffHand, true, true));
+            Assert.IsNull(SkillPanelLogic.HandPrompt(HandNeed.EmptyOffHand, false, false));
+        }
+
+        [Test]
+        public void StickFlick_FiresOnEdge_RearmsUnderRelease()
+        {
+            var f = new StickFlick();
+            Assert.AreEqual(0, f.Update(0.5f));
+            Assert.AreEqual(1, f.Update(0.8f));
+            Assert.AreEqual(0, f.Update(0.9f));   // held
+            Assert.AreEqual(0, f.Update(0.5f));   // not re-armed yet
+            Assert.AreEqual(0, f.Update(0.1f));   // re-arms
+            Assert.AreEqual(-1, f.Update(-0.8f));
+        }
+
+        [Test]
+        public void GestureTips_DefaultsOn_AndRoundtrips()
+        {
+            Assert.IsTrue(GameSettings.Default.GestureTips);
+            var s = GameSettings.Default; s.GestureTips = false;
+            Ronin7.Audio.SettingsService.Persist(s);
+            Assert.IsFalse(Ronin7.Audio.SettingsService.Load().GestureTips);
+            PlayerPrefs.DeleteKey(Ronin7.Audio.SettingsService.KeyGestureTips);
+            Assert.IsTrue(Ronin7.Audio.SettingsService.Load().GestureTips);
+        }
     }
 }

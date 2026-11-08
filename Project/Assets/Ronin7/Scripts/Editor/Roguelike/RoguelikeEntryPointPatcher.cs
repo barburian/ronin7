@@ -146,7 +146,10 @@ namespace Ronin7.EditorTools
                 var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
                 bool changed = false;
                 foreach (var panel in Object.FindObjectsByType<Ronin7.Audio.SettingsPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                {
                     changed |= SettingsPanelBuilder.AddReplayTutorialRow(panel);
+                    changed |= SettingsPanelBuilder.AddGestureTipsRow(panel); // P10-02
+                }
                 if (!changed) { Debug.Log("[RogueEntry] Replay Tutorial row already present in " + path); continue; }
                 Debug.Log("[RogueEntry] Added P6-06 Replay Tutorial row to " + path);
                 EditorSceneManager.MarkSceneDirty(scene);

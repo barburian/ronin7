@@ -28,9 +28,14 @@ namespace Ronin7.Core
         public const float RampSeconds = 0.2f;
         public const string HolsterPrompt = "HOLSTER YOUR BLADE";
         public const string ShieldPrompt = "DRAW YOUR SHIELD";
+        public const string StowShieldPrompt = "STOW YOUR SHIELD";
 
         private IReadOnlyList<PanelSkill> skills = Array.Empty<PanelSkill>();
         private float timer;
+
+        /// <summary>Slow-mo scale while open; the caller sets it to the comfort-floored value
+        /// (<c>ComfortOptions.SlowMoScale(PanelTimeScale, floor)</c>) before <see cref="Toggle"/>.</summary>
+        public float SlowScale = PanelTimeScale;
 
         public PanelState State { get; private set; }
         public int HighlightIndex { get; private set; }
@@ -52,8 +57,8 @@ namespace Ronin7.Core
                 switch (State)
                 {
                     case PanelState.Browsing:
-                    case PanelState.AwaitingGesture: return PanelTimeScale;
-                    case PanelState.RampingOut: return Mathf.Lerp(PanelTimeScale, 1f, Mathf.Clamp01(timer / RampSeconds));
+                    case PanelState.AwaitingGesture: return SlowScale;
+                    case PanelState.RampingOut: return Mathf.Lerp(SlowScale, 1f, Mathf.Clamp01(timer / RampSeconds));
                     default: return null;
                 }
             }
@@ -142,7 +147,7 @@ namespace Ronin7.Core
         {
             switch (need)
             {
-                case HandNeed.EmptyOffHand:
+                case HandNeed.EmptyOffHand: return offHandHoldsBlade ? HolsterPrompt : shieldHeld ? StowShieldPrompt : null;
                 case HandNeed.SecondKatanaHolstered: return offHandHoldsBlade ? HolsterPrompt : null;
                 case HandNeed.ShieldHeld: return shieldHeld ? null : ShieldPrompt;
                 default: return null;

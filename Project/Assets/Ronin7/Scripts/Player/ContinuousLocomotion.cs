@@ -243,6 +243,10 @@ namespace Ronin7.Player
         /// and head-capsule tracking stay live. Entering/leaving suspension clears vertical and air
         /// velocity so climbing never inherits fall speed and vice versa.
         /// </summary>
+        /// <summary>P10-02: set by SkillPanelController while the skill panel is browsing; zeroes the walking stick
+        /// (gravity and turning stay live, unlike <see cref="MovementSuspended"/>).</summary>
+        public static bool StickSuspended;
+
         public bool MovementSuspended
         {
             get => movementSuspended;
@@ -469,7 +473,7 @@ namespace Ronin7.Player
             else
             {
                 // Teleport mode: the move stick aims the arc instead of walking.
-                Vector2 input = !teleportMode && moveAction != null && moveAction.action != null
+                Vector2 input = !teleportMode && !StickSuspended && moveAction != null && moveAction.action != null
                     ? moveAction.action.ReadValue<Vector2>()
                     : Vector2.zero;
 

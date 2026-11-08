@@ -337,6 +337,31 @@ namespace Ronin7.EditorTools
             return true;
         }
 
+        /// <summary>P10-02: "Gesture Tips" toggle in the second column under Replay Tutorial. Idempotent. NOT yet run
+        /// against shipped scenes; call it from a patcher (see AddReplayTutorialRow's call sites).</summary>
+        internal static bool AddGestureTipsRow(SettingsPanel panel)
+        {
+            var so = new SerializedObject(panel);
+            if (so.FindProperty("gestureTipsToggle").objectReferenceValue != null) return false;
+            var replay = so.FindProperty("replayTutorialToggle").objectReferenceValue as Component;
+            if (replay == null) return false;
+
+            var rt = panel.GetComponent<RectTransform>();
+            float y = ((RectTransform)replay.transform.parent).anchoredPosition.y - 70f;
+            if (y - 35f < -rt.sizeDelta.y * 0.5f + 20f)
+            {
+                rt.sizeDelta += new Vector2(0f, 70f);
+                foreach (RectTransform child in rt) child.anchoredPosition += new Vector2(0f, 35f);
+                y += 35f;
+            }
+            float rowY = y;
+            var toggle = MakeToggle(rt, "Gesture Tips", ref y);
+            ((RectTransform)toggle.transform.parent).anchoredPosition = new Vector2(300f, rowY);
+            SetRef(so, "gestureTipsToggle", toggle);
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return true;
+        }
+
         private static void AddColumnRow(SerializedObject so, string sliderProp, Slider slider, float y, Text label, string labelProp)
         {
             ((RectTransform)slider.transform.parent).anchoredPosition = new Vector2(300f, y);
