@@ -514,6 +514,7 @@ namespace Ronin7.Enemies
                     break;
             }
             TickEyes();
+            TickMarkers();
         }
 
         // R12: red blinking eyes for strikes that must be dodged. Created lazily on the first one; afterwards only toggled.
@@ -531,6 +532,11 @@ namespace Ronin7.Enemies
             float elapsed = state == State.Windup ? timer : telegraph + timer;
             eyes.Set(dodge && DodgeEyes.BlinkOn(elapsed, GameSettings.Active.ReduceFlashes));
         }
+
+        /// <summary>P10-00b: per-tick hook (alive, after the state tick) for Enemy's back core / parry-tip marker.</summary>
+        protected virtual void TickMarkers() { }
+        protected Transform TorsoOrRoot => torso != null ? torso : transform;
+        protected bool InWindup => state == State.Windup;
 
         // After all pose/animator writes, so the edge tracks the real blade tip. Only runs the work while visible.
         protected virtual void LateUpdate()

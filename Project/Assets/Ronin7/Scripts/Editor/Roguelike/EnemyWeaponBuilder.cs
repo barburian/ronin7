@@ -228,17 +228,24 @@ namespace Ronin7.EditorTools
             Debug.Log("[EnemyWeaponBuilder] Composed enemy weapons.");
         }
 
-        /// <summary>The shared HDR-red unlit dodge-eye material as a real Resources asset (so the shader ships on Quest).</summary>
+        /// <summary>The shared HDR unlit dodge-eye / back-core / parry-tip materials as real Resources assets (so the shader ships on Quest).</summary>
         [MenuItem("Tools/Space Samurai/Roguelike/Build Dodge Eye Material")]
         public static void BuildEyeMaterial()
         {
-            const string path = "Assets/Ronin7/Resources/" + DodgeEyes.MaterialResource + ".mat";
+            BuildGlowMaterial(DodgeEyes.MaterialResource, DodgeEyes.DodgeColor * 6f);
+            BuildGlowMaterial(BackCore.MaterialResource, BackCore.CoreColor * 5f);       // P10-00b
+            BuildGlowMaterial(ParryTipMarker.MaterialResource, ParryTipMarker.GlowColor * 1.5f);
+            AssetDatabase.SaveAssets();
+        }
+
+        private static void BuildGlowMaterial(string resource, Color hdr)
+        {
+            string path = "Assets/Ronin7/Resources/" + resource + ".mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (m == null) { m = new Material(Shader.Find("Universal Render Pipeline/Unlit")); AssetDatabase.CreateAsset(m, path); }
-            m.SetColor("_BaseColor", DodgeEyes.DodgeColor * 6f);
+            m.SetColor("_BaseColor", hdr);
             m.enableInstancing = true;
             EditorUtility.SetDirty(m);
-            AssetDatabase.SaveAssets();
         }
 
         /// <param name="only">P8-06: build just this weapon (the additive archetype bake), leaving the others untouched.</param>

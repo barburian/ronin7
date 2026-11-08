@@ -77,6 +77,9 @@ namespace Ronin7.Core
         public static void NoteHitTaken() { if (InRun) hitsTaken++; }
 
         /// <summary>P1-07: Unbroken is once per run in the roguelike; durable across node reloads.</summary>
+        /// <summary>P10-00b: the one-time STRIKE ITS BACK hint has fired this run (resets at Begin and ClearRun).</summary>
+        public static bool BackHintShown;
+
         public static bool UnbrokenUsed => unbrokenUsed;
         public static void NoteUnbrokenUsed() => unbrokenUsed = true;
 
@@ -155,6 +158,7 @@ namespace Ronin7.Core
             revivesSpent = 0;
             hitsTaken = 0;
             unbrokenUsed = false;
+            BackHintShown = false;
             playerHealth = -1f;
             boonCounts.Clear();
             shrineCounts.Clear();
@@ -366,6 +370,7 @@ namespace Ronin7.Core
             revivesSpent = 0;
             hitsTaken = 0;
             unbrokenUsed = false;
+            BackHintShown = false;
             playerHealth = -1f;
             boonCounts.Clear();
             shrineCounts.Clear();

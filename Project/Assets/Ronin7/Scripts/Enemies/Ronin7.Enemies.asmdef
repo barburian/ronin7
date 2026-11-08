@@ -4,7 +4,8 @@
     "references": [
         "Ronin7.Core",
         "Ronin7.Combat",
-        "Unity.AI.Navigation"
+        "Unity.AI.Navigation",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

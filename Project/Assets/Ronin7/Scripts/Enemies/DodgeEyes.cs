@@ -69,6 +69,30 @@ namespace Ronin7.Enemies
             return mat;
         }
 
+        /// <summary>Root-local bounds of <paramref name="body"/> (centre, size). Skinned: the bind-pose mesh bounds measured in
+        /// root space (world bounds are inflated by animation/arm spread and by the enemy's yaw, which put the eyes well above the
+        /// head); tight and yaw-independent.</summary>
+        internal static void RootBounds(Transform root, Renderer body, out Vector3 center, out Vector3 size)
+        {
+            if (body is SkinnedMeshRenderer smr && smr.sharedMesh != null)
+            {
+                Bounds mb = smr.sharedMesh.bounds;
+                Matrix4x4 toRoot = root.worldToLocalMatrix * smr.transform.localToWorldMatrix;
+                Vector3 lo = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue), hi = -lo;
+                for (int i = 0; i < 8; i++)
+                {
+                    Vector3 c = toRoot.MultiplyPoint3x4(mb.center + Vector3.Scale(mb.extents, new Vector3((i & 1) * 2 - 1, (i >> 1 & 1) * 2 - 1, (i >> 2 & 1) * 2 - 1)));
+                    lo = Vector3.Min(lo, c); hi = Vector3.Max(hi, c);
+                }
+                center = (lo + hi) * 0.5f; size = hi - lo;
+                return;
+            }
+            var b = body.bounds;
+            Vector3 s = root.lossyScale;
+            size = new Vector3(b.size.x / Mathf.Max(s.x, 1e-3f), b.size.y / Mathf.Max(s.y, 1e-3f), b.size.z / Mathf.Max(s.z, 1e-3f));
+            center = root.InverseTransformPoint(b.center);
+        }
+
         private readonly MeshRenderer renderer;
         private bool shown;
 
@@ -87,27 +111,8 @@ namespace Ronin7.Enemies
             Vector3 pos = new Vector3(0f, 1.6f, 0.2f); float gap = 0.25f;
             if (body != null)
             {
-                if (body is SkinnedMeshRenderer smr && smr.sharedMesh != null)
-                {
-                    // Skinned world bounds are inflated by animation/arm spread and by the enemy's yaw, which put the eyes well
-                    // above the head. The bind-pose mesh bounds measured in root space are tight and yaw-independent.
-                    Bounds mb = smr.sharedMesh.bounds;
-                    Matrix4x4 toRoot = root.worldToLocalMatrix * smr.transform.localToWorldMatrix;
-                    Vector3 lo = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue), hi = -lo;
-                    for (int i = 0; i < 8; i++)
-                    {
-                        Vector3 c = toRoot.MultiplyPoint3x4(mb.center + Vector3.Scale(mb.extents, new Vector3((i & 1) * 2 - 1, (i >> 1 & 1) * 2 - 1, (i >> 2 & 1) * 2 - 1)));
-                        lo = Vector3.Min(lo, c); hi = Vector3.Max(hi, c);
-                    }
-                    Layout((lo + hi) * 0.5f, hi - lo, out pos, out gap);
-                }
-                else
-                {
-                    var b = body.bounds;
-                    Vector3 s = root.lossyScale;
-                    Vector3 size = new Vector3(b.size.x / Mathf.Max(s.x, 1e-3f), b.size.y / Mathf.Max(s.y, 1e-3f), b.size.z / Mathf.Max(s.z, 1e-3f));
-                    Layout(root.InverseTransformPoint(b.center), size, out pos, out gap);
-                }
+                RootBounds(root, body, out Vector3 c, out Vector3 size);
+                Layout(c, size, out pos, out gap);
             }
             go.transform.SetParent(root, false);
             go.transform.localPosition = pos;
