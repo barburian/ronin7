@@ -20,6 +20,8 @@ namespace Ronin7.Player
 
         public float Charge01(float now) => Charging ? Mathf.Clamp01((now - holdStart) / HoldSeconds) : 0f;
 
+        public float ReadyIn(float now) => Mathf.Max(0f, readyAt - now);
+
         public void Begin(float now)
         {
             if (!Charging && now >= readyAt) holdStart = now;
@@ -66,7 +68,12 @@ namespace Ronin7.Player
         private void OnEnable() => ArtSlots.Register(ArtId.ChargedSlash, OnPress);
         private void OnDisable() => ArtSlots.Unregister(ArtId.ChargedSlash);
 
-        private void OnPress() => logic.Begin(Time.unscaledTime);
+        private void OnPress()
+        {
+            float cd = logic.ReadyIn(Time.unscaledTime);
+            if (cd > 0f) Debug.Log($"[Arts] {ArtId.ChargedSlash} on cooldown {cd:0.0}s");
+            logic.Begin(Time.unscaledTime);
+        }
 
         private void Update()
         {

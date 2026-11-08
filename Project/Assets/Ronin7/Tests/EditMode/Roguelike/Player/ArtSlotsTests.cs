@@ -103,5 +103,40 @@ namespace Ronin7.Tests.EditMode
             Assert.AreEqual("", RunState.WeaponArtId);
             Assert.AreEqual("", RunState.OffhandArtId);
         }
+
+        private static string Why(ArtSlot slot, bool main, bool off, bool blocked, string equipped, bool registered) =>
+            ArtSlots.RefusalReason(slot, main, off, blocked, equipped, _ => registered);
+
+        [Test]
+        public void RefusalReason_NamesEachReason_AndNullWhenFiring()
+        {
+            RunState.Reset();
+            StringAssert.Contains("modal", Why(ArtSlot.Weapon, true, false, true, "x", true));
+            StringAssert.Contains("not in main hand", Why(ArtSlot.Weapon, false, false, false, "x", true));
+            StringAssert.Contains("off hand not empty", Why(ArtSlot.Offhand, false, true, false, "x", true));
+            StringAssert.Contains("no Art equipped", Why(ArtSlot.Weapon, true, false, false, "", true));
+            StringAssert.Contains("not registered", Why(ArtSlot.Weapon, true, false, false, "x", false));
+            Assert.IsNull(Why(ArtSlot.Weapon, true, false, false, "x", true));
+        }
+
+        [Test]
+        public void RefusalReason_LoadoutGate_NamesLoadout()
+        {
+            MetaProgression.DevUnlockAllWeapons = true;
+            try
+            {
+                Assert.IsTrue(MetaProgression.TrySelectLoadout("whip"));
+                RunState.Begin(1u);
+                StringAssert.Contains("loadout", Why(ArtSlot.Weapon, true, false, false, "x", true));
+            }
+            finally { MetaProgression.DevUnlockAllWeapons = false; MetaProgression.ResetForTests(); }
+        }
+
+        [Test]
+        public void HandednessRig_MainHandNode_FollowsHandedness()
+        {
+            Assert.AreEqual(UnityEngine.XR.XRNode.RightHand, HandednessRig.MainHand(false));
+            Assert.AreEqual(UnityEngine.XR.XRNode.LeftHand, HandednessRig.MainHand(true));
+        }
     }
 }

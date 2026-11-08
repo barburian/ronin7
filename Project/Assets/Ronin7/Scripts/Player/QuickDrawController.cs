@@ -83,7 +83,7 @@ namespace Ronin7.Player
             if (holster.IsSheathed) logic.Resheathe();
             else if (sword != null && sword.IsHeld) logic.BeginDraw(now);
             if (logic.Tick(SkillRig.RealVelocity(rightHand).magnitude, now))
-                Haptics.Pulse(XRNode.RightHand, 0.6f, 0.05f);
+                Haptics.Pulse(HandednessRig.MainHand(GameSettings.Active.LeftHanded), 0.6f, 0.05f);
         }
 
         private bool Resolve()
@@ -94,8 +94,9 @@ namespace Ronin7.Player
                 if (mods != null) mods.QuickDrawBonus = bonus;
             }
             if (holster == null) holster = GetComponentInParent<KatanaHolster>();
-            if (rightHand == null && VRRig.Instance != null && VRRig.Instance.RightHand != null)
-                rightHand = VRRig.Instance.RightHand.GetComponent<HandVelocityTracker>();
+            var main = VRRig.Instance != null ? HandednessRig.MainHand(VRRig.Instance, GameSettings.Active.LeftHanded) : null;
+            if (main != null && (rightHand == null || rightHand.transform != main))
+                rightHand = main.GetComponent<HandVelocityTracker>();
             return mods != null && holster != null;
         }
 

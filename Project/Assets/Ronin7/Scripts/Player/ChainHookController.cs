@@ -68,7 +68,8 @@ namespace Ronin7.Player
         private void Aim()
         {
             var rig = VRRig.Instance;
-            if (rig == null || Time.time < readyAt) return;
+            if (rig == null) return;
+            if (Time.time < readyAt) { Debug.Log($"[Arts] {ArtId.ChainHook} on cooldown {readyAt - Time.time:0.0}s"); return; }
             Transform hand = HandednessRig.OffHand(rig, GameSettings.Active.LeftHanded);
             if (hand == null) return;
             int n = Physics.SphereCastNonAlloc(hand.position, ChainLogic.AimRadius, hand.forward, hits, ChainLogic.AimRange,

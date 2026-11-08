@@ -66,12 +66,26 @@ namespace Ronin7.Player
         public static bool CanFire(ArtSlot slot, bool mainHolding, bool offHolding) =>
             slot == ArtSlot.Weapon ? mainHolding && WeaponId.AllowsWeaponArt(RunState.LoadoutId) : !offHolding;
 
+        /// <summary>Why a press on <paramref name="slot"/> would be refused, or null when it fires. Pure.</summary>
+        public static string RefusalReason(ArtSlot slot, bool mainHolding, bool offHolding, bool blocked, string equipped, Func<string, bool> registered)
+        {
+            if (blocked) return "modal blocked (menu/boon panel open)";
+            if (!CanFire(slot, mainHolding, offHolding))
+            {
+                if (slot == ArtSlot.Offhand) return "off hand not empty";
+                return mainHolding ? "loadout doesn't allow Weapon Art" : "weapon not in main hand";
+            }
+            if (string.IsNullOrEmpty(equipped)) return "no Art equipped in slot";
+            return registered(equipped) ? null : $"Art id '{equipped}' not registered";
+        }
+
         /// <summary>Runs the slot's equipped skill if the hand gate allows and one is registered.</summary>
         public static bool TryFire(ArtSlot slot, bool mainHolding, bool offHolding)
         {
-            if (Blocked || !CanFire(slot, mainHolding, offHolding)) return false;
+            string refusal = RefusalReason(slot, mainHolding, offHolding, Blocked, Equipped(slot), k => skills.ContainsKey(k));
+            if (refusal != null) { Debug.Log($"[Arts] {slot} Art refused: {refusal}"); return false; }
             string id = Equipped(slot);
-            if (string.IsNullOrEmpty(id) || !skills.TryGetValue(id, out var activate)) return false;
+            var activate = skills[id];
             activate();
             return true;
         }
