@@ -25,5 +25,9 @@ namespace Ronin7.Core
         /// <summary><c>Ronin7.Player.ZanshinController</c> (P4-04 S3): 0.4x for 0.6 s real time after a
         /// perfect parry. Appended.</summary>
         Zanshin,
+
+        /// <summary><c>Ronin7.Core.SkillPanelLogic</c> (P10-02): 0.15x while the Y skill panel is open and until the
+        /// picked gesture finishes, then a 0.2 s real-time ramp back. Appended.</summary>
+        SkillPanel,
     }
 }
