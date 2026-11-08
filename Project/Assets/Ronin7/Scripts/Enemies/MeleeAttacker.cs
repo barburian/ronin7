@@ -533,10 +533,9 @@ namespace Ronin7.Enemies
             eyes.Set(dodge && DodgeEyes.BlinkOn(elapsed, GameSettings.Active.ReduceFlashes));
         }
 
-        /// <summary>P10-00b: per-tick hook (alive, after the state tick) for Enemy's back core / parry-tip marker.</summary>
+        /// <summary>P10-00b: per-tick hook (alive, after the state tick) for Enemy's back core.</summary>
         protected virtual void TickMarkers() { }
         protected Transform TorsoOrRoot => torso != null ? torso : transform;
-        protected bool InWindup => state == State.Windup;
 
         // After all pose/animator writes, so the edge tracks the real blade tip. Only runs the work while visible.
         protected virtual void LateUpdate()

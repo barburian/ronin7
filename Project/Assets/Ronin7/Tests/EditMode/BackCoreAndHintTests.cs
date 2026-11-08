@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Ronin7.Tests.EditMode
 {
-    /// <summary>P10-00b: Automaton back core, STRIKE ITS BACK hint gate, Juggernaut club parry-tip marker.</summary>
+    /// <summary>P10-00b: Automaton back core, STRIKE ITS BACK hint gate.</summary>
     public class BackCoreAndHintTests
     {
         [Test]
@@ -56,18 +56,6 @@ namespace Ronin7.Tests.EditMode
             var t = BackCore.Triangles;
             var v = new[] { new Vector3(-.5f, -.5f), new Vector3(-.5f, .5f), new Vector3(.5f, .5f), new Vector3(.5f, -.5f) };
             Assert.Less(Vector3.Cross(v[t[1]] - v[t[0]], v[t[2]] - v[t[0]]).z, 0f, "faces -Z");
-        }
-
-        [Test]
-        public void TipMarker_LitOnlyInParryableWindup()
-        {
-            var parry = Strike.Chop;
-            var dodge = parry; dodge.unparryable = true;
-            var slam = parry; slam.aoeRadius = 2.6f; slam.unparryable = true;
-            Assert.IsTrue(ParryTipMarker.ShouldGlow(true, parry));
-            Assert.IsFalse(ParryTipMarker.ShouldGlow(false, parry), "off outside windup");
-            Assert.IsFalse(ParryTipMarker.ShouldGlow(true, dodge), "unparryable keeps the red eyes");
-            Assert.IsFalse(ParryTipMarker.ShouldGlow(true, slam), "ground slam keeps the red eyes");
         }
     }
 }

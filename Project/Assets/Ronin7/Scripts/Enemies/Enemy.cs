@@ -411,10 +411,8 @@ namespace Ronin7.Enemies
             }
         }
 
-        // P10-00b: Automaton back core (Backstab weak spot) and the meshless club's orange parry-tip marker. Lazy, then only toggled.
+        // P10-00b: Automaton back core (Backstab weak spot). Lazy, then only toggled.
         private BackCore backCore;
-        private MeshRenderer tipMarker;
-        private bool equippedMeshless;
         private bool WantsBackCore => definition != null && definition.weakness == WeaknessKind.Backstab && definition.name.Contains("HumanoidAutomaton");
 
         protected override void TickMarkers()
@@ -424,18 +422,11 @@ namespace Ronin7.Enemies
                 if (backCore == null) backCore = BackCore.Create(transform, TorsoOrRoot, bodyRenderer);
                 backCore.Tick(true, Time.time, GameSettings.Active.ReduceFlashes);
             }
-            if (equippedMeshless && bladeTip != null)
-            {
-                if (tipMarker == null) tipMarker = ParryTipMarker.Create(bladeTip);
-                bool on = ParryTipMarker.ShouldGlow(InWindup, CurrentStrike);
-                if (tipMarker.enabled != on) tipMarker.enabled = on;
-            }
         }
 
         protected override void OnDied()
         {
             backCore?.Tick(false, 0f, true);
-            if (tipMarker != null) tipMarker.enabled = false;
             base.OnDied();
         }
 
@@ -665,7 +656,6 @@ namespace Ronin7.Enemies
             Transform root = main.Attach(FindChild(EnemyWeaponDefinition.MainSocket) ?? weapon);
             bladeTip = root.Find(EnemyWeaponDefinition.TipName);
             bladeBase = root.Find(EnemyWeaponDefinition.EdgeBaseName);
-            equippedMeshless = main.prefab == null && main.name == "EW_Club"; // P10-00b: sculpted-in club, nothing to render the parry tip on
             Renderer shield = null;
             if (off != null)
                 foreach (var r in off.Attach((off.forearm ? FindChild(EnemyWeaponDefinition.ShieldSocket) : null)
