@@ -31,6 +31,10 @@ namespace Ronin7.Player
         /// <see cref="WallClimbLocomotion"/> so a full hand can never also grip a climbing hold.</summary>
         public bool IsHolding => held != null;
 
+        /// <summary>P10-02b2: what this hand holds (null = empty); the skill pop-up compares it to the shield.</summary>
+        public Grabbable Held => held;
+        public bool IsLeftHand => leftHand;
+
         /// <summary>P4-04 S5: grip currently squeezed (recall on an empty hand).</summary>
         public bool GripHeld => wasPressed;
 
