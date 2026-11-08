@@ -68,7 +68,7 @@ namespace Ronin7.Player
             if (hand == null) return false;
             var t = text.transform;
             t.SetParent(hand, false);
-            t.localPosition = new Vector3(0f, 0.12f, -0.10f);
+            t.localPosition = new Vector3(0f, 0.22f, -0.10f); // 0.12 overlapped the wrist HUD in the P10-02c2 render
             t.localRotation = Quaternion.Euler(45f, 0f, 0f);
             return true;
         }

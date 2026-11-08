@@ -76,7 +76,7 @@ namespace Ronin7.Player
             gear = FindFirstObjectByType<PolearmShieldGear>();
             root.SetParent(hand, false);
             // ponytail: first-guess pose above the wrist panel - tune in-headset.
-            root.localPosition = new Vector3(0f, 0.17f, -0.08f);
+            root.localPosition = new Vector3(0f, 0.30f, -0.08f); // ghost loop clears the wrist HUD
             root.localRotation = Quaternion.Euler(45f, 0f, 0f);
             ghost.gameObject.SetActive(tips);
             root.gameObject.SetActive(true);
