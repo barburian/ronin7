@@ -92,17 +92,19 @@ namespace Ronin7.Tests.EditMode.Roguelike.Boons
             var rng = new RunRng(3);
 
             AdvanceToSector(1);
-            Assert.IsEmpty(BoonOfferPicker.Pick(pool, RunState.BoonCount, RoomKind.Combat, ref rng, 10), "nothing owned: only the guaranteed offer shows skills");
+            Assert.IsEmpty(BoonOfferPicker.Pick(pool, RunState.BoonCount, RoomKind.Combat, ref rng, 10, allowSkills: true), "nothing owned: only the guaranteed offer shows skills");
 
             RunState.GrantActive(SkillTable.ChargedSlash);
             rng = new RunRng(3);
-            var offer = BoonOfferPicker.Pick(pool, RunState.BoonCount, RoomKind.Combat, ref rng, 10);
+            var offer = BoonOfferPicker.Pick(pool, RunState.BoonCount, RoomKind.Combat, ref rng, 10, allowSkills: true);
             CollectionAssert.AreEqual(new[] { SkillTable.BladeThrow }, Ids(offer), "the other active only, as a Rare card, from sector 2");
             Assert.AreEqual(BoonRarity.Rare, offer[0].rarity);
+            rng = new RunRng(3);
+            Assert.IsEmpty(BoonOfferPicker.Pick(pool, RunState.BoonCount, RoomKind.Shop, ref rng, 10), "room rewards only: never in the Shop (user 2026-11-08)");
 
             RunState.GrantActive(SkillTable.BladeThrow);
             rng = new RunRng(3);
-            Assert.IsEmpty(BoonOfferPicker.Pick(pool, RunState.BoonCount, RoomKind.Combat, ref rng, 10), "not re-offered once owned");
+            Assert.IsEmpty(BoonOfferPicker.Pick(pool, RunState.BoonCount, RoomKind.Combat, ref rng, 10, allowSkills: true), "not re-offered once owned");
         }
 
         [Test]
@@ -112,7 +114,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Boons
             RunState.GrantActive(SkillTable.ChargedSlash);
             Assert.AreEqual(0, RunState.CurrentNode.Sector);
             var rng = new RunRng(3);
-            Assert.IsEmpty(BoonOfferPicker.Pick(Pool(), RunState.BoonCount, RoomKind.Combat, ref rng, 10));
+            Assert.IsEmpty(BoonOfferPicker.Pick(Pool(), RunState.BoonCount, RoomKind.Combat, ref rng, 10, allowSkills: true));
         }
 
         [Test]
@@ -122,7 +124,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Boons
             RunState.GrantActive(SkillTable.ElementImbue);
             AdvanceToSector(1);
             var rng = new RunRng(3);
-            Assert.IsEmpty(BoonOfferPicker.Pick(Pool(), RunState.BoonCount, RoomKind.Combat, ref rng, 10), "the Whip second active is unbuilt; Katana cards are not its own");
+            Assert.IsEmpty(BoonOfferPicker.Pick(Pool(), RunState.BoonCount, RoomKind.Combat, ref rng, 10, allowSkills: true), "the Whip second active is unbuilt; Katana cards are not its own");
         }
 
         [Test]

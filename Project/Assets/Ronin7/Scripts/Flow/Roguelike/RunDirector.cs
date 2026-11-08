@@ -727,7 +727,7 @@ namespace Ronin7.Flow
             // A16.7: the run's first offer is the guaranteed skill pick (falls through when the weapon has none to offer).
             var first = BoonOfferPicker.PickFirstSkill(boonCatalog.boons, RunState.LoadoutId, RunState.OwnedActives.Count);
             if (first.Count > 0) return first;
-            return BoonOfferPicker.Pick(boonCatalog.boons, RunState.BoonCount, kind, ref offerRng, 3, Luck);
+            return BoonOfferPicker.Pick(boonCatalog.boons, RunState.BoonCount, kind, ref offerRng, 3, Luck, allowSkills: true);
         }
 
         /// <summary>Pure decision: can this index actually be honoured against the live offer? A7.10

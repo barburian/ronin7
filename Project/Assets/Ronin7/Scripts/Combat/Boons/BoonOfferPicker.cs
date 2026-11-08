@@ -32,7 +32,8 @@ namespace Ronin7.Combat
             RoomKind kind,
             ref RunRng rng,
             int count = 3,
-            float luck = 0f)
+            float luck = 0f,
+            bool allowSkills = false)
         {
             var result = new List<BoonDefinition>();
             if (pool == null || pool.Count == 0) return result;
@@ -46,7 +47,7 @@ namespace Ronin7.Combat
             for (int i = 0; i < pool.Count; i++)
             {
                 var boon = pool[i];
-                if (!IsOfferable(boon, stacksHeld, owned)) continue;
+                if (!IsOfferable(boon, stacksHeld, owned, allowSkills)) continue;
                 if (!seenIds.Add(boon.id)) continue; // dedupe: distinct ids only
                 eligible.Add(boon);
             }
@@ -134,7 +135,7 @@ namespace Ronin7.Combat
 
         /// <summary>Not null, has an id, not at max stacks, not an already-granted single-stack ability, the ability it modifies held (a non-GrantAbility boon naming an abilityId), and for a
         /// Duo every required tag owned.</summary>
-        private static bool IsOfferable(BoonDefinition boon, Func<string, int> stacksHeld, BoonTag owned)
+        private static bool IsOfferable(BoonDefinition boon, Func<string, int> stacksHeld, BoonTag owned, bool allowSkills)
         {
             if (boon == null || string.IsNullOrEmpty(boon.id)) return false;
             int held = stacksHeld != null ? stacksHeld(boon.id) : 0;
@@ -147,8 +148,9 @@ namespace Ronin7.Combat
             // A16.8/A16.9: passives only where they work; PhaseStep (and its modifiers) never offered.
             if (!string.IsNullOrEmpty(boon.abilityId) && !WeaponId.AbilityOffered(RunState.LoadoutId, boon.abilityId)) return false;
             // P10-01b (A16.7): skill cards follow SkillTable's rules (the first pick is the guaranteed offer, see PickFirstSkill).
+            // User 2026-11-08: skill cards come from room-reward choices only (never Shop, events or Treasure).
             if (boon.effect == BoonEffectKind.GrantSkill)
-                return SkillTable.OfferableInNormalOffer(RunState.LoadoutId, boon.abilityId, RunState.OwnedActives.Count,
+                return allowSkills && SkillTable.OfferableInNormalOffer(RunState.LoadoutId, boon.abilityId, RunState.OwnedActives.Count,
                     RunState.HasActive(boon.abilityId), RunState.CurrentNode.Sector);
             if (boon.rarity == BoonRarity.Duo)
             {
@@ -184,7 +186,7 @@ namespace Ronin7.Combat
             BoonTag owned = OwnedTags(pool, stacksHeld);
             var matches = new List<BoonDefinition>();
             for (int i = 0; i < pool.Count; i++)
-                if (IsOfferable(pool[i], stacksHeld, owned) && pool[i].rarity == rarity && !matches.Contains(pool[i])) matches.Add(pool[i]);
+                if (IsOfferable(pool[i], stacksHeld, owned, false) && pool[i].rarity == rarity && !matches.Contains(pool[i])) matches.Add(pool[i]);
             return matches.Count == 0 ? null : matches[rng.NextInt(matches.Count)];
         }
 
