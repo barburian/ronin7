@@ -99,8 +99,8 @@ namespace Ronin7.Tests.EditMode
             Assert.AreEqual(ArtId.KiaiPalm, MetaProgression.EquippedArt(false));
             RunState.Begin(9u);
             RunDirector.ApplyMetaArts();
-            Assert.AreEqual(ArtId.ChargedSlash, RunState.WeaponArtId);
-            Assert.AreEqual(ArtId.KiaiPalm, RunState.OffhandArtId);
+            Assert.AreEqual("", RunState.WeaponArtId, "P10-01b: runs start with no actives");
+            Assert.AreEqual("", RunState.OffhandArtId);
 
             Assert.IsTrue(MetaProgression.TryEquipArt(true, ArtId.BladeThrow));
             MetaProgression.Save();

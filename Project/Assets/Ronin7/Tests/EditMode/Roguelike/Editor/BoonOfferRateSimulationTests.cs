@@ -151,7 +151,8 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             var starved = new List<string>();
             foreach (var s in stats.Values)
                 // A16.9: PhaseStep and its modifiers are out of the pool on purpose.
-                if (s.Boon.abilityId != AbilityId.PhaseStep && s.RunsOffered < Runs * MinRunShare) starved.Add($"{s.Boon.id} {100f * s.RunsOffered / Runs:F1}%");
+                // P10-01b: skill cards are weapon-specific and gated on owning a first skill (guaranteed offer), which this sim never makes.
+                if (s.Boon.abilityId != AbilityId.PhaseStep && s.Boon.effect != BoonEffectKind.GrantSkill && s.RunsOffered < Runs * MinRunShare) starved.Add($"{s.Boon.id} {100f * s.RunsOffered / Runs:F1}%");
             Assert.IsEmpty(starved, "offered in < 1% of simulated runs (gating or weight bug): " + string.Join(", ", starved));
         }
 

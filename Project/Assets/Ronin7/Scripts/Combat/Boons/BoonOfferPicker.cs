@@ -146,6 +146,10 @@ namespace Ronin7.Combat
             if ((boon.tags & BoonTag.Parry) != 0 && !WeaponId.ParryAvailable(RunState.LoadoutId)) return false;
             // A16.8/A16.9: passives only where they work; PhaseStep (and its modifiers) never offered.
             if (!string.IsNullOrEmpty(boon.abilityId) && !WeaponId.AbilityOffered(RunState.LoadoutId, boon.abilityId)) return false;
+            // P10-01b (A16.7): skill cards follow SkillTable's rules (the first pick is the guaranteed offer, see PickFirstSkill).
+            if (boon.effect == BoonEffectKind.GrantSkill)
+                return SkillTable.OfferableInNormalOffer(RunState.LoadoutId, boon.abilityId, RunState.OwnedActives.Count,
+                    RunState.HasActive(boon.abilityId), RunState.CurrentNode.Sector);
             if (boon.rarity == BoonRarity.Duo)
             {
                 if (!boon.TryGetRequiredTags(out BoonTag required) || required == BoonTag.None) return false;
@@ -158,6 +162,18 @@ namespace Ronin7.Combat
             // P1-08 (BUG-14): an ability already granted this run would be a dead pick, unless the boon has
             // stacks left to give (P4-05 Riposte's extra-stack damage).
             return !(hasAbility && max <= 1);
+        }
+
+        /// <summary>P10-01b (A16.7): the guaranteed "pick your first skill" offer: the weapon's offerable actives as cards, in table
+        /// order, when the run owns none yet (else empty). Pure and identical for every seed, so a Daily Fracture matches too.</summary>
+        public static List<BoonDefinition> PickFirstSkill(IReadOnlyList<BoonDefinition> pool, string loadoutId, int ownedActives)
+        {
+            var cards = new List<BoonDefinition>();
+            if (pool == null || ownedActives > 0) return cards;
+            foreach (string skill in SkillTable.Offerable(loadoutId))
+                foreach (var b in pool)
+                    if (b != null && b.effect == BoonEffectKind.GrantSkill && b.abilityId == skill) { cards.Add(b); break; }
+            return cards;
         }
 
         /// <summary>P2-04 events: one offerable boon of exactly <paramref name="rarity"/>, uniform; null if

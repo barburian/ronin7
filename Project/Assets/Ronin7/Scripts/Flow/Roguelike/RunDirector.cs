@@ -372,11 +372,11 @@ namespace Ronin7.Flow
             ApplyMetaArts();
         }
 
-        /// <summary>P4-10: the Shrine's Art picks go into this run's slots .</summary>
+        /// <summary>A16.7: runs start with NO actives (the guaranteed first offer grants one); the Shrine's Art picks are no longer read.</summary>
         internal static void ApplyMetaArts()
         {
-            ArtSlots.Equip(ArtSlot.Weapon, MetaProgression.EquippedArt(true));
-            ArtSlots.Equip(ArtSlot.Offhand, MetaProgression.EquippedArt(false));
+            ArtSlots.Equip(ArtSlot.Weapon, "");
+            ArtSlots.Equip(ArtSlot.Offhand, "");
         }
 
         /// <summary>Grants up to <paramref name="level"/> stacks of a meta-upgrade boon, clamped to the
@@ -657,6 +657,11 @@ namespace Ronin7.Flow
             RefreshRigMaxHealth(BoonInventory.Magnitude(boon, BoonEffectKind.HealOnPick));
             EventBus.Publish(new BoonChosen(boon.id));
             if (boon.effect == BoonEffectKind.GrantAbility) RunState.GrantAbility(boon.abilityId);
+            if (boon.effect == BoonEffectKind.GrantSkill)
+            {
+                RunState.GrantActive(boon.abilityId);
+                ArtSlots.EquipOwned(boon.abilityId); // ponytail: interim until P10-02 panel
+            }
         }
 
         private void BeginBoonOffer(RunNode node)
@@ -719,6 +724,9 @@ namespace Ronin7.Flow
                 Debug.LogError("[RunDirector] No BoonCatalog assigned; cannot offer boons.");
                 return new List<BoonDefinition>();
             }
+            // A16.7: the run's first offer is the guaranteed skill pick (falls through when the weapon has none to offer).
+            var first = BoonOfferPicker.PickFirstSkill(boonCatalog.boons, RunState.LoadoutId, RunState.OwnedActives.Count);
+            if (first.Count > 0) return first;
             return BoonOfferPicker.Pick(boonCatalog.boons, RunState.BoonCount, kind, ref offerRng, 3, Luck);
         }
 

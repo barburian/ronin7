@@ -63,5 +63,12 @@ namespace Ronin7.Core
         public const string GlassEdge = "boon_glass_edge";
         public const string BloodPrice = "boon_blood_price";
         public const string HollowOath = "boon_hollow_oath";
+
+        // P10-01b skill cards (Rare). Spirit Blade / Shield Bash Wave / Rapid Lash cards arrive with P10-04.
+        public const string SkillChargedSlash = "boon_skill_charged_slash";
+        public const string SkillBladeThrow = "boon_skill_blade_throw";
+        public const string SkillKiaiPalm = "boon_skill_kiai_palm";
+        public const string SkillChainHook = "boon_skill_chain_hook";
+        public const string SkillElementImbue = "boon_skill_element_imbue";
     }
 }

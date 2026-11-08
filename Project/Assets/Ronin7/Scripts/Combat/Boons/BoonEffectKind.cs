@@ -107,6 +107,9 @@ namespace Ronin7.Combat
         /// <summary>magnitude 10 => heal 10 when picked (Ironskin secondary).</summary>
         HealOnPick,
         /// <summary>magnitude 0.25 per stack => Riposte damage 1.5 + max(0.25, bonus) (Riposte secondary).</summary>
-        RiposteDamage
+        RiposteDamage,
+        /// <summary>P10-01b: a skill card. abilityId = the Art id (Ronin7.Core.SkillTable); picking it calls RunState.GrantActive
+        /// (consumer: RunDirector.GrantBoon). Offered only per SkillTable rules (BoonOfferPicker.IsOfferable).</summary>
+        GrantSkill
     }
 }

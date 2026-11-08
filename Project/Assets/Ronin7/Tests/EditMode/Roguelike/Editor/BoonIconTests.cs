@@ -16,7 +16,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
         {
             var catalog = AssetDatabase.LoadAssetAtPath<BoonCatalog>("Assets/Ronin7/Data/Boons/BoonCatalog.asset");
             Assert.IsNotNull(catalog);
-            Assert.AreEqual(45, catalog.boons.Length);
+            Assert.AreEqual(50, catalog.boons.Length);
             foreach (var boon in catalog.boons)
             {
                 Assert.IsNotNull(boon.icon, $"{boon.name}: no icon");

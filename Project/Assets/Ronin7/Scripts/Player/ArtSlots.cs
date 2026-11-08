@@ -11,11 +11,14 @@ namespace Ronin7.Player
     /// <summary>P4-04 stable Art ids (snapshotted in RunState; never rename).</summary>
     public static class ArtId
     {
-        public const string ChargedSlash = "art.charged_slash"; // S4, Weapon
-        public const string BladeThrow = "art.blade_throw";     // S5, Weapon
-        public const string KiaiPalm = "art.kiai_palm";         // S6, Off-hand
-        public const string ChainHook = "art.chain_hook";       // S7, Off-hand
-        public const string ElementImbue = "art.element_imbue"; // S8, Off-hand
+        public const string ChargedSlash = SkillTable.ChargedSlash; // S4, Weapon
+        public const string BladeThrow = SkillTable.BladeThrow;     // S5, Weapon
+        public const string KiaiPalm = SkillTable.KiaiPalm;         // S6, Off-hand
+        public const string ChainHook = SkillTable.ChainHook;       // S7, Off-hand
+        public const string ElementImbue = SkillTable.ElementImbue; // S8, Off-hand
+        public const string SpiritBlade = SkillTable.SpiritBlade;           // P10-04
+        public const string ShieldBashWave = SkillTable.ShieldBashWave;     // P10-04
+        public const string RapidLash = SkillTable.RapidLash;               // P10-04
     }
 
     /// <summary>
@@ -53,6 +56,14 @@ namespace Ronin7.Player
             if (slot == ArtSlot.Weapon) RunState.SetWeaponArt(id);
             else RunState.SetOffhandArt(id);
         }
+
+        /// <summary>Interim slot for an owned active: Charged Slash / Blade Throw -> Weapon, the rest -> Offhand.</summary>
+        // ponytail: interim until P10-02 panel (which replaces the slots).
+        public static ArtSlot SlotOf(string id) => id == ArtId.ChargedSlash || id == ArtId.BladeThrow ? ArtSlot.Weapon : ArtSlot.Offhand;
+
+        /// <summary>Equips an owned active into its interim slot so a build before the panel can still cast.</summary>
+        // ponytail: interim until P10-02 panel.
+        public static void EquipOwned(string id) => Equip(SlotOf(id), id);
 
         /// <summary>A15.3: maps the physical grabbers to main/off hand (left-handed swaps them). Pure.</summary>
         public static void Hands(bool leftHanded, bool rightGrab, bool leftGrab, out bool main, out bool off)

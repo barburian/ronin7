@@ -67,6 +67,10 @@ namespace Ronin7.Core
         /// <summary>v3: the run's Fracture Pressure ranks, indexed by HeatRank (P4-09).</summary>
         public List<int> heatRanks = new List<int>();
 
+        /// <summary>P10-01b (A16.7): the run's owned active skills (Art ids). APPENDED (version stays 3); a legacy save loads empty and
+        /// <see cref="RunState.Restore"/> converts its equipped Arts that belong to its weapon.</summary>
+        public List<string> ownedActives = new List<string>();
+
         /// <summary>P9-03: PlayerHits taken this run (A15.12 Whip challenge). APPENDED (version stays 3); legacy saves load 0.</summary>
         public int hitsTaken;
 

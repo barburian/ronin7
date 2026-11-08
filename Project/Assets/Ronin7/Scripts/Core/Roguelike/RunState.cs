@@ -27,6 +27,7 @@ namespace Ronin7.Core
         private static readonly Dictionary<string, int> shrineCounts = new(); // P7-04: stacks of boonCounts granted by the Shrine
         private static readonly HashSet<string> grantedAbilities = new();
         private static readonly List<string> temperLevels = new();
+        private static readonly List<string> ownedActives = new();
         private static string weaponArtId = "";
         private static string offhandArtId = "";
         private static string loadoutId = WeaponId.Katana;
@@ -108,6 +109,12 @@ namespace Ronin7.Core
         public static void SetWeaponArt(string id) => weaponArtId = id ?? "";
         public static void SetOffhandArt(string id) => offhandArtId = id ?? "";
 
+        /// <summary>P10-01b (A16.7): the run-scoped active skills (Art ids) the player owns, in pick order. Starts empty,
+        /// wiped at run end, snapshotted in RunSnapshot.ownedActives.</summary>
+        public static IReadOnlyList<string> OwnedActives => ownedActives;
+        public static bool HasActive(string id) => !string.IsNullOrEmpty(id) && ownedActives.Contains(id);
+        public static void GrantActive(string id) { if (!string.IsNullOrEmpty(id) && !ownedActives.Contains(id)) ownedActives.Add(id); }
+
         /// <summary>P4-08: the run's weapon (<see cref="WeaponId"/>), taken from the boot-menu LOADOUT rack
         /// (<see cref="MetaProgression.SelectedLoadout"/>) at <see cref="Begin"/>.
         /// Persisted in RunSnapshot v3 (P4-11), so a resumed run keeps its own weapon.</summary>
@@ -164,6 +171,7 @@ namespace Ronin7.Core
             shrineCounts.Clear();
             grantedAbilities.Clear();
             temperLevels.Clear();
+            ownedActives.Clear();
             weaponArtId = "";
             offhandArtId = "";
             loadoutId = MetaProgression.SelectedLoadout;
@@ -287,6 +295,7 @@ namespace Ronin7.Core
                 for (int i = 0; i < boon.Value; i++) snapshot.boons.Add(boon.Key);
             foreach (KeyValuePair<string, int> sh in shrineCounts)
                 for (int i = 0; i < sh.Value; i++) snapshot.shrineBoons.Add(sh.Key);
+            snapshot.ownedActives.AddRange(ownedActives);
             snapshot.grantedAbilities.AddRange(grantedAbilities);
             snapshot.path.AddRange(path);
             snapshot.temperLevels.AddRange(temperLevels);
@@ -330,6 +339,13 @@ namespace Ronin7.Core
             // Off-roster ids (Tanto) stay verbatim: ApplyLoadout / Effective already fall them back to the Katana.
             if (!string.IsNullOrEmpty(snapshot.loadoutId))
                 loadoutId = WeaponId.OnRoster(snapshot.loadoutId) && !MetaProgression.IsWeaponUnlocked(snapshot.loadoutId) ? WeaponId.Katana : snapshot.loadoutId;
+            ownedActives.AddRange(snapshot.ownedActives ?? new List<string>());
+            // P10-01b (A16 default b): a pre-P10 snapshot has only the old equipped Arts. Keep those that belong to this weapon
+            // as owned actives (equipped ids are always owned in P10), drop the rest; the guaranteed pick then comes at the next offer.
+            foreach (string art in new[] { weaponArtId, offhandArtId })
+                if (SkillTable.BelongsTo(loadoutId, art)) GrantActive(art);
+            if (!HasActive(weaponArtId)) weaponArtId = "";
+            if (!HasActive(offhandArtId)) offhandArtId = "";
             difficultyMode = Core.Difficulty.From(snapshot.difficulty);
             heatTotal = 0;
             for (int i = 0; i < Heat.Count; i++)
@@ -376,6 +392,7 @@ namespace Ronin7.Core
             shrineCounts.Clear();
             grantedAbilities.Clear();
             temperLevels.Clear();
+            ownedActives.Clear();
             weaponArtId = "";
             offhandArtId = "";
             loadoutId = WeaponId.Katana;

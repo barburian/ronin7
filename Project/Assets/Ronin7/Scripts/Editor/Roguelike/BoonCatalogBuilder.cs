@@ -255,6 +255,20 @@ namespace Ronin7.EditorTools
                 BoonEffectKind.ComboBleed, 1f, 1, requiresTags: new[] { "Bleed", "Flow" }),
             B("GhostStep", BoonId.GhostStep, "Ghost Step", "Phase Step through a strike about to land: it counts as a perfect parry.", BoonRarity.Duo, BoonTag.Ability | BoonTag.Parry,
                 BoonEffectKind.GhostStep, 0.25f, 1, AbilityId.PhaseStep, requiresTags: new[] { "Ability", "Parry" }),
+
+            // P10-01b skill cards (A16.7): Rare; the first pick is the guaranteed offer, the other appears from sector 2.
+            // Spirit Blade / Shield Bash Wave / Rapid Lash cards are added at P10-04 (additive). Untagged: no archetype affinity or Duo gating.
+            S("SkillChargedSlash", BoonId.SkillChargedSlash, "Charged Slash", "Skill: hold the blade overhead, then slash down for a heavy hit.", SkillTable.ChargedSlash),
+            S("SkillBladeThrow", BoonId.SkillBladeThrow, "Blade Throw", "Skill: throw your blade, squeeze to recall it.", SkillTable.BladeThrow),
+            S("SkillKiaiPalm", BoonId.SkillKiaiPalm, "Kiai Palm", "Skill: shove your empty off palm forward for a shockwave.", SkillTable.KiaiPalm),
+            S("SkillChainHook", BoonId.SkillChainHook, "Chain Hook", "Skill: point at an enemy and yank it toward you.", SkillTable.ChainHook),
+            S("SkillElementImbue", BoonId.SkillElementImbue, "Element Imbue", "Skill: imbue your whip with an element you own.", SkillTable.ElementImbue),
+        };
+
+        private static BoonSpec S(string asset, string id, string name, string desc, string skillId) => new BoonSpec
+        {
+            AssetName = asset, Id = id, DisplayName = name, Description = desc, Rarity = BoonRarity.Rare,
+            Effect = BoonEffectKind.GrantSkill, Magnitude = 0f, AbilityId = skillId, MaxStacks = 1,
         };
 
         [MenuItem("Tools/Space Samurai/Roguelike/Build Boon Catalog")]

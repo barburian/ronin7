@@ -77,13 +77,14 @@ namespace Ronin7.Tests.EditMode.Roguelike.Core
             Assert.AreEqual(940, MetaProgression.Echoes, "resuming banks nothing");
             Assert.AreEqual(2, RunState.TemperLevel(BoonId.KeenEdge));
             Assert.AreEqual("art.charged_slash", RunState.WeaponArtId);
-            Assert.AreEqual("art.kiai_palm", RunState.OffhandArtId);
+            Assert.AreEqual("", RunState.OffhandArtId, "P10-01b: Kiai Palm is not a Katana skill (Tanto plays as Katana), so the pre-P10 equip is dropped");
+            CollectionAssert.AreEqual(new[] { "art.charged_slash" }, RunState.OwnedActives);
             Assert.AreEqual(WeaponId.Tanto, RunState.LoadoutId, "the run's own weapon, not today's meta pick (Nodachi)");
             Assert.AreEqual(4, RunState.HeatTotal);
 
             RunSnapshot again = RunState.ToSnapshot();
             again.runKills = snapshot.runKills;
-            Assert.AreEqual(File.ReadAllText(Fixture("run.json")), JsonUtility.ToJson(again).Replace("\"shrineBoons\":[],", "").Replace(",\"hitsTaken\":0", "").Replace(",\"difficulty\":1", ""), "v3 must round-trip byte-for-byte");
+            Assert.AreEqual(File.ReadAllText(Fixture("run.json")), JsonUtility.ToJson(again).Replace("\"shrineBoons\":[],", "").Replace(",\"hitsTaken\":0", "").Replace(",\"difficulty\":1", "").Replace(",\"ownedActives\":[\"art.charged_slash\"]", "").Replace("\"offhandArtId\":\"\"", "\"offhandArtId\":\"art.kiai_palm\""), "v3 must round-trip byte-for-byte");
         }
     }
 }
