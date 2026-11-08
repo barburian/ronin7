@@ -149,7 +149,9 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             Debug.Log(Table(Simulate(pool, Runs, Heuristic.UniformRandom), Runs, "UniformRandom"));
 
             var starved = new List<string>();
-            foreach (var s in stats.Values) if (s.RunsOffered < Runs * MinRunShare) starved.Add($"{s.Boon.id} {100f * s.RunsOffered / Runs:F1}%");
+            foreach (var s in stats.Values)
+                // A16.9: PhaseStep and its modifiers are out of the pool on purpose.
+                if (s.Boon.abilityId != AbilityId.PhaseStep && s.RunsOffered < Runs * MinRunShare) starved.Add($"{s.Boon.id} {100f * s.RunsOffered / Runs:F1}%");
             Assert.IsEmpty(starved, "offered in < 1% of simulated runs (gating or weight bug): " + string.Join(", ", starved));
         }
 

@@ -31,6 +31,22 @@ namespace Ronin7.Core
         /// <summary>A15.10: the Whip run has no parry, so ParryGate reads Neutral.</summary>
         public static bool ParryAvailable(string id) => id != Whip;
 
+        /// <summary>A16.8/A16.9: whether a boon naming this ability may be OFFERED on this loadout. Riposte/Zanshin need parry (no Whip);
+        /// QuickDraw is a hip draw from the katana holster (Katana, Double Katana only); PhaseStep (blink teleport) is out of the pool (comfort).
+        /// Everything else (Weakpoint Sight, Mirror, Overdrive, Unbroken) works on every weapon.</summary>
+        public static bool AbilityOffered(string id, string abilityId)
+        {
+            id = Effective(id);
+            switch (abilityId)
+            {
+                case AbilityId.PhaseStep: return false;
+                case AbilityId.Riposte:
+                case AbilityId.Zanshin: return ParryAvailable(id);
+                case AbilityId.QuickDraw: return id == Katana || id == TwinWakizashi;
+                default: return true;
+            }
+        }
+
         /// <summary>A15.18: Weapon Arts (Charged Slash, Blade Throw) fire only on Katana and Double Katana.</summary>
         public static bool AllowsWeaponArt(string id) { id = Effective(id); return id == Katana || id == TwinWakizashi; }
     }

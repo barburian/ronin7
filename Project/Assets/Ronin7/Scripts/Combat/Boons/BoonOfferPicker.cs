@@ -144,6 +144,8 @@ namespace Ronin7.Combat
             if (held >= max) return false; // already maxed out
             // A15.8: no parry on a Whip run, so a Parry-tagged boon (Duos included) would be a dead pick. Every offer path comes through here.
             if ((boon.tags & BoonTag.Parry) != 0 && !WeaponId.ParryAvailable(RunState.LoadoutId)) return false;
+            // A16.8/A16.9: passives only where they work; PhaseStep (and its modifiers) never offered.
+            if (!string.IsNullOrEmpty(boon.abilityId) && !WeaponId.AbilityOffered(RunState.LoadoutId, boon.abilityId)) return false;
             if (boon.rarity == BoonRarity.Duo)
             {
                 if (!boon.TryGetRequiredTags(out BoonTag required) || required == BoonTag.None) return false;
