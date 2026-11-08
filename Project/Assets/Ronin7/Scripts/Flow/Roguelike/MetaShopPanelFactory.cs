@@ -87,7 +87,7 @@ namespace Ronin7.Flow
                 panel.rows[i] = r;
             }
 
-            // ARMORY: P4-08 LOADOUT rack (locked = buy on click) + P4-10 Art selector
+            // ARMORY: P4-08 LOADOUT rack (locked = buy on click)
             MakeText(armory, "LOADOUT", 34, TextAlignmentOptions.Center, new Vector2(0f, 175f), new Vector2(400f, 50f), accent);
             panel.loadouts = new MetaShopPanel.Loadout[Loadouts.Length];
             for (int i = 0; i < Loadouts.Length; i++)
@@ -97,14 +97,6 @@ namespace Ronin7.Flow
                 label.fontSize = UiKit.MinBody; // P5-07b: was 24
                 panel.loadouts[i] = new MetaShopPanel.Loadout { id = Loadouts[i].id, name = Loadouts[i].name, cost = MetaProgression.UpgradeCost(Loadouts[i].id, 1), label = label, button = b };
             }
-            MakeText(armory, "ARTS", 34, TextAlignmentOptions.Center, new Vector2(0f, -10f), new Vector2(400f, 50f), accent);
-            panel.weaponArtButton = MakeButton(armory, "", new Vector2(-235f, -110f), new Vector2(440f, 120f));
-            panel.weaponArtLabel = panel.weaponArtButton.GetComponentInChildren<TMP_Text>();
-            panel.offhandArtButton = MakeButton(armory, "", new Vector2(235f, -110f), new Vector2(440f, 120f));
-            panel.offhandArtLabel = panel.offhandArtButton.GetComponentInChildren<TMP_Text>();
-            panel.weaponArtHelp = MakeText(armory, "", (int)UiKit.MinBody, TextAlignmentOptions.Center, new Vector2(-235f, -215f), new Vector2(440f, 90f), Color.white);
-            panel.offhandArtHelp = MakeText(armory, "", (int)UiKit.MinBody, TextAlignmentOptions.Center, new Vector2(235f, -215f), new Vector2(440f, 90f), Color.white);
-            MakeText(armory, "TAP A SLOT TO CHANGE ITS ART", 24, TextAlignmentOptions.Center, new Vector2(0f, -290f), new Vector2(900f, 40f), new Color(1f, 1f, 1f, 0.6f));
 
             // HEAT (P4-09; unlocks after the first win)
             if (MetaProgression.HeatUnlocked)

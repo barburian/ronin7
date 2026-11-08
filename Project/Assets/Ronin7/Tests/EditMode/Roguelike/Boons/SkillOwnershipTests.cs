@@ -17,8 +17,6 @@ namespace Ronin7.Tests.EditMode.Roguelike.Boons
         {
             foreach (var o in made) if (o != null) Object.DestroyImmediate(o);
             made.Clear();
-            ArtSlots.Equip(ArtSlot.Weapon, "");
-            ArtSlots.Equip(ArtSlot.Offhand, "");
             MetaProgression.DevUnlockAllWeapons = false;
             MetaProgression.ResetForTests();
             RunState.Reset();
@@ -146,12 +144,10 @@ namespace Ronin7.Tests.EditMode.Roguelike.Boons
         {
             StartRun(WeaponId.Katana);
             RunState.GrantActive(SkillTable.BladeThrow);
-            ArtSlots.EquipOwned(SkillTable.BladeThrow);
             string json = JsonUtility.ToJson(RunState.ToSnapshot());
             RunState.Reset();
             Assert.IsTrue(RunState.Restore(JsonUtility.FromJson<RunSnapshot>(json)));
             CollectionAssert.AreEqual(new[] { SkillTable.BladeThrow }, RunState.OwnedActives);
-            Assert.AreEqual(SkillTable.BladeThrow, RunState.WeaponArtId);
         }
 
         // G7-style fixture: a pre-P10 run.json has equipped Arts but no ownedActives field.
@@ -187,16 +183,12 @@ namespace Ronin7.Tests.EditMode.Roguelike.Boons
         }
 
         [Test]
-        public void InterimEquip_ChargedSlashAndBladeThrowGoWeapon_RestGoOffhand()
+        public void SlotOf_ChargedSlashAndBladeThrowGoWeapon_RestGoOffhand()
         {
             foreach (string id in new[] { SkillTable.ChargedSlash, SkillTable.BladeThrow })
                 Assert.AreEqual(ArtSlot.Weapon, ArtSlots.SlotOf(id));
             foreach (string id in new[] { SkillTable.KiaiPalm, SkillTable.ChainHook, SkillTable.ElementImbue, SkillTable.SpiritBlade, SkillTable.ShieldBashWave, SkillTable.RapidLash })
                 Assert.AreEqual(ArtSlot.Offhand, ArtSlots.SlotOf(id));
-            ArtSlots.EquipOwned(SkillTable.BladeThrow);
-            ArtSlots.EquipOwned(SkillTable.ChainHook);
-            Assert.AreEqual(SkillTable.BladeThrow, ArtSlots.Equipped(ArtSlot.Weapon));
-            Assert.AreEqual(SkillTable.ChainHook, ArtSlots.Equipped(ArtSlot.Offhand));
         }
     }
 }

@@ -358,8 +358,8 @@ namespace Ronin7.Tests.EditMode
         {
             RunState.Reset();
             int fired = 0;
-            ArtSlots.Register("test.modal", () => fired++);
-            ArtSlots.Equip(ArtSlot.Weapon, "test.modal");
+            ArtSlots.Register(ArtId.ChargedSlash, () => fired++);
+            ArtSlots.Arm(ArtId.ChargedSlash);
             try
             {
                 ArtSlots.ModalOpen = () => true;
@@ -370,7 +370,8 @@ namespace Ronin7.Tests.EditMode
             }
             finally
             {
-                ArtSlots.Unregister("test.modal");
+                ArtSlots.Unregister(ArtId.ChargedSlash);
+                ArtSlots.Disarm();
                 RunState.Reset();
             }
         }

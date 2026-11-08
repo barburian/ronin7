@@ -5,8 +5,8 @@ using UnityEngine.InputSystem;
 namespace Ronin7.Player
 {
     /// <summary>
-    /// P4-03: main-hand trigger fires the Weapon Art (sword held), off-hand trigger the Off-hand Art (empty
-    /// off hand; swapped when left-handed). Thin shell over <see cref="ArtSlots"/>; wired to Gameplay/WeaponArt and
+    /// P4-03: main-hand trigger fires the armed Weapon Art (sword held), off-hand trigger the armed Off-hand Art (empty
+    /// off hand; swapped when left-handed). Interim activation until P10-03 gestures. Thin shell over <see cref="ArtSlots"/>; wired to Gameplay/WeaponArt and
     /// Gameplay/OffhandArt by XRRigBuilder.
     /// </summary>
     public class ArtInputDispatcher : MonoBehaviour
@@ -42,6 +42,7 @@ namespace Ronin7.Player
                                   && weaponAct != null && weaponAct.IsPressed();
             ArtSlots.OffhandHeld = open && ArtSlots.CanFire(ArtSlot.Offhand, main, off)
                                    && offAct != null && offAct.IsPressed();
+            if (Time.frameCount == ArtSlots.ArmedFrame) return; // that press was the panel pick, not a cast
             if (weaponAct != null && weaponAct.WasPressedThisFrame())
                 ArtSlots.TryFire(ArtSlot.Weapon, main, off);
             if (offAct != null && offAct.WasPressedThisFrame())

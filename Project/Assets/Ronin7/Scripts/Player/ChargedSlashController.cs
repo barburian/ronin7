@@ -65,7 +65,11 @@ namespace Ronin7.Player
         private BladeDamager blade;
         private float nextPulse;
 
-        private void OnEnable() => ArtSlots.Register(ArtId.ChargedSlash, OnPress);
+        private void OnEnable()
+        {
+            ArtSlots.Register(ArtId.ChargedSlash, OnPress);
+            ArtSlots.RegisterCooldown(ArtId.ChargedSlash, () => logic.ReadyIn(Time.unscaledTime));
+        }
         private void OnDisable() => ArtSlots.Unregister(ArtId.ChargedSlash);
 
         private void OnPress()
@@ -109,6 +113,7 @@ namespace Ronin7.Player
             float dmg = ChargeLogic.DamageFraction * blade.SwingDamageNow();
             Haptics.Pulse(HandednessRig.MainHand(GameSettings.Active.LeftHanded), 1f, 0.15f);
             EventBus.Publish(new SkillVfx(SkillVfx.ChargedSlash, tip, dir));
+            EventBus.Publish(new AbilityActivated(ArtId.ChargedSlash)); // like every other Art: the panel cast flow listens
             if (dmg <= 0f) return;
 
             int n = Physics.SphereCastNonAlloc(tip, ChargeLogic.Radius, dir, hits, ChargeLogic.Range, ~0, QueryTriggerInteraction.Collide);

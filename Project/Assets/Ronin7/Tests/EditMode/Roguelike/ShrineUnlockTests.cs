@@ -91,50 +91,13 @@ namespace Ronin7.Tests.EditMode
             Assert.IsFalse(MetaProgression.IsWeaponUnlocked(id));
         }
 
-        // R9: both Art slots are free and default to Charged Slash / Kiai Palm; a chosen Art persists.
         [Test]
-        public void Arts_DefaultFree_ChosenArtPersists_AppliedAtRunStart()
-        {
-            Assert.AreEqual(ArtId.ChargedSlash, MetaProgression.EquippedArt(true));
-            Assert.AreEqual(ArtId.KiaiPalm, MetaProgression.EquippedArt(false));
-            RunState.Begin(9u);
-            RunDirector.ApplyMetaArts();
-            Assert.AreEqual("", RunState.WeaponArtId, "P10-01b: runs start with no actives");
-            Assert.AreEqual("", RunState.OffhandArtId);
-
-            Assert.IsTrue(MetaProgression.TryEquipArt(true, ArtId.BladeThrow));
-            MetaProgression.Save();
-            MetaProgression.Load();
-            Assert.AreEqual(ArtId.BladeThrow, MetaProgression.EquippedArt(true), "a previously chosen art stays");
-            Assert.AreEqual(ArtId.KiaiPalm, MetaProgression.EquippedArt(false));
-        }
-
-        [Test]
-        public void Arts_OldSaveWithEmptyArts_GetsDefaults_AndArtSlotUpgradesCannotBeBought()
+        public void ArtSlotUpgradesCannotBeBought()
         {
             MetaProgression.ApplyFrom(JsonUtility.FromJson<MetaSaveData>("{\"version\":1,\"metaEchoes\":900,\"weaponArt\":\"\",\"offhandArt\":\"\"}"));
-            Assert.AreEqual(ArtId.ChargedSlash, MetaProgression.EquippedArt(true));
-            Assert.AreEqual(ArtId.KiaiPalm, MetaProgression.EquippedArt(false));
             Assert.IsFalse(MetaProgression.TryPurchase("meta_weapon_art_slot"), "R9: art_slot purchases are gone");
             Assert.AreEqual(900, MetaProgression.Echoes);
         }
-
-        [Test]
-        public void Shrine_ArtSelector_CyclesWithoutNone()
-        {
-            Assert.AreEqual(ArtId.ChainHook, MetaShopPanel.NextArt(MetaShopPanel.OffhandArts, ArtId.KiaiPalm));
-            Assert.AreEqual(ArtId.KiaiPalm, MetaShopPanel.NextArt(MetaShopPanel.OffhandArts, ArtId.ElementImbue));
-            Assert.AreEqual(ArtId.ChargedSlash, MetaShopPanel.NextArt(MetaShopPanel.WeaponArts, "bogus"));
-            Assert.AreEqual(ArtId.BladeThrow, MetaShopPanel.NextArt(MetaShopPanel.WeaponArts, ArtId.ChargedSlash));
-        }
-
-        [TestCase(ArtId.ChargedSlash)]
-        [TestCase(ArtId.BladeThrow)]
-        [TestCase(ArtId.KiaiPalm)]
-        [TestCase(ArtId.ChainHook)]
-        [TestCase(ArtId.ElementImbue)]
-        public void Arts_EachHasAHelpLineNamingItsTrigger(string id)
-            => StringAssert.Contains("TRIGGER", MetaShopPanel.ArtHelp(id));
 
         [Test]
         public void MetaSave_V1WithoutNewFields_LoadsDefaults()
@@ -143,7 +106,6 @@ namespace Ronin7.Tests.EditMode
             Assert.AreEqual(1, data.version);
             MetaProgression.ApplyFrom(data);
             Assert.AreEqual(42, MetaProgression.Echoes);
-            Assert.AreEqual(ArtId.ChargedSlash, MetaProgression.EquippedArt(true));
             Assert.IsFalse(MetaProgression.IsWeaponUnlocked(WeaponId.Nodachi));
         }
 

@@ -129,22 +129,6 @@ namespace Ronin7.Core
             return true;
         }
 
-        // P4-10 / R9: the Art picks (stored as ArtId strings; Core cannot see the Player constants).
-        // Slots are free from the start and default to Charged Slash / Kiai Palm (a save that chose nothing).
-        private const string DefaultWeaponArt = "art.charged_slash", DefaultOffhandArt = "art.kiai_palm";
-        private static string weaponArt = DefaultWeaponArt, offhandArt = DefaultOffhandArt;
-
-        /// <summary>The Art the next run starts with in this slot.</summary>
-        public static string EquippedArt(bool weapon) => weapon ? weaponArt : offhandArt;
-
-        /// <summary>Armory Art selector. An empty id restores the slot default. Caller saves.</summary>
-        public static bool TryEquipArt(bool weapon, string artId)
-        {
-            if (weapon) weaponArt = string.IsNullOrEmpty(artId) ? DefaultWeaponArt : artId;
-            else offhandArt = string.IsNullOrEmpty(artId) ? DefaultOffhandArt : artId;
-            return true;
-        }
-
         /// <summary>P2-08: pure load rule. A player who already finished runs before this field existed
         /// has no use for the tutorial, so runsCompleted &gt; 0 counts as done.</summary>
         internal static bool ResolveTutorialDone(MetaSaveData data) =>
@@ -310,8 +294,6 @@ namespace Ronin7.Core
             if (data.heatRanks != null)
                 for (int i = 0; i < Heat.Count && i < data.heatRanks.Count; i++)
                     heatRanks[i] = Mathf.Clamp(data.heatRanks[i], 0, Heat.Max((HeatRank)i));
-            weaponArt = string.IsNullOrEmpty(data.weaponArt) ? DefaultWeaponArt : data.weaponArt;
-            offhandArt = string.IsNullOrEmpty(data.offhandArt) ? DefaultOffhandArt : data.offhandArt;
 
             upgradeLevels.Clear();
             if (data.metaUpgrades != null)
@@ -348,8 +330,6 @@ namespace Ronin7.Core
             data.unlockedWeapons.Sort(System.StringComparer.Ordinal);
             data.selectedLoadout = SelectedLoadout;
             data.heatRanks = new List<int>(heatRanks);
-            data.weaponArt = weaponArt;
-            data.offhandArt = offhandArt;
 
             List<string> ids = new List<string>();
             foreach (KeyValuePair<string, int> kvp in upgradeLevels)
@@ -447,8 +427,6 @@ namespace Ronin7.Core
             unlockedWeapons.Clear();
             selectedLoadout = WeaponId.Katana;
             System.Array.Clear(heatRanks, 0, Heat.Count);
-            weaponArt = DefaultWeaponArt;
-            offhandArt = DefaultOffhandArt;
             upgradeLevels.Clear();
         }
 

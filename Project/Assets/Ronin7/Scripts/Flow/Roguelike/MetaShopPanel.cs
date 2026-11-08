@@ -42,16 +42,10 @@ namespace Ronin7.Flow
         internal TMP_Text heatTitle;
         internal Button dailyButton;
         internal Loadout[] loadouts = System.Array.Empty<Loadout>();
-        internal TMP_Text weaponArtLabel, offhandArtLabel, weaponArtHelp, offhandArtHelp;                // P4-10 Art selector
-        internal Button weaponArtButton, offhandArtButton;
         internal GameObject[] pages = System.Array.Empty<GameObject>(); // P4-10 tabs
         internal Button[] tabs = System.Array.Empty<Button>();
         internal int tab;
         private static readonly Color TabIdle = new Color(0.2f, 0.2f, 0.28f, 0.95f), TabActive = new Color(0.25f, 0.45f, 0.6f, 0.95f);
-
-        // P4-10 Art selector cycles, in order. R9: no NONE entry, a slot always holds an Art.
-        internal static readonly string[] WeaponArts = { ArtId.ChargedSlash, ArtId.BladeThrow };
-        internal static readonly string[] OffhandArts = { ArtId.KiaiPalm, ArtId.ChainHook, ArtId.ElementImbue };
         internal TMP_Text echoesLabel;
         internal Button closeButton;
         internal System.Action onClosed;
@@ -74,8 +68,6 @@ namespace Ronin7.Flow
                 HeatRank r = h.rank;
                 h.button.onClick.AddListener(() => CycleHeat(r));
             }
-            if (weaponArtButton != null) weaponArtButton.onClick.AddListener(() => ClickArt(true));
-            if (offhandArtButton != null) offhandArtButton.onClick.AddListener(() => ClickArt(false));
             for (int i = 0; i < tabs.Length; i++)
             {
                 int t = i;
@@ -106,45 +98,6 @@ namespace Ronin7.Flow
             for (int i = 0; i < pages.Length; i++) pages[i].SetActive(i == t);
             for (int i = 0; i < tabs.Length; i++) tabs[i].image.color = i == t ? TabActive : TabIdle;
         }
-
-        /// <summary>P4-10: next entry of an Art cycle, wrapping; an unknown id restarts at the first entry.</summary>
-        internal static string NextArt(string[] cycle, string current) =>
-            cycle[(System.Array.IndexOf(cycle, current ?? "") + 1) % cycle.Length];
-
-        internal static string ArtName(string id) => id switch
-        {
-            ArtId.ChargedSlash => "CHARGED SLASH",
-            ArtId.BladeThrow => "BLADE THROW",
-            ArtId.KiaiPalm => "KIAI PALM",
-            ArtId.ChainHook => "CHAIN HOOK",
-            ArtId.ElementImbue => "ELEMENT IMBUE",
-            _ => "NONE",
-        };
-
-        /// <summary>R9: what the Art does and which trigger fires it, one short line for the Armory.</summary>
-        internal static string ArtHelp(string id) => id switch
-        {
-            ArtId.ChargedSlash => "HOLD TRIGGER, RELEASE\nMID-SWING TO SLASH",
-            ArtId.BladeThrow => "HOLD TRIGGER, LET GO OF\nGRIP WHILE SWINGING TO THROW",
-            ArtId.KiaiPalm => "HOLD TRIGGER, THRUST\nEMPTY HAND TO SHOVE",
-            ArtId.ChainHook => "AIM AT AN ENEMY, HOLD\nTRIGGER, YANK HAND BACK",
-            ArtId.ElementImbue => "HOLD TRIGGER, SWEEP HAND\nALONG THE BLADE",
-            _ => "",
-        };
-
-        /// <summary>A click cycles the slot's Art.</summary>
-        internal void ClickArt(bool weapon)
-        {
-            if (MetaProgression.TryEquipArt(weapon, NextArt(weapon ? WeaponArts : OffhandArts, MetaProgression.EquippedArt(weapon))))
-            {
-                Haptics.Pulse(XRNode.RightHand, 0.4f, 0.06f);
-                MetaProgression.Save();
-            }
-            Refresh();
-        }
-
-        internal static string ArtText(bool weapon, string artId) =>
-            (weapon ? "WEAPON ART" : "OFF-HAND ART") + "\n" + ArtName(artId);
 
         internal static string OwnedText(string name, bool owned, bool selected, int cost) =>
             name + "\n" + (!owned ? "♦ " + cost : selected ? "● EQUIPPED" : "OWNED");
@@ -204,8 +157,6 @@ namespace Ronin7.Flow
                 l.label.text = l.name + "\n" + (unlocked ? "OWNED" : LockedShort(l.id));
                 l.button.interactable = LoadoutInteractable(unlocked, MetaProgression.Echoes, l.cost) && MetaProgression.RunsWon >= MetaProgression.WinsRequired(l.id);
             }
-            RefreshArt(weaponArtLabel, weaponArtHelp, true);
-            RefreshArt(offhandArtLabel, offhandArtHelp, false);
             if (heat.Length == 0) return;
             bool saved = RunEntryOptions.HasSavedRun();
             int total = 0;
@@ -218,15 +169,6 @@ namespace Ronin7.Flow
             }
             heatTitle.text = saved ? "FRACTURE PRESSURE  LOCKED: RUN SAVED" : HeatTitleText(total);
             if (dailyButton != null) dailyButton.interactable = !saved;
-        }
-
-        private static void RefreshArt(TMP_Text label, TMP_Text help, bool weapon)
-        {
-            if (label == null) return;
-            string art = MetaProgression.EquippedArt(weapon);
-            label.text = ArtText(weapon, art);
-            if (weapon && !WeaponId.AllowsWeaponArt(MetaProgression.SelectedLoadout)) label.text += "\nUNAVAILABLE ON THIS WEAPON"; // A15.18
-            if (help != null) help.text = ArtHelp(art);
         }
 
         internal static string EchoesText(int n) => "ECHOES " + n; // P4-11: ♦ is the Shard glyph now

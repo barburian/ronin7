@@ -22,8 +22,7 @@ namespace Ronin7.Player
     }
 
     /// <summary>
-    /// P4-03: which Art is equipped per slot (ids live in <see cref="RunState"/> so they snapshot) and
-    /// the id -> action registry the input dispatcher fires. Skills (P4-04) call <see cref="Register"/>.
+    /// P4-03: the id -> action registry the input dispatcher fires; P10-02c1: only the skill armed from the panel counts as equipped. Skills (P4-04) call <see cref="Register"/>.
     /// </summary>
     public static class ArtSlots
     {
@@ -47,23 +46,26 @@ namespace Ronin7.Player
         public static void Register(string id, Action activate) => skills[id] = activate;
         public static void Unregister(string id) => skills.Remove(id);
 
-        public static string Equipped(ArtSlot slot) =>
-            slot == ArtSlot.Weapon ? RunState.WeaponArtId : RunState.OffhandArtId;
+        /// <summary>P10-02c1: the one skill picked from the Y panel, castable once; "" when nothing is armed.</summary>
+        public static string Armed { get; private set; } = "";
 
-        /// <summary>Equips <paramref name="id"/> in <paramref name="slot"/>, replacing the old one ("" clears).</summary>
-        public static void Equip(ArtSlot slot, string id)
-        {
-            if (slot == ArtSlot.Weapon) RunState.SetWeaponArt(id);
-            else RunState.SetOffhandArt(id);
-        }
+        /// <summary>Frame of the last <see cref="Arm"/>: the dispatcher ignores that frame's trigger press (it was the panel pick).</summary>
+        public static int ArmedFrame { get; private set; } = -1;
 
-        /// <summary>Interim slot for an owned active: Charged Slash / Blade Throw -> Weapon, the rest -> Offhand.</summary>
-        // ponytail: interim until P10-02 panel (which replaces the slots).
+        public static void Arm(string id) { Armed = id ?? ""; ArmedFrame = Time.frameCount; }
+        public static void Disarm() => Armed = "";
+
+        /// <summary>The armed skill when it belongs to <paramref name="slot"/>, else "".</summary>
+        public static string Equipped(ArtSlot slot) => Armed != "" && SlotOf(Armed) == slot ? Armed : "";
+
+        /// <summary>Weapon Art skills (Katana only) vs Off-hand Art skills; decides which hand's gate applies.</summary>
         public static ArtSlot SlotOf(string id) => id == ArtId.ChargedSlash || id == ArtId.BladeThrow ? ArtSlot.Weapon : ArtSlot.Offhand;
 
-        /// <summary>Equips an owned active into its interim slot so a build before the panel can still cast.</summary>
-        // ponytail: interim until P10-02 panel.
-        public static void EquipOwned(string id) => Equip(SlotOf(id), id);
+        private static readonly Dictionary<string, Func<float>> cooldowns = new();
+
+        /// <summary>Optional read-only cooldown source for the panel (seconds left); Arts without a cooldown omit it.</summary>
+        public static void RegisterCooldown(string id, Func<float> remaining) => cooldowns[id] = remaining;
+        public static float CooldownRemaining(string id) => cooldowns.TryGetValue(id, out var f) ? f() : 0f;
 
         /// <summary>A15.3: maps the physical grabbers to main/off hand (left-handed swaps them). Pure.</summary>
         public static void Hands(bool leftHanded, bool rightGrab, bool leftGrab, out bool main, out bool off)

@@ -16,7 +16,7 @@ namespace Ronin7.Player
     public class SkillPanelController : MonoBehaviour
     {
         /// <summary>Set by the cast flow: seconds of cooldown left for a skill id (null = all ready). Read at open time only.</summary>
-        public static Func<string, float> CooldownOf;
+        public static Func<string, float> CooldownOf = ArtSlots.CooldownRemaining;
 
         public SkillPanelLogic Logic { get; } = new SkillPanelLogic();
         /// <summary>Raised with the skill id when the player pulls the trigger on a ready skill.</summary>
@@ -26,7 +26,19 @@ namespace Ronin7.Player
         private bool lh;
         private StickFlick flick;
 
-        private void OnEnable() => Build(GameSettings.Active.LeftHanded);
+        private void OnEnable()
+        {
+            Build(GameSettings.Active.LeftHanded);
+            SkillPicked += ArtSlots.Arm; // one pick arms exactly that Art for one cast
+            EventBus.Subscribe<AbilityActivated>(OnCast);
+        }
+
+        private void OnCast(AbilityActivated e)
+        {
+            if (e.Id != ArtSlots.Armed) return;
+            ArtSlots.Disarm();
+            Logic.NotifyGestureDone();
+        }
 
         private void Build(bool leftHanded)
         {
@@ -47,6 +59,9 @@ namespace Ronin7.Player
 
         private void OnDisable()
         {
+            SkillPicked -= ArtSlots.Arm;
+            EventBus.Unsubscribe<AbilityActivated>(OnCast);
+            ArtSlots.Disarm();
             Dispose();
             ContinuousLocomotion.StickSuspended = false;
             TimeScaleArbiter.ClearRequest(TimeScaleChannel.SkillPanel);
@@ -64,6 +79,7 @@ namespace Ronin7.Player
             if (pick.WasPressedThisFrame() && Logic.Pick()) SkillPicked?.Invoke(Logic.PickedSkill);
 
             Logic.Tick(Time.unscaledDeltaTime);
+            if (Logic.State != SkillPanelLogic.PanelState.AwaitingGesture) ArtSlots.Disarm(); // fizzled or closed: nothing stays armed
             Logic.SlowScale = ComfortOptions.SlowMoScale(SkillPanelLogic.PanelTimeScale, GameSettings.Active.SlowMoFloor);
             float? req = Logic.CurrentTimeScaleRequest;
             if (req.HasValue) TimeScaleArbiter.SetRequest(TimeScaleChannel.SkillPanel, req.Value);

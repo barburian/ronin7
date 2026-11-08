@@ -650,7 +650,7 @@ namespace Ronin7.Player
 
         private void HandleTurn()
         {
-            float x = turnAction != null && turnAction.action != null
+            float x = turnAction != null && !(StickSuspended && GameSettings.Active.LeftHanded) // LH: the panel flick is on the turn stick && turnAction.action != null
                 ? turnAction.action.ReadValue<Vector2>().x
                 : 0f;
 

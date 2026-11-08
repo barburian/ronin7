@@ -55,8 +55,6 @@ namespace Ronin7.Tests.EditMode.Roguelike.Core
             CollectionAssert.AreEquivalent(new[] { "pack_bleed", "pack_executioner" }, raw.unlockedPacks);
             CollectionAssert.AreEqual(new[] { BoonId.GrantOverdrive, BoonId.GrantMirror }, raw.pastEpics);
             Assert.AreEqual(BoonId.GrantOverdrive, raw.selectedKeepsake);
-            Assert.AreEqual("art.charged_slash", MetaProgression.EquippedArt(true));
-            Assert.AreEqual("art.kiai_palm", MetaProgression.EquippedArt(false));
         }
 
         [Test]

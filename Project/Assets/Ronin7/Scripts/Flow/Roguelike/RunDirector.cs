@@ -368,15 +368,6 @@ namespace Ronin7.Flow
 
             int rerollLevel = MetaProgression.UpgradeLevel(MetaUpgradeId.RerollTokens);
             if (rerollLevel > 0) RunState.AddRerollToken(rerollLevel);
-
-            ApplyMetaArts();
-        }
-
-        /// <summary>A16.7: runs start with NO actives (the guaranteed first offer grants one); the Shrine's Art picks are no longer read.</summary>
-        internal static void ApplyMetaArts()
-        {
-            ArtSlots.Equip(ArtSlot.Weapon, "");
-            ArtSlots.Equip(ArtSlot.Offhand, "");
         }
 
         /// <summary>Grants up to <paramref name="level"/> stacks of a meta-upgrade boon, clamped to the
@@ -657,11 +648,7 @@ namespace Ronin7.Flow
             RefreshRigMaxHealth(BoonInventory.Magnitude(boon, BoonEffectKind.HealOnPick));
             EventBus.Publish(new BoonChosen(boon.id));
             if (boon.effect == BoonEffectKind.GrantAbility) RunState.GrantAbility(boon.abilityId);
-            if (boon.effect == BoonEffectKind.GrantSkill)
-            {
-                RunState.GrantActive(boon.abilityId);
-                ArtSlots.EquipOwned(boon.abilityId); // ponytail: interim until P10-02 panel
-            }
+            if (boon.effect == BoonEffectKind.GrantSkill) RunState.GrantActive(boon.abilityId);
         }
 
         private void BeginBoonOffer(RunNode node)
@@ -1648,6 +1635,13 @@ namespace Ronin7.Flow
 
             var modifiers = VRRig.Instance.GetComponent<PlayerCombatModifiers>();
             if (modifiers == null) modifiers = VRRig.Instance.gameObject.AddComponent<PlayerCombatModifiers>();
+            // P10-02c1: the Y skill panel (+ its views, which find it on the same object) lives on the run rig.
+            if (!VRRig.Instance.TryGetComponent<SkillPanelController>(out _))
+            {
+                VRRig.Instance.gameObject.AddComponent<SkillPanelController>();
+                VRRig.Instance.gameObject.AddComponent<SkillPanelView>();
+                VRRig.Instance.gameObject.AddComponent<GesturePopup>();
+            }
             PushBoonStats(modifiers, boonInventory);
 
             var health = VRRig.Instance.GetComponent<Health>();

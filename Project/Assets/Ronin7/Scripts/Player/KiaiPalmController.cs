@@ -16,6 +16,8 @@ namespace Ronin7.Player
 
         private float readyAt = float.NegativeInfinity;
 
+        public float ReadyIn(float now) => Mathf.Max(0f, readyAt - now);
+
         public bool TryFire(float handSpeed, float now, float cooldownScale)
         {
             if (handSpeed < MinSpeed || now < readyAt) return false;
@@ -47,7 +49,11 @@ namespace Ronin7.Player
         private PlayerCombatModifiers mods;
         private HandVelocityTracker leftVelocity;
 
-        private void OnEnable() => ArtSlots.Register(ArtId.KiaiPalm, TryPalm);
+        private void OnEnable()
+        {
+            ArtSlots.Register(ArtId.KiaiPalm, TryPalm);
+            ArtSlots.RegisterCooldown(ArtId.KiaiPalm, () => logic.ReadyIn(Time.time));
+        }
         private void OnDisable() => ArtSlots.Unregister(ArtId.KiaiPalm);
 
         private void Update()

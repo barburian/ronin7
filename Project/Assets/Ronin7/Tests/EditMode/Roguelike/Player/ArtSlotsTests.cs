@@ -14,13 +14,17 @@ namespace Ronin7.Tests.EditMode
         {
             RunState.Reset();
             fired = 0;
-            ArtSlots.Register("test.art", () => fired++);
+            ArtSlots.Disarm();
+            ArtSlots.Register(ArtId.ChargedSlash, () => fired++);
+            ArtSlots.Register(ArtId.KiaiPalm, () => fired++);
         }
 
         [TearDown]
         public void TearDown()
         {
-            ArtSlots.Unregister("test.art");
+            ArtSlots.Unregister(ArtId.ChargedSlash);
+            ArtSlots.Unregister(ArtId.KiaiPalm);
+            ArtSlots.Disarm();
             RunState.Reset();
         }
 
@@ -32,19 +36,30 @@ namespace Ronin7.Tests.EditMode
         }
 
         [Test]
-        public void EquipReplacesPerSlot_AndSlotsAreIndependent()
+        public void Arm_OnlyEquipsTheArmedSkillsSlot_AndDisarmClears()
         {
-            ArtSlots.Equip(ArtSlot.Weapon, "a");
-            ArtSlots.Equip(ArtSlot.Weapon, "test.art");
-            ArtSlots.Equip(ArtSlot.Offhand, "b");
-            Assert.AreEqual("test.art", ArtSlots.Equipped(ArtSlot.Weapon));
-            Assert.AreEqual("b", ArtSlots.Equipped(ArtSlot.Offhand));
+            ArtSlots.Arm(ArtId.ChargedSlash);
+            Assert.AreEqual(ArtId.ChargedSlash, ArtSlots.Equipped(ArtSlot.Weapon));
+            Assert.AreEqual("", ArtSlots.Equipped(ArtSlot.Offhand));
+            ArtSlots.Arm(ArtId.KiaiPalm); // a new pick replaces the old one
+            Assert.AreEqual("", ArtSlots.Equipped(ArtSlot.Weapon));
+            Assert.AreEqual(ArtId.KiaiPalm, ArtSlots.Equipped(ArtSlot.Offhand));
+            ArtSlots.Disarm();
+            Assert.AreEqual("", ArtSlots.Equipped(ArtSlot.Offhand));
+        }
+
+        [Test]
+        public void CooldownRemaining_ZeroWithoutASource_ElseTheSource()
+        {
+            Assert.AreEqual(0f, ArtSlots.CooldownRemaining("no.cooldown"));
+            ArtSlots.RegisterCooldown("test.cd", () => 2.5f);
+            Assert.AreEqual(2.5f, ArtSlots.CooldownRemaining("test.cd"));
         }
 
         [Test]
         public void WeaponArt_NeedsSwordInRightHand()
         {
-            ArtSlots.Equip(ArtSlot.Weapon, "test.art");
+            ArtSlots.Arm(ArtId.ChargedSlash);
             Assert.IsFalse(ArtSlots.TryFire(ArtSlot.Weapon, false, false));
             Assert.IsTrue(ArtSlots.TryFire(ArtSlot.Weapon, true, false));
             Assert.AreEqual(1, fired);
@@ -53,7 +68,7 @@ namespace Ronin7.Tests.EditMode
         [Test]
         public void OffhandArt_NeedsEmptyLeftHand()
         {
-            ArtSlots.Equip(ArtSlot.Offhand, "test.art");
+            ArtSlots.Arm(ArtId.KiaiPalm);
             Assert.IsFalse(ArtSlots.TryFire(ArtSlot.Offhand, true, true));
             Assert.IsTrue(ArtSlots.TryFire(ArtSlot.Offhand, true, false));
             Assert.AreEqual(1, fired);
@@ -89,19 +104,9 @@ namespace Ronin7.Tests.EditMode
         [Test]
         public void UnregisteredId_DoesNotFire()
         {
-            ArtSlots.Equip(ArtSlot.Weapon, "missing");
+            ArtSlots.Unregister(ArtId.ChargedSlash);
+            ArtSlots.Arm(ArtId.ChargedSlash);
             Assert.IsFalse(ArtSlots.TryFire(ArtSlot.Weapon, true, false));
-        }
-
-        [Test]
-        public void ArtIds_ClearOnEnd()
-        {
-            RunState.Begin(7u);
-            ArtSlots.Equip(ArtSlot.Weapon, "w");
-            ArtSlots.Equip(ArtSlot.Offhand, "o");
-            RunState.End();
-            Assert.AreEqual("", RunState.WeaponArtId);
-            Assert.AreEqual("", RunState.OffhandArtId);
         }
 
         private static string Why(ArtSlot slot, bool main, bool off, bool blocked, string equipped, bool registered) =>

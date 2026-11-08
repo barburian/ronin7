@@ -102,8 +102,7 @@ namespace Ronin7.Core
             return n;
         }
 
-        /// <summary>P4-03: equipped Weapon Art / Off-hand Art skill id ("" = none). One per slot; set
-        /// via <c>ArtSlots.Equip</c>. Cleared with the run. Persisted in RunSnapshot v3 (P4-11).</summary>
+        /// <summary>P4-03: equipped Weapon Art / Off-hand Art skill id ("" = none). One per slot. Legacy: no longer written, kept to migrate old snapshots. Cleared with the run. Persisted in RunSnapshot v3 (P4-11).</summary>
         public static string WeaponArtId => weaponArtId;
         public static string OffhandArtId => offhandArtId;
         public static void SetWeaponArt(string id) => weaponArtId = id ?? "";

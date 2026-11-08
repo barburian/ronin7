@@ -83,7 +83,7 @@ namespace Ronin7.Flow
         {
             var kb = Keyboard.current;
             if (kb == null) return;
-            if (kb.digit0Key.wasPressedThisFrame) { ArtSlots.Equip(ArtSlot.Weapon, ""); ArtSlots.Equip(ArtSlot.Offhand, ""); }
+            if (kb.digit0Key.wasPressedThisFrame) ArtSlots.Disarm();
             if (kb.digit1Key.wasPressedThisFrame) DevEquipArt(DevArts[0]);
             if (kb.digit2Key.wasPressedThisFrame) DevEquipArt(DevArts[1]);
             if (kb.digit3Key.wasPressedThisFrame) DevEquipArt(DevArts[2]);
@@ -102,16 +102,15 @@ namespace Ronin7.Flow
             Debug.Log("[DevRunTools] Granted every passive ability for this run.");
         }
 
-        /// <summary>P4-04: equip an Art into its slot (S4/S5 Weapon, S6-S8 Off-hand). Element Imbue also grants
+        /// <summary>P4-04: arm an Art for one cast, bypassing the panel. Element Imbue also grants
         /// both elements when none is owned yet (P4-05 boons will own them for real).</summary>
         public static void DevEquipArt(string id)
         {
-            bool weapon = id == ArtId.ChargedSlash || id == ArtId.BladeThrow;
-            ArtSlots.Equip(weapon ? ArtSlot.Weapon : ArtSlot.Offhand, id);
+            ArtSlots.Arm(id);
             if (id == ArtId.ElementImbue && VRRig.Instance != null
                 && VRRig.Instance.TryGetComponent(out PlayerCombatModifiers mods) && mods.OwnedElements == ImbueElement.None)
                 mods.OwnedElements = ImbueElement.Bleed | ImbueElement.Storm;
-            Debug.Log($"[DevRunTools] Equipped Art '{id}' ({(weapon ? "Weapon" : "Off-hand")}).");
+            Debug.Log($"[DevRunTools] Armed Art '{id}'.");
         }
 
         /// <summary>True once per hold, when it reaches <see cref="HoldSeconds"/>.</summary>

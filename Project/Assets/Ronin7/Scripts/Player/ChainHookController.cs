@@ -56,7 +56,11 @@ namespace Ronin7.Player
         private Enemy latched, pulling;
         private float staggerAt = -1f, readyAt = float.NegativeInfinity;
 
-        private void OnEnable() => ArtSlots.Register(ArtId.ChainHook, Aim);
+        private void OnEnable()
+        {
+            ArtSlots.Register(ArtId.ChainHook, Aim);
+            ArtSlots.RegisterCooldown(ArtId.ChainHook, () => Mathf.Max(0f, readyAt - Time.time));
+        }
 
         private void OnDisable()
         {
