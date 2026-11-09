@@ -3,6 +3,7 @@ using Ronin7.Combat;
 using Ronin7.Core;
 using Ronin7.Enemies;
 using UnityEngine;
+using UnityEngine.Events;
 
 namespace Ronin7.World
 {
@@ -29,7 +30,13 @@ namespace Ronin7.World
         /// <summary>Raised when the enemy dies (player HP already refilled).</summary>
         public event Action EnemyDied;
 
+        [Tooltip("True when an enemy is spawned, false when it dies (drives the lectern buttons).")]
+        [SerializeField] private UnityEvent<bool> aliveChanged = new UnityEvent<bool>();
+
         private void Awake() => rng = new RunRng((uint)Environment.TickCount | 1u);
+
+        /// <summary>Button entry point (UnityEvents need a void return).</summary>
+        public void Spawn() => TrySpawn();
 
         [ContextMenu("TrySpawn")]
         public bool TrySpawn()
@@ -75,6 +82,7 @@ namespace Ronin7.World
             ShowDisc(p);
             pendingEnemy = health;
             startTime = Time.time;
+            aliveChanged.Invoke(true);
             return true;
         }
 
@@ -105,6 +113,7 @@ namespace Ronin7.World
             Health player = cam != null ? cam.GetComponentInParent<Health>() : null;
             if (player != null) player.ResetHealth();
             EnemyDied?.Invoke();
+            aliveChanged.Invoke(false);
         }
 
         private void ShowDisc(Vector3 p)

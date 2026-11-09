@@ -161,7 +161,7 @@ namespace Ronin7.Audio
 
         private MusicDuck duck;
         private float musicSliderDb, lastDuckDb;
-        private bool inRunNode;
+        private bool inRunNode, trainingBed;
         private int runSector;
         private RoomKind runKind;
         private static readonly HashSet<string> missingLogged = new();
@@ -370,7 +370,17 @@ namespace Ronin7.Audio
         /// </summary>
         private void UpdateRunMusic()
         {
-            if (!RunState.InRun) return;
+            if (!RunState.InRun)
+            {
+                // P11-03 (A17.9): Training plays the calm sector-0 explore loop; cleared on exit so the menu isn't left with it.
+                if (TrainingController.Active)
+                {
+                    trainingBed = true;
+                    musicTarget = runMusic != null && runMusic.Length > 0 && runMusic[0] != null ? runMusic[0] : exploreMusic;
+                }
+                else if (trainingBed) { trainingBed = false; musicTarget = null; }
+                return;
+            }
             AudioClip legacy = CombatOrExploreMusic(CombatActivity.OnFootAggro, exploreMusic, combatMusic);
             if (!inRunNode) { musicTarget = legacy; return; }
             int slot = (int)MusicFor(runKind, runSector, CombatActivity.OnFootAggro);
