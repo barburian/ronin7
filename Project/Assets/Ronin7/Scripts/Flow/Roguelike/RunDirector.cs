@@ -1629,22 +1629,11 @@ namespace Ronin7.Flow
                 return;
             }
 
-            // A7.5: RoguelikeArenaBuilder doesn't add this (Module 5's rig-wiring gap) — without it
-            // every damage/parry-flow/combo boon silently does nothing on the arena rig.
-            ApplyLoadout(VRRig.Instance.transform, weapons, RunState.LoadoutId);
-
             var modifiers = VRRig.Instance.GetComponent<PlayerCombatModifiers>();
             if (modifiers == null) modifiers = VRRig.Instance.gameObject.AddComponent<PlayerCombatModifiers>();
-            // P10-02c1: the Y skill panel (+ its views, which find it on the same object) lives on the run rig.
-            if (!VRRig.Instance.TryGetComponent<SkillPanelController>(out _))
-            {
-                VRRig.Instance.gameObject.AddComponent<SkillPanelController>();
-                VRRig.Instance.gameObject.AddComponent<SkillPanelView>();
-                VRRig.Instance.gameObject.AddComponent<GesturePopup>();
-            }
-            if (!VRRig.Instance.TryGetComponent<SpiritBladeController>(out _)) VRRig.Instance.gameObject.AddComponent<SpiritBladeController>(); // P10-04a
-            if (!VRRig.Instance.TryGetComponent<ShieldBashWaveController>(out _)) VRRig.Instance.gameObject.AddComponent<ShieldBashWaveController>(); // P10-04b
-            if (!VRRig.Instance.TryGetComponent<RapidLashController>(out _)) VRRig.Instance.gameObject.AddComponent<RapidLashController>(); // P10-04c
+            // A7.5: RoguelikeArenaBuilder doesn't add the rig wiring (Module 5's gap) — without it
+            // every damage/parry-flow/combo boon silently does nothing on the arena rig.
+            RigCombatSetup.Wire(VRRig.Instance.gameObject, weapons, RunState.LoadoutId); // P11-01a
             PushBoonStats(modifiers, boonInventory);
 
             var health = VRRig.Instance.GetComponent<Health>();
