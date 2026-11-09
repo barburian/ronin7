@@ -141,7 +141,7 @@ namespace Ronin7.Core
         /// <summary>P2-08: marks the tutorial done and persists (no-op once done).</summary>
         public static void CompleteTutorial()
         {
-            if (tutorialDone) return;
+            if (tutorialDone || TrainingMode.Active) return; // A17.8
             tutorialDone = true;
             Save();
         }

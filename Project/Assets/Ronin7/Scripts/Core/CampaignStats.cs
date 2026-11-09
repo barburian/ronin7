@@ -18,28 +18,28 @@ namespace Ronin7.Core
         public static int BestParryStreak { get; private set; }
         public static int FlawlessEncounters { get; private set; }
 
-        public static void RecordEnemyDefeated() => EnemiesDefeated++;
-        public static void RecordPerfectParry() => PerfectParries++;
-        public static void RecordPostureBreak() => PostureBreaks++;
+        public static void RecordEnemyDefeated() { if (!TrainingMode.Active) EnemiesDefeated++; }
+        public static void RecordPerfectParry() { if (!TrainingMode.Active) PerfectParries++; }
+        public static void RecordPostureBreak() { if (!TrainingMode.Active) PostureBreaks++; }
 
         /// <summary>Records a finite space encounter cleared with zero player-ship damage
         /// (see <c>Ronin7.Ship.SpaceEncounterManager</c>).</summary>
-        public static void RecordFlawlessEncounter() => FlawlessEncounters++;
+        public static void RecordFlawlessEncounter() { if (!TrainingMode.Active) FlawlessEncounters++; }
 
         /// <summary>Records a combo chain reaching <paramref name="reached"/>; BestCombo only ever climbs.</summary>
-        public static void RecordCombo(int reached) => BestCombo = NextBestCombo(BestCombo, reached);
+        public static void RecordCombo(int reached) { if (!TrainingMode.Active) BestCombo = NextBestCombo(BestCombo, reached); }
 
         /// <summary>Records a kill streak (see <c>Ronin7.Player.AdrenalineFlow</c>) reaching
         /// <paramref name="reached"/>; BestKillStreak only ever climbs.</summary>
-        public static void RecordKillStreak(int reached) => BestKillStreak = NextBestKillStreak(BestKillStreak, reached);
+        public static void RecordKillStreak(int reached) { if (!TrainingMode.Active) BestKillStreak = NextBestKillStreak(BestKillStreak, reached); }
 
         /// <summary>Records a near-miss streak (see <c>Ronin7.Ship.TrickBoostController</c>) reaching
         /// <paramref name="reached"/>; BestNearMissStreak only ever climbs.</summary>
-        public static void RecordNearMissStreak(int reached) => BestNearMissStreak = NextBestNearMissStreak(BestNearMissStreak, reached);
+        public static void RecordNearMissStreak(int reached) { if (!TrainingMode.Active) BestNearMissStreak = NextBestNearMissStreak(BestNearMissStreak, reached); }
 
         /// <summary>Records a perfect-parry streak (see <c>Ronin7.Player.ParryFlowController</c>) reaching
         /// <paramref name="reached"/>; BestParryStreak only ever climbs.</summary>
-        public static void RecordParryStreak(int reached) => BestParryStreak = NextBestParryStreak(BestParryStreak, reached);
+        public static void RecordParryStreak(int reached) { if (!TrainingMode.Active) BestParryStreak = NextBestParryStreak(BestParryStreak, reached); }
 
         /// <summary>Pure Max — the highest combo ever reached never decreases. Internal + unit-tested.</summary>
         internal static int NextBestCombo(int current, int reached) => Mathf.Max(current, reached);

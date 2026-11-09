@@ -18,7 +18,7 @@ namespace Ronin7.Flow
         public const string SceneName = "Training";
 
         /// <summary>True while a Training scene is live. P11-04 uses it to gate persistent writers.</summary>
-        public static bool Active { get; private set; }
+        public static bool Active => TrainingMode.Active;
 
         [Tooltip("Baked room-shell scene (see RunArenaController.LoadShell contract); must be in Build Settings.")]
         [SerializeField] private string shellScene = "Room_Program_01_11m";
@@ -29,8 +29,8 @@ namespace Ronin7.Flow
         // extract to Core if a third caller appears. Teleport layer mask = ArenaGeometryBuilder.TeleportLayerMask.
         private const int TeleportLayerMask = 1 << 31;
 
-        private void Awake() => Active = true;
-        private void OnDestroy() { if (Active) Active = false; }
+        private void Awake() => TrainingMode.Active = true;
+        private void OnDestroy() => TrainingMode.Active = false;
 
         private void Start()
         {

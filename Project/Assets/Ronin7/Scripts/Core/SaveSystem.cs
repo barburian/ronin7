@@ -89,6 +89,11 @@ namespace Ronin7.Core
         /// </summary>
         internal static void WriteAtomic(string path, string json)
         {
+            if (TrainingMode.Active)
+            {
+                Debug.LogWarning($"[Training] blocked save {Path.GetFileName(path)} (A17.8).");
+                return;
+            }
             string dir = Path.GetDirectoryName(path);
             if (!string.IsNullOrEmpty(dir))
                 System.IO.Directory.CreateDirectory(dir);
