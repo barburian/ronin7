@@ -1644,6 +1644,7 @@ namespace Ronin7.Flow
             }
             if (!VRRig.Instance.TryGetComponent<SpiritBladeController>(out _)) VRRig.Instance.gameObject.AddComponent<SpiritBladeController>(); // P10-04a
             if (!VRRig.Instance.TryGetComponent<ShieldBashWaveController>(out _)) VRRig.Instance.gameObject.AddComponent<ShieldBashWaveController>(); // P10-04b
+            if (!VRRig.Instance.TryGetComponent<RapidLashController>(out _)) VRRig.Instance.gameObject.AddComponent<RapidLashController>(); // P10-04c
             PushBoonStats(modifiers, boonInventory);
 
             var health = VRRig.Instance.GetComponent<Health>();

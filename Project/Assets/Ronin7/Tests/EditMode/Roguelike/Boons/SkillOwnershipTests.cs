@@ -51,7 +51,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Boons
         private static List<string> Ids(List<BoonDefinition> cards) => cards.ConvertAll(b => b.abilityId);
 
         [Test]
-        public void Table_TwoActivesPerWeapon_UnbuiltOnesNeverOffered()
+        public void Table_TwoActivesPerWeapon_AllOffered()
         {
             CollectionAssert.AreEqual(new[] { SkillTable.ChargedSlash, SkillTable.BladeThrow }, SkillTable.ForWeapon(WeaponId.Katana));
             CollectionAssert.AreEqual(new[] { SkillTable.KiaiPalm, SkillTable.SpiritBlade }, SkillTable.ForWeapon(WeaponId.TwinWakizashi));
@@ -60,7 +60,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Boons
             CollectionAssert.AreEqual(new[] { SkillTable.ChargedSlash, SkillTable.BladeThrow }, SkillTable.ForWeapon(WeaponId.Tanto), "off-roster plays as Katana");
             CollectionAssert.AreEqual(new[] { SkillTable.KiaiPalm, SkillTable.SpiritBlade }, SkillTable.Offerable(WeaponId.TwinWakizashi));
             CollectionAssert.AreEqual(new[] { SkillTable.ChainHook, SkillTable.ShieldBashWave }, SkillTable.Offerable(WeaponId.PolearmShield));
-            CollectionAssert.AreEqual(new[] { SkillTable.ElementImbue }, SkillTable.Offerable(WeaponId.Whip));
+            CollectionAssert.AreEqual(new[] { SkillTable.ElementImbue, SkillTable.RapidLash }, SkillTable.Offerable(WeaponId.Whip));
         }
 
         [Test]

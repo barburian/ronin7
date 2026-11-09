@@ -98,7 +98,6 @@ namespace Ronin7.Tests.EditMode
 
         [Test] public void SpiritBlade_IsImplementedAndOffered()
         {
-            Assert.IsTrue(SkillTable.Implemented(SkillTable.SpiritBlade));
             CollectionAssert.Contains(SkillTable.Offerable(WeaponId.TwinWakizashi), SkillTable.SpiritBlade);
         }
     }

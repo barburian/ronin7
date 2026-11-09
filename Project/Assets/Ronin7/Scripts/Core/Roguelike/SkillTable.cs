@@ -27,24 +27,14 @@ namespace Ronin7.Core
             }
         }
 
-        /// <summary>Whether the skill's controller exists yet; never offer one that doesn't.</summary>
-        // ponytail: remove this gate at P10-04 when Rapid Lash is built (Spirit Blade P10-04a, Shield Bash Wave P10-04b done).
-        public static bool Implemented(string skillId) =>
-            skillId != RapidLash;
-
         public static bool BelongsTo(string loadoutId, string skillId)
         {
             foreach (string s in ForWeapon(loadoutId)) if (s == skillId) return true;
             return false;
         }
 
-        /// <summary>The weapon's actives that can be offered today (in the table and implemented).</summary>
-        public static List<string> Offerable(string loadoutId)
-        {
-            var list = new List<string>();
-            foreach (string s in ForWeapon(loadoutId)) if (Implemented(s)) list.Add(s);
-            return list;
-        }
+        /// <summary>The weapon's actives that can be offered.</summary>
+        public static List<string> Offerable(string loadoutId) => new List<string>(ForWeapon(loadoutId));
 
         /// <summary>A16.7: the extra active shows in normal offers from sector 2 on (<c>RunNode.Sector</c> is 0-based).</summary>
         public const int ExtraActiveFirstSectorIndex = 1;
@@ -52,6 +42,6 @@ namespace Ronin7.Core
         /// <summary>Whether a skill card may appear in a NORMAL offer: the weapon's, implemented, not owned, the first
         /// pick already made (that one is the guaranteed offer) and sector 2 reached. Pure.</summary>
         public static bool OfferableInNormalOffer(string loadoutId, string skillId, int ownedCount, bool owned, int sectorIndex) =>
-            BelongsTo(loadoutId, skillId) && Implemented(skillId) && !owned && ownedCount > 0 && sectorIndex >= ExtraActiveFirstSectorIndex;
+            BelongsTo(loadoutId, skillId) && !owned && ownedCount > 0 && sectorIndex >= ExtraActiveFirstSectorIndex;
     }
 }

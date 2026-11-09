@@ -185,9 +185,9 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
         }
 
         [Test]
-        public void Catalog_Has52Boons()
+        public void Catalog_Has53Boons()
         {
-            Assert.AreEqual(52, LoadCatalogOrSkip().boons.Length); // 45 + 5 P10-01b skill cards + Spirit Blade (P10-04a)
+            Assert.AreEqual(53, LoadCatalogOrSkip().boons.Length); // 45 + 5 P10-01b skill cards + Spirit Blade (P10-04a)
         }
     }
 }

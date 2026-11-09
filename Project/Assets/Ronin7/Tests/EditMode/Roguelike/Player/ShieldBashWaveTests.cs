@@ -50,7 +50,6 @@ namespace Ronin7.Tests.EditMode
 
         [Test] public void IsImplementedAndOffered()
         {
-            Assert.IsTrue(SkillTable.Implemented(SkillTable.ShieldBashWave));
             CollectionAssert.Contains(SkillTable.Offerable(WeaponId.PolearmShield), SkillTable.ShieldBashWave);
         }
     }
