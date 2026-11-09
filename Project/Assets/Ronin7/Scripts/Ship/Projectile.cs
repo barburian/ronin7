@@ -213,6 +213,12 @@ namespace Ronin7.Ship
 
             var damageable = other.GetComponentInParent<IDamageable>();
             if (!ShouldDamage(owner, other.transform, damageable?.IsAlive ?? false)) return false;
+            if (other.GetComponentInParent<CharacterController>() != null && IncomingGuard.TryBlock(owner, point, false))
+            {
+                EventBus.Publish(new ProjectileImpact(point)); // P10-04a Spirit Blade guard eats the bolt: no damage, no PlayerHit
+                Recycle();
+                return true;
+            }
 
             damageable.ApplyDamage(new DamageInfo(damage, point, dir, owner, DamageType.Projectile));
             OnHit(point, damageable);

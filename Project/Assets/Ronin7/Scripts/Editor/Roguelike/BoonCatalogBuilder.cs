@@ -261,6 +261,7 @@ namespace Ronin7.EditorTools
             S("SkillChargedSlash", BoonId.SkillChargedSlash, "Charged Slash", "Skill: hold the blade overhead, then slash down for a heavy hit.", SkillTable.ChargedSlash),
             S("SkillBladeThrow", BoonId.SkillBladeThrow, "Blade Throw", "Skill: throw your blade, squeeze to recall it.", SkillTable.BladeThrow),
             S("SkillKiaiPalm", BoonId.SkillKiaiPalm, "Kiai Palm", "Skill: shove your empty off palm forward for a shockwave.", SkillTable.KiaiPalm),
+            S("SkillSpiritBlade", BoonId.SkillSpiritBlade, "Spirit Blade", "Skill: tap your holstered katana; it guards you and parries one hit.", SkillTable.SpiritBlade),
             S("SkillChainHook", BoonId.SkillChainHook, "Chain Hook", "Skill: point at an enemy and yank it toward you.", SkillTable.ChainHook),
             S("SkillElementImbue", BoonId.SkillElementImbue, "Element Imbue", "Skill: imbue your whip with an element you own.", SkillTable.ElementImbue),
         };

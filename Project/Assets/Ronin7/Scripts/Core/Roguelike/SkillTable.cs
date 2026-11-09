@@ -28,9 +28,9 @@ namespace Ronin7.Core
         }
 
         /// <summary>Whether the skill's controller exists yet; never offer one that doesn't.</summary>
-        // ponytail: remove this gate at P10-04 when Spirit Blade, Shield Bash Wave and Rapid Lash are built.
+        // ponytail: remove this gate at P10-04 when Shield Bash Wave and Rapid Lash are built (Spirit Blade done, P10-04a).
         public static bool Implemented(string skillId) =>
-            skillId != SpiritBlade && skillId != ShieldBashWave && skillId != RapidLash;
+            skillId != ShieldBashWave && skillId != RapidLash;
 
         public static bool BelongsTo(string loadoutId, string skillId)
         {

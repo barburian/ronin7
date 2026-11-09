@@ -1642,6 +1642,7 @@ namespace Ronin7.Flow
                 VRRig.Instance.gameObject.AddComponent<SkillPanelView>();
                 VRRig.Instance.gameObject.AddComponent<GesturePopup>();
             }
+            if (!VRRig.Instance.TryGetComponent<SpiritBladeController>(out _)) VRRig.Instance.gameObject.AddComponent<SpiritBladeController>(); // P10-04a
             PushBoonStats(modifiers, boonInventory);
 
             var health = VRRig.Instance.GetComponent<Health>();

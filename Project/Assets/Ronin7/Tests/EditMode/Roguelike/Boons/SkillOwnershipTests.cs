@@ -58,7 +58,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Boons
             CollectionAssert.AreEqual(new[] { SkillTable.ChainHook, SkillTable.ShieldBashWave }, SkillTable.ForWeapon(WeaponId.PolearmShield));
             CollectionAssert.AreEqual(new[] { SkillTable.ElementImbue, SkillTable.RapidLash }, SkillTable.ForWeapon(WeaponId.Whip));
             CollectionAssert.AreEqual(new[] { SkillTable.ChargedSlash, SkillTable.BladeThrow }, SkillTable.ForWeapon(WeaponId.Tanto), "off-roster plays as Katana");
-            CollectionAssert.AreEqual(new[] { SkillTable.KiaiPalm }, SkillTable.Offerable(WeaponId.TwinWakizashi));
+            CollectionAssert.AreEqual(new[] { SkillTable.KiaiPalm, SkillTable.SpiritBlade }, SkillTable.Offerable(WeaponId.TwinWakizashi));
             CollectionAssert.AreEqual(new[] { SkillTable.ChainHook }, SkillTable.Offerable(WeaponId.PolearmShield));
             CollectionAssert.AreEqual(new[] { SkillTable.ElementImbue }, SkillTable.Offerable(WeaponId.Whip));
         }
