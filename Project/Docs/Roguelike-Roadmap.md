@@ -1498,7 +1498,7 @@ The tutorial is skipped when `runsCompleted > 0` (P2-08). Add a "Replay tutorial
 
 ---
 
-> **Phases 7-13 added 2026-11-02** from the user's v0.7.0 gameplay-video findings. Each phase ends with the Part B Export Gate and a `Docs/Playtest-v<x>.md` checklist. Decisions D-13..D-17 in Part D. **Reordered 2026-11-05 (user): weapons → skills → the rest.** Old P11 (weapons) is now P9, old P9 (skills) is now P10, old P10 (Relics) is now P11; P12 and P13 keep their numbers. Older docs and commits use the old numbers. Rough effort: P7 ≈ 3-4, P8 ≈ 10-14, P9 ≈ 12-18, P10 ≈ 6-10, P11 ≈ 3-5, P12 ≈ 5-7 structure + ≈ 3-5 per new biome (x6, art-bound), P13 ≈ 3-5.
+> **Phases 7-13 added 2026-11-02** from the user's v0.7.0 gameplay-video findings. Each phase ends with the Part B Export Gate and a `Docs/Playtest-v<x>.md` checklist. Decisions D-13..D-17 in Part D. **Reordered 2026-11-05 (user): weapons → skills → the rest.** Old P11 (weapons) is now P9, old P9 (skills) is now P10, old P10 (Relics) is now P11; P12 and P13 keep their numbers. **Renumbered again 2026-11-09 (user): new P11 Training area; Relics → P12, sectors → P13, dialogue → P14.** Older docs and commits use the old numbers. Rough effort: P7 ≈ 3-4, P8 ≈ 10-14, P9 ≈ 12-18, P10 ≈ 6-10, P11 ≈ 3-5, P12 ≈ 5-7 structure + ≈ 3-5 per new biome (x6, art-bound), P13 ≈ 3-5.
 
 ## PHASE 7 — v0.7.0 playtest fixes (v0.8.0)
 
@@ -1525,9 +1525,9 @@ Place / recenter the menu on the first valid HMD pose (reuse `XRRecenterUtility`
 Trace where the boon inventory survives `StartRun` (stale `RunSnapshot`, static state, meta-shrine buys shown as boons). **Test:** `StartRun_Fresh_HasNoRunBoons` (and abandon / death / win paths). P10 then splits permanent Relics from run boons properly.
 
 ### P7-05 Sector-end doors (BUG-52)
-- [x] DONE `2e4f0e8`. The flow worked but exit gates only rose after CONTINUE on the CHECKPOINT panel, with no cue. Gates now rise when the CHECKPOINT panel opens (walk through = next sector; CONTINUE / SAVE & QUIT still work). The opaque panel can hide an arch directly behind it; tracked in P12-04.
+- [x] DONE `2e4f0e8`. The flow worked but exit gates only rose after CONTINUE on the CHECKPOINT panel, with no cue. Gates now rise when the CHECKPOINT panel opens (walk through = next sector; CONTINUE / SAVE & QUIT still work). The opaque panel can hide an arch directly behind it; tracked in P13-04.
 
-Doors open on sector clear and lead to the next node. The full transition is P12-04.
+Doors open on sector clear and lead to the next node. The full transition is P13-04.
 
 ### P7-06 Hide the attack line (BUG-53)
 - [x] DONE `dcb48ae`. `bladeEdge` LineRenderer never enabled; rim pulse stays. Roguelike-Design.md A9.10 updated, A14.27 added.
@@ -1550,7 +1550,7 @@ Every humanoid enemy holds a weapon. Beasts and wraiths keep natural attacks (fl
 **Composition rule (user, 2026-11-02):** a weapon is a separate prefab, never baked into an enemy. One body prefab per enemy type; an enemy at spawn = body + main-hand weapon (+ optional off-hand: shield, second dagger). No two prefabs for the same unit holding different weapons.
 - **Body prefab:** rig, `Health`, AI, base stats, and empty `Socket_MainHand` (under `Rig_ArmR`) / `Socket_OffHand` (under `Rig_ArmL`). The baker fits the sockets per rig once (reuse the BUG-47 arm measurement). Remove the baked `Rig_ArmR/Sword` and the baked Trooper slab.
 - **Weapon prefab + `EnemyWeaponDefinition`:** mesh, blade tip/edge points, reach, damage, and **its own attack patterns** (the weapon owns the moveset, P8-03).
-- **Spawn entry:** body + weapon(s) + sector stat mods. Sector rosters (P12-03) are lists of combos.
+- **Spawn entry:** body + weapon(s) + sector stat mods. Sector rosters (P13-03) are lists of combos.
 - **Natural weapons:** beasts and wraiths use a meshless "claws" definition, same path.
 - `MeleeAttacker` reads the tip and patterns from the attached weapon, not a baked child. Bosses keep their bespoke kit.
 - **Tests:** `Compose_AttachesToSocket`, `Compose_PatternsComeFromWeapon`, `Natural_HasNoMesh`. Render check: draws/SetPass per enemy stay inside the Quest budget.
@@ -1569,7 +1569,7 @@ Readable anticipation pose per strike direction, weapon-edge glow via `RendererT
 Shields share the wearer's armor material family so they read as part of the kit, with a contrasting weak spot (exposed flank / glowing seam) that tells the player where to strike. Hooks into the P3-01 weakness system.
 
 ### P8-06 First new enemy types
-2-3 new archetypes built on P8-02/03. The per-sector rosters land in P12.
+2-3 new archetypes built on P8-02/03. The per-sector rosters land in P13.
 
 **Part 1 done (2026-11-04):** Duelist (guard deflects frontal melee, riposte, sidestep, melee kits only) and Juggernaut (1.25x body, hyper-armour windup, unparryable ground slam, fixed HeavyAxe) are in the spawn table (see Design A14.28). 6 named tests + a guard-frontal test in `NewArchetypeTests`. Elite escorts now scale 4/5/6 by sector (user decision), so Elite threat >= Combat threat at every depth in sectors 1-2. Part 2 (Leaper, Banner Commander) remains.
 
@@ -1642,29 +1642,41 @@ Passives listed in the panel, plus a small pulse + sound on each proc.
 
 Render check at both tiers, Export Gate, v0.11.0 builds, `Playtest-v0.11.0.md` covering: each weapon's 2 skills, a left-handed pass, the pop-up toggle, panel slow-mo comfort, the Automaton/club/QuickDraw fixes, Charged Slash and Blade Throw working on device. The user tags after sign-off.
 
-## PHASE 11 — Permanent Relics vs in-run boons (v0.12.0)
+## PHASE 11 — Training area (v0.12.0)
+
+Added 2026-11-09 (user): a safe room where the player picks their weapon and fights one random enemy at a time. Rulings: **Amendment 17** (P11-00, user 2026-11-09). Reuse: the P9-01 select screen, the P10 skill panel, `EnemySpawnTable`, front-arc spawn + telegraph (P2-06), a baked room shell (P5-05), `ShellLoadFloor` (e56f427).
+
+- [x] **P11-00** Design session → A17 (entry on the boot menu, unlocked weapons in-memory pick, both actives, trash-only one-at-a-time, centred lectern SPAWN/WEAPON/EXIT with SPAWN ignored while alive, can't die + refill on kill, nothing written, left-handed honoured + tested, calm reused bed, own scene).
+- [ ] **P11-00a** Fixes from the 0.11.0 playtest (when it happens).
+- [ ] **P11-01** Training scene + entry/exit: `Training.unity` built by an editor builder (rig, HUD, ShellLoadFloor, one additive shell), added to Build Settings; TRAINING button in `MainMenuController`; EXIT via `GameFlowManager`; RunDirector rig wiring extracted into a shared helper (pure refactor, no behaviour change).
+- [ ] **P11-02** Weapon + skill select: `WeaponSelectPanel` `persist` flag (Training = false, no `TrySelectLoadout`/`Save`); in-memory `RunState.LoadoutId` + `SkillTable.ForWeapon` actives; rig re-wire on WEAPON swap.
+- [ ] **P11-03** One-enemy spawner: pure `TrainingSpawnLogic` (random trash, no repeat, rejects while alive) + EditMode tests; thin `TrainingSpawner` (Configure, `WaveComposer.FrontArcPosition`, shared telegraph, `Health.Active`); lectern UI; HP floor 1 + refill on kill; no game-over in Training; calm bed via AudioDirector.
+- [ ] **P11-04** No-save guard: `Training.Active` checked by `CampaignStats.RecordEnemyDefeated`, `TutorialPrompt.CompleteTutorial`, `MetaProgression.Save` (no-op + warning); EditMode tests show a simulated session leaves meta/snapshot bytes and counters unchanged; G7 fixtures still load; one Training PlayMode test.
+- [ ] **P11-05** Exit: quest-render-check on Training + RunArena at Mobile and PC tiers; Export Gate; 0.12.0 / versionCode 14; Windows dev + release, Quest dev + release APK; dev APK `adb install -r`; `Playtest-v0.12.0.md`; roadmap, CLAUDE.md, memory. The user tags `roguelike-phase11` after sign-off.
+
+## PHASE 12 — Permanent Relics vs in-run boons (v0.13.0)
 - **Relics:** bought with Echoes at the Shrine of Echoes (extend P2-01 and the P9-03 unlocks, don't rebuild), persisted in `meta.json`, shown in their own row.
 - **Run boons:** last the whole run, wiped at run end.
 - `MetaSaveData` appended fields only; G7 fixture of v0.7.0 saves.
 
-## PHASE 12 — 9 sectors, one unique biome each (v0.13.0 +, split into sub-phases)
+## PHASE 13 — 9 sectors, one unique biome each (v0.14.0 +, split into sub-phases)
 
-### P12-01 Sector data
+### P13-01 Sector data
 `SectorDefinition`: biome, enemy roster with stat/ability mods, hazards, music trio, boss. The existing 3 biomes become the first 3 sectors.
 
-### P12-02 Run structure (D-15)
+### P13-02 Run structure (D-15)
 3 sectors per run (5 nodes each), drawn from the 9. Start in a random sector; after each sector choose between 2 random unvisited sectors. `RunSnapshot` v4 with migration + G7 fixture.
 
-### P12-03 Rosters
+### P13-03 Rosters
 Each sector gets its own enemies (2-3 new archetypes + elite variants) and a boss.
 
-### P12-04 Sector transition
+### P13-04 Sector transition
 Doors open, a walk-through gate, sector card + VO line. Comfort: no forced camera motion.
 
-### P12-05..06 New biomes, 3 per sub-phase (D-13: 6 new, 9 total)
+### P13-05..06 New biomes, 3 per sub-phase (D-13: 6 new, 9 total)
 Per biome: kit (`BiomeKitBuilder`), 6 baked shells (`RoomShellBuilder`), Unity AI sky, music trio, hazard. Raise the user's image→3D hero-prop runs **at the start** of each sub-phase, not before the build. Each sub-phase has its own Export Gate. Heads-up (guess): APK grows with every biome (141 MB at v0.7.0), so track the size per sub-phase.
 
-## PHASE 13 — Dialogue and voice (any time)
+## PHASE 14 — Dialogue and voice (any time)
 - Lines written with personality for the existing narrative hooks (P6-04 `KesslerRunLines`, `RunVoice`) and new ones (sector intros, skill unlocks).
 - Voice: edge-tts through the existing VO pipeline, then a light robot chain that keeps the prosody. 3 presets, the user picks.
 
@@ -1690,7 +1702,7 @@ Per biome: kit (`BiomeKitBuilder`), 6 baked shells (`RoomShellBuilder`), Unity A
 | D-14 | Skill panel button | **Y (left secondary; B in left-handed mode)**, free per the user 2026-11-02. P10-00 (A16.2-A16.3): Y opens a slow-mo wrist panel, off stick highlights, off trigger picks, then the skill's gesture alone casts it once | — |
 | D-15 | Sectors per run | **3 for now** (user 2026-11-02) | Longer runs later |
 | D-17 | Enemy weapons | **Composed at spawn:** body prefab + separate weapon prefab(s) via sockets; never a baked variant per weapon (user 2026-11-02) | — |
-| D-18 | Skills, weapons, Shrine | **Shrine sells Double Katana and Polearm + Shield, plus stats; the Whip is earned by challenge, not bought (revised at P9-00, Amendment 15). Playtest 2026-11-06 (R8, R9): packs, keepsakes and Art-slot purchases are gone; all packs are offered and both Art slots are free.** In-run skills = passives (e.g. WeakpointSight) + 2 active skills per weapon; weapons designed with the user at P9-00, skills at P10-00. P7 changed no controls; the earlier "Y tap = Weapon Art / hold = cycle" idea is superseded, deferred to that design. BUG-51 call: shrine boons stay, labelled; P11 splits Relics from run boons (user 2026-11-02; phases renumbered 2026-11-05). **P10-00 (Amendment 16):** skills are the Arts re-cut per weapon; both actives are found in-run (guaranteed first pick), passives are the existing boon abilities, weapon-tagged; the Art slots and Armory Art row go; the Shrine sells nothing skill-related | — |
+| D-18 | Skills, weapons, Shrine | **Shrine sells Double Katana and Polearm + Shield, plus stats; the Whip is earned by challenge, not bought (revised at P9-00, Amendment 15). Playtest 2026-11-06 (R8, R9): packs, keepsakes and Art-slot purchases are gone; all packs are offered and both Art slots are free.** In-run skills = passives (e.g. WeakpointSight) + 2 active skills per weapon; weapons designed with the user at P9-00, skills at P10-00. P7 changed no controls; the earlier "Y tap = Weapon Art / hold = cycle" idea is superseded, deferred to that design. BUG-51 call: shrine boons stay, labelled; P12 (was P11) splits Relics from run boons (user 2026-11-02; phases renumbered 2026-11-05). **P10-00 (Amendment 16):** skills are the Arts re-cut per weapon; both actives are found in-run (guaranteed first pick), passives are the existing boon abilities, weapon-tagged; the Art slots and Armory Art row go; the Shrine sells nothing skill-related | — |
 | D-19 | Play posture | **Standing only** (user 2026-11-05): seated toggle removed, accepted accessibility cost, store listing says standing (A15.15) | Keep seated mode |
 | D-16 | **Open:** store submission vs Phases 7-13 | Not decided; P6 store work paused until the user calls it | Submit v0.7.x first |
 

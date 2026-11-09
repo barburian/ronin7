@@ -1782,7 +1782,7 @@ Background found in the code: the five Arts exist (`ArtSlots.cs` `ArtId`: Charge
 - A16.7. **Unlocks.** Runs start with no actives. The first boon offer of every run is a guaranteed choice between the weapon's 2 actives; the other then appears as a Rare card in normal offers from sector 2 on. Wiped at run end. The Shrine sells nothing skill-related. Skill cards come only from room-reward choices, never the Shop, events or Treasure (user 2026-11-08, 2603868).
 - A16.8. **Passives.** The existing boon-granted ones only (Riposte, QuickDraw, Zanshin, WeakpointSight, Mirror Summon); no new passives in P10. Each is weapon-tagged and offered only where it works (Riposte and Zanshin need parry, never the Whip; QuickDraw needs a hip draw, Katana and Double Katana). Listed in the panel with a proc pulse + sound.
 - A16.9. **Comfort.** No skill moves the player; no camera shake. PhaseStep (fade-hidden blink, the only player-moving ability) leaves the boon pool in P10, code kept, and gets a deliberate test in the nausea comfort pass.
-- A16.10. **P11 boundary.** P10 is run-scoped only: skill cards, no per-skill upgrade cards (AbilityHaste covers cooldowns), no Relic, Shrine or `meta.json` changes (the pop-up toggle lives in settings). P11 owns any permanent skill Relics.
+- A16.10. **P12 boundary (was P11).** P10 is run-scoped only: skill cards, no per-skill upgrade cards (AbilityHaste covers cooldowns), no Relic, Shrine or `meta.json` changes (the pop-up toggle lives in settings). P12 (Relics) owns any permanent skill Relics.
 - A16.11. **Phase 9 carry-overs (P10-00b, built first).**
   - Automaton back weakness: a pulsing emissive core on its back (1 shared quad + material, the DodgeEyes pattern, 1 draw), plus on the first resisted front hit per run a floating `STRIKE ITS BACK` and an arrow at the hit point for ~1.5 s.
   - Juggernaut club: **dropped (user 2026-11-08).** Building the planned parry-tip marker showed every `EW_Club` strike is unparryable, so it could never light. The Juggernaut stays a dodge-only enemy, telegraphed by the R12 red dodge eyes; the marker was removed.
@@ -1808,3 +1808,22 @@ Background found in the code: the five Arts exist (`ArtSlots.cs` `ArtId`: Charge
 - Element Imbue's 8 s buff runs on game time (slow-mo and hit-stop stretch it); its 15 s cooldown counts in real time from the buff end.
 - Spirit Blade's one auto-parry blocks melee and projectiles. Implementer defaults (vetoable): it never blocks unparryable strikes; Shield Bash Wave staggers only (posture, no HP damage).
 - Rapid Lash casts on two fast whip snaps in the air (hand speed), enemy hit or not; its 5 s buff follows the Imbue ruling (game time, real-time cooldown from buff end).
+
+## Amendment 17: Phase 11 Training area (P11-00 design session, user 2026-11-09)
+
+Binding for P11. Phase 10 (0.11.0) was not yet playtested; the user chose to design P11 first, and playtest bugs fold in as P11-00a.
+
+Background found in the code: `RunArenaController.Start` refuses to run without `RunState.InRun`, and `RunDirector` writes `RunSnapshot` at 4 sites plus `EndRun` (`MetaProgression.Save`). `WeaponSelectPanel.Select` saves the chosen loadout to `meta.json`. `GameFlowManager.OnEntityDied` turns a rig death outside a run into game-over. Enemy spawning is private to `RunArenaController`.
+
+- A17.1. **Entry.** A TRAINING button on the Phase6_Boot main menu (`MainMenuController`), next to NEW RUN. EXIT returns to Phase6_Boot. Not reachable from inside a run.
+- A17.2. **Weapons.** Unlocked weapons only (`MetaProgression.IsWeaponUnlocked`), picked on the P9-01 `WeaponSelectPanel`. A WEAPON button reopens the same panel mid-session.
+- A17.3. **Pick persistence.** The Training pick is in memory only. It never calls `TrySelectLoadout` or `Save`, so the NEW RUN default doesn't change.
+- A17.4. **Skills.** Both of the weapon's actives (`SkillTable.ForWeapon`) are on the Y panel from the start. No passives, no boons. The A16 cast flow is unchanged.
+- A17.5. **Enemies.** Uniform random over `EnemySpawnTable.trash`, never the same archetype twice in a row, one alive at a time. No elites, no bosses. Usual front-arc spawn + telegraph.
+- A17.6. **Spawn.** A world-space lectern behind the player, centred, not sided, with SPAWN / WEAPON / EXIT. SPAWN while an enemy is alive is ignored and the button greys out. Spawning is never automatic.
+- A17.7. **Death.** The player can't die: HP floors at 1, and hit flash + haptics still play. HP refills to full when the enemy dies. No game-over, no run-end path.
+- A17.8. **Rewards.** Nothing is written: no `RunSnapshot`, no `meta.json` (currencies, loadout, Whip challenge), no run stats or `CampaignStats`, no onboarding/tutorial flags. EditMode tests prove it, and the G7 fixtures still load.
+- A17.9. **Left-handed.** Honour the existing `LeftHanded` setting (`HandednessRig.Apply`). The exit playtest includes a left-handed pass over every gesture, and right-hand hardcodes found get fixed.
+- A17.10. **Audio.** Reuse an existing calm placeholder bed through `AudioDirector`, with normal combat SFX. No new assets.
+- A17.11. **Structure.** Its own `Training.unity` scene with a `TrainingController`. `RunState.InRun` stays false, so `RunSnapshot`/`EndRun` code can't run. One fixed baked room shell loads additively with the `ShellLoadFloor` guard (e56f427). RunDirector's rig wiring is extracted into a shared helper, not copied.
+- Implementer default (vetoable): leaving Training clears the in-memory `RunState` loadout and actives, so a NEW RUN starts clean.
