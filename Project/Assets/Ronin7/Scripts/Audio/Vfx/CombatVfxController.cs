@@ -253,6 +253,7 @@ namespace Ronin7.Audio.Vfx
                     HandledCount++; Emit(glyph, feet + Vector3.up * 0.9f, 12); afterimage?.Show(Time.unscaledTime); break;
                 case AbilityId.Unbroken: HandledCount++; shell?.Play(cam.transform, Time.unscaledTime); break;
                 case AbilityId.Overdrive: HandledCount++; Emit(ring, feet + Vector3.up * 0.05f, 1, OverdriveMagenta, 1.2f); break;
+                case Ronin7.Player.ArtId.ShieldBashWave: // P10-04b: reuses the Kiai ring
                 case Ronin7.Player.ArtId.KiaiPalm: HandledCount++; Emit(ring, feet + Vector3.up * 0.05f, 1, null, KiaiRingSize); break;
             }
         }

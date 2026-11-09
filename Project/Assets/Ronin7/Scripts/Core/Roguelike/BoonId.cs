@@ -69,6 +69,7 @@ namespace Ronin7.Core
         public const string SkillBladeThrow = "boon_skill_blade_throw";
         public const string SkillKiaiPalm = "boon_skill_kiai_palm";
         public const string SkillSpiritBlade = "boon_skill_spirit_blade"; // P10-04a
+        public const string SkillShieldBashWave = "boon_skill_shield_bash_wave"; // P10-04b
         public const string SkillChainHook = "boon_skill_chain_hook";
         public const string SkillElementImbue = "boon_skill_element_imbue";
     }

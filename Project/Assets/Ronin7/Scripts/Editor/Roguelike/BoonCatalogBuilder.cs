@@ -263,6 +263,7 @@ namespace Ronin7.EditorTools
             S("SkillKiaiPalm", BoonId.SkillKiaiPalm, "Kiai Palm", "Skill: shove your empty off palm forward for a shockwave.", SkillTable.KiaiPalm),
             S("SkillSpiritBlade", BoonId.SkillSpiritBlade, "Spirit Blade", "Skill: tap your holstered katana; it guards you and parries one hit.", SkillTable.SpiritBlade),
             S("SkillChainHook", BoonId.SkillChainHook, "Chain Hook", "Skill: point at an enemy and yank it toward you.", SkillTable.ChainHook),
+            S("SkillShieldBashWave", BoonId.SkillShieldBashWave, "Shield Bash Wave", "Skill: punch your shield forward for a staggering shockwave.", SkillTable.ShieldBashWave),
             S("SkillElementImbue", BoonId.SkillElementImbue, "Element Imbue", "Skill: imbue your whip with an element you own.", SkillTable.ElementImbue),
         };
 
