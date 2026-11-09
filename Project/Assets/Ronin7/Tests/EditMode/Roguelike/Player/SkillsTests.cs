@@ -343,9 +343,13 @@ namespace Ronin7.Tests.EditMode
         public void Imbue_CooldownStartsWhenBuffEnds()
         {
             var i = new ImbueLogic();
-            i.Begin(10f);
-            Assert.AreEqual(15f, i.ReadyIn(18f), 1e-4f, "8 s buff (to 18) then 15 s cooldown: ready at 33");
-            Assert.AreEqual(0f, i.ReadyIn(33f));
+            i.Begin(10f, 2f); // buff on game time, ends at 18
+            Assert.AreEqual(30f, i.ReadyIn(500f), 1e-4f, "full scaled cooldown while the buff runs, whatever the unscaled clock says");
+            Assert.IsFalse(i.Expired(17f, 100f));
+            Assert.IsTrue(i.Expired(18f, 40f)); // slow-mo: unscaled clock is at 40 when the buff ends
+            Assert.AreEqual(30f, i.ReadyIn(40f), 1e-4f);
+            Assert.AreEqual(5f, i.ReadyIn(65f), 1e-4f);
+            Assert.AreEqual(0f, i.ReadyIn(70f));
         }
 
         [Test]

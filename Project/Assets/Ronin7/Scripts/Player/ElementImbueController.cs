@@ -13,9 +13,10 @@ namespace Ronin7.Player
         public const float SweepSeconds = 0.5f, Duration = 8f, Cooldown = 15f, NearDistance = 0.15f, BaseEnd = 0.25f, TipStart = 0.85f;
 
         private float baseTouch = -1f;
-        private float until = -1f, readyAt = float.NegativeInfinity;
+        private float until = -1f, readyAt = float.NegativeInfinity, cdScale = 1f; // until: game time; readyAt: unscaled time
 
-        public float ReadyIn(float now) => Mathf.Max(0f, readyAt - now);
+        /// <summary>Seconds until castable (<paramref name="now"/> unscaled): the full cooldown while the buff runs.</summary>
+        public float ReadyIn(float now) => float.IsPositiveInfinity(readyAt) ? Cooldown * cdScale : Mathf.Max(0f, readyAt - now);
 
         /// <summary>Where <paramref name="p"/> projects onto the blade (0 = base, 1 = tip) and its distance to it.</summary>
         public static float Along(Vector3 p, Vector3 bladeBase, Vector3 tip, out float distance)
@@ -37,15 +38,17 @@ namespace Ronin7.Player
             return true;
         }
 
-        public void Begin(float now, float cooldownScale = 1f) { until = now + Duration; readyAt = until + Cooldown * cooldownScale; }
+        /// <summary>Start the buff; <paramref name="gameNow"/> is game time (slow-mo stretches the buff).</summary>
+        public void Begin(float gameNow, float cooldownScale = 1f) { until = gameNow + Duration; cdScale = cooldownScale; readyAt = float.PositiveInfinity; }
 
         public bool Active(float now) => until >= 0f && now < until;
 
-        /// <summary>True on the first call after the imbue ran out.</summary>
-        public bool Expired(float now)
+        /// <summary>True on the first call after the imbue ran out (game time); the cooldown then counts from <paramref name="unscaledNow"/>.</summary>
+        public bool Expired(float now, float unscaledNow = 0f)
         {
             if (until < 0f || now < until) return false;
             until = -1f;
+            readyAt = unscaledNow + Cooldown * cdScale;
             return true;
         }
 
@@ -86,13 +89,13 @@ namespace Ronin7.Player
 
         private void OnDisable()
         {
-            if (logic.Active(Time.unscaledTime) || (mods != null && mods.Imbued != ImbueElement.None)) Clear();
+            if (logic.Active(Time.time) || (mods != null && mods.Imbued != ImbueElement.None)) Clear();
         }
 
         private void Update()
         {
             float now = Time.unscaledTime;
-            if (logic.Expired(now)) Clear();
+            if (logic.Expired(Time.time, now)) Clear();
             if (ArtSlots.Armed != ArtId.ElementImbue || ArtSlots.Blocked)
             {
                 if (wasArmed && !fired)
@@ -122,7 +125,7 @@ namespace Ronin7.Player
             if (element == ImbueElement.None) { noElement = true; Haptics.Pulse(HandednessRig.OffHand(GameSettings.Active.LeftHanded), 0.15f, 0.03f); return; }
             last = element;
             mods.Imbued = element;
-            logic.Begin(now, SkillRig.CooldownScale(mods));
+            logic.Begin(Time.time, SkillRig.CooldownScale(mods));
             fired = true;
             Color rim = element == ImbueElement.Bleed ? BleedRim : StormRim;
             for (int i = 0; i < swordRenderers.Length; i++)
