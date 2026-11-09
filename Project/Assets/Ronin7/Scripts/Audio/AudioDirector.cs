@@ -233,6 +233,7 @@ namespace Ronin7.Audio
             EventBus.Subscribe<AttackWindupStarted>(OnAttackWindup);
             EventBus.Subscribe<EntityDied>(OnEntityDied);
             EventBus.Subscribe<AbilityActivated>(OnAbilityActivated);
+            EventBus.Subscribe<PassiveProc>(OnPassiveProc);
             EventBus.Subscribe<BoonChosen>(OnBoonChosen);
             EventBus.Subscribe<EnemySpawning>(OnEnemySpawning);
             EventBus.Subscribe<RunNodeEntered>(OnRunNodeEntered);
@@ -263,6 +264,7 @@ namespace Ronin7.Audio
             EventBus.Unsubscribe<AttackWindupStarted>(OnAttackWindup);
             EventBus.Unsubscribe<EntityDied>(OnEntityDied);
             EventBus.Unsubscribe<AbilityActivated>(OnAbilityActivated);
+            EventBus.Unsubscribe<PassiveProc>(OnPassiveProc);
             EventBus.Unsubscribe<BoonChosen>(OnBoonChosen);
             EventBus.Unsubscribe<EnemySpawning>(OnEnemySpawning);
             EventBus.Unsubscribe<RunNodeEntered>(OnRunNodeEntered);
@@ -502,6 +504,12 @@ namespace Ronin7.Audio
         }
 
         private void OnAbilityActivated(AbilityActivated _) => PlayAt(abilityActivate, ListenerPoint());
+        // P10-05: soft chime = the ability cue, quieter and higher (no new clip). Mirror/Weakpoint already play the full cue.
+        private const float PassiveChimeGain = 0.4f, PassiveChimePitch = 1.4f;
+        private void OnPassiveProc(PassiveProc e)
+        {
+            if (PassiveProcLogic.Chimes(e.Id)) PlayAt(abilityActivate, ListenerPoint(), PassiveChimeGain, PassiveChimePitch);
+        }
         private void OnBoonChosen(BoonChosen _) => PlayAt(boonChosen, ListenerPoint());
         private void OnRunEnded(RunEnded e)
         {

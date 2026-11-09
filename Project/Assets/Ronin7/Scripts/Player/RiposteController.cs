@@ -82,6 +82,7 @@ namespace Ronin7.Player
             if (scale > 1f)
             {
                 Haptics.Pulse(HandednessRig.MainHand(GameSettings.Active.LeftHanded), 0.9f, 0.08f);
+                PassiveProcs.Notify(AbilityId.Riposte);
                 if (victim != null) EventBus.Publish(new SkillVfx(SkillVfx.Riposte, victim.transform.position + Vector3.up, Vector3.zero));
             }
             return scale;

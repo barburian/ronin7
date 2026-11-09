@@ -92,6 +92,7 @@ namespace Ronin7.Player
                 {
                     phantomInstance = SpawnPhantom();
                     EventBus.Publish(new AbilityActivated(AbilityId.Mirror));
+                    PassiveProcs.Notify(AbilityId.Mirror);
                 }
             }
 

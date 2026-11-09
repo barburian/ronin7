@@ -26,6 +26,7 @@ namespace Ronin7.Flow
             EventBus.Subscribe<RunEnded>(OnRunEnded);
             EventBus.Subscribe<RoomProgress>(OnRoomProgress);
             EventBus.Subscribe<RunNodeEntered>(OnRunNodeEntered);
+            EventBus.Subscribe<PassiveProc>(OnPassiveProc);
             Refresh();
             InvokeRepeating(nameof(Refresh), 0.25f, 0.25f); // HP (damage and heals); only rebuilds text on change
         }
@@ -38,6 +39,7 @@ namespace Ronin7.Flow
             EventBus.Unsubscribe<RunEnded>(OnRunEnded);
             EventBus.Unsubscribe<RoomProgress>(OnRoomProgress);
             EventBus.Unsubscribe<RunNodeEntered>(OnRunNodeEntered);
+            EventBus.Unsubscribe<PassiveProc>(OnPassiveProc);
             CancelInvoke(nameof(Refresh));
             Hook(null);
         }
@@ -86,6 +88,13 @@ namespace Ronin7.Flow
         }
         private (int hp, int hpMax, int node, int sector, int foes, int boons, int shards, int shrine) lastKey;
         private static readonly System.Collections.Generic.List<RoomKind> nextKinds = new(3);
+
+        /// <summary>P10-05: a passive proc shows its name on the wrist for a moment (visible with the Y panel closed).</summary>
+        private void OnPassiveProc(PassiveProc e)
+        {
+            foreach (var p in SkillText.Passives)
+                if (p.Id == e.Id) { ShowHint(p.Label.ToUpperInvariant() + "!", PassiveProcLogic.PulseSeconds * 2f); return; }
+        }
 
         private void Refresh()
         {

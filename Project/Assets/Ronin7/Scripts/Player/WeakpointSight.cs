@@ -82,6 +82,7 @@ namespace Ronin7.Player
                 {
                     nextScanTime = 0f; // force an immediate scan this frame
                     EventBus.Publish(new AbilityActivated(AbilityId.WeakpointSight));
+                    PassiveProcs.Notify(AbilityId.WeakpointSight);
                 }
                 else
                 {

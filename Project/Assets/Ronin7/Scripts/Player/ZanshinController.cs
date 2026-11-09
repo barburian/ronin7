@@ -72,6 +72,7 @@ namespace Ronin7.Player
         {
             if (mods == null) mods = GetComponentInParent<PlayerCombatModifiers>();
             if (!logic.TryTrigger(Time.unscaledTime, SkillRig.CooldownScale(mods))) return;
+            PassiveProcs.Notify(AbilityId.Zanshin);
             TimeScaleArbiter.SetRequest(TimeScaleChannel.Zanshin, ComfortOptions.SlowMoScale(ZanshinLogic.Scale, GameSettings.Active.SlowMoFloor));
         }
 

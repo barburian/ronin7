@@ -19,6 +19,9 @@ namespace Ronin7.Player
         private readonly StringBuilder sb = new StringBuilder(256);
         private int lastHighlight = -1;
         private bool shown;
+        private string procId;      // P10-05: the passive row pulsing now
+        private float procAt = -10f;
+        private bool wasPulsing;
 
         /// <summary>The off-hand controller transform, or null before the rig exists.</summary>
         internal static Transform OffHand()
@@ -45,7 +48,10 @@ namespace Ronin7.Player
             go.SetActive(false);
         }
 
-        private void OnDisable() { if (text != null) text.gameObject.SetActive(false); shown = false; }
+        private void OnEnable() => EventBus.Subscribe<PassiveProc>(OnProc);
+        private void OnProc(PassiveProc e) { procId = e.Id; procAt = Time.unscaledTime; }
+
+        private void OnDisable() { EventBus.Unsubscribe<PassiveProc>(OnProc); if (text != null) text.gameObject.SetActive(false); shown = false; }
 
         private void Update()
         {
@@ -57,7 +63,9 @@ namespace Ronin7.Player
                 if (want && !Mount()) shown = false;
                 text.gameObject.SetActive(shown);
             }
-            if (!shown || controller.Logic.HighlightIndex == lastHighlight) return;
+            bool pulsing = shown && PassiveProcLogic.Envelope(Time.unscaledTime - procAt) > 0f;
+            if (!shown || (controller.Logic.HighlightIndex == lastHighlight && !pulsing && !wasPulsing)) return;
+            wasPulsing = pulsing; // one extra rebuild after the pulse ends restores the resting row
             lastHighlight = controller.Logic.HighlightIndex;
             Rebuild();
         }
@@ -90,7 +98,14 @@ namespace Ronin7.Player
             }
             sb.Append("<size=60%><color=#B8A878>");
             foreach (var p in SkillText.Passives)
-                if (RunState.HasGrantedAbility(p.Id)) sb.Append(p.Label).Append('\n');
+            {
+                if (!RunState.HasGrantedAbility(p.Id)) continue;
+                float k = p.Id == procId ? PassiveProcLogic.Envelope(Time.unscaledTime - procAt) : 0f;
+                if (k > 0f) sb.Append("<color=#FFFFFF><size=").Append(Mathf.RoundToInt(60f + 24f * k)).Append("%>");
+                sb.Append(p.Label);
+                if (k > 0f) sb.Append("</size></color>");
+                sb.Append('\n');
+            }
             sb.Append("</color></size>");
             text.SetText(sb);
         }

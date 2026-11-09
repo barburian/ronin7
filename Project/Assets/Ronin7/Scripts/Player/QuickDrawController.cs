@@ -104,6 +104,7 @@ namespace Ronin7.Player
         {
             postureScale = 1f;
             float scale = logic.Consume(Time.unscaledTime);
+            if (scale > 1f) PassiveProcs.Notify(AbilityId.QuickDraw);
             if (scale > 1f && victim != null) EventBus.Publish(new SkillVfx(SkillVfx.Iaido, victim.transform.position + Vector3.up, Vector3.zero));
             return scale;
         }
