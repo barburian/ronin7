@@ -170,45 +170,66 @@ namespace Ronin7.Tests.EditMode
             Assert.AreEqual(1f, TimeScaleArbiter.EffectiveScale, 1e-5f);
         }
 
-        // ---- S4 Charged Slash ----
-        [Test]
-        public void Charge_EarlyRelease_No()
+        // ---- S4 Charged Slash (P10-03a: overhead hold + downswing) ----
+        private static ChargeLogic Overhead(float from, float to)
         {
             var c = new ChargeLogic();
-            c.Begin(0f);
-            Assert.IsFalse(c.Release(0.7f, 9f, 1f));
-            c.Begin(0.8f); // no cooldown was spent
-            Assert.IsTrue(c.Charging);
+            for (float t = from; t <= to; t += 0.1f) c.Tick(t, true, 0f, 1f);
+            return c;
         }
 
         [Test]
-        public void Charge_SlowSwing_No()
+        public void Charge_LeftOverheadEarly_Fails()
         {
-            var c = new ChargeLogic();
-            c.Begin(0f);
-            Assert.IsFalse(c.Release(1f, 4.9f, 1f));
+            var c = Overhead(0f, 0.3f);
+            Assert.AreEqual(ChargeLogic.Result.LeftOverheadEarly, c.Tick(0.4f, false, 9f, 1f));
+            Assert.IsFalse(c.Active);
+            Assert.AreEqual(0f, c.ReadyIn(0.4f)); // no cooldown spent
         }
 
         [Test]
-        public void Charge_Fire_Cooldown()
+        public void Charge_SlowDownswing_WindowExpires()
         {
-            var c = new ChargeLogic();
-            c.Begin(0f);
-            Assert.IsTrue(c.Release(1f, 6f, 1f));
-            c.Begin(6.9f);
-            Assert.IsFalse(c.Charging);
-            c.Begin(7f);
-            Assert.IsTrue(c.Charging);
+            var c = Overhead(0f, 0.6f);
+            Assert.AreEqual(ChargeLogic.Result.None, c.Tick(0.7f, false, 1f, 1f));
+            Assert.AreEqual(ChargeLogic.Result.WindowExpired, c.Tick(0.7f + ChargeLogic.DownswingWindow + 0.01f, false, 1f, 1f));
+            Assert.AreEqual(1f, c.PeakDownSpeed, 1e-5f);
+        }
+
+        [Test]
+        public void Charge_FastDownswing_Fires_Cooldown()
+        {
+            var c = Overhead(0f, 0.6f);
+            Assert.AreEqual(ChargeLogic.Result.Fired, c.Tick(0.7f, false, ChargeLogic.MinDownSwingSpeed, 1f));
+            c.Tick(6.6f, true, 0f, 1f);
+            Assert.IsFalse(c.Active, "still on cooldown");
+            c.Tick(6.8f, true, 0f, 1f);
+            Assert.IsTrue(c.Active);
+        }
+
+        [Test]
+        public void Charge_ReRaisedInWindow_KeepsWaiting()
+        {
+            var c = Overhead(0f, 0.6f);
+            c.Tick(0.7f, false, 0f, 1f);
+            Assert.AreEqual(ChargeLogic.Result.None, c.Tick(0.8f, true, 0f, 1f));
+            Assert.AreEqual(ChargeLogic.Result.Fired, c.Tick(2f, false, 6f, 1f));
         }
 
         [Test]
         public void Charge_Haste()
         {
-            var c = new ChargeLogic();
-            c.Begin(0f);
-            c.Release(1f, 6f, PlayerCombatModifiers.CooldownScale(0.4f)); // 6 s -> 3.6 s
-            c.Begin(4.61f);
-            Assert.IsTrue(c.Charging);
+            var c = Overhead(0f, 0.6f);
+            c.Tick(0.7f, false, 6f, PlayerCombatModifiers.CooldownScale(0.4f)); // 6 s -> 3.6 s
+            Assert.AreEqual(3.6f, c.ReadyIn(0.7f), 1e-4f);
+        }
+
+        [Test]
+        public void Charge_IsOverhead_NeedsTipAboveHead()
+        {
+            Assert.IsTrue(ChargeLogic.IsOverhead(1.6f, 1.7f, 2.2f));
+            Assert.IsFalse(ChargeLogic.IsOverhead(1.6f, 1.2f, 1.65f), "tip within margin");
+            Assert.IsFalse(ChargeLogic.IsOverhead(1.6f, 2.5f, 2.0f), "pointing down");
         }
 
         [Test]
@@ -221,16 +242,15 @@ namespace Ronin7.Tests.EditMode
 
         // ---- S5 Blade Throw ----
         [Test]
-        public void Throw_ReleaseNoTrigger_Resheathes()
+        public void Throw_SlowRelease_Resheathes()
         {
-            Assert.IsFalse(ThrowLogic.ShouldThrow(false, 9f));
-            Assert.IsFalse(ThrowLogic.ShouldThrow(true, 3.9f));
+            Assert.IsFalse(ThrowLogic.ShouldThrow(3.9f));
         }
 
         [Test]
-        public void Throw_FastWithTrigger_Throws()
+        public void Throw_FastRelease_Throws()
         {
-            Assert.IsTrue(ThrowLogic.ShouldThrow(true, 4f));
+            Assert.IsTrue(ThrowLogic.ShouldThrow(4f));
             Assert.AreEqual(9f, ThrowLogic.ThrowVelocity(new Vector3(6f, 0f, 0f)).magnitude, 1e-4f);
         }
 

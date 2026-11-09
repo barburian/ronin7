@@ -5,15 +5,15 @@ using UnityEngine.XR;
 
 namespace Ronin7.Player
 {
-    /// <summary>P4-04 S5 Blade Throw and Recall (pure): letting go of the grip while the Weapon Art trigger is
-    /// held and the hand moves at least <see cref="MinReleaseSpeed"/> m/s throws the blade; otherwise it
-    /// resheathes as usual. Recall flies it back to the hand over <see cref="RecallSeconds"/>.</summary>
+    /// <summary>P4-04 S5 / P10-03a Blade Throw and Recall (pure): letting go of the grip mid-swing while armed, with the hand
+    /// moving at least <see cref="MinReleaseSpeed"/> m/s (first guess, tune on headset), throws the blade; otherwise it
+    /// resheathes as usual. <see cref="Cooldown"/> s starts when the throw ENDS. Recall flies it back to the hand over <see cref="RecallSeconds"/>.</summary>
     public static class ThrowLogic
     {
-        public const float MinReleaseSpeed = 4f, RecallSeconds = 0.35f, FlightSeconds = 0.8f;
+        public const float MinReleaseSpeed = 4f, Cooldown = 8f, RecallSeconds = 0.35f, FlightSeconds = 0.8f;
         public const float ThrowSpeedScale = 1.5f, MinThrowSpeed = 8f, SpinDegPerSec = 900f;
 
-        public static bool ShouldThrow(bool triggerHeld, float handSpeed) => triggerHeld && handSpeed >= MinReleaseSpeed;
+        public static bool ShouldThrow(float handSpeed) => handSpeed >= MinReleaseSpeed;
 
         public static Vector3 ThrowVelocity(Vector3 handVelocity) =>
             handVelocity.normalized * Mathf.Max(handVelocity.magnitude * ThrowSpeedScale, MinThrowSpeed);
@@ -42,10 +42,18 @@ namespace Ronin7.Player
         private Grabber rightGrabber;
         private HandVelocityTracker rightVelocity;
         private Vector3 flightVelocity, recallFrom;
-        private float phaseStart;
+        private float phaseStart, readyAt, lastSpeed;
+        private PlayerCombatModifiers mods;
         private static readonly RaycastHit[] stepHits = new RaycastHit[4];
 
-        private void OnEnable() => ArtSlots.Register(ArtId.BladeThrow, OnPress);
+        private void OnEnable()
+        {
+            ArtSlots.Register(ArtId.BladeThrow, OnPress);
+            ArtSlots.RegisterCooldown(ArtId.BladeThrow, CooldownLeft);
+        }
+
+        // Away = the full cooldown is still ahead of us (it starts when the throw ends).
+        private float CooldownLeft() => phase != Phase.Idle ? ThrowLogic.Cooldown : Mathf.Max(0f, readyAt - Time.unscaledTime);
 
         private void OnDisable()
         {
@@ -56,7 +64,7 @@ namespace Ronin7.Player
             if (holster != null) holster.SuppressResheathe = false; // its safety net brings the blade home
         }
 
-        private static void OnPress() { } // the throw itself happens on grip release while the trigger is held
+        private static void OnPress() { } // P10-03: no trigger; the throw is a grip release mid-swing
 
         private bool Resolve()
         {
@@ -80,12 +88,13 @@ namespace Ronin7.Player
         private void Update()
         {
             if (!Resolve()) return;
-            float now = Time.time;
+            float now = Time.unscaledTime;
             switch (phase)
             {
                 case Phase.Idle:
-                    holster.SuppressResheathe = ArtSlots.IsEquipped(ArtSlot.Weapon, ArtId.BladeThrow) && rightGrabber.IsHolding
-                        && ThrowLogic.ShouldThrow(ArtSlots.WeaponHeld, SkillRig.RealVelocity(rightVelocity).magnitude);
+                    lastSpeed = SkillRig.RealVelocity(rightVelocity).magnitude;
+                    holster.SuppressResheathe = ArtSlots.IsEquipped(ArtSlot.Weapon, ArtId.BladeThrow) && !ArtSlots.Blocked
+                        && rightGrabber.IsHolding && CooldownLeft() <= 0f && ThrowLogic.ShouldThrow(lastSpeed);
                     break;
                 case Phase.Flying:
                     if (sword.IsHeld) { EndThrow(); break; } // caught by a hand
@@ -104,18 +113,26 @@ namespace Ronin7.Player
 
         private void OnReleased()
         {
-            if (phase != Phase.Idle || !holster.SuppressResheathe) return;
+            if (phase != Phase.Idle) return;
+            if (!holster.SuppressResheathe)
+            {
+                if (ArtSlots.IsEquipped(ArtSlot.Weapon, ArtId.BladeThrow))
+                    Debug.Log($"[Arts] {ArtId.BladeThrow} grip released without a throw: "
+                        + (CooldownLeft() > 0f ? $"on cooldown {CooldownLeft():0.0}s" : ArtSlots.Blocked ? "menu open"
+                        : $"hand too slow ({lastSpeed:0.0} of {ThrowLogic.MinReleaseSpeed} m/s)"));
+                return;
+            }
             sword.transform.SetParent(null, true);
             if (swordBody != null) swordBody.isKinematic = true;
             flightVelocity = ThrowLogic.ThrowVelocity(SkillRig.RealVelocity(rightVelocity));
             phase = Phase.Flying;
-            phaseStart = Time.time;
+            phaseStart = Time.unscaledTime;
             EventBus.Publish(new AbilityActivated(ArtId.BladeThrow));
         }
 
         private void Fly(float now)
         {
-            Vector3 step = flightVelocity * Time.deltaTime;
+            Vector3 step = flightVelocity * Time.unscaledDeltaTime;
             Vector3 pos = sword.transform.position;
             float dist = step.magnitude;
             if (dist > 1e-5f)
@@ -133,7 +150,7 @@ namespace Ronin7.Player
                 }
             }
             sword.transform.position = pos + step;
-            sword.transform.Rotate(Vector3.right, ThrowLogic.SpinDegPerSec * Time.deltaTime, Space.Self);
+            sword.transform.Rotate(Vector3.right, ThrowLogic.SpinDegPerSec * Time.unscaledDeltaTime, Space.Self);
             if (now - phaseStart >= ThrowLogic.FlightSeconds) phase = Phase.Hanging;
         }
 
@@ -163,6 +180,8 @@ namespace Ronin7.Player
         {
             phase = Phase.Idle;
             holster.SuppressResheathe = false;
+            if (mods == null) mods = GetComponentInParent<PlayerCombatModifiers>();
+            readyAt = Time.unscaledTime + ThrowLogic.Cooldown * SkillRig.CooldownScale(mods); // A16.5: cooldown starts when the throw ends
         }
     }
 }

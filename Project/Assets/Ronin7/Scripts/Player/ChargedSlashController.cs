@@ -1,41 +1,78 @@
 using Ronin7.Combat;
 using Ronin7.Core;
 using UnityEngine;
-using UnityEngine.XR;
 
 namespace Ronin7.Player
 {
-    /// <summary>P4-04 S4 Charged Slash (pure): hold the Weapon Art trigger <see cref="HoldSeconds"/>, then release
-    /// it during a swing of at least <see cref="MinSwingSpeed"/> m/s to fire. <see cref="Cooldown"/> s after a
-    /// fire (AbilityHaste scales it). An early or slow release wastes the charge but costs no cooldown.</summary>
+    /// <summary>P10-03a Charged Slash gesture (pure, A16.5): hold the blade overhead <see cref="OverheadSeconds"/>, then
+    /// swing it down at >= <see cref="MinDownSwingSpeed"/> m/s within <see cref="DownswingWindow"/> s of leaving overhead.
+    /// <see cref="Cooldown"/> s after a fire (AbilityHaste scales it). A failed attempt costs no cooldown.
+    /// All thresholds are first guesses: tune on headset.</summary>
     public class ChargeLogic
     {
-        public const float HoldSeconds = 0.8f, MinSwingSpeed = 5f, Cooldown = 6f;
+        public const float OverheadSeconds = 0.5f, MinDownSwingSpeed = 4f, DownswingWindow = 0.6f, Cooldown = 6f;
+        public const float OverheadMargin = 0.1f; // tip this far above the head counts as overhead
         public const float DamageFraction = 0.6f, Radius = 0.4f, Range = 6f;
 
-        private float holdStart = -1f;
+        public enum Result { None, Fired, LeftOverheadEarly, WindowExpired }
+
+        private enum Phase { Idle, Charging, Ready, Window }
+
+        private Phase phase;
+        private float phaseStart, peakDown;
         private float readyAt = float.NegativeInfinity;
 
-        public bool Charging => holdStart >= 0f;
+        /// <summary>Seconds spent overhead on the aborted attempt, and best downswing speed seen; for the failure log.</summary>
+        public float LastHeld { get; private set; }
+        public float PeakDownSpeed => peakDown;
 
-        public float Charge01(float now) => Charging ? Mathf.Clamp01((now - holdStart) / HoldSeconds) : 0f;
+        public bool Charging => phase == Phase.Charging || phase == Phase.Ready;
+        public bool Active => phase != Phase.Idle;
+
+        public float Charge01(float now) => phase == Phase.Ready || phase == Phase.Window ? 1f
+            : phase == Phase.Charging ? Mathf.Clamp01((now - phaseStart) / OverheadSeconds) : 0f;
 
         public float ReadyIn(float now) => Mathf.Max(0f, readyAt - now);
 
-        public void Begin(float now)
+        public void Reset() => phase = Phase.Idle;
+
+        /// <summary>Tip above the head by <see cref="OverheadMargin"/> and not below the blade base. Pure.</summary>
+        public static bool IsOverhead(float headY, float baseY, float tipY) => tipY >= headY + OverheadMargin && tipY >= baseY;
+
+        /// <summary>One tick. <paramref name="downSpeed"/> = real m/s of the blade moving down (0 when rising).</summary>
+        public Result Tick(float now, bool overhead, float downSpeed, float cooldownScale)
         {
-            if (!Charging && now >= readyAt) holdStart = now;
+            switch (phase)
+            {
+                case Phase.Idle:
+                    if (overhead && now >= readyAt) { phase = Phase.Charging; phaseStart = now; peakDown = 0f; }
+                    return Result.None;
+                case Phase.Charging:
+                    if (!overhead) { LastHeld = now - phaseStart; phase = Phase.Idle; return Result.LeftOverheadEarly; }
+                    if (now - phaseStart >= OverheadSeconds) phase = Phase.Ready;
+                    return Result.None;
+                case Phase.Ready:
+                    if (overhead) return Result.None;
+                    phase = Phase.Window;
+                    phaseStart = now;
+                    return Window(now, overhead, downSpeed, cooldownScale);
+                default:
+                    return Window(now, overhead, downSpeed, cooldownScale);
+            }
         }
 
-        /// <summary>Trigger released: true when the slash fires.</summary>
-        public bool Release(float now, float swingSpeed, float cooldownScale)
+        private Result Window(float now, bool overhead, float downSpeed, float cooldownScale)
         {
-            if (!Charging) return false;
-            bool full = now - holdStart >= HoldSeconds;
-            holdStart = -1f;
-            if (!full || swingSpeed < MinSwingSpeed) return false;
-            readyAt = now + Cooldown * cooldownScale;
-            return true;
+            peakDown = Mathf.Max(peakDown, downSpeed);
+            if (downSpeed >= MinDownSwingSpeed)
+            {
+                phase = Phase.Idle;
+                readyAt = now + Cooldown * cooldownScale;
+                return Result.Fired;
+            }
+            if (overhead) { phase = Phase.Ready; return Result.None; } // raised again: keep waiting
+            if (now - phaseStart > DownswingWindow) { phase = Phase.Idle; return Result.WindowExpired; }
+            return Result.None;
         }
 
         /// <summary>Cast direction: where the player looks, laid into the swing plane (blade axis x velocity).</summary>
@@ -48,9 +85,9 @@ namespace Ronin7.Player
     }
 
     /// <summary>
-    /// P4-04 S4 Charged Slash (Weapon Art <see cref="ArtId.ChargedSlash"/>). Press arms the charge (haptic ramp
-    /// on the sword hand); releasing during a fast swing fires one <c>SphereCastNonAlloc</c> (r 0.4, 6 m)
-    /// dealing 60% of the swing's damage to each enemy along it. No VFX yet (P5 crescent mesh).
+    /// P4-04 S4 / P10-03a Charged Slash (Weapon Art <see cref="ArtId.ChargedSlash"/>). While armed with the sword in the
+    /// main hand: blade overhead 0.5 s (haptic ramp), then a fast downswing fires one <c>SphereCastNonAlloc</c> (r 0.4, 6 m)
+    /// dealing 60% of the swing's damage to each enemy along it. No trigger.
     /// </summary>
     public class ChargedSlashController : MonoBehaviour
     {
@@ -64,36 +101,61 @@ namespace Ronin7.Player
         private KatanaHolster holster;
         private BladeDamager blade;
         private float nextPulse;
+        private bool cooldownLogged;
 
         private void OnEnable()
         {
-            ArtSlots.Register(ArtId.ChargedSlash, OnPress);
+            ArtSlots.Register(ArtId.ChargedSlash, () => { }); // P10-03: no trigger activation; registration keeps ArtSlots/panel code happy
             ArtSlots.RegisterCooldown(ArtId.ChargedSlash, () => logic.ReadyIn(Time.unscaledTime));
         }
-        private void OnDisable() => ArtSlots.Unregister(ArtId.ChargedSlash);
 
-        private void OnPress()
-        {
-            float cd = logic.ReadyIn(Time.unscaledTime);
-            if (cd > 0f) Debug.Log($"[Arts] {ArtId.ChargedSlash} on cooldown {cd:0.0}s");
-            logic.Begin(Time.unscaledTime);
-        }
+        private void OnDisable() { ArtSlots.Unregister(ArtId.ChargedSlash); logic.Reset(); }
 
         private void Update()
         {
-            if (!logic.Charging) return;
             float now = Time.unscaledTime;
-            if (ArtSlots.WeaponHeld && ArtSlots.IsEquipped(ArtSlot.Weapon, ArtId.ChargedSlash))
+            if (ArtSlots.Armed != ArtId.ChargedSlash) { logic.Reset(); cooldownLogged = false; return; }
+            if (!Resolve() || ArtSlots.Blocked || !SwordInMainHand())
             {
-                if (now >= nextPulse)
-                {
-                    nextPulse = now + RampPulseInterval;
-                    Haptics.Pulse(HandednessRig.MainHand(GameSettings.Active.LeftHanded), 0.1f + 0.5f * logic.Charge01(now), RampPulseInterval);
-                }
+                if (logic.Active) Debug.Log($"[Arts] {ArtId.ChargedSlash} aborted: sword not in main hand, loadout disallows, or menu open");
+                logic.Reset();
                 return;
             }
-            if (!Resolve()) { logic.Release(now, 0f, 1f); return; }
-            if (logic.Release(now, blade.Speed, SkillRig.CooldownScale(mods))) Fire();
+            blade.WorldEndpoints(out Vector3 b, out Vector3 tip);
+            Transform head = VRRig.Instance.Head;
+            bool overhead = head != null && ChargeLogic.IsOverhead(head.position.y, b.y, tip.y);
+            float down = Mathf.Max(0f, -blade.Velocity.y);
+
+            if (overhead && !logic.Active && logic.ReadyIn(now) > 0f)
+            {
+                if (!cooldownLogged) Debug.Log($"[Arts] {ArtId.ChargedSlash} on cooldown {logic.ReadyIn(now):0.0}s");
+                cooldownLogged = true;
+            }
+            else if (!overhead) cooldownLogged = false;
+
+            switch (logic.Tick(now, overhead, down, SkillRig.CooldownScale(mods)))
+            {
+                case ChargeLogic.Result.Fired:
+                    Fire();
+                    return;
+                case ChargeLogic.Result.LeftOverheadEarly:
+                    Debug.Log($"[Arts] {ArtId.ChargedSlash} left overhead too early ({logic.LastHeld:0.00}s of {ChargeLogic.OverheadSeconds}s)");
+                    return;
+                case ChargeLogic.Result.WindowExpired:
+                    Debug.Log($"[Arts] {ArtId.ChargedSlash} downswing too slow or late (peak {logic.PeakDownSpeed:0.0} of {ChargeLogic.MinDownSwingSpeed} m/s within {ChargeLogic.DownswingWindow}s)");
+                    return;
+            }
+            if (logic.Charging && now >= nextPulse)
+            {
+                nextPulse = now + RampPulseInterval;
+                Haptics.Pulse(HandednessRig.MainHand(GameSettings.Active.LeftHanded), 0.1f + 0.5f * logic.Charge01(now), RampPulseInterval);
+            }
+        }
+
+        private bool SwordInMainHand()
+        {
+            var g = HandednessRig.MainHand(VRRig.Instance, GameSettings.Active.LeftHanded).GetComponent<Grabber>();
+            return g != null && g.Held == holster.Sword && ArtSlots.CanFire(ArtSlot.Weapon, true, false);
         }
 
         private bool Resolve()
@@ -102,7 +164,7 @@ namespace Ronin7.Player
             if (holster == null) holster = GetComponentInParent<KatanaHolster>();
             if (blade == null && holster != null && holster.Sword != null)
                 blade = holster.Sword.GetComponentInChildren<BladeDamager>(true);
-            return blade != null;
+            return blade != null && VRRig.Instance != null;
         }
 
         private void Fire()
