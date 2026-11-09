@@ -1,0 +1,130 @@
+using System;
+using Ronin7.Combat;
+using Ronin7.Core;
+using Ronin7.Enemies;
+using UnityEngine;
+
+namespace Ronin7.World
+{
+    /// <summary>
+    /// P11-03 (A17.5-A17.7): Training's one-enemy-at-a-time spawner. Trash entries only, base (unscaled, heat 0) stats,
+    /// front-arc placement + floor-disc telegraph like <see cref="RunArenaController"/>. Independent of RunState; the
+    /// kill refills the player's HP (the player can't die in Training) and publishes nothing run-related.
+    /// </summary>
+    public class TrainingSpawner : MonoBehaviour
+    {
+        [SerializeField] private EnemySpawnTable spawnTable;
+        [SerializeField] private float halfExtent = 11f;
+
+        private const float SpawnDelay = 1.2f;
+        private RunRng rng;
+        private int last = -1;
+        private Health pendingEnemy, liveEnemy;
+        private EnemyDefinition clone;
+        private float startTime;
+        private Transform disc;
+
+        /// <summary>True from TrySpawn until the enemy dies (telegraph included).</summary>
+        public bool IsAlive => pendingEnemy != null || (liveEnemy != null && liveEnemy.IsAlive);
+        /// <summary>Raised when the enemy dies (player HP already refilled).</summary>
+        public event Action EnemyDied;
+
+        private void Awake() => rng = new RunRng((uint)Environment.TickCount | 1u);
+
+        [ContextMenu("TrySpawn")]
+        public bool TrySpawn()
+        {
+            int count = spawnTable != null && spawnTable.trash != null ? spawnTable.trash.Length : 0;
+            int index = TrainingSpawnLogic.Next(count, ref rng, last, IsAlive);
+            if (index < 0) return false;
+            EnemySpawnTable.Entry entry = spawnTable.trash[index];
+            if (entry == null || entry.prefab == null) return false;
+            last = index;
+
+            GameObject go = Instantiate(entry.prefab); // baked inactive: Awake waits for the SetActive after the telegraph
+            go.transform.SetParent(transform, false);
+            Enemy enemy = go.GetComponent<Enemy>();
+            clone = entry.definition != null ? Instantiate(entry.definition) : null;
+            if (clone != null && enemy != null) enemy.Configure(clone, halfExtent);
+            if (enemy != null)
+            {
+                EnemySpawnTable.Kit kit = spawnTable.RollKit(entry, ref rng);
+                if (kit.main != null)
+                {
+                    if (clone != null) kit.main.ApplyTo(clone);
+                    enemy.Equip(kit.main, kit.off);
+                }
+                enemy.SeedTelegraph(rng.NextUInt());
+            }
+            Health health = go.GetComponent<Health>();
+            if (health == null) { Debug.LogError("[TrainingSpawner] Spawned prefab has no Health.", this); Destroy(go); return false; }
+
+            Camera cam = Camera.main;
+            Vector3 hp = cam != null ? cam.transform.position : Vector3.zero;
+            Vector3 hf = cam != null ? cam.transform.forward : Vector3.forward;
+            var head = new Vector2(hp.x, hp.z);
+            var fwd = new Vector2(hf.x, hf.z);
+            if (fwd.sqrMagnitude < 1e-4f) fwd = Vector2.up;
+            fwd.Normalize();
+            if (!WaveComposer.FrontArcPosition(head, fwd, 4f, 7f, 70f, halfExtent, ref rng, out Vector3 p))
+                p = new Vector3(head.x + fwd.x * 5f, 0f, head.y + fwd.y * 5f);
+            p = RunArenaController.SpawnFloorPoint(p, halfExtent);
+            go.transform.localPosition = p;
+            go.transform.localRotation = Quaternion.Euler(0f, WaveComposer.YawToward(new Vector2(p.x, p.z), head), 0f);
+
+            ShowDisc(p);
+            pendingEnemy = health;
+            startTime = Time.time;
+            return true;
+        }
+
+        private void Update()
+        {
+            if (pendingEnemy == null) return;
+            float t = Time.time - startTime;
+            if (t < SpawnDelay)
+            {
+                float d = Mathf.Lerp(0.3f, 1.6f, t / SpawnDelay);
+                disc.localScale = new Vector3(d, 0.01f, d);
+                return;
+            }
+            disc.gameObject.SetActive(false);
+            Health h = pendingEnemy;
+            pendingEnemy = null;
+            liveEnemy = h;
+            h.gameObject.SetActive(true);
+            h.Died += OnDied;
+        }
+
+        private void OnDied()
+        {
+            liveEnemy = null;
+            if (clone != null) Destroy(clone);
+            clone = null;
+            Camera cam = Camera.main;
+            Health player = cam != null ? cam.GetComponentInParent<Health>() : null;
+            if (player != null) player.ResetHealth();
+            EnemyDied?.Invoke();
+        }
+
+        private void ShowDisc(Vector3 p)
+        {
+            if (disc == null)
+            {
+                GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                go.name = "SpawnTelegraph";
+                Destroy(go.GetComponent<Collider>());
+                go.transform.SetParent(transform, false);
+                Renderer r = go.GetComponent<Renderer>();
+                r.sharedMaterial = VrUiMaterials.SharedUnlit;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                r.receiveShadows = false;
+                RendererTint.Apply(r, new Color(2.5f, 0.35f, 0.1f, 1f));
+                disc = go.transform;
+            }
+            disc.localPosition = new Vector3(p.x, 0.02f, p.z);
+            disc.localScale = new Vector3(0.3f, 0.01f, 0.3f);
+            disc.gameObject.SetActive(true);
+        }
+    }
+}

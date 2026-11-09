@@ -26,8 +26,13 @@ namespace Ronin7.EditorTools
             }
             var scene = EditorSceneManager.OpenScene(TrainingScenePath, OpenSceneMode.Single);
             var arena = Object.FindFirstObjectByType<Ronin7.World.RunArenaController>();
+            var table = arena != null ? new SerializedObject(arena).FindProperty("spawnTable").objectReferenceValue : null;
             if (arena != null) Object.DestroyImmediate(arena.gameObject);
-            new GameObject("Training").AddComponent<TrainingController>();
+            var training = new GameObject("Training");
+            training.AddComponent<TrainingController>();
+            var so = new SerializedObject(training.AddComponent<Ronin7.World.TrainingSpawner>());
+            so.FindProperty("spawnTable").objectReferenceValue = table;
+            so.ApplyModifiedPropertiesWithoutUndo();
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             EnsureScenesInBuild(TrainingScenePath);
