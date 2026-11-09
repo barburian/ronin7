@@ -35,6 +35,9 @@ namespace Ronin7.Flow
         internal TMP_Text modeText;
         internal System.Action startRun; // set by the menu: begins the run
         internal System.Action onClosed;
+        /// <summary>P11-02 (A17.3): false = Training. Picks live in <see cref="picked"/> only; meta and disk stay untouched.</summary>
+        internal bool persist = true;
+        internal string picked;
         private readonly LazyFollow follow = new LazyFollow(1.3f);
 
         internal void Wire()
@@ -54,10 +57,24 @@ namespace Ronin7.Flow
             Refresh();
         }
 
-        /// <summary>A card only selects, and only when unlocked. Persists the pick.</summary>
+        /// <summary>P11-02: switches to in-memory picking, starting on <paramref name="current"/>; the difficulty rows are hidden.</summary>
+        internal void UseInMemory(string current)
+        {
+            persist = false;
+            picked = current;
+            foreach (var b in modeButtons) b.gameObject.SetActive(false);
+            if (modeText != null) modeText.gameObject.SetActive(false);
+            Refresh();
+        }
+
+        /// <summary>A card only selects, and only when unlocked. Persists the pick (unless <see cref="persist"/> is false).</summary>
         internal void Select(string id)
         {
-            if (MetaProgression.TrySelectLoadout(id))
+            if (!persist)
+            {
+                if (MetaProgression.IsWeaponUnlocked(id)) { picked = id; Haptics.Pulse(XRNode.RightHand, 0.4f, 0.06f); }
+            }
+            else if (MetaProgression.TrySelectLoadout(id))
             {
                 Haptics.Pulse(XRNode.RightHand, 0.4f, 0.06f);
                 MetaProgression.Save();
@@ -68,7 +85,7 @@ namespace Ronin7.Flow
         /// <summary>R13: persists the difficulty pick. START locks it into the run (<see cref="RunState.Difficulty"/>).</summary>
         internal void SelectMode(DifficultyMode mode)
         {
-            if (MetaProgression.SelectedDifficulty != mode)
+            if (persist && MetaProgression.SelectedDifficulty != mode)
             {
                 Haptics.Pulse(XRNode.RightHand, 0.4f, 0.06f);
                 MetaProgression.SelectDifficulty(mode);
@@ -109,7 +126,7 @@ namespace Ronin7.Flow
                 label.color = on ? new Color(0.5f, 1f, 0.7f) : Color.white;
             }
             if (modeText != null) modeText.text = Difficulty.Blurb(chosen);
-            string pick = MetaProgression.SelectedLoadout;
+            string pick = persist ? MetaProgression.SelectedLoadout : picked;
             foreach (var c in cards)
             {
                 bool unlocked = MetaProgression.IsWeaponUnlocked(c.id);

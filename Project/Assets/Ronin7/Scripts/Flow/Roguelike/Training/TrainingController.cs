@@ -46,14 +46,37 @@ namespace Ronin7.Flow
             if (rig == null) { Debug.LogWarning("[TrainingController] No VRRig in the scene.", this); return; }
 
             MetaProgression.EnsureLoaded();
-            RunState.SetTrainingLoadout(MetaProgression.SelectedLoadout); // P11-02 replaces this with the in-memory pick
-            var go = rig.gameObject;
+            rigGo = rig.gameObject;
+            var go = rigGo;
             if (!go.TryGetComponent<PlayerCombatModifiers>(out _)) go.AddComponent<PlayerCombatModifiers>();
-            RigCombatSetup.Wire(go, RunDirector.Instance != null ? RunDirector.Instance.Weapons : null, RunState.LoadoutId);
+            ArmLoadout(MetaProgression.SelectedLoadout); // default; BACK on the first panel keeps it
             HandednessRig.Apply(GameSettings.Active.LeftHanded);
 
             // A17.7: the player can't die; hit flash and haptics still play (damage still applies down to 1 HP).
             if (go.TryGetComponent<Health>(out var health)) health.DeathInterceptor = () => true;
+            OpenWeaponSelect();
+        }
+
+        private GameObject rigGo;
+
+        /// <summary>Sets the in-memory loadout (+ both actives, replacing the old weapon's) and re-equips the rig.</summary>
+        private void ArmLoadout(string id)
+        {
+            RunState.SetTrainingLoadout(id);
+            if (rigGo != null)
+                RigCombatSetup.Wire(rigGo, RunDirector.Instance != null ? RunDirector.Instance.Weapons : null, RunState.LoadoutId);
+        }
+
+        /// <summary>P11-02 (A17.3): opens the weapon panel (non-persisting). START swaps weapon; BACK keeps the current one.
+        /// Also the lectern WEAPON button's entry point (P11-03).</summary>
+        public void OpenWeaponSelect()
+        {
+            if (rigGo == null || FindAnyObjectByType<WeaponSelectPanel>() != null) return;
+            MetaProgression.EnsureLoaded();
+            var panel = WeaponSelectPanelFactory.Build(Camera.main);
+            if (panel == null) return;
+            panel.UseInMemory(RunState.LoadoutId);
+            panel.startRun = () => { if (panel.picked != RunState.LoadoutId) ArmLoadout(panel.picked); };
         }
 
         private void LoadShell()

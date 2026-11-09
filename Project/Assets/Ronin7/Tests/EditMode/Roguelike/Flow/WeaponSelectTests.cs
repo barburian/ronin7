@@ -267,6 +267,32 @@ namespace Ronin7.Tests.EditMode
             finally { UnityEngine.Object.DestroyImmediate(card); }
         }
 
+        // --- P11-02: Training picks stay in memory ---
+
+        [Test]
+        public void InMemory_Select_LeavesMetaUntouched_AndIgnoresLockedCards()
+        {
+            MetaProgression.UnlockWeapon(WeaponId.TwinWakizashi);
+            var panel = Build();
+            panel.UseInMemory(WeaponId.Katana);
+            panel.Select(WeaponId.TwinWakizashi);
+            Assert.AreEqual(WeaponId.TwinWakizashi, panel.picked);
+            Assert.AreEqual(WeaponId.Katana, MetaProgression.SelectedLoadout, "meta pick unchanged");
+            panel.Select(WeaponId.Whip); // locked
+            Assert.AreEqual(WeaponId.TwinWakizashi, panel.picked);
+            panel.SelectMode(DifficultyMode.Hard);
+            Assert.AreNotEqual(DifficultyMode.Hard, MetaProgression.SelectedDifficulty);
+        }
+
+        [Test]
+        public void TrainingSwap_RegrantsExactlyTheNewWeaponsActives()
+        {
+            RunState.SetTrainingLoadout(WeaponId.Katana);
+            RunState.SetTrainingLoadout(WeaponId.Whip);
+            CollectionAssert.AreEquivalent(SkillTable.ForWeapon(WeaponId.Whip), RunState.OwnedActives);
+            Assert.AreEqual(WeaponId.Whip, RunState.LoadoutId);
+        }
+
         // --- the boot rack is gone (A15.13) ---
 
         [Test]
