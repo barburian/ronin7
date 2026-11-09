@@ -1753,3 +1753,58 @@ Binding for P9. All numbers are starting values, tuned on the headset. "Off hand
 - R12. Attacks that must be dodged make the enemy's eyes blink red. **Built (unreleased, after 0.10.0):** `DodgeEyes` - two red HDR slits (0.1-0.22 m wide, 1 shared 2-quad mesh + 1 shared unlit material, 1 draw per lit enemy), blink 6 Hz (steady with Reduce Flashes) from Windup start to the end of Active, only for unparryable strikes and ground slams; placed once from body bounds (upper front), parented to the torso bone if rigged else the root. Dodge strikes also tint the body pure red (1,0.05,0.05) instead of the orange parry telegraph; the heavy windup sound already marks them.
 - R13. Difficulty modes on the select screen: Easy (enemy damage x0.75, telegraphs +20%, one fewer enemy per room), Normal (as today), Hard (one more enemy per room, telegraphs -15%). Whip unlock counts on Normal and up only. New players default to Easy. Resolves A15.19. **Built (code-complete, awaiting headset check).** Defaults chosen with R13: Daily Fracture ignores the mode and plays as Normal (shared seed); Echoes are unchanged by the mode; BEST hits (A15.12) and the Whip unlock record on Normal and up only, while wins on any mode count for runsWon (Shrine prices); a save with no recorded mode defaults to Easy if it has no runs completed, Normal otherwise (never moved without asking); the run locks its mode at start and a resumed run uses the snapshot's (old v3 snapshots resume as Normal). Where applied (`Core/Roguelike/Difficulty.cs`): enemy damage x0.75 on Easy in `RunArenaController.ScaledStats` and boss phase clones (stacks with Sharpened Program; melee, bolts and slams all read definition.damage; hazards untouched); telegraph in `MeleeAttacker.BeginAttack` before Heat, so Heat's 0.6 s floor still wins (Hard also floors at 0.6 s); enemy count -1/+1 in `WaveComposer.Compose` Combat rooms only (minimum 1, adds to Swarm Protocol; Elite and Boss rooms and the tutorial room are unchanged). Whip card reads `WIN ON NORMAL+ WITH 3 HITS MAX / BEST: 7`.
 - R14. NEW RUN and CONTINUE RUN are separate buttons. NEW RUN warns when a save exists; the save is abandoned only when the player presses START on the select screen (BACK leaves it untouched).
+
+## Amendment 16: Phase 10 player skills and the skill panel (P10-00 design session, user 2026-11-08)
+
+Binding for P10. All numbers are starting values, tuned on the headset. "Off hand" = left hand, or right hand in left-handed mode. Nothing here is built until the user signs off the P10 task list. **Supersedes:** A15.3's blanket off-hand rule (replaced by A16.6), A15.17's Ward (replaced by Shield Bash Wave, A16.5), R9's free Weapon/Off-hand Art slots and the Armory Art row (A16.1).
+
+Background found in the code: the five Arts exist (`ArtSlots.cs` `ArtId`: Charged Slash, Blade Throw, Kiai Palm, Chain Hook, Element Imbue), dispatched by `ArtInputDispatcher` + `ArtSlots.TryFire`, cooldowns scaled by `SkillRig.CooldownScale` (AbilityHaste). The user reports Charged Slash and Blade Throw don't work on the headset; no confirmed code cause, every suspect fails silently (loadout gate in `ArtSlots.CanFire`; empty `RunState.WeaponArtId` when a run skips `RunDirector.ApplyMetaArts` or resumes a pre-R9 snapshot; possibly stale input refs in RunArena; hard gestures). The A16 flow removes most of these paths.
+
+- A16.1. **Framing.** Skills are the existing Art system re-cut per weapon. Reuse the five Art controllers; only Spirit Blade, Shield Bash Wave and Rapid Lash are new. The Y panel replaces the Weapon/Off-hand Art slots and the Armory Art row. `MetaSaveData` art fields stay, unread (append-only).
+- A16.2. **Panel (D-14).** Y opens the panel over the off-hand wrist and time slows (scale 0.15). An off-stick flick highlights one of up to 2 owned actives (owned passives listed below, read-only); the off-hand trigger picks. Y again or a 5 s real-time timeout closes it with no pick. Off-stick locomotion is suspended while open. Left-handed mode mirrors it all to B and the right wrist. Large readable UI, `UiScaleFollower`. Cooling-down skills are greyed with the time left.
+- A16.3. **One-shot cast.** Each pick casts once. Time stays slowed after the pick until the gesture is done, capped at 3 s real time; then a 0.2 s ramp back and the pick fizzles. The gesture alone casts: no trigger, nothing stays armed. Reopen Y for the next cast.
+- A16.4. **Gesture pop-up.** Every pick shows a full tutorial: a looping ghost-hand motion (code-animated, no new art) and one line of text. A settings toggle turns it off.
+- A16.5. **Actives, gestures, cooldowns** (AbilityHaste applies; cooldown starts when the effect ends, so buffs never overlap themselves):
+
+  | Weapon | Skill | Gesture | Cooldown |
+  |---|---|---|---|
+  | Katana | Charged Slash | blade overhead 0.5 s, then a fast downswing (new gesture) | 6 s |
+  | Katana | Blade Throw | open the grip mid-swing; squeeze to recall | 8 s |
+  | Double Katana | Kiai Palm | shove the empty off palm forward | 8 s |
+  | Double Katana | Spirit Blade (new) | tap the holstered 2nd katana's hilt; it flies out, guards 5 s, auto-parries one hit | 20 s |
+  | Polearm + Shield | Chain Hook | point the off hand at an enemy, then yank (pulls the enemy, never the player) | 5 s |
+  | Polearm + Shield | Shield Bash Wave (new, replaces Ward) | punch the shield forward: a ~3 m cone shockwave staggers | 10 s |
+  | Whip | Element Imbue | sweep the off palm along the handle/chain root | 15 s (8 s buff) |
+  | Whip | Rapid Lash (new) | two fast whip snaps: crack cooldown 0.6 s to 0.2 s for 5 s | 20 s |
+
+  Gesture thresholds are first guesses, named in code, tuned on the headset.
+- A16.6. **Hands (replaces A15.3's blanket rule).** Each skill carries its own hand need: empty off hand for Kiai Palm, Chain Hook and Element Imbue; second katana holstered for Spirit Blade; shield held for Shield Bash Wave; Charged Slash, Blade Throw and Rapid Lash need only the weapon. A skill can be picked anytime; when hands don't match, the pop-up prompts `HOLSTER YOUR BLADE` / `DRAW YOUR SHIELD` and the 3 s window covers it.
+- A16.7. **Unlocks.** Runs start with no actives. The first boon offer of every run is a guaranteed choice between the weapon's 2 actives; the other then appears as a Rare card in normal offers from sector 2 on. Wiped at run end. The Shrine sells nothing skill-related. Skill cards come only from room-reward choices, never the Shop, events or Treasure (user 2026-11-08, 2603868).
+- A16.8. **Passives.** The existing boon-granted ones only (Riposte, QuickDraw, Zanshin, WeakpointSight, Mirror Summon); no new passives in P10. Each is weapon-tagged and offered only where it works (Riposte and Zanshin need parry, never the Whip; QuickDraw needs a hip draw, Katana and Double Katana). Listed in the panel with a proc pulse + sound.
+- A16.9. **Comfort.** No skill moves the player; no camera shake. PhaseStep (fade-hidden blink, the only player-moving ability) leaves the boon pool in P10, code kept, and gets a deliberate test in the nausea comfort pass.
+- A16.10. **P11 boundary.** P10 is run-scoped only: skill cards, no per-skill upgrade cards (AbilityHaste covers cooldowns), no Relic, Shrine or `meta.json` changes (the pop-up toggle lives in settings). P11 owns any permanent skill Relics.
+- A16.11. **Phase 9 carry-overs (P10-00b, built first).**
+  - Automaton back weakness: a pulsing emissive core on its back (1 shared quad + material, the DodgeEyes pattern, 1 draw), plus on the first resisted front hit per run a floating `STRIKE ITS BACK` and an arrow at the hit point for ~1.5 s.
+  - Juggernaut club: **dropped (user 2026-11-08).** Building the planned parry-tip marker showed every `EW_Club` strike is unparryable, so it could never light. The Juggernaut stays a dodge-only enemy, telegraphed by the R12 red dodge eyes; the marker was removed.
+  - Automaton core as built (d8d46c6): a hard-edged cyan square over the existing back plate, 1.5 Hz pulse, steady with Reduce Flashes. The user kept it as is.
+  - Left-handed: `QuickDrawController` (speed + haptics) and `RiposteController` switch to the `HandednessRig` main hand; so do the right-hand-only haptics in `AdrenalineFlow`, `BladeClashFeedback`, `CombatFeedbackController` and `HeartbeatHaptics`.
+  - Art refusals log why (no art, wrong hands, blocked, cooldown), so silent cast failures can't hide again.
+
+**Defaults picked by the implementer (not raised by the user; veto any):**
+
+- (a) Owned actives snapshot as an appended `RunSnapshot` field (missing = none), with a resume fixture.
+- (b) A pre-P10 snapshot resumes with the old equipped Arts that belong to its weapon, else none; the guaranteed pick is then offered at the next offer.
+- (c) Panel slow-mo overrides Zanshin and Overdrive time scales while open; they resume after.
+- (d) Daily Fracture uses the same rules; the guaranteed pick is deterministic on the seed.
+
+**User rulings during P10-02 (2026-11-08):**
+
+- Y opens the panel with slow-mo even when no actives are owned (shows NO SKILLS YET + passives).
+- The panel slow-mo respects the comfort slow-mo floor: `ComfortOptions.SlowMoScale(0.15, SlowMoFloor)`.
+- Chain Hook with the shield in the off hand prompts `STOW YOUR SHIELD` (third hand prompt).
+
+**User rulings during P10-03/04 (2026-11-09):**
+
+- Element Imbue's 8 s buff runs on game time (slow-mo and hit-stop stretch it); its 15 s cooldown counts in real time from the buff end.
+- Spirit Blade's one auto-parry blocks melee and projectiles. Implementer defaults (vetoable): it never blocks unparryable strikes; Shield Bash Wave staggers only (posture, no HP damage).
+- Rapid Lash casts on two fast whip snaps in the air (hand speed), enemy hit or not; its 5 s buff follows the Imbue ruling (game time, real-time cooldown from buff end).

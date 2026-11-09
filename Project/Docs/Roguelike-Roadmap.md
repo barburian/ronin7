@@ -1614,17 +1614,33 @@ Render check, Export Gate, v0.10.0 builds, `Playtest-v0.10.0.md` covering: each 
 
 ## PHASE 10 — Player skills and the skill panel (v0.11.0)
 
-### P10-00 Design session with the user (blocking)
-Skill list, active vs passive, cooldowns, how each unlocks. Starts from the P9-00 sketches and how the weapons actually feel. Nothing is built before this.
+Design: **Amendment 16** in `Roguelike-Design.md` (binding, numbers there). Skills are the existing Arts re-cut per weapon; Y opens a slow-mo panel, one pick = one gesture cast. **Build order is the list order below.** Baseline at start: EditMode 2403/0/0, PlayMode 17/17.
 
-### P10-01 Skill panel on Y (D-14)
-`Gameplay/SkillPanel` on `<XRController>{LeftHand}/secondaryButton`. Opens a left-wrist panel: owned actives with cooldowns, owned passives. Select with the left stick or by pointing; **off-hand trigger casts** (all actives on the off hand; left unless left-handed mode is on, A15.3). Large readable UI, `UiScaleFollower`.
+### [x] P10-00 Design session with the user (blocking)
+Done 2026-11-08, recorded as Amendment 16. The P10 task list below needs the user's approval before any build.
 
-### P10-02 Visible passives
-Passives listed in the panel, plus a small pulse + sound on each proc so the player knows they work.
+### [x] P10-00b Phase 9 carry-overs (A16.11) (done 2026-11-08: 553db57, d8d46c6, 99064cd; EditMode 2411/0/0; Juggernaut marker dropped, dodge-only)
+Automaton back core + first-hit hint; Juggernaut `EW_Club` parry-tip marker and collider check; QuickDraw, Riposte and right-hand haptics on the `HandednessRig` main hand; Art refusals logged. Own commit and gate run.
 
-### P10-03 Build the agreed skills
-Pure logic class + thin MonoBehaviour each, tests per skill (P4-04 pattern). 2 actives per weapon (D-18).
+### [x] P10-01 Skill ownership and offers (A16.7, A16.8, A16.9) (done 2026-11-08: f304567, c4b4f22, 2603868; EditMode 2425/0/0; skill icons are placeholders)
+Runs start with no actives; guaranteed first offer = pick 1 of the weapon's 2 actives; the other is a Rare card from sector 2. Passives weapon-tagged in `BoonOfferPicker`; PhaseStep out of the pool. Owned actives as an appended `RunSnapshot` field + resume fixture (A16 default b).
+
+### [x] P10-02 Skill panel on Y (D-14, A16.2-A16.4, A16.6) (done 2026-11-09: 0e343ad, aac711d, 2bc7b61, 832cd11, 63db28f, 5dc0428; EditMode 2436/0/0, -7 from removed slot/Armory-Art tests; render-checked both tiers, panel never seen in the headset)
+`Gameplay/SkillPanel` on the off-hand secondary button (Y, or B left-handed). Wrist panel, slow-mo 0.15, stick highlight + off trigger pick, 5 s browse / 3 s gesture caps, 0.2 s ramp. Gesture pop-up with a settings toggle; hand-need prompts. Replaces slot casting in `ArtInputDispatcher`; removes the Armory Art row and the R9 slot defaults. Large readable UI, `UiScaleFollower`.
+
+### [x] P10-03 Re-gesture the existing Arts (A16.5) (done 2026-11-09: d52f82c, 6e4aa6e, 968e8eb; EditMode 2432/0/0; ArtInputDispatcher removed; gestures never tried on the headset; PlayMode 15/17, 2 RunArenaLifecycle enemy-count failures, also on 6e4aa6e without 03c, origin not bisected)
+The five Arts cast by gesture alone (no trigger); Charged Slash gets its overhead-then-downswing gesture. Pure logic + tests (P4-04 pattern).
+
+### [x] P10-04 New skills (A16.5) (done 2026-11-09: 2aedcd7, 0cd7cc6, db33fbc, 450e98c; EditMode 2456/0/0, PlayMode 17/17 at db33fbc; SkillTable.Implemented removed; new card icons are placeholders; never tried on the headset)
+Spirit Blade, Shield Bash Wave, Rapid Lash. Pure logic class + thin MonoBehaviour each, tests per skill.
+
+### [x] P10-05 Visible passives (done 2026-11-09, 1a3564a; skill card icons 7e0a187; panel lists passives, procs pulse and chime)
+Passives listed in the panel, plus a small pulse + sound on each proc.
+
+### P10-06 Exit
+**Progress 2026-11-09 (P10-06a):** render check PASS both tiers (Mobile 58 draws / luma 0.153, PC 80 / 0.151, rig y 0), EditMode 2461/0/0, PlayMode 17/17, G7 `saves_phase10` fixture + test, `Playtest-v0.11.0.md` written, version bumped to 0.11.0 / code 13. **Still to do:** Windows + Quest builds, G5/G6/G8 on device, playtest, user sign-off and tag.
+
+Render check at both tiers, Export Gate, v0.11.0 builds, `Playtest-v0.11.0.md` covering: each weapon's 2 skills, a left-handed pass, the pop-up toggle, panel slow-mo comfort, the Automaton/club/QuickDraw fixes, Charged Slash and Blade Throw working on device. The user tags after sign-off.
 
 ## PHASE 11 — Permanent Relics vs in-run boons (v0.12.0)
 - **Relics:** bought with Echoes at the Shrine of Echoes (extend P2-01 and the P9-03 unlocks, don't rebuild), persisted in `meta.json`, shown in their own row.
@@ -1671,10 +1687,10 @@ Per biome: kit (`BiomeKitBuilder`), 6 baked shells (`RoomShellBuilder`), Unity A
 | D-11 | Run currency vs Echoes | **Fully separate** (decided by user 2026-10-14): Shards are in-run (Shop, events, live HUD, lost at run end); Echoes come only from the end-of-run result and are spent at the Shrine. See P4-11. | Convert unspent Shards to Echoes at run end |
 | D-12 | **Open question:** two Shops per sector are possible (row 3 is always Forge+Shop, and rows 1-2 can roll a Shop). Spec is ambiguous; the user has not decided. | Allow it until decided | Cap one Shop per sector |
 | D-13 | Sectors and biomes | **9 sectors, 1 unique biome each** (3 existing + 6 new; user 2026-11-02, revised down from 15) | 15 sectors over 9 biomes (rejected) |
-| D-14 | Skill panel button | **Y (left secondary)**, free per the user 2026-11-02; off-hand trigger casts (left, or right in left-handed mode; A15.3) | — |
+| D-14 | Skill panel button | **Y (left secondary; B in left-handed mode)**, free per the user 2026-11-02. P10-00 (A16.2-A16.3): Y opens a slow-mo wrist panel, off stick highlights, off trigger picks, then the skill's gesture alone casts it once | — |
 | D-15 | Sectors per run | **3 for now** (user 2026-11-02) | Longer runs later |
 | D-17 | Enemy weapons | **Composed at spawn:** body prefab + separate weapon prefab(s) via sockets; never a baked variant per weapon (user 2026-11-02) | — |
-| D-18 | Skills, weapons, Shrine | **Shrine sells Double Katana and Polearm + Shield, plus stats; the Whip is earned by challenge, not bought (revised at P9-00, Amendment 15). Playtest 2026-11-06 (R8, R9): packs, keepsakes and Art-slot purchases are gone; all packs are offered and both Art slots are free.** In-run skills = passives (e.g. WeakpointSight) + 2 active skills per weapon; weapons designed with the user at P9-00, skills at P10-00. P7 changed no controls; the earlier "Y tap = Weapon Art / hold = cycle" idea is superseded, deferred to that design. BUG-51 call: shrine boons stay, labelled; P11 splits Relics from run boons (user 2026-11-02; phases renumbered 2026-11-05) | — |
+| D-18 | Skills, weapons, Shrine | **Shrine sells Double Katana and Polearm + Shield, plus stats; the Whip is earned by challenge, not bought (revised at P9-00, Amendment 15). Playtest 2026-11-06 (R8, R9): packs, keepsakes and Art-slot purchases are gone; all packs are offered and both Art slots are free.** In-run skills = passives (e.g. WeakpointSight) + 2 active skills per weapon; weapons designed with the user at P9-00, skills at P10-00. P7 changed no controls; the earlier "Y tap = Weapon Art / hold = cycle" idea is superseded, deferred to that design. BUG-51 call: shrine boons stay, labelled; P11 splits Relics from run boons (user 2026-11-02; phases renumbered 2026-11-05). **P10-00 (Amendment 16):** skills are the Arts re-cut per weapon; both actives are found in-run (guaranteed first pick), passives are the existing boon abilities, weapon-tagged; the Art slots and Armory Art row go; the Shrine sells nothing skill-related | — |
 | D-19 | Play posture | **Standing only** (user 2026-11-05): seated toggle removed, accepted accessibility cost, store listing says standing (A15.15) | Keep seated mode |
 | D-16 | **Open:** store submission vs Phases 7-13 | Not decided; P6 store work paused until the user calls it | Submit v0.7.x first |
 
