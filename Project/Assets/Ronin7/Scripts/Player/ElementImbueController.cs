@@ -81,13 +81,11 @@ namespace Ronin7.Player
 
         private void OnEnable()
         {
-            ArtSlots.Register(ArtId.ElementImbue, () => { }); // P10-03: no trigger activation; registration keeps ArtSlots/panel code happy
             ArtSlots.RegisterCooldown(ArtId.ElementImbue, () => logic.ReadyIn(Time.unscaledTime));
         }
 
         private void OnDisable()
         {
-            ArtSlots.Unregister(ArtId.ElementImbue);
             if (logic.Active(Time.unscaledTime) || (mods != null && mods.Imbued != ImbueElement.None)) Clear();
         }
 

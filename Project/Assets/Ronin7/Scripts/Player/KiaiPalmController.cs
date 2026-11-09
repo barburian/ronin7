@@ -63,10 +63,9 @@ namespace Ronin7.Player
 
         private void OnEnable()
         {
-            ArtSlots.Register(ArtId.KiaiPalm, () => { }); // P10-03: no trigger activation; registration keeps ArtSlots/panel code happy
             ArtSlots.RegisterCooldown(ArtId.KiaiPalm, () => logic.ReadyIn(Time.unscaledTime));
         }
-        private void OnDisable() { ArtSlots.Unregister(ArtId.KiaiPalm); wasArmed = false; }
+        private void OnDisable() { wasArmed = false; }
 
         private void Update()
         {

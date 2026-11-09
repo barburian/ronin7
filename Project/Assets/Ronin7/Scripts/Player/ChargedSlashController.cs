@@ -105,11 +105,10 @@ namespace Ronin7.Player
 
         private void OnEnable()
         {
-            ArtSlots.Register(ArtId.ChargedSlash, () => { }); // P10-03: no trigger activation; registration keeps ArtSlots/panel code happy
             ArtSlots.RegisterCooldown(ArtId.ChargedSlash, () => logic.ReadyIn(Time.unscaledTime));
         }
 
-        private void OnDisable() { ArtSlots.Unregister(ArtId.ChargedSlash); logic.Reset(); }
+        private void OnDisable() { logic.Reset(); }
 
         private void Update()
         {

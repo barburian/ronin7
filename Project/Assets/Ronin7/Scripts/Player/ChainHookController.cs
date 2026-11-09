@@ -62,13 +62,11 @@ namespace Ronin7.Player
 
         private void OnEnable()
         {
-            ArtSlots.Register(ArtId.ChainHook, () => { }); // P10-03: no trigger activation; registration keeps ArtSlots/panel code happy
             ArtSlots.RegisterCooldown(ArtId.ChainHook, () => Mathf.Max(0f, readyAt - Time.unscaledTime));
         }
 
         private void OnDisable()
         {
-            ArtSlots.Unregister(ArtId.ChainHook);
             Drop();
             pulling = null;
             wasArmed = false;

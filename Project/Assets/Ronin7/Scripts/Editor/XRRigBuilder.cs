@@ -2364,7 +2364,6 @@ namespace Ronin7.EditorTools
             // P4-03: Weapon/Off-hand Art dispatcher (additive: adds it to scenes built before the actions existed).
             foreach (var vrRig in Object.FindObjectsByType<VRRig>(FindObjectsInactive.Include))
             {
-                EnsureArtDispatcher(vrRig.gameObject, refs);
                 EnsureSkills(vrRig.gameObject); // P4-04, additive
                 EnsureBoonProcs(vrRig.gameObject); // P4-05, additive
                 components++;

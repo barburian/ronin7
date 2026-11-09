@@ -48,7 +48,6 @@ namespace Ronin7.Player
 
         private void OnEnable()
         {
-            ArtSlots.Register(ArtId.BladeThrow, OnPress);
             ArtSlots.RegisterCooldown(ArtId.BladeThrow, CooldownLeft);
         }
 
@@ -57,14 +56,12 @@ namespace Ronin7.Player
 
         private void OnDisable()
         {
-            ArtSlots.Unregister(ArtId.BladeThrow);
             if (sword != null) sword.Released -= OnReleased;
             sword = null;
             phase = Phase.Idle;
             if (holster != null) holster.SuppressResheathe = false; // its safety net brings the blade home
         }
 
-        private static void OnPress() { } // P10-03: no trigger; the throw is a grip release mid-swing
 
         private bool Resolve()
         {

@@ -392,30 +392,6 @@ namespace Ronin7.Tests.EditMode
         }
 
         [Test]
-        public void ArtSlots_ModalGate_BlocksFire()
-        {
-            RunState.Reset();
-            int fired = 0;
-            ArtSlots.Register(ArtId.ChargedSlash, () => fired++);
-            ArtSlots.Arm(ArtId.ChargedSlash);
-            try
-            {
-                ArtSlots.ModalOpen = () => true;
-                Assert.IsFalse(ArtSlots.TryFire(ArtSlot.Weapon, true, false));
-                ArtSlots.ModalOpen = () => false;
-                Assert.IsTrue(ArtSlots.TryFire(ArtSlot.Weapon, true, false));
-                Assert.AreEqual(1, fired);
-            }
-            finally
-            {
-                ArtSlots.Unregister(ArtId.ChargedSlash);
-                ArtSlots.Disarm();
-                RunState.Reset();
-            }
-        }
-
-        // ---- P7-02 (BUG-49): a passive granted mid-room turns on at once, not from the next room's Awake ----
-        [Test]
         public void GrantAbility_MidScene_EnablesGatedController()
         {
             try

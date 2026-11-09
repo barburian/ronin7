@@ -31,6 +31,13 @@ namespace Ronin7.Player
             Build(GameSettings.Active.LeftHanded);
             SkillPicked += ArtSlots.Arm; // one pick arms exactly that Art for one cast
             EventBus.Subscribe<AbilityActivated>(OnCast);
+            Logic.Fizzled += OnFizzled;
+        }
+
+        private void OnFizzled(string id)
+        {
+            ArtSlots.Disarm();
+            Debug.Log($"[Arts] {id} fizzled: no gesture in 3 s");
         }
 
         private void OnCast(AbilityActivated e)
@@ -61,6 +68,7 @@ namespace Ronin7.Player
         {
             SkillPicked -= ArtSlots.Arm;
             EventBus.Unsubscribe<AbilityActivated>(OnCast);
+            Logic.Fizzled -= OnFizzled;
             ArtSlots.Disarm();
             Dispose();
             ContinuousLocomotion.StickSuspended = false;
