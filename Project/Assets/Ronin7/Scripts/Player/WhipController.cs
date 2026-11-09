@@ -36,8 +36,6 @@ namespace Ronin7.Player
         /// <summary>P10-04c Rapid Lash: when &gt;= 0, replaces <see cref="CrackCooldown"/>. Set and cleared by RapidLashController.</summary>
         internal static float CrackCooldownOverride = -1f;
         private static float CooldownNow => CrackCooldownOverride >= 0f ? CrackCooldownOverride : CrackCooldown;
-        /// <summary>Raised once per landed crack (real-time clock).</summary>
-        public static event System.Action CrackLanded;
         private const int CooldownCapacity = 64;
         private const int OverlapBufferSize = 16;
 
@@ -202,7 +200,6 @@ namespace Ronin7.Player
             if (lastHit.Count >= CooldownCapacity) lastHit.Clear();
             lastHit[target] = clock; // no body hit on this enemy right after (R6)
             lastCrack = clock;
-            CrackLanded?.Invoke();
             if (mods == null) mods = rig.GetComponent<PlayerCombatModifiers>();
             // BladeDamager.TryHit's path: this is a real strike, so it spends Riposte / Quick Draw and sets the posture scale.
             float postureScale = 1f;

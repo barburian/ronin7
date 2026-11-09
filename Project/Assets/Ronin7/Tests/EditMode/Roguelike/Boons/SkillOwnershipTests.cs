@@ -121,8 +121,13 @@ namespace Ronin7.Tests.EditMode.Roguelike.Boons
             StartRun(WeaponId.Whip);
             RunState.GrantActive(SkillTable.ElementImbue);
             AdvanceToSector(1);
+            var pool = Pool();
+            var rl = ScriptableObject.CreateInstance<BoonDefinition>();
+            rl.id = "boon_" + SkillTable.RapidLash; rl.rarity = BoonRarity.Rare; rl.maxStacks = 1; rl.effect = BoonEffectKind.GrantSkill; rl.abilityId = SkillTable.RapidLash;
+            made.Add(rl);
+            pool.Add(rl);
             var rng = new RunRng(3);
-            Assert.IsEmpty(BoonOfferPicker.Pick(Pool(), RunState.BoonCount, RoomKind.Combat, ref rng, 10, allowSkills: true), "the Whip second active is unbuilt; Katana cards are not its own");
+            CollectionAssert.AreEqual(new[] { SkillTable.RapidLash }, Ids(BoonOfferPicker.Pick(pool, RunState.BoonCount, RoomKind.Combat, ref rng, 10, allowSkills: true)), "a Whip run owning Element Imbue is offered only its own second active; Katana/other-weapon cards never show");
         }
 
         [Test]
