@@ -112,6 +112,14 @@ namespace Ronin7.Core
         /// wiped at run end, snapshotted in RunSnapshot.ownedActives.</summary>
         public static IReadOnlyList<string> OwnedActives => ownedActives;
         public static bool HasActive(string id) => !string.IsNullOrEmpty(id) && ownedActives.Contains(id);
+        /// <summary>P11-01: the Training area's in-memory loadout (A17.3/A17.4): sets <see cref="LoadoutId"/> and grants both of the
+        /// weapon's actives. Touches no save; <see cref="Reset"/> clears it.</summary>
+        public static void SetTrainingLoadout(string id)
+        {
+            loadoutId = WeaponId.Effective(id);
+            ownedActives.Clear();
+            foreach (string s in SkillTable.ForWeapon(loadoutId)) ownedActives.Add(s);
+        }
         public static void GrantActive(string id) { if (!string.IsNullOrEmpty(id) && !ownedActives.Contains(id)) ownedActives.Add(id); }
 
         /// <summary>P4-08: the run's weapon (<see cref="WeaponId"/>), taken from the boot-menu LOADOUT rack

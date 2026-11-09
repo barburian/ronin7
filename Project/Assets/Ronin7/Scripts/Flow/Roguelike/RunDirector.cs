@@ -52,6 +52,7 @@ namespace Ronin7.Flow
         [Header("Loadouts (P4-08)")]
         [Tooltip("Every WeaponDefinition the LOADOUT rack can pick, matched by WeaponDefinition.id. Data/*.asset.")]
         [SerializeField] private WeaponDefinition[] weapons;
+        internal WeaponDefinition[] Weapons => weapons; // P11-01b: Training equips from the same roster
 
         /// <summary>A7.2: how long the boon offer panel waits for player input before auto-picking
         /// choice 0 and advancing — the same safety net GameOverPanel gets from its own auto-dismiss

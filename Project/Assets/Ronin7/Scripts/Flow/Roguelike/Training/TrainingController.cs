@@ -1,0 +1,91 @@
+using System.Collections;
+using Ronin7.Combat;
+using Ronin7.Core;
+using Ronin7.Player;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.XR.Interaction.Toolkit.Locomotion.Teleportation;
+
+namespace Ronin7.Flow
+{
+    /// <summary>
+    /// P11-01b (A17.11): the Training area's scene controller. Loads one fixed baked room shell additively, wires the
+    /// rig exactly like a run does (<see cref="RigCombatSetup"/>), makes the player unkillable (A17.7) and exposes
+    /// <see cref="ExitToMenu"/>. <see cref="RunState.InRun"/> stays false, so nothing here can reach RunSnapshot/EndRun.
+    /// </summary>
+    public class TrainingController : MonoBehaviour
+    {
+        public const string SceneName = "Training";
+
+        /// <summary>True while a Training scene is live. P11-04 uses it to gate persistent writers.</summary>
+        public static bool Active { get; private set; }
+
+        [Tooltip("Baked room-shell scene (see RunArenaController.LoadShell contract); must be in Build Settings.")]
+        [SerializeField] private string shellScene = "Room_Program_01_11m";
+        [Tooltip("Half-extent of the shell in metres (matches the _Nm suffix / 2).")]
+        [SerializeField] private float halfExtent = 11f;
+
+        // ponytail: shell/floor-guard copied from RunArenaController.LoadShell (World asm is not referenced by Flow);
+        // extract to Core if a third caller appears. Teleport layer mask = ArenaGeometryBuilder.TeleportLayerMask.
+        private const int TeleportLayerMask = 1 << 31;
+
+        private void Awake() => Active = true;
+        private void OnDestroy() { if (Active) Active = false; }
+
+        private void Start()
+        {
+            if (RunState.InRun)
+            {
+                Debug.LogError("[TrainingController] Started during a run; Training is not reachable from a run.", this);
+                return;
+            }
+            if (Application.CanStreamedLevelBeLoaded(shellScene)) LoadShell();
+            else Debug.LogError($"[TrainingController] Room scene '{shellScene}' is not in Build Settings.", this);
+
+            var rig = VRRig.Instance;
+            if (rig == null) { Debug.LogWarning("[TrainingController] No VRRig in the scene.", this); return; }
+
+            MetaProgression.EnsureLoaded();
+            RunState.SetTrainingLoadout(MetaProgression.SelectedLoadout); // P11-02 replaces this with the in-memory pick
+            var go = rig.gameObject;
+            if (!go.TryGetComponent<PlayerCombatModifiers>(out _)) go.AddComponent<PlayerCombatModifiers>();
+            RigCombatSetup.Wire(go, RunDirector.Instance != null ? RunDirector.Instance.Weapons : null, RunState.LoadoutId);
+            HandednessRig.Apply(GameSettings.Active.LeftHanded);
+
+            // A17.7: the player can't die; hit flash and haptics still play (damage still applies down to 1 HP).
+            if (go.TryGetComponent<Health>(out var health)) health.DeathInterceptor = () => true;
+        }
+
+        private void LoadShell()
+        {
+            Scene scene = SceneManager.LoadScene(shellScene, new LoadSceneParameters(LoadSceneMode.Additive));
+            // Same guard as the arena: stand-in floor until the shell's own floor exists (e56f427).
+            var bridge = new GameObject("ShellLoadFloor").AddComponent<BoxCollider>();
+            bridge.size = new Vector3(halfExtent * 2f, 0.1f, halfExtent * 2f);
+            bridge.center = new Vector3(0f, -0.05f, 0f);
+            bridge.transform.SetParent(transform, true);
+            StartCoroutine(FinishShell(scene, bridge.gameObject));
+        }
+
+        private IEnumerator FinishShell(Scene scene, GameObject bridge)
+        {
+            while (scene.IsValid() && !scene.isLoaded) yield return null;
+            if (!scene.IsValid()) yield break; // keep the stand-in
+            Destroy(bridge);
+            foreach (GameObject root in scene.GetRootGameObjects())
+            {
+                Transform floor = root.name == "Floor" ? root.transform : root.transform.Find("Floor");
+                if (floor != null && floor.GetComponent<TeleportationArea>() == null)
+                    floor.gameObject.AddComponent<TeleportationArea>().interactionLayers = TeleportLayerMask;
+            }
+            LightProbes.TetrahedralizeAsync();
+        }
+
+        /// <summary>EXIT (button comes in P11-03): clears the in-memory Training loadout/actives (A17 default) and fades back to Phase6_Boot.</summary>
+        public void ExitToMenu()
+        {
+            RunState.Reset();
+            GameFlowManager.Instance?.ReturnToMainMenu();
+        }
+    }
+}

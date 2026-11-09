@@ -11,6 +11,7 @@ namespace Ronin7.Tests.EditMode
     {
         private const string Boot = "Assets/Ronin7/Scenes/Phase6_Boot.unity";
         private const string Arena = "Assets/Ronin7/Scenes/RunArena.unity";
+        private const string Training = "Assets/Ronin7/Scenes/Training.unity"; // P11-01
 
         [Test]
         public void RoguelikeScenesPresent_AndBootIsIndex0()
@@ -19,8 +20,8 @@ namespace Ronin7.Tests.EditMode
             Assert.That(enabled.Length, Is.GreaterThan(0), "No scenes enabled in the build.");
             Assert.AreEqual(Boot, enabled[0], "The boot menu must be build index 0.");
             // P5-05: baked room shells (Scenes/Rooms/) load additively into RunArena, so they ship too.
-            CollectionAssert.AreEquivalent(new[] { Boot, Arena }, enabled.Where(p => !p.StartsWith("Assets/Ronin7/Scenes/Rooms/")),
-                "Only the boot menu, RunArena and the room shells ship in the roguelike build (D-02).");
+            CollectionAssert.AreEquivalent(new[] { Boot, Arena, Training }, enabled.Where(p => !p.StartsWith("Assets/Ronin7/Scenes/Rooms/")),
+                "Only the boot menu, RunArena, Training and the room shells ship in the roguelike build (D-02).");
         }
 
         [TestCase(nameof(MainMenuController.OnStartNewGameClicked), true)]

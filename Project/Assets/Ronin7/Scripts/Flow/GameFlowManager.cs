@@ -226,6 +226,24 @@ namespace Ronin7.Flow
             if (ConsumePendingGameOver()) StartCoroutine(GameOverRoutine());
         }
 
+        private bool trainingLoad; // P11-01b: the Training arrival must not autosave (A17.8)
+
+        /// <summary>Main menu TRAINING (A17.1): fade-loads the Training scene. Never autosaves.</summary>
+        public void LoadTraining()
+        {
+            if (transitioning || RunState.InRun) return;
+            StartCoroutine(LoadTrainingRoutine());
+        }
+
+        private IEnumerator LoadTrainingRoutine()
+        {
+            transitioning = true;
+            trainingLoad = true;
+            yield return FadeLoadFade(TrainingController.SceneName, GameMode.OnFoot, runUnloadAfter: true, recenterRig: true);
+            trainingLoad = false;
+            transitioning = false;
+        }
+
         /// <summary>Public entry point used by the in-game settings panel's "Return to Main Menu" button.</summary>
         public void ReturnToMainMenu()
         {
@@ -403,7 +421,7 @@ namespace Ronin7.Flow
             // 5. Autosave: the player has reached a new scene — persist campaign progress to the
             //    active slot. Runs while still under the black fade so the save-file write can
             //    never hitch a visible frame (VR 90 FPS budget).
-            if (ShouldAutosaveOnArrival(mode, quickBoot, RunState.InRun))
+            if (ShouldAutosaveOnArrival(mode, quickBoot, RunState.InRun || trainingLoad))
                 SaveSystem.Autosave(CampaignState.ToSaveData());
 
             // 5.5. Skip the reveal entirely when the caller already knows another load is queued

@@ -319,6 +319,13 @@ namespace Ronin7.Flow
             };
         }
 
+        /// <summary>Menu "TRAINING" (A17.1): the sandbox scene. Ignored while a panel is open.</summary>
+        public void OnTrainingClicked()
+        {
+            if (weaponSelect != null || shop != null || (settings != null && settings.IsOpen)) return;
+            GameFlowManager.Instance?.LoadTraining();
+        }
+
         /// <summary>Menu "SHRINE": open the Echo shop (P2-01).</summary>
         public void OnShrineClicked()
         {
