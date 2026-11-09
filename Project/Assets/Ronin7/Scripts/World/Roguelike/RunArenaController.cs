@@ -263,13 +263,21 @@ namespace Ronin7.World
         private void LoadShell(string sceneName, ArenaRoomLibrary.Biome biome)
         {
             Scene scene = SceneManager.LoadScene(sceneName, new LoadSceneParameters(LoadSceneMode.Additive));
-            StartCoroutine(FinishShell(scene, biome));
+            // The shell lands a frame later, but the rig's first Update runs now, often with a long post-load
+            // deltaTime: one 0.33 s gravity step drops it ~1 m, fully under the shell's 0.1 m floor, and it free-falls
+            // forever. A stand-in floor (shell contract: top at y = 0) holds it until the real one exists.
+            var bridge = new GameObject("ShellLoadFloor").AddComponent<BoxCollider>();
+            bridge.size = new Vector3(halfExtent * 2f, 0.1f, halfExtent * 2f);
+            bridge.center = new Vector3(0f, -0.05f, 0f);
+            bridge.transform.SetParent(transform, true);
+            StartCoroutine(FinishShell(scene, biome, bridge.gameObject));
         }
 
-        private System.Collections.IEnumerator FinishShell(Scene scene, ArenaRoomLibrary.Biome biome)
+        private System.Collections.IEnumerator FinishShell(Scene scene, ArenaRoomLibrary.Biome biome, GameObject bridge)
         {
             while (scene.IsValid() && !scene.isLoaded) yield return null;
-            if (!scene.IsValid()) yield break;
+            if (!scene.IsValid()) yield break; // keep the stand-in: standing on it beats falling
+            Destroy(bridge);
             foreach (GameObject root in scene.GetRootGameObjects())
             {
                 Transform t = root.transform;
