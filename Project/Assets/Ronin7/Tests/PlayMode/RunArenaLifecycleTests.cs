@@ -22,10 +22,21 @@ namespace Ronin7.Tests.PlayMode
     {
         private readonly List<GameObject> _spawned = new();
         private readonly List<Object> _created = new();
+        private DifficultyMode _priorDifficulty;
+
+        /// <summary>R13 (9dab72c): RunState.Begin locks MetaProgression.SelectedDifficulty, which defaults to Easy
+        /// (-1 enemy per Combat room) for a save with no runs. Pin Normal so room sizes are the RunScaling counts.</summary>
+        [SetUp]
+        public void SetUp()
+        {
+            _priorDifficulty = MetaProgression.SelectedDifficulty;
+            MetaProgression.SelectDifficulty(DifficultyMode.Normal);
+        }
 
         [TearDown]
         public void TearDown()
         {
+            MetaProgression.SelectDifficulty(_priorDifficulty);
             foreach (var go in _spawned)
                 if (go != null) Object.Destroy(go);
             _spawned.Clear();
