@@ -288,6 +288,15 @@ namespace Ronin7.Tests.EditMode
             Assert.IsTrue(k.TryFire(5f, 8f, 1f));
         }
 
+        [Test]
+        public void Kiai_ForwardOnly()
+        {
+            Assert.IsTrue(KiaiLogic.IsForward(new Vector3(0f, 0f, 5f), Vector3.forward));
+            Assert.IsTrue(KiaiLogic.IsForward(new Vector3(1f, 5f, 5f), new Vector3(0f, -0.5f, 1f)), "head pitch ignored");
+            Assert.IsFalse(KiaiLogic.IsForward(new Vector3(5f, 0f, 0f), Vector3.forward), "sideways");
+            Assert.IsFalse(KiaiLogic.IsForward(new Vector3(0f, 0f, -5f), Vector3.forward), "backward");
+        }
+
         // ---- S7 Chain Hook ----
         [Test]
         public void Chain_YankSlow_No()
@@ -328,6 +337,15 @@ namespace Ronin7.Tests.EditMode
             Assert.IsFalse(slow.Tick(0.9f, 0.05f, true, 0.6f));
             Assert.AreEqual(0.5f, ImbueLogic.Along(new Vector3(0.1f, 0f, 0.5f), Vector3.zero, Vector3.forward, out float d), 1e-5f);
             Assert.AreEqual(0.1f, d, 1e-5f);
+        }
+
+        [Test]
+        public void Imbue_CooldownStartsWhenBuffEnds()
+        {
+            var i = new ImbueLogic();
+            i.Begin(10f);
+            Assert.AreEqual(15f, i.ReadyIn(18f), 1e-4f, "8 s buff (to 18) then 15 s cooldown: ready at 33");
+            Assert.AreEqual(0f, i.ReadyIn(33f));
         }
 
         [Test]

@@ -13,6 +13,7 @@ namespace Ronin7.Player
     public static class ChainLogic
     {
         public const float AimRange = 8f, AimRadius = 0.2f, MinYankSpeed = 2.5f;
+        public const float AimHoldSeconds = 0.3f; // aim must rest on one enemy this long (first guess, tune on headset)
         public const float PullDistance = 3f, PullSeconds = 0.25f, Standoff = 1f;
 
         /// <summary>Speed of the hand toward the body (horizontal) is at least <see cref="MinYankSpeed"/>.
@@ -38,11 +39,10 @@ namespace Ronin7.Player
     }
 
     /// <summary>
-    /// P4-04 S7 Chain Hook (Off-hand Art <see cref="ArtId.ChainHook"/>). Press: one sphere cast (r 0.2, 8 m)
-    /// along the left hand latches the nearest enemy and shows a 2-point <see cref="LineRenderer"/> (builder
-    /// wires it with the shared additive VFX material; no line is drawn when it is unset). While the trigger
-    /// stays held, a yank pulls the enemy via <see cref="Enemy.Displace"/>, then staggers it when the slide ends
-    /// (a stagger cancels a timed slide). Releasing the trigger drops the chain.
+    /// P4-04 S7 Chain Hook (Off-hand Art <see cref="ArtId.ChainHook"/>). While armed with an empty off hand, a sphere cast (r 0.2, 8 m)
+    /// along the hand held on one enemy for 0.3 s latches it and shows a 2-point <see cref="LineRenderer"/> (builder
+    /// wires it with the shared additive VFX material; no line is drawn when it is unset). A yank pulls the enemy via <see cref="Enemy.Displace"/>, then staggers it when the slide ends
+    /// (a stagger cancels a timed slide). No trigger (P10-03b).
     /// </summary>
     public class ChainHookController : MonoBehaviour
     {
@@ -56,10 +56,14 @@ namespace Ronin7.Player
         private Enemy latched, pulling;
         private float staggerAt = -1f, readyAt = float.NegativeInfinity;
 
+        private bool wasArmed, fired, handBusy, onCooldown;
+        private float peakYank, aimSince;
+        private Enemy aimTarget;
+
         private void OnEnable()
         {
-            ArtSlots.Register(ArtId.ChainHook, Aim);
-            ArtSlots.RegisterCooldown(ArtId.ChainHook, () => Mathf.Max(0f, readyAt - Time.time));
+            ArtSlots.Register(ArtId.ChainHook, () => { }); // P10-03: no trigger activation; registration keeps ArtSlots/panel code happy
+            ArtSlots.RegisterCooldown(ArtId.ChainHook, () => Mathf.Max(0f, readyAt - Time.unscaledTime));
         }
 
         private void OnDisable()
@@ -67,15 +71,11 @@ namespace Ronin7.Player
             ArtSlots.Unregister(ArtId.ChainHook);
             Drop();
             pulling = null;
+            wasArmed = false;
         }
 
-        private void Aim()
+        private Enemy FindTarget(Transform hand)
         {
-            var rig = VRRig.Instance;
-            if (rig == null) return;
-            if (Time.time < readyAt) { Debug.Log($"[Arts] {ArtId.ChainHook} on cooldown {readyAt - Time.time:0.0}s"); return; }
-            Transform hand = HandednessRig.OffHand(rig, GameSettings.Active.LeftHanded);
-            if (hand == null) return;
             int n = Physics.SphereCastNonAlloc(hand.position, ChainLogic.AimRadius, hand.forward, hits, ChainLogic.AimRange,
                 ~0, QueryTriggerInteraction.Ignore);
             Enemy best = null;
@@ -89,40 +89,64 @@ namespace Ronin7.Player
                 best = e;
                 bestDist = hits[i].distance;
             }
-            if (best == null) return;
-            latched = best;
-            if (chainLine != null) chainLine.enabled = true;
-            Haptics.Pulse(HandednessRig.OffHand(GameSettings.Active.LeftHanded), 0.4f, 0.05f);
+            return best;
         }
 
         private void Update()
         {
-            if (pulling != null && staggerAt >= 0f && Time.time >= staggerAt)
+            float now = Time.unscaledTime;
+            if (pulling != null && staggerAt >= 0f && now >= staggerAt)
             {
                 if (pulling.TryGetComponent(out Health ph) && ph.IsAlive) pulling.ForceStagger();
                 pulling = null;
                 staggerAt = -1f;
             }
-            if (latched == null) return;
+            if (ArtSlots.Armed != ArtId.ChainHook || ArtSlots.Blocked)
+            {
+                if (wasArmed && !fired)
+                    Debug.Log($"[Arts] {ArtId.ChainHook} failed: " + (handBusy ? "off hand not empty"
+                        : onCooldown ? $"on cooldown {Mathf.Max(0f, readyAt - now):0.0}s"
+                        : latched == null ? $"no target held in aim ({ChainLogic.AimHoldSeconds}s on one enemy needed)"
+                        : $"yank too weak (peak {peakYank:0.0} of {ChainLogic.MinYankSpeed} m/s toward body)"));
+                wasArmed = false;
+                Drop();
+                return;
+            }
+            if (!wasArmed) { wasArmed = true; fired = false; handBusy = onCooldown = false; peakYank = 0f; aimTarget = null; }
+            if (fired) return;
             var rig = VRRig.Instance;
-            var health = latched.GetComponent<Health>();
-            if (rig == null || !ArtSlots.OffhandHeld || !ArtSlots.IsEquipped(ArtSlot.Offhand, ArtId.ChainHook)
-                || health == null || !health.IsAlive) { Drop(); return; }
-
+            if (rig == null) return;
             Transform hand = HandednessRig.OffHand(rig, GameSettings.Active.LeftHanded);
-            if (hand == null) { Drop(); return; }
+            if (hand == null) return;
+            var grabber = hand.GetComponent<Grabber>();
+            if (grabber != null && grabber.Held != null) { handBusy = true; Drop(); return; }
+            if (now < readyAt) { onCooldown = true; return; }
+            if (latched == null)
+            {
+                Enemy e = FindTarget(hand);
+                if (e != aimTarget) { aimTarget = e; aimSince = now; }
+                if (e == null || now - aimSince < ChainLogic.AimHoldSeconds) return;
+                latched = e;
+                if (chainLine != null) chainLine.enabled = true;
+                Haptics.Pulse(HandednessRig.OffHand(GameSettings.Active.LeftHanded), 0.4f, 0.05f);
+            }
+            var health = latched.GetComponent<Health>();
+            if (health == null || !health.IsAlive) { Drop(); aimTarget = null; return; }
             Vector3 target = latched.transform.position + Vector3.up;
             if (chainLine != null) { chainLine.SetPosition(0, hand.position); chainLine.SetPosition(1, target); }
 
             if (leftVelocity == null || leftVelocity.transform != hand) leftVelocity = hand.GetComponent<HandVelocityTracker>();
             Transform head = rig.Head != null ? rig.Head : transform;
-            if (!ChainLogic.IsYank(SkillRig.RealVelocity(leftVelocity), hand.position, head.position, head.forward)) return;
+            Vector3 v = SkillRig.RealVelocity(leftVelocity);
+            peakYank = Mathf.Max(peakYank, v.magnitude);
+            if (!ChainLogic.IsYank(v, hand.position, head.position, head.forward)) return;
 
             latched.Displace(ChainLogic.PullDelta(head.position, latched.transform.position), ChainLogic.PullSeconds);
             pulling = latched;
-            staggerAt = Time.time + ChainLogic.PullSeconds;
+            staggerAt = now + ChainLogic.PullSeconds;
             if (mods == null) mods = GetComponentInParent<PlayerCombatModifiers>();
-            readyAt = Time.time + cooldownSeconds * SkillRig.CooldownScale(mods);
+            readyAt = staggerAt + cooldownSeconds * SkillRig.CooldownScale(mods); // A16.5: cooldown starts when the pull ends
+            fired = true;
             Haptics.Pulse(HandednessRig.OffHand(GameSettings.Active.LeftHanded), 1f, 0.12f);
             EventBus.Publish(new AbilityActivated(ArtId.ChainHook));
             Drop();

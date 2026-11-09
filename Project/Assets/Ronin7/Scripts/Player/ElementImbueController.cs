@@ -5,14 +5,17 @@ using UnityEngine.XR;
 
 namespace Ronin7.Player
 {
-    /// <summary>P4-04 S8 Element Imbue (pure): with the Off-hand trigger held, sweep the empty left hand along the
-    /// blade from base to tip within <see cref="SweepSeconds"/> to imbue it for <see cref="Duration"/> s.</summary>
+    /// <summary>P4-04 S8 Element Imbue (pure): while armed, sweep the empty off hand along the blade from base to
+    /// tip within <see cref="SweepSeconds"/> to imbue it for <see cref="Duration"/> s, then <see cref="Cooldown"/> s
+    /// after the buff ends (A16.5).</summary>
     public class ImbueLogic
     {
-        public const float SweepSeconds = 0.5f, Duration = 8f, NearDistance = 0.15f, BaseEnd = 0.25f, TipStart = 0.85f;
+        public const float SweepSeconds = 0.5f, Duration = 8f, Cooldown = 15f, NearDistance = 0.15f, BaseEnd = 0.25f, TipStart = 0.85f;
 
         private float baseTouch = -1f;
-        private float until = -1f;
+        private float until = -1f, readyAt = float.NegativeInfinity;
+
+        public float ReadyIn(float now) => Mathf.Max(0f, readyAt - now);
 
         /// <summary>Where <paramref name="p"/> projects onto the blade (0 = base, 1 = tip) and its distance to it.</summary>
         public static float Along(Vector3 p, Vector3 bladeBase, Vector3 tip, out float distance)
@@ -24,9 +27,9 @@ namespace Ronin7.Player
         }
 
         /// <summary>One sample of the sweep. True when the hand reaches the tip after touching the base in time.</summary>
-        public bool Tick(float along, float distance, bool triggerHeld, float now)
+        public bool Tick(float along, float distance, bool armed, float now)
         {
-            if (!triggerHeld) { baseTouch = -1f; return false; }
+            if (!armed) { baseTouch = -1f; return false; }
             if (distance > NearDistance) return false;
             if (along <= BaseEnd) { baseTouch = now; return false; }
             if (along < TipStart || baseTouch < 0f || now - baseTouch > SweepSeconds) return false;
@@ -34,7 +37,7 @@ namespace Ronin7.Player
             return true;
         }
 
-        public void Begin(float now) => until = now + Duration;
+        public void Begin(float now, float cooldownScale = 1f) { until = now + Duration; readyAt = until + Cooldown * cooldownScale; }
 
         public bool Active(float now) => until >= 0f && now < until;
 
@@ -74,34 +77,55 @@ namespace Ronin7.Player
         private Grabbable boundSword; // the holster sword blade/swordRenderers were read from (RunDirector swaps it after load)
         private Renderer[] swordRenderers;
         private ImbueElement last;
+        private bool wasArmed, fired, handBusy, onCooldown, noElement, touchedBase;
 
-        private void OnEnable() => ArtSlots.Register(ArtId.ElementImbue, OnPress);
+        private void OnEnable()
+        {
+            ArtSlots.Register(ArtId.ElementImbue, () => { }); // P10-03: no trigger activation; registration keeps ArtSlots/panel code happy
+            ArtSlots.RegisterCooldown(ArtId.ElementImbue, () => logic.ReadyIn(Time.unscaledTime));
+        }
 
         private void OnDisable()
         {
             ArtSlots.Unregister(ArtId.ElementImbue);
-            if (logic.Active(Time.time) || (mods != null && mods.Imbued != ImbueElement.None)) Clear();
+            if (logic.Active(Time.unscaledTime) || (mods != null && mods.Imbued != ImbueElement.None)) Clear();
         }
-
-        private static void OnPress() { } // the sweep is read every frame while the trigger is held
 
         private void Update()
         {
-            float now = Time.time;
+            float now = Time.unscaledTime;
             if (logic.Expired(now)) Clear();
-            if (!ArtSlots.IsEquipped(ArtSlot.Offhand, ArtId.ElementImbue) || !Resolve()) return;
+            if (ArtSlots.Armed != ArtId.ElementImbue || ArtSlots.Blocked)
+            {
+                if (wasArmed && !fired)
+                    Debug.Log($"[Arts] {ArtId.ElementImbue} failed: " + (handBusy ? "off hand not empty"
+                        : onCooldown ? $"on cooldown {logic.ReadyIn(now):0.0}s"
+                        : noElement ? "no element owned"
+                        : touchedBase ? $"sweep did not reach the tip within {ImbueLogic.SweepSeconds}s"
+                        : "off hand never touched the blade base"));
+                wasArmed = false;
+                logic.Tick(0f, 0f, false, now);
+                return;
+            }
+            if (!wasArmed) { wasArmed = true; fired = false; handBusy = onCooldown = noElement = touchedBase = false; }
+            if (fired || !Resolve()) return;
             var rig = VRRig.Instance;
             Transform offHand = rig != null ? HandednessRig.OffHand(rig, GameSettings.Active.LeftHanded) : null;
             if (offHand == null) return;
+            var grabber = offHand.GetComponent<Grabber>();
+            if (grabber != null && grabber.Held != null) { handBusy = true; return; }
+            if (logic.ReadyIn(now) > 0f) { onCooldown = true; return; }
             blade.WorldEndpoints(out Vector3 bladeBase, out Vector3 tip);
             float along = ImbueLogic.Along(offHand.position, bladeBase, tip, out float dist);
-            if (!logic.Tick(along, dist, ArtSlots.OffhandHeld, Time.unscaledTime)) return;
+            if (dist <= ImbueLogic.NearDistance && along <= ImbueLogic.BaseEnd) touchedBase = true;
+            if (!logic.Tick(along, dist, true, now)) return;
 
             ImbueElement element = ImbueLogic.Pick(mods.OwnedElements, last);
-            if (element == ImbueElement.None) { Haptics.Pulse(HandednessRig.OffHand(GameSettings.Active.LeftHanded), 0.15f, 0.03f); return; }
+            if (element == ImbueElement.None) { noElement = true; Haptics.Pulse(HandednessRig.OffHand(GameSettings.Active.LeftHanded), 0.15f, 0.03f); return; }
             last = element;
             mods.Imbued = element;
-            logic.Begin(now);
+            logic.Begin(now, SkillRig.CooldownScale(mods));
+            fired = true;
             Color rim = element == ImbueElement.Bleed ? BleedRim : StormRim;
             for (int i = 0; i < swordRenderers.Length; i++)
             {
