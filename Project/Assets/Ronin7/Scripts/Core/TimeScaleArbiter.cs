@@ -72,6 +72,11 @@ namespace Ronin7.Core
         internal static void ResetForTests()
         {
             composition.Clear();
+            if (baselineFixedDeltaTime.HasValue)
+            {
+                Time.timeScale = 1f;
+                Time.fixedDeltaTime = baselineFixedDeltaTime.Value;
+            }
             baselineFixedDeltaTime = null;
         }
     }

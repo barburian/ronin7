@@ -36,6 +36,18 @@ namespace Ronin7.Tests.EditMode
         }
 
         [Test]
+        public void ResetForTests_RestoresFixedDeltaTime()
+        {
+            float baseline = Time.fixedDeltaTime;
+            TimeScaleArbiter.SetRequest(TimeScaleChannel.Overdrive, 0.35f);
+
+            TimeScaleArbiter.ResetForTests();
+
+            Assert.AreEqual(baseline, Time.fixedDeltaTime, 1.5e-8f);
+            Assert.AreEqual(1f, Time.timeScale, 1e-6f);
+        }
+
+        [Test]
         public void SetRequest_AppliesScaleToTimeTimeScale()
         {
             TimeScaleArbiter.SetRequest(TimeScaleChannel.Overdrive, 0.35f);
