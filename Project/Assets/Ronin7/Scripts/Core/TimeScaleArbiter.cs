@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Ronin7.Core
@@ -12,27 +13,36 @@ namespace Ronin7.Core
     /// restores that corrupted value permanently (it is a global static, so the corruption bleeds across
     /// scenes).
     ///
-    /// The effective scale applied to Unity is always <see cref="TimeScaleComposition.EffectiveScale"/>
+    /// The effective scale applied to Unity is always <see cref="EffectiveScale"/>
     /// (MIN of active requests), and <c>Time.fixedDeltaTime</c> is always <c>baseline * effective</c> —
     /// derived from a baseline captured exactly once on first use, never re-derived from the (possibly
     /// already scaled) current value.
     /// </summary>
     public static class TimeScaleArbiter
     {
-        private static readonly TimeScaleComposition composition = new TimeScaleComposition();
+        private static readonly Dictionary<TimeScaleChannel, float> requests = new Dictionary<TimeScaleChannel, float>();
         private static float? baselineFixedDeltaTime;
 
         /// <summary>The scale currently applied to <c>Time.timeScale</c> (1f when no requests are active).</summary>
-        public static float EffectiveScale => composition.EffectiveScale;
+        public static float EffectiveScale
+        {
+            get
+            {
+                if (requests.Count == 0) return 1f;
+                float min = float.PositiveInfinity;
+                foreach (float scale in requests.Values) if (scale < min) min = scale;
+                return min;
+            }
+        }
 
         /// <summary>
-        /// Registers (or replaces — see <see cref="TimeScaleComposition.SetRequest"/>) <paramref name="channel"/>'s
+        /// Registers (or replaces — never stacks) <paramref name="channel"/>'s
         /// requested scale and immediately re-applies the composed result to <c>Time.*</c>.
         /// </summary>
         public static void SetRequest(TimeScaleChannel channel, float scale)
         {
             CaptureBaselineIfNeeded();
-            composition.SetRequest(channel, scale);
+            requests[channel] = scale;
             Apply();
         }
 
@@ -42,7 +52,7 @@ namespace Ronin7.Core
         /// </summary>
         public static void ClearRequest(TimeScaleChannel channel)
         {
-            composition.ClearRequest(channel);
+            requests.Remove(channel);
             Apply();
         }
 
@@ -56,7 +66,7 @@ namespace Ronin7.Core
 
         private static void Apply()
         {
-            float scale = composition.EffectiveScale;
+            float scale = EffectiveScale;
             Time.timeScale = scale;
             if (baselineFixedDeltaTime.HasValue) Time.fixedDeltaTime = FixedDeltaFor(baselineFixedDeltaTime.Value, scale);
         }
@@ -71,7 +81,7 @@ namespace Ronin7.Core
         /// static-registry teardown idiom (e.g. <c>EventBus.Clear()</c>).</summary>
         internal static void ResetForTests()
         {
-            composition.Clear();
+            requests.Clear();
             if (baselineFixedDeltaTime.HasValue)
             {
                 Time.timeScale = 1f;

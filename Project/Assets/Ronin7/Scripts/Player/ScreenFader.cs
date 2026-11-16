@@ -1,4 +1,5 @@
 using System.Collections;
+using Ronin7.Core;
 using UnityEngine;
 
 namespace Ronin7.Player
@@ -24,7 +25,6 @@ namespace Ronin7.Player
         [SerializeField] private Color color = Color.black;
 
         private MeshRenderer quad;
-        private MaterialPropertyBlock mpb;
         private float alpha; // current 0..1 opacity
         private Coroutine fade;
 
@@ -49,7 +49,6 @@ namespace Ronin7.Player
         private void Awake()
         {
             BuildQuad();
-            mpb = new MaterialPropertyBlock();
             Apply();
         }
 
@@ -110,11 +109,8 @@ namespace Ronin7.Player
         {
             if (quad == null) return;
             quad.enabled = alpha > 0.001f;
-            quad.GetPropertyBlock(mpb);
             var c = color; c.a = alpha;
-            mpb.SetColor("_BaseColor", c); // URP
-            mpb.SetColor("_Color", c);     // legacy fallback
-            quad.SetPropertyBlock(mpb);
+            RendererTint.Apply(quad, c);
         }
 
         /// <summary>A large flat quad facing the eyes, sized to overflow any HMD FOV.</summary>

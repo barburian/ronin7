@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using Ronin7.Combat;
+using Ronin7.Core;
 
 namespace Ronin7.Enemies
 {
@@ -48,7 +49,6 @@ namespace Ronin7.Enemies
         private float[] timer;
         private Renderer[] renderers;
         private Health[] healths;
-        private MaterialPropertyBlock mpb;
         private Color[] baseColor;
         private bool initialized;
 
@@ -70,7 +70,6 @@ namespace Ronin7.Enemies
             renderers = new Renderer[n];
             healths = new Health[n];
             baseColor = new Color[n];
-            mpb = new MaterialPropertyBlock();
 
             for (int i = 0; i < n; i++)
             {
@@ -168,9 +167,7 @@ namespace Ronin7.Enemies
                 CascadeState.Conflicted => conflictedTint,
                 _ => baseColor[i],
             };
-            r.GetPropertyBlock(mpb);
-            if (HasColor(r)) mpb.SetColor(r.sharedMaterial.HasProperty(BaseColorId) ? BaseColorId : ColorId, c);
-            r.SetPropertyBlock(mpb);
+            if (HasColor(r)) RendererTint.Apply(r, c);
         }
 
         private static bool HasColor(Renderer r)

@@ -8,7 +8,7 @@ namespace Ronin7.Tests.EditMode
     /// Covers the thin <c>Time.*</c>-facing applier in <see cref="TimeScaleArbiter"/>: baseline capture
     /// on first use and that <c>Time.timeScale</c>/<c>Time.fixedDeltaTime</c> track the composed
     /// <see cref="TimeScaleArbiter.EffectiveScale"/>. The pure MIN-composition logic itself (replace-not-
-    /// stack, the Overdrive/deflect regression scenarios) is covered by <c>TimeScaleCompositionTests</c>
+    /// stack, the Overdrive/deflect regression scenarios) is covered here too
     /// without touching real Time state; this class only verifies the arbiter's wiring on top of it.
     /// </summary>
     public class TimeScaleArbiterTests
@@ -123,6 +123,47 @@ namespace Ronin7.Tests.EditMode
             TimeScaleArbiter.ClearRequest(TimeScaleChannel.Pause);
             Assert.AreEqual(1f, Time.timeScale);
             Assert.AreEqual(baseline, Time.fixedDeltaTime, 1e-9f);
+        }
+
+        [Test]
+        public void TwoOverlappingRequests_MinWins_AndReleasingOneRestoresTheOther()
+        {
+            TimeScaleArbiter.SetRequest(TimeScaleChannel.Overdrive, 0.35f);
+            TimeScaleArbiter.SetRequest(TimeScaleChannel.DeflectSlowMo, 0.25f);
+            Assert.AreEqual(0.25f, TimeScaleArbiter.EffectiveScale, 1e-6f);
+
+            TimeScaleArbiter.ClearRequest(TimeScaleChannel.DeflectSlowMo);
+            Assert.AreEqual(0.35f, TimeScaleArbiter.EffectiveScale, 1e-6f);
+        }
+
+        [Test]
+        public void SameChannelUpdate_ReplacesNotStacks()
+        {
+            TimeScaleArbiter.SetRequest(TimeScaleChannel.Overdrive, 0.35f);
+            TimeScaleArbiter.SetRequest(TimeScaleChannel.Overdrive, 0.5f);
+            Assert.AreEqual(0.5f, TimeScaleArbiter.EffectiveScale, 1e-6f);
+
+            TimeScaleArbiter.ClearRequest(TimeScaleChannel.Overdrive);
+            Assert.AreEqual(1f, TimeScaleArbiter.EffectiveScale, "one ClearRequest fully releases the channel");
+        }
+
+        [Test]
+        public void ClearRequest_UnknownChannel_IsNoOp()
+        {
+            TimeScaleArbiter.SetRequest(TimeScaleChannel.Overdrive, 0.35f);
+            TimeScaleArbiter.ClearRequest(TimeScaleChannel.DeflectSlowMo);
+            Assert.AreEqual(0.35f, TimeScaleArbiter.EffectiveScale, 1e-6f);
+        }
+
+        [Test]
+        public void Pause_ZeroWins()
+        {
+            TimeScaleArbiter.SetRequest(TimeScaleChannel.Overdrive, 0.35f);
+            TimeScaleArbiter.SetRequest(TimeScaleChannel.Pause, 0f);
+            Assert.AreEqual(0f, TimeScaleArbiter.EffectiveScale, 1e-6f);
+
+            TimeScaleArbiter.ClearRequest(TimeScaleChannel.Pause);
+            Assert.AreEqual(0.35f, TimeScaleArbiter.EffectiveScale, 1e-6f);
         }
 
         [TestCase(0.02f, 0.5f, 0.01f)]

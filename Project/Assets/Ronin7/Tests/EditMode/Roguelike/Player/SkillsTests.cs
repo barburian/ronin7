@@ -148,15 +148,19 @@ namespace Ronin7.Tests.EditMode
         [Test]
         public void Zanshin_ArbitratesWithDeflectAndWeaknessTeach()
         {
-            var c = new TimeScaleComposition();
-            c.SetRequest(TimeScaleChannel.WeaknessTeach, 0.5f);
-            c.SetRequest(TimeScaleChannel.Zanshin, ZanshinLogic.Scale);
-            c.SetRequest(TimeScaleChannel.DeflectSlowMo, 0.25f);
-            Assert.AreEqual(0.25f, c.EffectiveScale, 1e-5f);
-            c.ClearRequest(TimeScaleChannel.DeflectSlowMo); // deflect ends first: Zanshin keeps holding
-            Assert.AreEqual(0.4f, c.EffectiveScale, 1e-5f);
-            c.ClearRequest(TimeScaleChannel.Zanshin);
-            Assert.AreEqual(0.5f, c.EffectiveScale, 1e-5f);
+            TimeScaleArbiter.ResetForTests();
+            try
+            {
+                TimeScaleArbiter.SetRequest(TimeScaleChannel.WeaknessTeach, 0.5f);
+                TimeScaleArbiter.SetRequest(TimeScaleChannel.Zanshin, ZanshinLogic.Scale);
+                TimeScaleArbiter.SetRequest(TimeScaleChannel.DeflectSlowMo, 0.25f);
+                Assert.AreEqual(0.25f, TimeScaleArbiter.EffectiveScale, 1e-5f);
+                TimeScaleArbiter.ClearRequest(TimeScaleChannel.DeflectSlowMo); // deflect ends first: Zanshin keeps holding
+                Assert.AreEqual(0.4f, TimeScaleArbiter.EffectiveScale, 1e-5f);
+                TimeScaleArbiter.ClearRequest(TimeScaleChannel.Zanshin);
+                Assert.AreEqual(0.5f, TimeScaleArbiter.EffectiveScale, 1e-5f);
+            }
+            finally { TimeScaleArbiter.ResetForTests(); }
         }
 
         [Test]
