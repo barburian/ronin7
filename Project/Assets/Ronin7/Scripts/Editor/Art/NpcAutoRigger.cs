@@ -1,5 +1,6 @@
 using System.IO;
 using Ronin7.World;
+using Ronin7.EditorTools;
 using UnityEditor;
 using UnityEngine;
 
@@ -67,7 +68,7 @@ namespace Ronin7.Editor.Art
                     // Already rigged: upgrade in place if the rig predates the jaw bone. The baked
                     // _Skinned mesh already stores root-space vertices, so weights can be re-solved
                     // without the (long-deleted) static source mesh.
-                    if (FindDeep(root.transform, NpcWalkAnimator.JawBoneName) != null)
+                    if (SettingsPanelBuilder.FindChildByName(root.transform, NpcWalkAnimator.JawBoneName) != null)
                         return RigResult.Skipped; // current rig — nothing to do
                     return UpgradeRigWithJaw(root, existingSmr, path);
                 }
@@ -186,7 +187,7 @@ namespace Ronin7.Editor.Art
         private static RigResult UpgradeRigWithJaw(GameObject root, SkinnedMeshRenderer smr, string path)
         {
             Mesh mesh = smr.sharedMesh;
-            Transform body = FindDeep(root.transform, NpcWalkAnimator.BodyBoneName);
+            Transform body = SettingsPanelBuilder.FindChildByName(root.transform, NpcWalkAnimator.BodyBoneName);
             if (mesh == null || body == null || smr.bones == null || smr.bones.Length != NpcRigSolver.BoneCount - 1)
                 return RigResult.Skipped; // not the 5-bone auto-rig this upgrade targets
 
@@ -209,17 +210,6 @@ namespace Ronin7.Editor.Art
             EditorUtility.SetDirty(mesh);
             PrefabUtility.SaveAsPrefabAsset(root, path);
             return RigResult.Rigged;
-        }
-
-        private static Transform FindDeep(Transform t, string name)
-        {
-            if (t.name == name) return t;
-            for (int i = 0; i < t.childCount; i++)
-            {
-                var found = FindDeep(t.GetChild(i), name);
-                if (found != null) return found;
-            }
-            return null;
         }
 
         private static void EnsureMeshReadable(Mesh mesh)

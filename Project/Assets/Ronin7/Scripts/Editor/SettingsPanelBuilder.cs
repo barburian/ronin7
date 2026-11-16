@@ -87,7 +87,7 @@ namespace Ronin7.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static void EnsureXRUIEventSystem()
+        internal static void EnsureXRUIEventSystem()
         {
             var es = Object.FindAnyObjectByType<EventSystem>();
             if (es == null) es = new GameObject("EventSystem").AddComponent<EventSystem>();
@@ -416,7 +416,7 @@ namespace Ronin7.EditorTools
             return text;
         }
 
-        private static Text NewText(RectTransform parent, string text, Vector2 pos, Vector2 size, int fontSize, TextAnchor anchor)
+        internal static Text NewText(RectTransform parent, string text, Vector2 pos, Vector2 size, int fontSize, TextAnchor anchor)
         {
             var go = new GameObject("Text", typeof(RectTransform));
             var rt = go.GetComponent<RectTransform>();
@@ -442,7 +442,7 @@ namespace Ronin7.EditorTools
             return img;
         }
 
-        private static void Anchor(RectTransform rt, Vector2 anchoredPos, Vector2 size)
+        internal static void Anchor(RectTransform rt, Vector2 anchoredPos, Vector2 size)
         {
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
             rt.pivot = new Vector2(0.5f, 0.5f);
@@ -450,7 +450,7 @@ namespace Ronin7.EditorTools
             rt.sizeDelta = size;
         }
 
-        private static Font LegacyFont()
+        internal static Font LegacyFont()
         {
             // LegacyRuntime.ttf is the built-in replacement for the old Arial.ttf default. It's a
             // builtin *resource* (Resources.GetBuiltinResource), not a builtin *extra* asset, so
@@ -499,7 +499,7 @@ namespace Ronin7.EditorTools
             }
         }
 
-        private static Transform FindChildByName(Transform root, string name)
+        internal static Transform FindChildByName(Transform root, string name)
         {
             if (root.name == name) return root;
             foreach (Transform child in root)
@@ -510,7 +510,7 @@ namespace Ronin7.EditorTools
             return null;
         }
 
-        private static InputActionReference LoadActionRef(string map, string action)
+        internal static InputActionReference LoadActionRef(string map, string action)
         {
             var refs = AssetDatabase.LoadAllAssetRepresentationsAtPath(InputAssetPath);
             if (refs == null) return null;
@@ -524,7 +524,7 @@ namespace Ronin7.EditorTools
             return null;
         }
 
-        private static void SetRef(SerializedObject so, string property, Object value)
+        internal static void SetRef(SerializedObject so, string property, Object value)
         {
             var prop = so.FindProperty(property);
             if (prop != null) prop.objectReferenceValue = value;

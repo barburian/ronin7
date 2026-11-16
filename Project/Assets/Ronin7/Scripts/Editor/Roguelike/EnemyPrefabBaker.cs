@@ -93,7 +93,7 @@ namespace Ronin7.EditorTools
             Vector3 lift = root.transform.InverseTransformVector(Vector3.up * (root.transform.position.y + bottom - m.min.y));
             foreach (var n in new[] { "Visual_Skinned", "Rig_Root" })
             {
-                var c = FindDeep(root.transform, n);
+                var c = SettingsPanelBuilder.FindChildByName(root.transform, n);
                 if (c != null) c.localPosition += lift;
             }
             var cap = root.GetComponent<CapsuleCollider>();
@@ -164,7 +164,7 @@ namespace Ronin7.EditorTools
             // none will fire on a future Instantiate() of the saved prefab either — see the class doc.
             instance.SetActive(false);
 
-            var armR = FindDeep(instance.transform, "Rig_ArmR");
+            var armR = SettingsPanelBuilder.FindChildByName(instance.transform, "Rig_ArmR");
             if (armR == null)
             {
                 Debug.LogError($"[EnemyPrefabBaker] '{name}': no Rig_ArmR bone found in the source rig — " +
@@ -194,7 +194,7 @@ namespace Ronin7.EditorTools
 
             if (boss && name != ClawedBoss) { FitWeapon(name, bladeTip); EnemyWeaponBuilder.PaintKatana(bladeTip.parent); }
 
-            var visual = FindDeep(instance.transform, "Visual_Skinned");
+            var visual = SettingsPanelBuilder.FindChildByName(instance.transform, "Visual_Skinned");
             var bodyRenderer = visual != null ? visual.GetComponent<Renderer>() : null;
             if (bodyRenderer == null)
             {
@@ -214,9 +214,9 @@ namespace Ronin7.EditorTools
             instance.AddComponent<PostureMeter>();
             var enemy = instance.AddComponent<Enemy>();
             var so = new SerializedObject(enemy);
-            SetObjectRef(so, "weapon", armR);
-            SetObjectRef(so, "bladeTip", bladeTip);
-            SetObjectRef(so, "bodyRenderer", bodyRenderer);
+            SettingsPanelBuilder.SetRef(so, "weapon", armR);
+            SettingsPanelBuilder.SetRef(so, "bladeTip", bladeTip);
+            SettingsPanelBuilder.SetRef(so, "bodyRenderer", bodyRenderer);
             // "target" and "definition" are deliberately left null — see the class doc.
             so.ApplyModifiedPropertiesWithoutUndo();
             EnsureBladeEdge(instance);
@@ -442,7 +442,7 @@ namespace Ronin7.EditorTools
             foreach (var (bone, socket, sign) in new[] { (NpcWalkAnimator.ArmRBoneName, EnemyWeaponDefinition.MainSocket, -1f),
                                                           (NpcWalkAnimator.ArmLBoneName, EnemyWeaponDefinition.OffSocket, 1f) })
             {
-                var arm = FindDeep(root.transform, bone);
+                var arm = SettingsPanelBuilder.FindChildByName(root.transform, bone);
                 if (arm == null) continue;
                 var s = arm.Find(socket);
                 if (s == null) { s = new GameObject(socket).transform; s.SetParent(arm, false); }
@@ -465,7 +465,7 @@ namespace Ronin7.EditorTools
             }
             // P8-02c: Socket_Shield on the outer left forearm (not the hand), facing out-forward, scaled so a shield
             // authored for a 0.25 m forearm fits this one.
-            var armL = FindDeep(root.transform, NpcWalkAnimator.ArmLBoneName);
+            var armL = SettingsPanelBuilder.FindChildByName(root.transform, NpcWalkAnimator.ArmLBoneName);
             if (armL == null) return;
             var strap = armL.Find(EnemyWeaponDefinition.ShieldSocket);
             if (strap == null) { strap = new GameObject(EnemyWeaponDefinition.ShieldSocket).transform; strap.SetParent(armL, false); }
@@ -483,10 +483,10 @@ namespace Ronin7.EditorTools
             var root = PrefabUtility.LoadPrefabContents(path);
             try
             {
-                var sword = FindDeep(root.transform, NpcWalkAnimator.ArmRBoneName)?.Find("Sword");
+                var sword = SettingsPanelBuilder.FindChildByName(root.transform, NpcWalkAnimator.ArmRBoneName)?.Find("Sword");
                 if (sword != null) Object.DestroyImmediate(sword.gameObject);
                 var so = new SerializedObject(root.GetComponent<Enemy>());
-                SetObjectRef(so, "bladeTip", null);
+                SettingsPanelBuilder.SetRef(so, "bladeTip", null);
                 so.ApplyModifiedPropertiesWithoutUndo();
                 FitSockets(root);
                 PrefabUtility.SaveAsPrefabAsset(root, path);
@@ -506,10 +506,10 @@ namespace Ronin7.EditorTools
                 var root = PrefabUtility.LoadPrefabContents(path);
                 try
                 {
-                    var sword = FindDeep(root.transform, NpcWalkAnimator.ArmRBoneName)?.Find("Sword");
+                    var sword = SettingsPanelBuilder.FindChildByName(root.transform, NpcWalkAnimator.ArmRBoneName)?.Find("Sword");
                     if (sword != null) Object.DestroyImmediate(sword.gameObject);
                     var so = new SerializedObject(root.GetComponent<Enemy>());
-                    SetObjectRef(so, "bladeTip", null);
+                    SettingsPanelBuilder.SetRef(so, "bladeTip", null);
                     so.ApplyModifiedPropertiesWithoutUndo();
                     FitSockets(root);
                     PrefabUtility.SaveAsPrefabAsset(root, path);
@@ -530,7 +530,7 @@ namespace Ronin7.EditorTools
                 var root = PrefabUtility.LoadPrefabContents(path);
                 try
                 {
-                    var tip = FindDeep(root.transform, "BladeTip");
+                    var tip = SettingsPanelBuilder.FindChildByName(root.transform, "BladeTip");
                     if (tip != null) { FitWeapon(name, tip); PrefabUtility.SaveAsPrefabAsset(root, path); }
                 }
                 finally { PrefabUtility.UnloadPrefabContents(root); }
@@ -565,7 +565,7 @@ namespace Ronin7.EditorTools
             lr.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
             lr.enabled = false;
             var so = new SerializedObject(enemy);
-            SetObjectRef(so, "bladeEdge", lr);
+            SettingsPanelBuilder.SetRef(so, "bladeEdge", lr);
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -626,9 +626,9 @@ namespace Ronin7.EditorTools
                     enemy = root.GetComponent<Enemy>();
                 }
                 var eso = new SerializedObject(enemy);
-                if (type == typeof(ChargerEnemy)) SetObjectRef(eso, "streak", EnsureLine(root, "ChargeStreak", 0.12f));
-                else if (type == typeof(SupportDrone)) SetObjectRef(eso, "beam", EnsureLine(root, "BuffBeam", 0.05f));
-                else if (type == typeof(BlinkEnemy)) SetObjectRef(eso, "glyph", EnsureGlyph(root));
+                if (type == typeof(ChargerEnemy)) SettingsPanelBuilder.SetRef(eso, "streak", EnsureLine(root, "ChargeStreak", 0.12f));
+                else if (type == typeof(SupportDrone)) SettingsPanelBuilder.SetRef(eso, "beam", EnsureLine(root, "BuffBeam", 0.05f));
+                else if (type == typeof(BlinkEnemy)) SettingsPanelBuilder.SetRef(eso, "glyph", EnsureGlyph(root));
                 eso.ApplyModifiedPropertiesWithoutUndo();
                 if (hover) BakeHover(root);
                 PrefabUtility.SaveAsPrefabAsset(root, path);
@@ -753,7 +753,7 @@ namespace Ronin7.EditorTools
                 try
                 {
                     Transform old;
-                    while ((old = FindDeep(root.transform, MarkName)) != null) Object.DestroyImmediate(old.gameObject);
+                    while ((old = SettingsPanelBuilder.FindChildByName(root.transform, MarkName)) != null) Object.DestroyImmediate(old.gameObject);
                     while ((old = FindDeepPrefix(root.transform, WeakMarkName)) != null) Object.DestroyImmediate(old.gameObject);
                     var enemy = root.GetComponent<Enemy>();
                     var so = new SerializedObject(enemy);
@@ -761,7 +761,7 @@ namespace Ronin7.EditorTools
 
                     var mark = m.mesh == null ? null : BuildMark(root, b, MarkName, m.mesh, m.bone, m.pos, m.size, m.euler);
                     if (mark != null && m.bone == NpcWalkAnimator.ArmLBoneName) SeatOnForearm(root, mark.transform, mark.transform.localScale.z * 0.5f + 0.005f);
-                    SetObjectRef(so, "archetypeMark", mark);
+                    SettingsPanelBuilder.SetRef(so, "archetypeMark", mark);
                     so.FindProperty("archetypeColor").colorValue = m.color;
 
                     // BUG-39 weak-point markers for this prefab (empty array for the rest).
@@ -873,7 +873,7 @@ namespace Ronin7.EditorTools
             {
                 var source = AssetDatabase.LoadAssetAtPath<GameObject>(folder + "/" + name + ".prefab");
                 var mat = AssetDatabase.LoadAssetAtPath<Material>(MaterialFolder + "/" + name + "_Enemy.mat");
-                var r = source != null ? FindDeep(source.transform, "Visual_Skinned")?.GetComponent<Renderer>() : null;
+                var r = source != null ? SettingsPanelBuilder.FindChildByName(source.transform, "Visual_Skinned")?.GetComponent<Renderer>() : null;
                 var src = r != null ? r.sharedMaterial : null;
                 if (mat == null || src == null) { report.Append(name).Append(": SKIPPED (missing mat/source)\n"); continue; }
                 ExtractTextures(folder, name, mat, src);
@@ -976,7 +976,7 @@ namespace Ronin7.EditorTools
                 new Vector3(b.center.x + pos.x, boneName == null ? pos.y : b.min.y + pos.y * b.size.y, b.center.z + pos.z),
                 Quaternion.Euler(euler));
             go.transform.localScale = new Vector3(size.x / mesh.bounds.size.x, size.y / mesh.bounds.size.y, size.z / mesh.bounds.size.z); // no parent yet
-            var bone = boneName != null ? FindDeep(root.transform, boneName) : null;
+            var bone = boneName != null ? SettingsPanelBuilder.FindChildByName(root.transform, boneName) : null;
             go.transform.SetParent(bone != null ? bone : root.transform, true);
             return mr;
         }
@@ -990,23 +990,6 @@ namespace Ronin7.EditorTools
                 if (found != null) return found;
             }
             return null;
-        }
-
-        private static Transform FindDeep(Transform t, string name)
-        {
-            if (t.name == name) return t;
-            for (int i = 0; i < t.childCount; i++)
-            {
-                var found = FindDeep(t.GetChild(i), name);
-                if (found != null) return found;
-            }
-            return null;
-        }
-
-        private static void SetObjectRef(SerializedObject so, string property, Object value)
-        {
-            var prop = so.FindProperty(property);
-            if (prop != null) prop.objectReferenceValue = value;
         }
 
     }

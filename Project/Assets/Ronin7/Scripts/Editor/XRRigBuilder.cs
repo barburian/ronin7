@@ -98,7 +98,7 @@ namespace Ronin7.EditorTools
             // 4. XR UI plumbing — interaction manager + event system with XRUIInputModule.
             if (Object.FindAnyObjectByType<XRInteractionManager>() == null)
                 new GameObject("XR Interaction Manager").AddComponent<XRInteractionManager>();
-            EnsureXRUIEventSystemMenu();
+            SettingsPanelBuilder.EnsureXRUIEventSystem();
 
             // 5. Worldspace menu canvas with three buttons.
             var canvasGo = new GameObject("Main Menu Canvas");
@@ -117,7 +117,7 @@ namespace Ronin7.EditorTools
             bg.color = new Color(0.05f, 0.06f, 0.09f, 0.85f);
 
             // Title — anchored near the top of the canvas.
-            var title = MenuNewText(canvasRt, "RONIN 7", new Vector2(0f, 270f),
+            var title = SettingsPanelBuilder.NewText(canvasRt, "RONIN 7", new Vector2(0f, 270f),
                 new Vector2(560f, 70f), 44, TextAnchor.MiddleCenter);
             title.fontStyle = FontStyle.Bold;
 
@@ -153,28 +153,15 @@ namespace Ronin7.EditorTools
                       "Menu ambience: AudioDirector plays its menuAmbience bed until a run node sets a sector bed (P6-01).");
         }
 
-        // ---- Main-menu helpers. Duplicated from SettingsPanelBuilder per the karpathy guideline:
-        // those helpers are `private static` over there and not worth a new shared file for a single
-        // sibling caller. Prefixed `Menu*` to keep intent and namespace local. ----
-
-        private static void EnsureXRUIEventSystemMenu()
-        {
-            var es = Object.FindAnyObjectByType<EventSystem>();
-            if (es == null) es = new GameObject("EventSystem").AddComponent<EventSystem>();
-            if (es.GetComponent<XRUIInputModule>() == null)
-            {
-                var legacy = es.GetComponent<StandaloneInputModule>();
-                if (legacy != null) Object.DestroyImmediate(legacy);
-                es.gameObject.AddComponent<XRUIInputModule>();
-            }
-        }
+        // ---- Main-menu helpers. Shared UI helpers live in SettingsPanelBuilder (internal); the Menu* ones
+        // below genuinely differ (button size/font, ray interactor wiring). ----
 
         private static Button MenuMakeButton(RectTransform parent, string label, Vector2 anchoredPos)
         {
             var go = new GameObject(label, typeof(RectTransform));
             var rt = go.GetComponent<RectTransform>();
             rt.SetParent(parent, false);
-            MenuAnchor(rt, anchoredPos, new Vector2(480f, 80f));
+            SettingsPanelBuilder.Anchor(rt, anchoredPos, new Vector2(480f, 80f));
             var img = go.AddComponent<Image>();
             img.color = new Color(0.15f, 0.18f, 0.25f, 1f);
             var button = go.AddComponent<Button>();
@@ -190,43 +177,12 @@ namespace Ronin7.EditorTools
             labelRt.offsetMax = Vector2.zero;
             var text = labelGo.AddComponent<Text>();
             text.text = label;
-            text.font = MenuLegacyFont();
+            text.font = SettingsPanelBuilder.LegacyFont();
             text.fontSize = 28;
             text.fontStyle = FontStyle.Bold;
             text.color = Color.white;
             text.alignment = TextAnchor.MiddleCenter;
             return button;
-        }
-
-        private static Text MenuNewText(RectTransform parent, string text, Vector2 pos, Vector2 size,
-            int fontSize, TextAnchor anchor)
-        {
-            var go = new GameObject("Text", typeof(RectTransform));
-            var rt = go.GetComponent<RectTransform>();
-            rt.SetParent(parent, false);
-            MenuAnchor(rt, pos, size);
-            var t = go.AddComponent<Text>();
-            t.text = text;
-            t.font = MenuLegacyFont();
-            t.fontSize = fontSize;
-            t.color = Color.white;
-            t.alignment = anchor;
-            return t;
-        }
-
-        private static void MenuAnchor(RectTransform rt, Vector2 anchoredPos, Vector2 size)
-        {
-            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
-            rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.anchoredPosition = anchoredPos;
-            rt.sizeDelta = size;
-        }
-
-        private static Font MenuLegacyFont()
-        {
-            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (font == null) font = Font.CreateDynamicFontFromOSFont("Arial", 16);
-            return font;
         }
 
         // ---- Boot-zone sci-fi dressing. Primitives + scene-embedded materials only (no new assets);
@@ -399,7 +355,7 @@ namespace Ronin7.EditorTools
                 Debug.LogWarning("[Space Samurai] Main menu: no XR Origin found; skipped UI ray interactor.");
                 return;
             }
-            var hand = MenuFindChildByName(origin.transform, "Right Hand Controller");
+            var hand = SettingsPanelBuilder.FindChildByName(origin.transform, "Right Hand Controller");
             if (hand == null)
             {
                 Debug.LogWarning("[Space Samurai] Main menu: 'Right Hand Controller' not found under XR Origin; " +
@@ -417,7 +373,7 @@ namespace Ronin7.EditorTools
             // and nothing happened" boon-panel failure. 'Right Hand/Select' is enabled by Grabber and
             // is what the working Phase6_Boot menu uses (and what this builder's own end-of-build
             // verification note already told us to check for).
-            var pressRef = MenuLoadActionRef("Right Hand", "Select");
+            var pressRef = SettingsPanelBuilder.LoadActionRef("Right Hand", "Select");
             var so = new SerializedObject(interactor);
             if (pressRef != null)
             {
@@ -485,31 +441,6 @@ namespace Ronin7.EditorTools
                 Debug.Log($"[UiRay] {scene.name}: patched {n} ray(s).");
                 if (n > 0) { EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene); }
             }
-        }
-
-        private static Transform MenuFindChildByName(Transform root, string name)
-        {
-            if (root.name == name) return root;
-            foreach (Transform child in root)
-            {
-                var found = MenuFindChildByName(child, name);
-                if (found != null) return found;
-            }
-            return null;
-        }
-
-        private static InputActionReference MenuLoadActionRef(string map, string action)
-        {
-            var assetRefs = AssetDatabase.LoadAllAssetRepresentationsAtPath(InputAssetPath);
-            if (assetRefs == null) return null;
-            foreach (var o in assetRefs)
-            {
-                if (o is InputActionReference r && r.action != null && r.action.actionMap != null
-                    && r.action.actionMap.name == map && r.action.name == action)
-                    return r;
-            }
-            Debug.LogWarning($"[Space Samurai] Main menu: input action {map}/{action} not found for the UI ray interactor.");
-            return null;
         }
 
         private static WeaponDefinition EnsureWeaponDefinition()
@@ -607,7 +538,7 @@ namespace Ronin7.EditorTools
 
             var grab = root.AddComponent<Grabbable>();
             var grabSo = new SerializedObject(grab);
-            SetObjectRef(grabSo, "attachPoint", attach.transform);
+            SettingsPanelBuilder.SetRef(grabSo, "attachPoint", attach.transform);
             grabSo.ApplyModifiedPropertiesWithoutUndo();
 
             var sword = root.AddComponent<Sword>();
@@ -653,8 +584,8 @@ namespace Ronin7.EditorTools
             if (holster == null) holster = vrRig.gameObject.AddComponent<KatanaHolster>();
 
             var so = new SerializedObject(holster);
-            SetObjectRef(so, "sword", swordGrabbable);
-            SetObjectRef(so, "hipAnchor", hipAnchor);
+            SettingsPanelBuilder.SetRef(so, "sword", swordGrabbable);
+            SettingsPanelBuilder.SetRef(so, "hipAnchor", hipAnchor);
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(holster);
         }
@@ -741,21 +672,21 @@ namespace Ronin7.EditorTools
             {
                 var loco = rootGo.AddComponent<ContinuousLocomotion>();
                 var locoSo = new SerializedObject(loco);
-                SetObjectRef(locoSo, "cameraTransform", camGo.transform);
-                SetObjectRef(locoSo, "moveAction", FindRef(inputRefs, "Left Hand", "Move"));
-                SetObjectRef(locoSo, "turnAction", FindRef(inputRefs, "Right Hand", "Turn"));
-                SetObjectRef(locoSo, "dashAction", FindRef(inputRefs, "Right Hand", "Dash"));
-                SetObjectRef(locoSo, "runAction", FindRef(inputRefs, "Right Hand", "Run"));
-                SetObjectRef(locoSo, "crouchAction", FindRef(inputRefs, "Left Hand", "Crouch"));
-                SetObjectRef(locoSo, "recenterAction", FindRef(inputRefs, "Right Hand", "Recenter"));
-                SetObjectRef(locoSo, "jumpAction", FindRef(inputRefs, "Left Hand", "Jump"));
+                SettingsPanelBuilder.SetRef(locoSo, "cameraTransform", camGo.transform);
+                SettingsPanelBuilder.SetRef(locoSo, "moveAction", FindRef(inputRefs, "Left Hand", "Move"));
+                SettingsPanelBuilder.SetRef(locoSo, "turnAction", FindRef(inputRefs, "Right Hand", "Turn"));
+                SettingsPanelBuilder.SetRef(locoSo, "dashAction", FindRef(inputRefs, "Right Hand", "Dash"));
+                SettingsPanelBuilder.SetRef(locoSo, "runAction", FindRef(inputRefs, "Right Hand", "Run"));
+                SettingsPanelBuilder.SetRef(locoSo, "crouchAction", FindRef(inputRefs, "Left Hand", "Crouch"));
+                SettingsPanelBuilder.SetRef(locoSo, "recenterAction", FindRef(inputRefs, "Right Hand", "Recenter"));
+                SettingsPanelBuilder.SetRef(locoSo, "jumpAction", FindRef(inputRefs, "Left Hand", "Jump"));
                 locoSo.ApplyModifiedPropertiesWithoutUndo();
 
                 // Parkour: grip-based wall climbing (hands/grabbers self-resolve from VRRig).
                 var climb = rootGo.AddComponent<WallClimbLocomotion>();
                 var climbSo = new SerializedObject(climb);
-                SetObjectRef(climbSo, "leftGripAction", FindRef(inputRefs, "Left Hand", "Select"));
-                SetObjectRef(climbSo, "rightGripAction", FindRef(inputRefs, "Right Hand", "Select"));
+                SettingsPanelBuilder.SetRef(climbSo, "leftGripAction", FindRef(inputRefs, "Left Hand", "Select"));
+                SettingsPanelBuilder.SetRef(climbSo, "rightGripAction", FindRef(inputRefs, "Right Hand", "Select"));
                 climbSo.ApplyModifiedPropertiesWithoutUndo();
             }
 
@@ -783,10 +714,10 @@ namespace Ronin7.EditorTools
             var vel = hand.AddComponent<HandVelocityTracker>();
             var grabber = hand.AddComponent<Grabber>();
             var grabberSo = new SerializedObject(grabber);
-            SetObjectRef(grabberSo, "gripAction", FindRef(refs, map, "Select"));
+            SettingsPanelBuilder.SetRef(grabberSo, "gripAction", FindRef(refs, map, "Select"));
             var radiusProp = grabberSo.FindProperty("grabRadius");
             if (radiusProp != null) radiusProp.floatValue = 0.15f; // a little forgiveness on both hands
-            SetObjectRef(grabberSo, "velocity", vel);
+            SettingsPanelBuilder.SetRef(grabberSo, "velocity", vel);
             var leftProp = grabberSo.FindProperty("leftHand");
             if (leftProp != null) leftProp.boolValue = isLeft;
             grabberSo.ApplyModifiedPropertiesWithoutUndo();
@@ -819,8 +750,8 @@ namespace Ronin7.EditorTools
         {
             var follower = go.AddComponent<PoseFollower>();
             var so = new SerializedObject(follower);
-            SetObjectRef(so, "positionAction", FindRef(refs, map, "Position"));
-            SetObjectRef(so, "rotationAction", FindRef(refs, map, "Rotation"));
+            SettingsPanelBuilder.SetRef(so, "positionAction", FindRef(refs, map, "Position"));
+            SettingsPanelBuilder.SetRef(so, "rotationAction", FindRef(refs, map, "Rotation"));
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -885,12 +816,6 @@ namespace Ronin7.EditorTools
             return null;
         }
 
-        private static void SetObjectRef(SerializedObject so, string property, Object value)
-        {
-            var prop = so.FindProperty(property);
-            if (prop != null) prop.objectReferenceValue = value;
-        }
-
         /// <summary>
         /// Like <see cref="TryLoadInputRefs"/> but WITHOUT the ForceUpdate reimport. The reimport is what
         /// re-nulls every InputActionReference binding in the open scene (they reserialize as fileID: 0).
@@ -950,8 +875,8 @@ namespace Ronin7.EditorTools
                 string map = InferPoseMap(follower.gameObject);
                 if (map == null) continue;
                 var so = new SerializedObject(follower);
-                SetObjectRef(so, "positionAction", FindRef(refs, map, "Position"));
-                SetObjectRef(so, "rotationAction", FindRef(refs, map, "Rotation"));
+                SettingsPanelBuilder.SetRef(so, "positionAction", FindRef(refs, map, "Position"));
+                SettingsPanelBuilder.SetRef(so, "rotationAction", FindRef(refs, map, "Rotation"));
                 so.ApplyModifiedPropertiesWithoutUndo();
                 EditorUtility.SetDirty(follower);
                 components++;
@@ -962,7 +887,7 @@ namespace Ronin7.EditorTools
             {
                 var so = new SerializedObject(grabber);
                 string map = so.FindProperty("leftHand").boolValue ? "Left Hand" : "Right Hand";
-                SetObjectRef(so, "gripAction", FindRef(refs, map, "Select"));
+                SettingsPanelBuilder.SetRef(so, "gripAction", FindRef(refs, map, "Select"));
                 so.ApplyModifiedPropertiesWithoutUndo();
                 EditorUtility.SetDirty(grabber);
                 components++;
@@ -972,12 +897,12 @@ namespace Ronin7.EditorTools
             foreach (var loco in Object.FindObjectsByType<ContinuousLocomotion>(FindObjectsInactive.Include))
             {
                 var so = new SerializedObject(loco);
-                SetObjectRef(so, "moveAction", FindRef(refs, "Left Hand", "Move"));
-                SetObjectRef(so, "turnAction", FindRef(refs, "Right Hand", "Turn"));
-                SetObjectRef(so, "dashAction", FindRef(refs, "Right Hand", "Dash"));
-                SetObjectRef(so, "runAction", FindRef(refs, "Right Hand", "Run"));
-                SetObjectRef(so, "crouchAction", FindRef(refs, "Left Hand", "Crouch"));
-                SetObjectRef(so, "jumpAction", FindRef(refs, "Left Hand", "Jump"));
+                SettingsPanelBuilder.SetRef(so, "moveAction", FindRef(refs, "Left Hand", "Move"));
+                SettingsPanelBuilder.SetRef(so, "turnAction", FindRef(refs, "Right Hand", "Turn"));
+                SettingsPanelBuilder.SetRef(so, "dashAction", FindRef(refs, "Right Hand", "Dash"));
+                SettingsPanelBuilder.SetRef(so, "runAction", FindRef(refs, "Right Hand", "Run"));
+                SettingsPanelBuilder.SetRef(so, "crouchAction", FindRef(refs, "Left Hand", "Crouch"));
+                SettingsPanelBuilder.SetRef(so, "jumpAction", FindRef(refs, "Left Hand", "Jump"));
                 so.ApplyModifiedPropertiesWithoutUndo();
                 EditorUtility.SetDirty(loco);
                 components++;
@@ -988,8 +913,8 @@ namespace Ronin7.EditorTools
                 var climb = loco.GetComponent<WallClimbLocomotion>();
                 if (climb == null) climb = loco.gameObject.AddComponent<WallClimbLocomotion>();
                 var climbSo = new SerializedObject(climb);
-                SetObjectRef(climbSo, "leftGripAction", FindRef(refs, "Left Hand", "Select"));
-                SetObjectRef(climbSo, "rightGripAction", FindRef(refs, "Right Hand", "Select"));
+                SettingsPanelBuilder.SetRef(climbSo, "leftGripAction", FindRef(refs, "Left Hand", "Select"));
+                SettingsPanelBuilder.SetRef(climbSo, "rightGripAction", FindRef(refs, "Right Hand", "Select"));
                 climbSo.ApplyModifiedPropertiesWithoutUndo();
                 EditorUtility.SetDirty(climb);
                 components++;
@@ -1023,7 +948,7 @@ namespace Ronin7.EditorTools
             foreach (var toggle in Object.FindObjectsByType<SettingsMenuToggle>(FindObjectsInactive.Include))
             {
                 var so = new SerializedObject(toggle);
-                SetObjectRef(so, "toggleAction", FindRef(refs, "Left Hand", "Menu"));
+                SettingsPanelBuilder.SetRef(so, "toggleAction", FindRef(refs, "Left Hand", "Menu"));
                 so.ApplyModifiedPropertiesWithoutUndo();
                 EditorUtility.SetDirty(toggle);
                 components++;
@@ -1036,7 +961,7 @@ namespace Ronin7.EditorTools
             foreach (var weakpoint in Object.FindObjectsByType<WeakpointSight>(FindObjectsInactive.Include))
             {
                 var so = new SerializedObject(weakpoint);
-                SetObjectRef(so, "toggleAction", FindRef(refs, "Left Hand", "Toggle Weakpoint Sight"));
+                SettingsPanelBuilder.SetRef(so, "toggleAction", FindRef(refs, "Left Hand", "Toggle Weakpoint Sight"));
                 so.ApplyModifiedPropertiesWithoutUndo();
                 EditorUtility.SetDirty(weakpoint);
                 components++;
@@ -1049,7 +974,7 @@ namespace Ronin7.EditorTools
             foreach (var overdrive in Object.FindObjectsByType<OverdriveController>(FindObjectsInactive.Include))
             {
                 var so = new SerializedObject(overdrive);
-                SetObjectRef(so, "activateAction", FindRef(refs, "Right Hand", "Activate Overdrive"));
+                SettingsPanelBuilder.SetRef(so, "activateAction", FindRef(refs, "Right Hand", "Activate Overdrive"));
                 so.ApplyModifiedPropertiesWithoutUndo();
                 EditorUtility.SetDirty(overdrive);
                 components++;
@@ -1062,8 +987,8 @@ namespace Ronin7.EditorTools
             foreach (var phaseStep in Object.FindObjectsByType<PhaseStepController>(FindObjectsInactive.Include))
             {
                 var so = new SerializedObject(phaseStep);
-                SetObjectRef(so, "activateAction", FindRef(refs, "Right Hand", "Phase Step"));
-                SetObjectRef(so, "moveAction", FindRef(refs, "Left Hand", "Move")); // P4-04
+                SettingsPanelBuilder.SetRef(so, "activateAction", FindRef(refs, "Right Hand", "Phase Step"));
+                SettingsPanelBuilder.SetRef(so, "moveAction", FindRef(refs, "Left Hand", "Move")); // P4-04
                 so.ApplyModifiedPropertiesWithoutUndo();
                 EditorUtility.SetDirty(phaseStep);
                 components++;
@@ -1077,7 +1002,7 @@ namespace Ronin7.EditorTools
             foreach (var mirror in Object.FindObjectsByType<MirrorSummonController>(FindObjectsInactive.Include))
             {
                 var so = new SerializedObject(mirror);
-                SetObjectRef(so, "activateAction", FindRef(refs, "Right Hand", "Summon Mirror"));
+                SettingsPanelBuilder.SetRef(so, "activateAction", FindRef(refs, "Right Hand", "Summon Mirror"));
                 so.ApplyModifiedPropertiesWithoutUndo();
                 EditorUtility.SetDirty(mirror);
                 components++;

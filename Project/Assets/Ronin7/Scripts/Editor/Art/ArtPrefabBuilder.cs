@@ -666,10 +666,5 @@ namespace Ronin7.Editor.Art
             return m;
         }
 
-        private static void SetRef(SerializedObject so, string prop, UnityEngine.Object value)
-        {
-            var p = so.FindProperty(prop);
-            if (p != null) p.objectReferenceValue = value;
-        }
     }
 }

@@ -21,7 +21,7 @@ namespace Ronin7.EditorTools
     /// Declared as another partial of <see cref="XRRigBuilder"/> per the design doc's Appendix A note —
     /// <c>BuildRig</c>, <c>AttachPlayerAbilities</c>, <c>BuildSword</c>, <c>EnsureWeaponDefinition</c>,
     /// <c>EnsureFolder</c>, <c>EnsureScenesInBuild</c>, <c>TryLoadInputRefs</c>,
-    /// <c>EnsureXRUIEventSystemMenu</c>, <c>SetObjectRef</c> and <c>BootScenePath</c> are all private
+    /// and <c>BootScenePath</c> are all private
     /// static members over there and must not be duplicated. All helpers local to this file are
     /// prefixed <c>Rogue</c>.
     ///
@@ -111,7 +111,7 @@ namespace Ronin7.EditorTools
             // previously called only from the main-menu builder. ----
             if (Object.FindAnyObjectByType<XRInteractionManager>() == null)
                 new GameObject("XR Interaction Manager").AddComponent<XRInteractionManager>();
-            EnsureXRUIEventSystemMenu();
+            SettingsPanelBuilder.EnsureXRUIEventSystem();
 
             // An EventSystem alone is NOT enough: something has to actually point at the panel. Without
             // a ray interactor on the rig the boon offer renders, highlights nothing, and cannot be
@@ -145,11 +145,11 @@ namespace Ronin7.EditorTools
             arenaGo.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
             var arenaController = arenaGo.AddComponent<RunArenaController>();
             var arenaSo = new SerializedObject(arenaController);
-            SetObjectRef(arenaSo, "roomLibrary", roomLibrary);
-            SetObjectRef(arenaSo, "spawnTable", spawnTable);
+            SettingsPanelBuilder.SetRef(arenaSo, "roomLibrary", roomLibrary);
+            SettingsPanelBuilder.SetRef(arenaSo, "spawnTable", spawnTable);
             var halfExtentProp = arenaSo.FindProperty("arenaHalfExtent");
             if (halfExtentProp != null) halfExtentProp.floatValue = 0f; // P2-05: 0 = per-node-kind size (RunScaling.ArenaHalfExtent)
-            SetObjectRef(arenaSo, "playerSpawn", spawnGo.transform);
+            SettingsPanelBuilder.SetRef(arenaSo, "playerSpawn", spawnGo.transform);
             arenaSo.ApplyModifiedPropertiesWithoutUndo();
 
             // ---- Save + register. ----
@@ -366,8 +366,8 @@ namespace Ronin7.EditorTools
 
             var holster = anchor.gameObject.AddComponent<KatanaHolster>();
             var so = new SerializedObject(holster);
-            SetObjectRef(so, "sword", left.GetComponent<Grabbable>());
-            SetObjectRef(so, "hipAnchor", anchor);
+            SettingsPanelBuilder.SetRef(so, "sword", left.GetComponent<Grabbable>());
+            SettingsPanelBuilder.SetRef(so, "hipAnchor", anchor);
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorSceneManager.MarkSceneDirty(vrRig.gameObject.scene);
         }
@@ -458,7 +458,7 @@ namespace Ronin7.EditorTools
             gripBox.size = gripSize;
             var grab = root.AddComponent<Grabbable>();
             var so = new SerializedObject(grab);
-            SetObjectRef(so, "attachPoint", attach.transform);
+            SettingsPanelBuilder.SetRef(so, "attachPoint", attach.transform);
             so.ApplyModifiedPropertiesWithoutUndo();
             return grab;
         }
@@ -473,7 +473,7 @@ namespace Ronin7.EditorTools
             box.size = boxSize;
             var damager = go.AddComponent<BladeDamager>();
             var so = new SerializedObject(damager);
-            SetObjectRef(so, "definitionOverride", def);
+            SettingsPanelBuilder.SetRef(so, "definitionOverride", def);
             so.ApplyModifiedPropertiesWithoutUndo();
             go.AddComponent<HeldOnlyBlade>();
         }
@@ -516,10 +516,10 @@ namespace Ronin7.EditorTools
             shield.gameObject.SetActive(false);
 
             var so = new SerializedObject(gear);
-            SetObjectRef(so, "polearm", polearm);
-            SetObjectRef(so, "polearmAnchor", polearmAnchor);
-            SetObjectRef(so, "shield", shield);
-            SetObjectRef(so, "shieldAnchor", shieldAnchor);
+            SettingsPanelBuilder.SetRef(so, "polearm", polearm);
+            SettingsPanelBuilder.SetRef(so, "polearmAnchor", polearmAnchor);
+            SettingsPanelBuilder.SetRef(so, "shield", shield);
+            SettingsPanelBuilder.SetRef(so, "shieldAnchor", shieldAnchor);
             so.ApplyModifiedPropertiesWithoutUndo();
             WeaponMeshFit.ApplyTo(gear); // P9-04: Tripo visuals
             return true;
@@ -570,15 +570,15 @@ namespace Ronin7.EditorTools
 
             var controller = whip.gameObject.AddComponent<WhipController>();
             var cso = new SerializedObject(controller);
-            SetObjectRef(cso, "chainRing", ring);
-            SetObjectRef(cso, "chainLine", lr);
-            SetObjectRef(cso, "coil", hv.Find("Coil").gameObject);
+            SettingsPanelBuilder.SetRef(cso, "chainRing", ring);
+            SettingsPanelBuilder.SetRef(cso, "chainLine", lr);
+            SettingsPanelBuilder.SetRef(cso, "coil", hv.Find("Coil").gameObject);
             cso.ApplyModifiedPropertiesWithoutUndo();
             whip.gameObject.SetActive(false);
 
             var so = new SerializedObject(gear);
-            SetObjectRef(so, "whip", whip);
-            SetObjectRef(so, "whipAnchor", whipAnchor);
+            SettingsPanelBuilder.SetRef(so, "whip", whip);
+            SettingsPanelBuilder.SetRef(so, "whipAnchor", whipAnchor);
             so.ApplyModifiedPropertiesWithoutUndo();
             WeaponMeshFit.ApplyTo(gear); // P9-04: Tripo visuals
             return true;
@@ -680,7 +680,7 @@ namespace Ronin7.EditorTools
 
             var catalog = RogueLoadOptional<BoonCatalog>(RogueBoonCatalogPath, "BoonCatalog");
             var runDirectorSo = new SerializedObject(runDirector);
-            SetObjectRef(runDirectorSo, "boonCatalog", catalog);
+            SettingsPanelBuilder.SetRef(runDirectorSo, "boonCatalog", catalog);
             SetObjectRefArray(runDirectorSo, "weapons", EnsureLoadoutDefinitions()); // P4-08
             // P2-04: Event-node pool (authored by RunEventBuilder).
             var eventGuids = AssetDatabase.FindAssets("t:RunEventDefinition", new[] { RunEventBuilder.EventsFolder });
@@ -733,7 +733,7 @@ namespace Ronin7.EditorTools
             lr.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
             lr.enabled = false;
             var so = new SerializedObject(procs);
-            SetObjectRef(so, "procLine", lr);
+            SettingsPanelBuilder.SetRef(so, "procLine", lr);
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(procs);
         }
@@ -757,8 +757,8 @@ namespace Ronin7.EditorTools
             {
                 var weakpointSight = rig.AddComponent<WeakpointSight>();
                 var wpSo = new SerializedObject(weakpointSight);
-                SetObjectRef(wpSo, "toggleAction", FindRef(refs, "Left Hand", "Toggle Weakpoint Sight"));
-                SetObjectRef(wpSo, "combatModifiers", combatMods);
+                SettingsPanelBuilder.SetRef(wpSo, "toggleAction", FindRef(refs, "Left Hand", "Toggle Weakpoint Sight"));
+                SettingsPanelBuilder.SetRef(wpSo, "combatModifiers", combatMods);
                 wpSo.ApplyModifiedPropertiesWithoutUndo();
             }
 
@@ -768,9 +768,9 @@ namespace Ronin7.EditorTools
             {
                 var overdrive = rig.AddComponent<OverdriveController>();
                 var odSo = new SerializedObject(overdrive);
-                SetObjectRef(odSo, "activateAction", FindRef(refs, "Right Hand", "Activate Overdrive"));
+                SettingsPanelBuilder.SetRef(odSo, "activateAction", FindRef(refs, "Right Hand", "Activate Overdrive"));
                 var vrRig = rig.GetComponent<VRRig>();
-                if (vrRig != null) SetObjectRef(odSo, "anchor", vrRig.RightHand);
+                if (vrRig != null) SettingsPanelBuilder.SetRef(odSo, "anchor", vrRig.RightHand);
                 odSo.ApplyModifiedPropertiesWithoutUndo();
             }
 
@@ -780,10 +780,10 @@ namespace Ronin7.EditorTools
             {
                 var phaseStep = rig.AddComponent<PhaseStepController>();
                 var psSo = new SerializedObject(phaseStep);
-                SetObjectRef(psSo, "activateAction", FindRef(refs, "Right Hand", "Phase Step"));
-                SetObjectRef(psSo, "moveAction", FindRef(refs, "Left Hand", "Move")); // P4-04 stick-aimed blink
+                SettingsPanelBuilder.SetRef(psSo, "activateAction", FindRef(refs, "Right Hand", "Phase Step"));
+                SettingsPanelBuilder.SetRef(psSo, "moveAction", FindRef(refs, "Left Hand", "Move")); // P4-04 stick-aimed blink
                 var vrRig = rig.GetComponent<VRRig>();
-                if (vrRig != null) SetObjectRef(psSo, "headTransform", vrRig.Head);
+                if (vrRig != null) SettingsPanelBuilder.SetRef(psSo, "headTransform", vrRig.Head);
                 psSo.ApplyModifiedPropertiesWithoutUndo();
             }
 
@@ -805,9 +805,9 @@ namespace Ronin7.EditorTools
             {
                 var mirror = rig.AddComponent<MirrorSummonController>();
                 var mirrorSo = new SerializedObject(mirror);
-                SetObjectRef(mirrorSo, "activateAction", FindRef(refs, "Right Hand", "Summon Mirror"));
+                SettingsPanelBuilder.SetRef(mirrorSo, "activateAction", FindRef(refs, "Right Hand", "Summon Mirror"));
                 var vrRig = rig.GetComponent<VRRig>();
-                if (vrRig != null) SetObjectRef(mirrorSo, "headTransform", vrRig.Head);
+                if (vrRig != null) SettingsPanelBuilder.SetRef(mirrorSo, "headTransform", vrRig.Head);
                 mirrorSo.ApplyModifiedPropertiesWithoutUndo();
             }
 
@@ -845,7 +845,7 @@ namespace Ronin7.EditorTools
             lr.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
             lr.enabled = false;
             var so = new SerializedObject(chain);
-            SetObjectRef(so, "chainLine", lr);
+            SettingsPanelBuilder.SetRef(so, "chainLine", lr);
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(chain);
         }
