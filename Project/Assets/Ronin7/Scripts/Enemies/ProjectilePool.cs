@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Ronin7.Ship
+namespace Ronin7.Enemies
 {
     /// <summary>
     /// A fixed-capacity pool of grey-box <see cref="Projectile"/> bolts. Both the player guns and

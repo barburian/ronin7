@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Ronin7.Ship
+namespace Ronin7.Player
 {
     /// <summary>
     /// VR comfort tunnelling vignette. Renders an inward-facing dark ring parented to the

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Ronin7.Ship
+namespace Ronin7.World
 {
     /// <summary>Slowly spins a transform about its local Y axis — used for the ship-select preview turntables.</summary>
     public class TurntableRotator : MonoBehaviour

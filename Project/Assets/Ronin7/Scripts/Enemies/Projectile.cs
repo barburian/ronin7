@@ -2,7 +2,7 @@ using Ronin7.Combat;
 using Ronin7.Core;
 using UnityEngine;
 
-namespace Ronin7.Ship
+namespace Ronin7.Enemies
 {
     /// <summary>
     /// A pooled energy bolt. Travels in a straight line along its own +Z at a fixed speed,
@@ -282,5 +282,12 @@ namespace Ronin7.Ship
 
         /// <summary>Called when the bolt strikes a damageable. Hook impact VFX / hit SFX here.</summary>
         protected virtual void OnHit(Vector3 point, Health target) { }
+    }
+
+    /// <summary>Published when any bolt (player or enemy) strikes a damageable. For impact SFX + VFX.</summary>
+    public readonly struct ProjectileImpact
+    {
+        public readonly Vector3 WorldPoint;
+        public ProjectileImpact(Vector3 worldPoint) => WorldPoint = worldPoint;
     }
 }

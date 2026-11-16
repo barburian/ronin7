@@ -1,7 +1,6 @@
-using Ronin7.Enemies;
 using UnityEngine;
 
-namespace Ronin7.Ship
+namespace Ronin7.Enemies
 {
     /// <summary>
     /// P3-05 ranged gunner (Hunter_Drone). Reuses Enemy's Windup/Active/Recover machine: the Windup is the
@@ -17,7 +16,7 @@ namespace Ronin7.Ship
             direction = StrikeDirection.Overhead, windup = 1f, active = 1f, recovery = 1f, boltSpeed = 4f, boltRadius = 0.12f,
         };
 
-        protected override Strike NextStrike() => Bolt;
+        protected internal override Strike NextStrike() => Bolt;
 
         protected override void OnChaseTick()
         {

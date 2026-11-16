@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Ronin7.Ship
+namespace Ronin7.Player
 {
     /// <summary>
     /// Helper that attaches a runtime <see cref="ComfortVignette"/> to the head camera, shared by
