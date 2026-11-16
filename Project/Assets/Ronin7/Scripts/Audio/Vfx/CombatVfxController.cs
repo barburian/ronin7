@@ -3,7 +3,6 @@ using Ronin7.Core;
 using Ronin7.Enemies;
 using Ronin7.Flow;
 using Ronin7.Player;
-using Ronin7.Ship;
 using UnityEngine;
 
 namespace Ronin7.Audio.Vfx

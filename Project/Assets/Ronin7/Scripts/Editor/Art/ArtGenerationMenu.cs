@@ -669,19 +669,6 @@ namespace Ronin7.Editor.Art
             importer.SaveAndReimport();
         }
 
-        [MenuItem("Tools/Space Samurai/Art/Regenerate Ship Enemies")]
-        public static void RegenerateShipEnemies()
-        {
-            // Rebuild the low-poly enemy ship from its deterministic builder — preserves the gameplay
-            // contract (Health, EnemyShip refs, muzzle, body renderer, hitbox sphere collider).
-            bool ok = ArtPrefabBuilder.BuildEnemyShipPrefab();
-            AssetDatabase.SaveAssets();
-            AssetDatabase.Refresh();
-            Debug.Log(ok
-                ? "[ArtGen] Rebuilt low-poly EnemyShip.prefab. Re-run a Build Phase X Scene to apply."
-                : "[ArtGen] EnemyShip rebuild skipped (material missing — see earlier error).");
-        }
-
         // Canned on-foot enemies to (re)generate from a description via the character generator.
         // Fixed seeds keep the cached spec stable across runs (no re-bill). Names are overridden so
         // each AI variant lands at a predictable Generated/<Name>.prefab path.
@@ -733,19 +720,6 @@ namespace Ronin7.Editor.Art
             Debug.Log($"[ArtGen] Rebuilt {ok}/2 low-poly hand prefabs (Hand_L / Hand_R).");
         }
 
-        [MenuItem("Tools/Space Samurai/Art/Regenerate Cockpit")]
-        public static void RegenerateCockpit()
-        {
-            // Rebuild the low-poly cockpit; the builder keeps the seated head/hand pose targets and
-            // the must-stay-clear forward sightline intact.
-            bool ok = ArtPrefabBuilder.BuildCockpitPrefab();
-            AssetDatabase.SaveAssets();
-            AssetDatabase.Refresh();
-            Debug.Log(ok
-                ? "[ArtGen] Rebuilt low-poly Cockpit.prefab. Re-run a Build Phase X Scene to apply."
-                : "[ArtGen] Cockpit rebuild skipped (material missing — see earlier error).");
-        }
-
         [MenuItem("Tools/Space Samurai/Art/Regenerate Sword")]
         public static void RegenerateSword()
         {
@@ -763,12 +737,10 @@ namespace Ronin7.Editor.Art
         public static void RegenerateAll()
         {
             // Every subject is now wired: Planets (textures), On-foot Enemies (character generator),
-            // and the deterministic low-poly props (ship enemy, hands, cockpit, sword).
+            // and the deterministic low-poly props (hands, sword).
             RegeneratePlanets();
             RegenerateFootEnemies();
-            RegenerateShipEnemies();
             RegenerateHands();
-            RegenerateCockpit();
             RegenerateSword();
             Debug.Log("[ArtGen] Regenerate All ran every wired subject. " +
                       "Re-run each Build Phase X Scene to bake the rebuilt prefabs in.");

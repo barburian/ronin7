@@ -5,7 +5,6 @@
         "Ronin7.Core",
         "Ronin7.Combat",
         "Ronin7.Enemies",
-        "Ronin7.Ship",
         "Ronin7.Player",
         "Ronin7.World",
         "Ronin7.Flow",

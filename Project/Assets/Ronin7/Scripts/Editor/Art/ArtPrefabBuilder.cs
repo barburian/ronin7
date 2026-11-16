@@ -2,7 +2,6 @@ using Ronin7.Enemies;
 using System.Collections.Generic;
 using System.IO;
 using Ronin7.Combat;
-using Ronin7.Ship;
 using UnityEditor;
 using UnityEngine;
 
@@ -16,55 +15,32 @@ namespace Ronin7.Editor.Art
     /// composing parts; facets + the toon shader + pixel detail maps carry the look.
     ///
     /// Run after pulling: Tools/Space Samurai/Art/Build All Art Prefabs.
-    /// Then re-run the existing scene builders (Tools/Space Samurai/Build Phase X ...) so scenes
+    /// Then re-run the existing scene builders so scenes
     /// pick up the new prefabs via ArtPrefabRegistry.
     /// </summary>
     public static partial class ArtPrefabBuilder
     {
         private const string PrefabFolder = "Assets/Ronin7/Prefabs/Art";
 
-        private const string EnemyShipPrefabPath = PrefabFolder + "/EnemyShip.prefab";
         private const string EnemyFootPrefabPath = PrefabFolder + "/EnemyFoot.prefab";
-        private const string CockpitPrefabPath   = PrefabFolder + "/Cockpit.prefab";
         private const string HandLeftPrefabPath  = PrefabFolder + "/Hand_L.prefab";
         private const string HandRightPrefabPath = PrefabFolder + "/Hand_R.prefab";
         private const string SwordPrefabPath     = PrefabFolder + "/Sword_Katana.prefab";
-        private const string AsteroidPrefabPath  = PrefabFolder + "/Asteroid.prefab";
-        private const string WormholePrefabPath  = PrefabFolder + "/Wormhole.prefab";
         public const string DominionTrooperPrefabPath = PrefabFolder + "/DominionTrooper.prefab";
         public const string KesslerPrefabPath        = PrefabFolder + "/Kessler.prefab";
         public const string Ronin9PrefabPath         = PrefabFolder + "/Ronin9.prefab";
         public const string KhallHologramPrefabPath  = PrefabFolder + "/KhallHologram.prefab";
 
-        // Public ship-hull contract. Collapsed to a SINGLE signature ship (ship-select removed); the
-        // array shape is kept so ShipHullSelector/Galaxy builders that iterate it still work unchanged —
-        // they now wire a 1-element array and always instantiate the one hull.
-        public static readonly string[] ShipHullPrefabPaths = {
-            "Assets/Ronin7/Prefabs/Art/ShipHull_Samurai.prefab",
-        };
-        public static readonly string[] ShipHullNames = { "SAMURAI" };
-
         private const string MatFolder            = "Assets/Ronin7/Art/Materials";
-        private const string EnemyShipMatPath     = MatFolder + "/SamuraiToon_EnemyShip.mat";
         private const string EnemyFootMatPath     = MatFolder + "/SamuraiToon_EnemyFoot.mat";
         internal const string NpcBodyMatPath      = MatFolder + "/SamuraiToon_Npc.mat";
-        private const string CockpitMatPath       = MatFolder + "/SamuraiToon_Cockpit.mat";
         private const string ArtMeshFolder        = "Assets/Ronin7/Art/Meshes";
         private const string HandMatPath          = MatFolder + "/SamuraiToon_Hand.mat";
         private const string SwordMatPath         = MatFolder + "/SamuraiToon_Sword.mat";
-        private const string AsteroidMatPath      = MatFolder + "/SamuraiToon_Asteroid.mat";
-        private const string WormholeMatPath      = MatFolder + "/SamuraiToon_Wormhole.mat";
-        private const string ShipHullMatPath      = MatFolder + "/SamuraiToon_ShipHull.mat";
         private const string OutlineMatPath       = MatFolder + "/SamuraiOutline.mat";
         private const string BoltMatPath          = MatFolder + "/SamuraiToon_Bolt.mat";
         private const string BoltPrefabPath       = PrefabFolder + "/Bolt.prefab";
 
-        private const string PlanetPrefabPath     = PrefabFolder + "/Planet_VariantA.prefab";
-
-        // Shared data assets — referenced so prefab Awake() doesn't warn about missing defs and
-        // create a throwaway ScriptableObject instance. XRRigBuilder authors these on first scene
-        // build; if they don't exist yet we silently skip the bake and Awake's fallback kicks in.
-        private const string EnemyShipDefPath     = "Assets/Ronin7/Data/Interceptor.asset";
 
         [MenuItem("Tools/Space Samurai/Art/Build All Art Prefabs", priority = 50)]
         public static void BuildAll()
@@ -73,32 +49,24 @@ namespace Ronin7.Editor.Art
             RestyleBaseMaterials();
 
             int built = 0;
-            built += BuildEnemyShipPrefab() ? 1 : 0;
             built += BuildEnemyFootPrefab() ? 1 : 0;
-            built += BuildCockpitPrefab() ? 1 : 0;
             built += BuildHandPrefab(isLeft: true) ? 1 : 0;
             built += BuildHandPrefab(isLeft: false) ? 1 : 0;
             built += BuildSwordPrefab() ? 1 : 0;
             BuildSwordVariants(); // P5-04 loadout blades (not in the /11 count)
-            built += BuildAsteroidPrefab() ? 1 : 0;
-            built += BuildWormholePrefab() ? 1 : 0;
             built += BuildProjectilePrefab() ? 1 : 0;
-            built += BuildPlanetPrefab() ? 1 : 0;
-
-            var hullMat = EnsureShipHullMaterial();
-            built += BuildShipHull_Samurai(hullMat) ? 1 : 0;
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log($"[ArtPrefabBuilder] Built {built}/11 art prefabs into {PrefabFolder}/. " +
-                      "Re-run Tools/Space Samurai/Build Phase X Scene to bake into scenes.");
+            Debug.Log($"[ArtPrefabBuilder] Built {built}/5 art prefabs into {PrefabFolder}/. " +
+                      "Re-run the scene builders to bake into scenes.");
         }
 
         [MenuItem("Tools/Space Samurai/Art/Build All Art Prefabs (and rebuild scenes)", priority = 51)]
         public static void BuildAllAndRebuild()
         {
             BuildAll();
-            Debug.Log("[ArtPrefabBuilder] Prefabs built. Now manually run each Tools/Space Samurai/Build Phase X Scene to apply.");
+            Debug.Log("[ArtPrefabBuilder] Prefabs built. Now manually re-run the scene builders to apply.");
         }
 
         [MenuItem("Tools/Space Samurai/Art/Build EP01 Characters", priority = 53)]
@@ -113,90 +81,6 @@ namespace Ronin7.Editor.Art
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             Debug.Log($"[ArtPrefabBuilder] Built {built}/4 EP01 characters.");
-        }
-
-        // ---------------- Ship Enemy ----------------
-
-        internal static bool BuildEnemyShipPrefab()
-        {
-            var mat = LoadMaterial(EnemyShipMatPath);
-            if (mat == null) return false;
-
-            var root = new GameObject("EnemyShip");
-            try
-            {
-                root.AddComponent<Health>();
-
-                // Hull: a wider, slightly tapered body. Single cube so a single BoxCollider
-                // covers it for bolt hits (gameplay-critical: hit detection must match greybox).
-                var body = MakeChild(root.transform, "Body", PrimitiveType.Cube, mat,
-                    pos: Vector3.zero, scale: new Vector3(6f, 2.5f, 9f), keepCollider: true);
-                var bodyRenderer = body.GetComponent<Renderer>();
-
-                // Asymmetric kabuto-style nose plate (samurai motif: stretched forward beak).
-                MakeChild(root.transform, "NoseBeak", PrimitiveType.Cube, mat,
-                    pos: new Vector3(0f, 0.2f, 6f), scale: new Vector3(2f, 1.2f, 4.5f));
-                // Kabuto "horns" — two angled wedges flanking the nose.
-                var hornL = MakeChild(root.transform, "HornL", PrimitiveType.Cube, mat,
-                    pos: new Vector3(-1.3f, 1.4f, 4.6f), scale: new Vector3(0.4f, 1.5f, 1.8f));
-                hornL.transform.localRotation = Quaternion.Euler(0f, 0f, -28f);
-                var hornR = MakeChild(root.transform, "HornR", PrimitiveType.Cube, mat,
-                    pos: new Vector3(1.3f, 1.4f, 4.6f), scale: new Vector3(0.4f, 1.5f, 1.8f));
-                hornR.transform.localRotation = Quaternion.Euler(0f, 0f, 28f);
-
-                // Wings — angular swept plates.
-                var wingL = MakeChild(root.transform, "WingL", PrimitiveType.Cube, mat,
-                    pos: new Vector3(-4.5f, 0f, -1f), scale: new Vector3(4f, 0.3f, 5f));
-                wingL.transform.localRotation = Quaternion.Euler(0f, 18f, 0f);
-                var wingR = MakeChild(root.transform, "WingR", PrimitiveType.Cube, mat,
-                    pos: new Vector3(4.5f, 0f, -1f), scale: new Vector3(4f, 0.3f, 5f));
-                wingR.transform.localRotation = Quaternion.Euler(0f, -18f, 0f);
-
-                // Wing-tip "blade" verticals — readable silhouette.
-                MakeChild(root.transform, "WingFinL", PrimitiveType.Cube, mat,
-                    pos: new Vector3(-6.5f, 0.6f, -1.8f), scale: new Vector3(0.25f, 1.4f, 2.2f));
-                MakeChild(root.transform, "WingFinR", PrimitiveType.Cube, mat,
-                    pos: new Vector3(6.5f, 0.6f, -1.8f), scale: new Vector3(0.25f, 1.4f, 2.2f));
-
-                // Cockpit bump (dark accent for read).
-                MakeChild(root.transform, "Canopy", PrimitiveType.Sphere, mat,
-                    pos: new Vector3(0f, 1.2f, 1.5f), scale: new Vector3(1.6f, 0.8f, 2f));
-
-                // Engine glow blocks at the rear (just geometry — color comes from material).
-                MakeChild(root.transform, "EngineL", PrimitiveType.Cube, mat,
-                    pos: new Vector3(-1.6f, 0f, -4.6f), scale: new Vector3(1f, 1.2f, 1.2f));
-                MakeChild(root.transform, "EngineR", PrimitiveType.Cube, mat,
-                    pos: new Vector3(1.6f, 0f, -4.6f), scale: new Vector3(1f, 1.2f, 1.2f));
-
-                // Muzzle marker for bolt-spawn position (nose tip).
-                var muzzle = new GameObject("Muzzle");
-                muzzle.transform.SetParent(root.transform, false);
-                muzzle.transform.localPosition = new Vector3(0f, 0.2f, 8.5f);
-
-                // Generous catch radius so glancing player bolts still register. Sits as a child
-                // collider — IDamageable resolves via GetComponentInParent so it just routes hits to
-                // the EnemyShip's Health like the body box does.
-                var hitbox = new GameObject("Hitbox");
-                hitbox.transform.SetParent(root.transform, false);
-                var hitSphere = hitbox.AddComponent<SphereCollider>();
-                hitSphere.radius = 7f;
-                hitSphere.isTrigger = false;
-
-                var ship = root.AddComponent<EnemyShip>();
-                var so = new SerializedObject(ship);
-                SetRef(so, "muzzle", muzzle.transform);
-                SetRef(so, "bodyRenderer", bodyRenderer);
-                // Bake the EnemyShipDefinition reference INTO the prefab so Awake() doesn't fire
-                // its "no definition" warning and spin up a throwaway ScriptableObject before the
-                // spawner's Configure() call lands.
-                var shipDef = AssetDatabase.LoadAssetAtPath<EnemyShipDefinition>(EnemyShipDefPath);
-                if (shipDef != null) SetRef(so, "definition", shipDef);
-                so.ApplyModifiedPropertiesWithoutUndo();
-
-                PrefabUtility.SaveAsPrefabAsset(root, EnemyShipPrefabPath);
-                return true;
-            }
-            finally { UnityEngine.Object.DestroyImmediate(root); }
         }
 
         // ---------------- On-foot Enemy ----------------
@@ -260,108 +144,6 @@ namespace Ronin7.Editor.Art
             finally { UnityEngine.Object.DestroyImmediate(root); }
         }
 
-        // ---------------- Cockpit ----------------
-
-        internal static bool BuildCockpitPrefab()
-        {
-            var mat = LoadMaterial(CockpitMatPath);
-            if (mat == null) return false;
-
-            // Sleek modern fighter: dark steel panels + cyan holographic readouts. Mirrors the greybox
-            // layout in XRRigBuilder.BuildCockpit so seated head/hand pose targets keep lining up with
-            // the console/canopy. The forward gun/sight box (x∈[-0.55,0.55], y∈[0.6,1.4], z>0.85) is
-            // kept clear: the console front face sits AT z=0.85, holo screens tilt back to z<0.85, and
-            // the canopy frame is slim and outboard/above the view.
-            var steel     = NeonPalette.BaseSteel; // structural panels
-            var darkSteel = NeonPalette.BaseDark;  // recessed/holo backing
-            var cyan      = NeonPalette.Cyan;       // bright holo (HDR emission)
-            var cyanDim   = NeonPalette.CyanDim;    // subtler accent glow
-
-            var root = new GameObject("Cockpit");
-            try
-            {
-                // Floor — smooth beveled steel pad (seen only in the open Phase7/preview view; the
-                // galaxy cabins lay their own floor over it).
-                MakeRoundedTinted(root.transform, "CockpitFloor", mat, darkSteel,
-                    new Vector3(0f, 0f, 0f), new Vector3(1.6f, 0.1f, 1.6f));
-
-                // Low curved console across the dash — beveled steel, front face hugging z=0.85.
-                MakeRoundedTinted(root.transform, "Console", mat, steel,
-                    new Vector3(0f, 0.72f, 0.74f), new Vector3(1.5f, 0.5f, 0.22f));
-
-                // Cyan HUD glow line along the console's top front edge (sits at z<0.85, below the
-                // forward bolt lane). The dashboard's signature holographic strip.
-                MakeChildEmissive(root.transform, "HoloStrip", PrimitiveType.Cube, mat, darkSteel, cyan,
-                    new Vector3(0f, 0.96f, 0.8f), new Vector3(1.0f, 0.02f, 0.06f));
-
-                // Holographic instrument readouts replacing the brass dials: thin glowing screens
-                // tilted up toward the seated player (they tilt BACK, so they stay z<0.85).
-                MakeChildEmissive(root.transform, "HoloPanelL", PrimitiveType.Cube, mat, darkSteel, cyanDim,
-                    new Vector3(-0.45f, 0.95f, 0.78f), new Vector3(0.28f, 0.16f, 0.015f),
-                    Quaternion.Euler(35f, 0f, 0f));
-                MakeChildEmissive(root.transform, "HoloNav", PrimitiveType.Cube, mat, darkSteel, cyan,
-                    new Vector3(0f, 0.98f, 0.78f), new Vector3(0.34f, 0.2f, 0.015f),
-                    Quaternion.Euler(30f, 0f, 0f));
-                MakeChildEmissive(root.transform, "HoloPanelR", PrimitiveType.Cube, mat, darkSteel, cyanDim,
-                    new Vector3(0.45f, 0.95f, 0.78f), new Vector3(0.28f, 0.16f, 0.015f),
-                    Quaternion.Euler(35f, 0f, 0f));
-
-                // Armrest consoles (replace the side rails) — beveled steel with a cyan edge strip,
-                // well outboard of the sightline at |x|=0.72 where the hands rest.
-                MakeRoundedTinted(root.transform, "ArmrestL", mat, steel,
-                    new Vector3(-0.72f, 0.82f, 0.3f), new Vector3(0.16f, 0.14f, 1.0f));
-                MakeRoundedTinted(root.transform, "ArmrestR", mat, steel,
-                    new Vector3(0.72f, 0.82f, 0.3f), new Vector3(0.16f, 0.14f, 1.0f));
-                MakeChildEmissive(root.transform, "ArmStripL", PrimitiveType.Cube, mat, darkSteel, cyanDim,
-                    new Vector3(-0.72f, 0.9f, 0.3f), new Vector3(0.13f, 0.012f, 0.9f));
-                MakeChildEmissive(root.transform, "ArmStripR", PrimitiveType.Cube, mat, darkSteel, cyanDim,
-                    new Vector3(0.72f, 0.9f, 0.3f), new Vector3(0.13f, 0.012f, 0.9f));
-
-                // Canopy frame (CanopyBrow/CanopyGlow + StrutL/R) intentionally omitted: it sat close and
-                // central (z~0.6-0.8) in front of the player and obstructed the view. The cabin supplies
-                // the real canopy in galaxy scenes, so the cockpit needs no near-field frame.
-
-                PrefabUtility.SaveAsPrefabAsset(root, CockpitPrefabPath);
-                return true;
-            }
-            finally { UnityEngine.Object.DestroyImmediate(root); }
-        }
-
-        // ---------------- Ship Hull Variants ----------------
-
-        [MenuItem("Tools/Space Samurai/Art/Build Ship Hull Variants", priority = 52)]
-        public static void BuildShipHullVariants()
-        {
-            EnsureFolder(PrefabFolder);
-            var mat = EnsureShipHullMaterial();
-
-            int built = BuildShipHull_Samurai(mat) ? 1 : 0;
-
-            AssetDatabase.SaveAssets();
-            AssetDatabase.Refresh();
-            Debug.Log($"[ArtPrefabBuilder] Built {built}/1 signature ship hull into {PrefabFolder}/.");
-        }
-
-        /// <summary>
-        /// Loads (creating if missing) the shared gunmetal hull material. Created in code so a fresh
-        /// checkout without the on-disk .mat still produces non-pink hulls. Per-part color comes from
-        /// MakeChildTinted variants; this
-        /// is just the base.
-        /// </summary>
-        private static Material EnsureShipHullMaterial()
-        {
-            var existing = AssetDatabase.LoadAssetAtPath<Material>(ShipHullMatPath);
-            if (existing != null) return existing;
-
-            var m = new Material(Shader.Find("Ronin7/SamuraiToon"));
-            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", NeonPalette.BaseSteel);
-            if (m.HasProperty("_RimStrength")) m.SetFloat("_RimStrength", 0.3f);
-            if (m.HasProperty("_RimPower")) m.SetFloat("_RimPower", 4f);
-            EnsureAssetFolder(MatFolder);
-            AssetDatabase.CreateAsset(m, ShipHullMatPath);
-            return AssetDatabase.LoadAssetAtPath<Material>(ShipHullMatPath);
-        }
-
         /// <summary>
         /// Loads (creating if missing) the shared NON-HOSTILE character body material — the
         /// ally/civilian counterpart to SamuraiToon_EnemyFoot. Cloned from the EnemyFoot base so it
@@ -407,8 +189,7 @@ namespace Ronin7.Editor.Art
         /// <summary>
         /// Techno-noir base-tint pass: drops the shared SamuraiToon family materials from their old
         /// mid-grey/white base colours into the cool-dark <see cref="NeonPalette"/> range so emissive
-        /// accents and bloom read against shadow. Idempotent — it re-sets the colour every run (unlike
-        /// <see cref="EnsureShipHullMaterial"/>, which only initialises on first creation). The
+        /// accents and bloom read against shadow. Idempotent — it re-sets the colour every run. The
         /// TintInstance variant system and the 262 batch NPCs pick up the darker bodies (and any
         /// base-material-direct parts) on the next rebuild.
         /// </summary>
@@ -425,9 +206,6 @@ namespace Ronin7.Editor.Art
             Darken(EnemyFootMatPath, NeonPalette.BaseDark);   // Dominion foot enemies (magenta enemy glow)
             EnsureNpcMaterial();                              // ally/civilian body family (cyan trim)
             Darken(NpcBodyMatPath,   NeonPalette.BaseDark);   // ally/civilian NPC bodies
-            Darken(EnemyShipMatPath, NeonPalette.BaseDark);   // Dominion interceptor hull
-            Darken(CockpitMatPath,   NeonPalette.BaseDark);   // cockpit shell behind the lit dials
-            Darken(ShipHullMatPath,  NeonPalette.BaseSteel);  // player ship hull (slightly lighter steel)
 
             // Player hands are a hero prop: keep them readable (steel, not near-black) and give them a
             // dim cyan rim so they edge-glow to match the player's plasma faction colour. Selective —
@@ -440,83 +218,6 @@ namespace Ronin7.Editor.Art
                 if (hand.HasProperty("_RimStrength")) hand.SetFloat("_RimStrength", 0.45f);
                 EditorUtility.SetDirty(hand);
             }
-        }
-
-        // Spatial contract (cockpit-local frame; hull is a child of Cockpit at local identity):
-        // +Z = forward, floor y=0, head ≈ y1.6, canopy top ≈ y1.7. Twin guns fire +Z from
-        // (±0.5, 1.0, 0.8); crosshair at (0,1,8.8). The forward sightline/gun-bolt box
-        // x∈[-0.55,0.55], y∈[0.6,1.4], z>0.85 MUST stay empty. Hull mass goes on the SIDES
-        // (|x|≳0.85), BELOW (y<0.15), and REAR (z<-0.2). Windshield is a peripheral A-frame only.
-
-        private static bool BuildShipHull_Samurai(Material mat)
-        {
-            if (mat == null) return false;
-
-            // Single signature ship — a sleek modern fighter. Dark steel body with cyan engine/nav
-            // glow; mass kept on the sides/belly/rear so the forward sight box stays clear.
-            var steel     = NeonPalette.BaseSteel;
-            var darkSteel = NeonPalette.BaseDark;
-            var cyan      = NeonPalette.Cyan;
-            var cyanDim   = NeonPalette.CyanDim;
-
-            var root = new GameObject("ShipHull_Samurai");
-            try
-            {
-                // Blended belly fuselage under the player — a smooth beveled wedge widening to the rear.
-                MakeRoundedTinted(root.transform, "BellyFront", mat, steel,
-                    new Vector3(0f, 0.0f, 0.45f), new Vector3(0.9f, 0.18f, 1.4f));
-                MakeRoundedTinted(root.transform, "BellyRear", mat, steel,
-                    new Vector3(0f, 0.0f, -0.55f), new Vector3(1.4f, 0.2f, 1.2f));
-
-                // Leading-edge side fairings sweeping fore-aft, well outboard of the sightline, each
-                // capped with a cyan glow line.
-                MakeRoundedTinted(root.transform, "FairingL", mat, steel,
-                    new Vector3(-0.95f, 0.65f, 0.1f), new Vector3(0.22f, 0.45f, 1.7f));
-                MakeRoundedTinted(root.transform, "FairingR", mat, steel,
-                    new Vector3(0.95f, 0.65f, 0.1f), new Vector3(0.22f, 0.45f, 1.7f));
-                MakeChildEmissive(root.transform, "FairingGlowL", PrimitiveType.Cube, mat, darkSteel, cyanDim,
-                    new Vector3(-0.95f, 0.9f, 0.3f), new Vector3(0.12f, 0.02f, 1.0f));
-                MakeChildEmissive(root.transform, "FairingGlowR", PrimitiveType.Cube, mat, darkSteel, cyanDim,
-                    new Vector3(0.95f, 0.9f, 0.3f), new Vector3(0.12f, 0.02f, 1.0f));
-
-                // Low swept wings, outboard and aft, with a cyan nav light at each tip.
-                var wingL = MakeRoundedTinted(root.transform, "WingL", mat, steel,
-                    new Vector3(-1.25f, 0.45f, -0.2f), new Vector3(1.0f, 0.06f, 0.9f));
-                wingL.transform.localRotation = Quaternion.Euler(0f, 18f, 8f);
-                var wingR = MakeRoundedTinted(root.transform, "WingR", mat, steel,
-                    new Vector3(1.25f, 0.45f, -0.2f), new Vector3(1.0f, 0.06f, 0.9f));
-                wingR.transform.localRotation = Quaternion.Euler(0f, -18f, -8f);
-                MakeChildEmissive(root.transform, "NavLightL", PrimitiveType.Cube, mat, darkSteel, cyan,
-                    new Vector3(-1.7f, 0.5f, -0.35f), new Vector3(0.08f, 0.05f, 0.18f));
-                MakeChildEmissive(root.transform, "NavLightR", PrimitiveType.Cube, mat, darkSteel, cyan,
-                    new Vector3(1.7f, 0.5f, -0.35f), new Vector3(0.08f, 0.05f, 0.18f));
-
-                // Twin engine nacelles at the rear, each with a bright cyan thruster disc.
-                MakeRoundedTinted(root.transform, "NacelleL", mat, steel,
-                    new Vector3(-0.5f, 0.45f, -1.0f), new Vector3(0.3f, 0.3f, 0.7f));
-                MakeRoundedTinted(root.transform, "NacelleR", mat, steel,
-                    new Vector3(0.5f, 0.45f, -1.0f), new Vector3(0.3f, 0.3f, 0.7f));
-                MakeChildEmissive(root.transform, "ThrusterL", PrimitiveType.Cylinder, mat, darkSteel, cyan,
-                    new Vector3(-0.5f, 0.45f, -1.35f), new Vector3(0.26f, 0.04f, 0.26f),
-                    Quaternion.Euler(90f, 0f, 0f));
-                MakeChildEmissive(root.transform, "ThrusterR", PrimitiveType.Cylinder, mat, darkSteel, cyan,
-                    new Vector3(0.5f, 0.45f, -1.35f), new Vector3(0.26f, 0.04f, 0.26f),
-                    Quaternion.Euler(90f, 0f, 0f));
-
-                // Dorsal fin behind the player with a cyan tip strip.
-                MakeRoundedTinted(root.transform, "DorsalFin", mat, steel,
-                    new Vector3(0f, 0.8f, -0.9f), new Vector3(0.06f, 0.7f, 0.6f));
-                MakeChildEmissive(root.transform, "FinGlow", PrimitiveType.Cube, mat, darkSteel, cyanDim,
-                    new Vector3(0f, 1.15f, -0.9f), new Vector3(0.05f, 0.02f, 0.5f));
-
-                // Windshield A-frame (WindStrutL/R + WindBrow) intentionally omitted: it sat close and
-                // central (x±0.34, z~0.75) in front of the player and obstructed the view. The cabin
-                // supplies the real canopy in galaxy scenes, so the hull needs no near-field frame.
-
-                PrefabUtility.SaveAsPrefabAsset(root, ShipHullPrefabPaths[0]);
-                return true;
-            }
-            finally { UnityEngine.Object.DestroyImmediate(root); }
         }
 
         // ---------------- Hands ----------------
@@ -673,103 +374,6 @@ namespace Ronin7.Editor.Art
             finally { UnityEngine.Object.DestroyImmediate(root); }
         }
 
-        // ---------------- Asteroid (Phase 4 hazard) ----------------
-
-        /// <summary>
-        /// A craggy rock built from a few overlapping primitives (silhouette comes from composition,
-        /// not mesh detail). The prefab ROOT carries the only collider: a solid (non-trigger)
-        /// SphereCollider sized to roughly enclose the cluster, because XRRigBuilder.BuildAsteroid
-        /// adds Health + Asteroid to this root and Asteroid.WorldRadius derives from this collider's
-        /// radius × scale. Child visual primitives have their auto-colliders stripped so no stray
-        /// hittable child colliders exist. No Health/Asteroid here — BuildAsteroid adds those.
-        /// </summary>
-        private static bool BuildAsteroidPrefab()
-        {
-            var mat = LoadMaterial(AsteroidMatPath);
-            if (mat == null) return false;
-
-            // Empty root so its SphereCollider is the single, predictable hit volume (a primitive
-            // root would carry its own mesh + auto-collider and skew the silhouette/scale chain).
-            var root = new GameObject("Asteroid");
-            try
-            {
-                // Main mass + overlapping lumps give an irregular craggy read. All children are
-                // collider-stripped (MakeChild keepCollider:false) — the root collider is the only one.
-                MakeChild(root.transform, "Mass", PrimitiveType.Sphere, mat,
-                    pos: Vector3.zero, scale: new Vector3(1.0f, 0.92f, 1.05f));
-                MakeChild(root.transform, "LumpA", PrimitiveType.Sphere, mat,
-                    pos: new Vector3(0.42f, 0.28f, -0.18f), scale: new Vector3(0.6f, 0.6f, 0.58f));
-                MakeChild(root.transform, "LumpB", PrimitiveType.Sphere, mat,
-                    pos: new Vector3(-0.38f, -0.22f, 0.3f), scale: new Vector3(0.55f, 0.5f, 0.62f));
-                MakeChild(root.transform, "LumpC", PrimitiveType.Sphere, mat,
-                    pos: new Vector3(0.05f, -0.4f, -0.35f), scale: new Vector3(0.5f, 0.48f, 0.5f));
-                // A couple of angular crags (cubes) break the round silhouette.
-                var cragA = MakeChild(root.transform, "CragA", PrimitiveType.Cube, mat,
-                    pos: new Vector3(-0.3f, 0.4f, -0.3f), scale: new Vector3(0.5f, 0.45f, 0.5f));
-                cragA.transform.localRotation = Quaternion.Euler(25f, 40f, 15f);
-                var cragB = MakeChild(root.transform, "CragB", PrimitiveType.Cube, mat,
-                    pos: new Vector3(0.36f, -0.1f, 0.4f), scale: new Vector3(0.42f, 0.42f, 0.42f));
-                cragB.transform.localRotation = Quaternion.Euler(-18f, 30f, -22f);
-
-                // Root collider: radius 0.62 (in prefab-local space) encloses the ~unit cluster
-                // including the lumps that poke out to ~0.5..0.72. BuildAsteroid scales the whole
-                // instance, so WorldRadius = 0.62 × instanceScale tracks the rendered size.
-                var col = root.AddComponent<SphereCollider>();
-                col.center = Vector3.zero;
-                col.radius = 0.62f;
-                col.isTrigger = false;
-
-                PrefabUtility.SaveAsPrefabAsset(root, AsteroidPrefabPath);
-                return true;
-            }
-            finally { UnityEngine.Object.DestroyImmediate(root); }
-        }
-
-        // ---------------- Wormhole (Phase 4 hazard/portal) ----------------
-
-        /// <summary>
-        /// A glowing portal: a ring of small cubes orbiting the center plus an inner disc, using the
-        /// bright SamuraiToon_Wormhole material (its _ShadowThreshold is pushed to -1 so the whole
-        /// surface stays in the lit step and reads as self-luminous). SamuraiToon is stereo-safe
-        /// (carries the single-pass-instanced macros) — no custom shader authored. No collider:
-        /// Wormhole proximity is distance-based, not physics. XRRigBuilder.BuildWormhole instantiates
-        /// this as a CHILD of the Wormhole root and tints it per-end (blue / orange).
-        /// </summary>
-        private static bool BuildWormholePrefab()
-        {
-            var mat = LoadMaterial(WormholeMatPath);
-            if (mat == null) return false;
-
-            // Sized to read like the greybox flattened sphere (~40 unit diameter, thin on Z).
-            // Built at radius ~20 so the per-end tint and scale match the old placeholder footprint.
-            const float ringRadius = 18f;
-            const int segments = 16;
-
-            var root = new GameObject("Wormhole");
-            try
-            {
-                // Ring of cubes approximating a torus — each oriented to face outward along the ring.
-                for (int i = 0; i < segments; i++)
-                {
-                    float ang = (i / (float)segments) * Mathf.PI * 2f;
-                    var pos = new Vector3(Mathf.Cos(ang) * ringRadius, Mathf.Sin(ang) * ringRadius, 0f);
-                    var seg = MakeChild(root.transform, $"RingSeg_{i}", PrimitiveType.Cube, mat,
-                        pos: pos, scale: new Vector3(2.4f, 7f, 2.4f));
-                    // Rotate so the long (Y) axis runs tangent to the ring, giving a clean band.
-                    seg.transform.localRotation = Quaternion.Euler(0f, 0f, ang * Mathf.Rad2Deg + 90f);
-                }
-
-                // Inner disc — a flattened sphere filling the ring, so the portal reads as a glowing
-                // membrane rather than an empty hoop. Slightly recessed on +Z is unnecessary (flat).
-                MakeChild(root.transform, "Membrane", PrimitiveType.Sphere, mat,
-                    pos: Vector3.zero, scale: new Vector3(ringRadius * 2f, ringRadius * 2f, 2f));
-
-                PrefabUtility.SaveAsPrefabAsset(root, WormholePrefabPath);
-                return true;
-            }
-            finally { UnityEngine.Object.DestroyImmediate(root); }
-        }
-
         // ---------------- Projectile Bolt ----------------
 
         [MenuItem("Tools/Space Samurai/Art/Regenerate Projectile Bolt", priority = 53)]
@@ -805,32 +409,6 @@ namespace Ronin7.Editor.Art
                 return true;
             }
             finally { UnityEngine.Object.DestroyImmediate(root); }
-        }
-
-        // ---------------- Planet ----------------
-
-        /// <summary>
-        /// Swaps the hand-authored planet prefab's built-in smooth sphere for the faceted
-        /// PlanetSphere mesh. Load-edit-save (not rebuild-from-scratch) so the prefab's GUID and
-        /// fileIDs survive — scenes reference this prefab directly.
-        /// </summary>
-        internal static bool BuildPlanetPrefab()
-        {
-            if (AssetDatabase.LoadAssetAtPath<GameObject>(PlanetPrefabPath) == null)
-            {
-                Debug.LogWarning($"[ArtPrefabBuilder] Planet prefab missing at {PlanetPrefabPath}; skipped.");
-                return false;
-            }
-            var contents = PrefabUtility.LoadPrefabContents(PlanetPrefabPath);
-            try
-            {
-                var filter = contents.GetComponent<MeshFilter>();
-                if (filter == null) filter = contents.AddComponent<MeshFilter>();
-                filter.sharedMesh = LowPolyMeshes.PlanetSphere();
-                PrefabUtility.SaveAsPrefabAsset(contents, PlanetPrefabPath);
-                return true;
-            }
-            finally { PrefabUtility.UnloadPrefabContents(contents); }
         }
 
         // ---------------- EP01 Characters ----------------
@@ -1238,8 +816,7 @@ namespace Ronin7.Editor.Art
         }
 
         /// <summary>
-        /// Loads (creating if missing) the shared inverted-hull outline material. Mirrors
-        /// <see cref="EnsureShipHullMaterial"/> so a fresh checkout still resolves a real material.
+        /// Loads (creating if missing) the shared inverted-hull outline material.
         /// </summary>
         private static Material EnsureOutlineMaterial()
         {

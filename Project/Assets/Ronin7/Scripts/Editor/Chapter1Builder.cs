@@ -805,14 +805,6 @@ namespace Ronin7.EditorTools
             rlLight.intensity = 1.2f;
             rlLight.range = 6f;
             rlLight.shadows = LightShadows.None;
-            var orbit = runningLight.AddComponent<Ronin7.Ship.PlanetOrbit>();
-            var orbitSo = new SerializedObject(orbit);
-            SetObjectRef(orbitSo, "center", hub.transform);
-            orbitSo.FindProperty("radius").floatValue = 2.2f;
-            orbitSo.FindProperty("angularSpeedDeg").floatValue = 18f;
-            orbitSo.FindProperty("yOffset").floatValue = 0f;
-            orbitSo.FindProperty("startAngleDeg").floatValue = 0f;
-            orbitSo.ApplyModifiedPropertiesWithoutUndo();
             runningLight.SetActive(false);
 
             return runningLight;
