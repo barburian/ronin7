@@ -1,6 +1,8 @@
 # Ronin7
 
-VR "Space Samurai" action game. Unity **6000.5.0f1**, URP, OpenXR targeting **Meta Quest + PCVR**.
+VR "Space Samurai" roguelike. Unity **6000.5.0f1**, URP, OpenXR targeting **Meta Quest + PCVR**.
+The story campaign and space-flight layer were removed 2026-11-16 (last commit with them: tag
+`story-campaign-final`); the run loop is the only game.
 World scale is **1 unit = 1 meter** (VR — never break this). Most editor work runs through the
 `ai-game-developer` MCP against the live editor.
 
@@ -11,24 +13,22 @@ C# source lives under `Project/Assets/Ronin7/Scripts/<Area>/`, split into modula
 
 | Assembly | Folder | Owns |
 |---|---|---|
-| `Ronin7.Core` | `Scripts/Core` | `SaveSystem` (atomic write + migration), `RendererTint` (MaterialPropertyBlock batching) |
+| `Ronin7.Core` | `Scripts/Core` | `SaveSystem` (atomic write, `meta.json` + `run.json` only), `RendererTint` (MaterialPropertyBlock batching), `Roguelike/` (`RunState`, `MetaProgression`, `RunSnapshot`, boons/skills tables) |
 | `Ronin7.Combat` | `Scripts/Combat` | `BladeDamager` (EMA swing-speed damage), `Health` (`Scripts/Combat/Health.cs`) |
-| `Ronin7.Player` | `Scripts/Player` | `ContinuousLocomotion`, `Haptics`, `CombatFeedbackController` |
-| `Ronin7.Ship` | `Scripts/Ship` | `ShipController`, `ProjectilePool`, `SpaceEncounterManager`, `SunNavigation/` |
-| `Ronin7.Enemies` | `Scripts/Enemies` | enemy ships / behavior |
-| `Ronin7.World` | `Scripts/World` | world / hazards |
-| `Ronin7.Audio` | `Scripts/Audio` | `AudioDirector` |
-| `Ronin7.Flow` | `Scripts/Flow` | `GameFlowManager` (scene/flow orchestration) |
-| `Ronin7.Editor` | `Scripts/Editor` | editor tooling (e.g. `Editor/Art/ArtGenerationMenu`) |
+| `Ronin7.Player` | `Scripts/Player` | `ContinuousLocomotion`, `Haptics`, `CombatFeedbackController`, `ComfortVignette`, weapon/skill controllers (`SkillCooldown`) |
+| `Ronin7.Enemies` | `Scripts/Enemies` | `Enemy`/`MeleeAttacker`, `EnemyDefinition`, `Projectile` + `ProjectilePool`, `RangedEnemy` |
+| `Ronin7.World` | `Scripts/World` | room hazards, NPC walk/talk rig, `TurntableRotator` |
+| `Ronin7.Audio` | `Scripts/Audio` | `AudioDirector`, `SettingsPanel`/`SettingsService` |
+| `Ronin7.Flow` | `Scripts/Flow` | `GameFlowManager` (scene transitions), `Roguelike/` (`RunDirector`, panels), `MainMenuController` |
+| `Ronin7.Editor` | `Scripts/Editor` | editor tooling: `Roguelike/` builders + additive scene patchers (`RoguelikeEntryPointPatcher`), `Art/`, `Perf/` |
 
 Tests: `Ronin7.Tests.EditMode` and `Ronin7.Tests.PlayMode`. The EditMode suite is the gate.
-Scenes: `Assets/Ronin7/Scenes/ChNN_*.unity` (chapters + their `ChNN_Prologue` ship scenes).
-`Galaxy1_Ch1_Hub` is both the Ch1 mission and the persistent post-Ch1 hub, mode-gated via
-`HubStateController`.
+Scenes (all in Build Settings, nothing else exists): `Phase6_Boot` (main menu + Shrine) →
+`RunArena` + `Rooms/<Biome>/Room_<Biome>_NN_{8m,11m}` (18 rooms, 3 biomes) and `Training`.
 
 ## Build / Run / Test
 
-EditMode gate (baseline: **1785 tests green, 0 skips** at `roguelike` Phase 4; PlayMode: **16/16 green**):
+EditMode gate (baseline: **1948 tests green, 0 skips** at `roguelike` after the 2026-11-16 campaign purge, commit `7d1185e`; PlayMode: **18/18 green**; run it via the `test-gate` skill). The drop from 2461 is the deleted campaign/ship tests, not regressions:
 
 ```
 Unity.exe -runTests -batchmode -projectPath "Project" -testPlatform EditMode -testResults res.xml
@@ -67,20 +67,22 @@ the dedicated Unity skill over `script-execute`-everything:
 
 ## Known pitfalls / current handoff
 
-(from `Project/Docs/IMPROVEMENT-SUMMARY.md` — read it before touching these)
-
-- **Orphan materials:** ~288 unreferenced material variants exist but are regenerable via
+- **Never rebuild a shipped scene** (Boot, RunArena, Rooms, Training): the builders are one-shot and
+  a rebuild wipes post-build patches. Patch additively through a `RoguelikeEntryPointPatcher` menu
+  (open → mutate → save), and fix the builder source as well.
+- **Orphan assets:** `Project/Docs/Phase0-Orphan-Report.md` lists `Data/*.asset` and voice clips left
+  unreferenced after the campaign purge; ~288 material variants are regenerable via
   `Editor/Art/ArtGenerationMenu`. Reversible cleanup only — **do not auto-delete.**
-- **MeshColliders: resolved** — the 7 flagged scenes were deleted in the chapter migration; a
-  2026-07-04 audit found zero MeshColliders in the current 14 scenes (all primitive colliders).
-  Prevention only: reject any future import that introduces one (e.g. FBX "Generate Colliders").
-- **Sun-nav** (`SunGravityWell` / `SunGlare` / `SunCompass`) is unit-tested but **additive and
-  off by default** pending in-headset tuning. See `Project/Docs/SunNavigation-Design.md`.
+- **MeshColliders:** none in the shipped scenes (all primitive colliders). Reject any import that
+  introduces one (e.g. FBX "Generate Colliders").
+- **Batch test runs** used to leave a corrupted fixed timestep in `ProjectSettings/TimeManager.asset`;
+  `TimeScaleArbiter.ResetForTests` now restores it. If that file shows modified after a gate, do not
+  commit it.
 - **Combat juice** infra exists (`CombatFeedbackController`, `Haptics`, `AudioDirector`) — needs
   tuning on hardware, no camera shake.
 - **Reuse, don't reinvent:** `ProjectilePool` (pooling), `RendererTint` (MPB batching), `SaveSystem`,
-  `Health.Active` / `StoryNpc.Active` (static registries — no per-frame `FindObjectsByType`),
-  `LightBudget.ShouldAnimate` (Quest-tier decorative-light gating).
+  `Health.Active` (static registry — no per-frame `FindObjectsByType`), `SkillCooldown` (skill
+  timers), `LightBudget.ShouldAnimate` (Quest-tier decorative-light gating).
 
 ## Conventions
 
@@ -92,16 +94,17 @@ the dedicated Unity skill over `script-execute`-everything:
 
 - `code-review` / `simplify` on a diff before committing C# changes; `verify` / `run` to confirm
   a change works in the actual editor/headset, not just tests.
-- `game-development` skill (`.claude/game-development/`) routes to `vr-ar`, `3d-games`,
+- `quest-render-check` skill before any player build or visual change; `test-gate` skill for the EditMode/PlayMode gate.
+- `game-development` skill (`.claude/skills/game-development/`) routes to `vr-ar`, `3d-games`,
   `game-design`, `game-art`, `game-audio` sub-skills with Ronin7-specific notes.
 - Day-to-day editor work: the Unity MCP skills listed above.
 
 ## Pointers
 
-- `Project/Docs/INDEX.md` — map of design/handoff docs
-- `Project/Docs/IMPROVEMENT-SUMMARY.md` — audit results, handoff checklist, the test gate
-- `Project/Docs/SunNavigation-Design.md` — sun-nav mechanic spec
-- `story ouput/00_STORY_BIBLE.md` — narrative backbone (note: folder name is misspelled)
+- `Project/Docs/INDEX.md` — map of design/handoff docs (current vs `Docs/Archive/`)
+- `Project/Docs/Roguelike-Design.md` — run-mode API contract + amendments
+- `Project/Docs/Roguelike-Roadmap.md` — phase plan, export gates, bug ledger
+- `story ouput/00_STORY_BIBLE.md` — narrative lore (note: folder name is misspelled)
 
 ## graphify
 
@@ -112,9 +115,6 @@ Rules:
 - If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
 - Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
 - After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
-
-## Sub-agent delegation
-Never do the work yourself. Always dispatch a sub-agent. Don't always use Fable. Use Opus 5.5 for easier tasks.
 
 ### Model routing
 - Opus 5.5: architecture, hard bugs, review

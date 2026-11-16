@@ -1723,3 +1723,5 @@ Each agent prompt must:
 5. Run `graphify update .` after the code changes.
 6. Report changed files, the test count delta, and anything left for in-headset tuning.
 7. Not commit. Commits happen at the phase exit, after the Export Gate.
+
+**Progress 2026-11-16 (complexity audit → Phase 0 campaign purge):** the story campaign, chapter/prologue scenes, space-flight `Ronin7.Ship` assembly, chapter editor builders and dialogue tables were deleted in 20 commits (tag `story-campaign-final` = last commit with them; `Docs/Archive/Roguelike-Transition-Plan.md` Phase 0 done). Code+tests −39,855/+1,423 lines; 437→289 scripts, 262→186 test files. Small cuts: `SkillCooldown` struct, `UiKit.WorldCanvas/Button` (golden shape tests in `Project/TestData/panel_shapes`), `EditorUtil.EnsureFolder/RenderToPng`, `PatchScene`, `TimeScaleArbiter.ResetForTests` now restores `fixedDeltaTime` (batch gate no longer dirties `TimeManager.asset`). **New baseline: EditMode 1948/0/0, PlayMode 18/18.** Orphan list: `Docs/Phase0-Orphan-Report.md`. Deferred: `MeleeAttacker`/`Enemy` merge, `GeminiClient` → `JsonUtility`, `RunSnapshot` v1/v2 branches, `ArtSlots` alias cleanup, package prune.
