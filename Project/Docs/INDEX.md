@@ -1,28 +1,44 @@
 # Ronin7 — Documentation Index
 
 A map of the project's design, engineering, and narrative docs. Paths are relative to the repo root
-(`D:\ronin7`). This is a discoverability index only — nothing is moved or renamed.
+(`D:\ronin7`). Ronin7 is a roguelike only: the story campaign, its chapter scenes and the space-flight
+layer were removed on 2026-11-16 (Phase 0 of the archived transition plan; the last commit with that
+code is tagged `story-campaign-final`).
 
-## Engineering & design
+## Engineering & design (current)
 
 | Doc | What it covers |
 |---|---|
-| `Project/Docs/IMPROVEMENT-SUMMARY.md` | Audit/improvement pass: what shipped per phase, corrected audit claims, hygiene findings, the **handoff checklist**, and the EditMode test gate (639 tests, 0 skips; PlayMode 70/70). Also tracks the ongoing chapter-build studio pipeline. Read before touching combat, pooling, materials, or sun-nav. |
-| `Project/Docs/Roguelike-Design.md` | Authoritative API contract + amendments for the shipped seeded 15-node run mode (boons, meta-progression, runtime arena). |
-| `Project/Docs/Roguelike-Transition-Plan.md` | Phased plan for the full roguelike-only transition: campaign removal order, crash-proof runs, swept blade hits, content depth, diegetic UI, perf soak. |
-| `Project/Docs/SunNavigation-Design.md` | Design spec for the sun-based navigation mechanic (`SunCompass`/`SunGravityWell`/`SunGlare`) — gravity wells, glare, boost/heat interaction, and the integration hand-off. |
-| `Project/Docs/GraphicsRoadmap-GrittyCyber.md` | "Gritty Cyber-Fantasy" graphics direction — VR pipeline settings, the lit-PBR + animated-neon shader family (`GrittyCyber`/`CyberSword`), VFX reuse, and the validated two-hero proof-of-concept. Read before adding shaders or re-skinning hero assets. |
-| `Project/Docs/Ch01-Scene-Construction.md` | Scene-construction spec for Chapter 1's `Galaxy1_Ch1_Hub` — per-beat environment/background, NPC travel routes (Kessler's `NpcWalker` legs), the 17-step `MissionDirector` spine, lighting/VO/perf tables, all grounded in `Chapter1Builder.cs`. Read before patching the Ch1 hub scene. |
+| `Project/Docs/Roguelike-Design.md` | Authoritative API contract + amendments for the seeded run mode (rooms, boons, weapons, skills, meta-progression, Training). Read before changing run flow or balance. |
+| `Project/Docs/Roguelike-Roadmap.md` | Phase plan P0→P14 with per-phase export gates, bug ledger and decisions. The current test baseline lives here and in `CLAUDE.md`. |
+| `Project/Docs/Playtest-v0.10.0.md` … `v0.12.0.md` | Open playtest checklists for the last three builds. |
+| `Project/Docs/Phase0-Orphan-Report.md` | 2026-11-16 list of `Data/*.asset` and voice clips left unreferenced after the campaign purge. List only; nothing auto-deleted. |
+| `Project/Docs/GraphicsRoadmap-GrittyCyber.md` | "Gritty Cyber-Fantasy" graphics direction — VR pipeline settings, the lit-PBR + animated-neon shader family, VFX reuse. Read before adding shaders or re-skinning hero assets. |
+| `Project/Docs/ArtDirection-Spec.md` | Art direction brief. |
+| `Project/Docs/Store-Prep.md` (+ `StoreShots/`) | Store listing prep and capture notes. |
 | `Project/Assets/Ronin7/SETUP_Phase0.md` | Initial project setup guide. |
-| `Project/Assets/Ronin7/DISABLED-ENCOUNTERS.md` | Tracking doc for encounters currently disabled. |
-| `Project/Assets/Ronin7/Docs/Phase5_Flight_Debug.md` | Flight debugging notes. |
-| `Project/Assets/Ronin7/Docs/Phase6_Loop.md` | Core-loop notes. |
-| `Project/Assets/Ronin7/Docs/Phase7_Hitbox_Debug.md` | Hitbox debugging notes. |
+
+## Archive (removed systems, closed checklists)
+
+`Project/Docs/Archive/` holds docs that describe systems no longer in the project or checklists that
+are closed. Kept for history; do not treat as current.
+
+| Doc | Why archived |
+|---|---|
+| `Roguelike-Transition-Plan.md` | The story→roguelike plan. Phase 0 (campaign removal) completed 2026-11-16; later phases superseded by `Roguelike-Roadmap.md`. |
+| `CHAPTER-BUILD-LEDGER.md` | Chapter scene build ledger; the scenes and builders are gone. |
+| `SunNavigation-Design.md` | Space sun-navigation spec; the Ship assembly is gone. |
+| `IMPROVEMENT-SUMMARY.md` | July 2026 "Space Samurai" audit pass and handoff checklist. |
+| `OrphanMaterials-Report.md` | July 2026 one-off orphan material audit. |
+| `Playtest-v0.5.0.md` … `v0.9.0.md` | Closed playtest checklists. |
+| `Phase5_Flight_Debug.md`, `Phase6_Loop.md`, `Phase7_Hitbox_Debug.md` | Early-phase debug notes (flight, loop, hitboxes). |
 
 ## Narrative
 
-The campaign story lives in `story ouput/` (note: the folder name is misspelled — left as-is to
-avoid breaking references). It also has an in-project copy under `Project/Assets/Ronin7/Docs/`.
+The campaign prose lives in `story ouput/` (note: the folder name is misspelled — left as-is to
+avoid breaking references). It is lore reference now; no scene or code consumes it. The in-run
+dialogue phase (P14) may draw on it; the removed `ChNNLines.cs` tables can be restored from tag
+`story-campaign-final` if needed.
 
 | Doc | What it covers |
 |---|---|
