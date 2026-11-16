@@ -42,7 +42,7 @@ namespace Ronin7.Editor.Art
         [MenuItem("Tools/Space Samurai/Art/Build All Art Prefabs", priority = 50)]
         public static void BuildAll()
         {
-            EditorPaths.EnsureFolder(PrefabFolder);
+            EditorUtil.EnsureFolder(PrefabFolder);
             RestyleBaseMaterials();
 
             int built = 0;
@@ -142,7 +142,7 @@ namespace Ronin7.Editor.Art
             var existing = AssetDatabase.LoadAssetAtPath<Material>(NpcBodyMatPath);
             if (existing != null) return existing;
 
-            EditorPaths.EnsureFolder(MatFolder);
+            EditorUtil.EnsureFolder(MatFolder);
             var src = AssetDatabase.LoadAssetAtPath<Material>(EnemyFootMatPath);
             var m = src != null ? new Material(src) : new Material(Shader.Find("Ronin7/SamuraiToon"));
             m.name = "SamuraiToon_Npc";
@@ -164,7 +164,7 @@ namespace Ronin7.Editor.Art
             m.name = "SamuraiToon_Bolt";
             if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", Color.white);   // per-shot RendererTint overrides this
             if (m.HasProperty("_ShadowThreshold")) m.SetFloat("_ShadowThreshold", -1f); // self-luminous (whole surface in lit step)
-            EditorPaths.EnsureFolder(MatFolder);
+            EditorUtil.EnsureFolder(MatFolder);
             AssetDatabase.CreateAsset(m, BoltMatPath);
             return AssetDatabase.LoadAssetAtPath<Material>(BoltMatPath) ?? m;
         }
@@ -268,7 +268,7 @@ namespace Ronin7.Editor.Art
                 foreach (var p in parts) UnityEngine.Object.DestroyImmediate(p.mesh);
 
                 // Overwrite in place so prefab references to the mesh asset survive re-runs.
-                EditorPaths.EnsureFolder(ArtMeshFolder);
+                EditorUtil.EnsureFolder(ArtMeshFolder);
                 var asset = AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);
                 if (asset == null) { AssetDatabase.CreateAsset(combined, meshPath); asset = combined; }
                 else { EditorUtility.CopySerialized(combined, asset); UnityEngine.Object.DestroyImmediate(combined); }
@@ -362,7 +362,7 @@ namespace Ronin7.Editor.Art
         [MenuItem("Tools/Space Samurai/Art/Regenerate Projectile Bolt", priority = 53)]
         public static void RegenerateProjectileBolt()
         {
-            EditorPaths.EnsureFolder(PrefabFolder);
+            EditorUtil.EnsureFolder(PrefabFolder);
             int built = BuildProjectilePrefab() ? 1 : 0;
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -573,7 +573,7 @@ namespace Ronin7.Editor.Art
             var m = new Material(shader) { name = "SamuraiOutline" };
             if (m.HasProperty("_OutlineColor")) m.SetColor("_OutlineColor", new Color(0.02f, 0.02f, 0.03f));
             if (m.HasProperty("_OutlineWidth")) m.SetFloat("_OutlineWidth", 0.012f);
-            EditorPaths.EnsureFolder(MatFolder);
+            EditorUtil.EnsureFolder(MatFolder);
             AssetDatabase.CreateAsset(m, OutlineMatPath);
             return AssetDatabase.LoadAssetAtPath<Material>(OutlineMatPath) ?? m;
         }
@@ -608,7 +608,7 @@ namespace Ronin7.Editor.Art
         /// </summary>
         private static Material TintInstance(Material src, Color color)
         {
-            EditorPaths.EnsureFolder(VariantFolder);
+            EditorUtil.EnsureFolder(VariantFolder);
             string variantName = $"{src.name}_{ColorTag(color)}";
             string path = $"{VariantFolder}/{variantName}.mat";
             var existing = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -637,7 +637,7 @@ namespace Ronin7.Editor.Art
         /// </summary>
         private static Material TintEmissiveInstance(Material src, Color baseColor, Color emission)
         {
-            EditorPaths.EnsureFolder(VariantFolder);
+            EditorUtil.EnsureFolder(VariantFolder);
             string variantName = $"{src.name}_{ColorTag(baseColor)}_e{ColorTag(emission)}";
             string path = $"{VariantFolder}/{variantName}.mat";
             var existing = AssetDatabase.LoadAssetAtPath<Material>(path);

@@ -57,8 +57,8 @@ namespace Ronin7.Editor
         [MenuItem("Tools/Space Samurai/Audio/P6-01 Generate Run Music And Cues")]
         public static void GenerateClips()
         {
-            EditorPaths.EnsureFolder(MusicFolder);
-            EditorPaths.EnsureFolder(CueFolder);
+            EditorUtil.EnsureFolder(MusicFolder);
+            EditorUtil.EnsureFolder(CueFolder);
             for (int s = 0; s < 3; s++)
                 for (int i = 0; i < 3; i++)
                     ProceduralAudioClipBuilder.CreateOrUpdateClip(MusicPath(s, i),
@@ -78,7 +78,7 @@ namespace Ronin7.Editor
                 Debug.Log("[RunAudioBuilder] " + MixerPath + " already exists; left as is.");
                 return;
             }
-            EditorPaths.EnsureFolder("Assets/Ronin7/Audio");
+            EditorUtil.EnsureFolder("Assets/Ronin7/Audio");
             // The mixer controller types are internal to UnityEditor, so this goes through reflection.
             var ctrl = Call(TCtrl, null, "CreateMixerControllerAtPath", MixerPath);
             var master = TCtrl.GetProperty("masterGroup", All).GetValue(ctrl);

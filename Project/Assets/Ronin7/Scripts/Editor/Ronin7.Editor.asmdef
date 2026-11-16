@@ -1,6 +1,6 @@
 {
     "name": "Ronin7.Editor",
-    "rootNamespace": "Ronin7.Editor",
+    "rootNamespace": "Ronin7.EditorTools",
     "references": [
         "Ronin7.Core",
         "Ronin7.Player",

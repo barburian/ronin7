@@ -43,34 +43,44 @@ namespace Ronin7.EditorTools
             AssetDatabase.SaveAssets();
         }
 
+        /// <summary>Opens <paramref name="scenePath"/> and runs <paramref name="change"/>; marks dirty + saves only if it returns true.</summary>
+        private static bool PatchScene(string scenePath, System.Func<bool> change)
+        {
+            var scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
+            if (!change()) return false;
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            return true;
+        }
+
         /// <summary>A15.15 (standing only): removes the shipped "Seated Play" row from the boot and RunArena settings
         /// panels and closes the gap in its column. Additive-safe and idempotent (no row = no change).</summary>
-        [MenuItem("Tools/Space Samurai/Roguelike/Patch Remove Seated Row (A15.15)", priority = 514)]
         public static void RoguePatchRemoveSeatedRow()
         {
             foreach (var path in new[] { RogueBootScenePath, RogueRunArenaScenePath })
             {
-                var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
-                bool changed = false;
-                foreach (var panel in Object.FindObjectsByType<Ronin7.Audio.SettingsPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                PatchScene(path, () =>
                 {
-                    var rt = panel.GetComponent<RectTransform>();
-                    RectTransform seated = null;
-                    foreach (RectTransform row in rt)
-                        foreach (var t in row.GetComponentsInChildren<Text>(true))
-                            if (t.text == "Seated Play") { seated = row; break; }
-                    if (seated == null) continue;
-                    Vector2 at = seated.anchoredPosition;
-                    foreach (RectTransform row in rt) // rows below it in the same column move up one row
-                        if (row != seated && Mathf.Abs(row.anchoredPosition.x - at.x) < 1f && row.anchoredPosition.y < at.y && row.name == "Row")
-                            row.anchoredPosition += new Vector2(0f, 70f);
-                    Object.DestroyImmediate(seated.gameObject);
-                    changed = true;
-                }
-                if (!changed) { Debug.Log("[RogueEntry] No Seated row in " + path); continue; }
-                Debug.Log("[RogueEntry] Removed the Seated row from " + path);
-                EditorSceneManager.MarkSceneDirty(scene);
-                EditorSceneManager.SaveScene(scene);
+                    bool changed = false;
+                    foreach (var panel in Object.FindObjectsByType<Ronin7.Audio.SettingsPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                    {
+                        var rt = panel.GetComponent<RectTransform>();
+                        RectTransform seated = null;
+                        foreach (RectTransform row in rt)
+                            foreach (var t in row.GetComponentsInChildren<Text>(true))
+                                if (t.text == "Seated Play") { seated = row; break; }
+                        if (seated == null) continue;
+                        Vector2 at = seated.anchoredPosition;
+                        foreach (RectTransform row in rt) // rows below it in the same column move up one row
+                            if (row != seated && Mathf.Abs(row.anchoredPosition.x - at.x) < 1f && row.anchoredPosition.y < at.y && row.name == "Row")
+                                row.anchoredPosition += new Vector2(0f, 70f);
+                        Object.DestroyImmediate(seated.gameObject);
+                        changed = true;
+                    }
+                    if (!changed) { Debug.Log("[RogueEntry] No Seated row in " + path); return false; }
+                    Debug.Log("[RogueEntry] Removed the Seated row from " + path);
+                    return true;
+                });
             }
         }
 
@@ -83,23 +93,24 @@ namespace Ronin7.EditorTools
         {
             foreach (var path in new[] { RogueBootScenePath, RogueRunArenaScenePath, TrainingScenePath })
             {
-                var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
-                int removed = 0;
-                foreach (var b in Object.FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                PatchScene(path, () =>
                 {
-                    if (!RogueHasCall(b, "OnStartCampaignClicked") && !RogueHasCall(b, "OnContinueClicked")) continue;
-                    Debug.Log("[RogueEntry] Removing boot button " + b.name + " from " + path);
-                    Object.DestroyImmediate(b.gameObject);
-                    removed++;
-                }
-                var menu = Object.FindFirstObjectByType<MainMenuController>(FindObjectsInactive.Include);
-                if (removed > 0 && menu != null) RogueStack(menu.GetComponent<RectTransform>(), "EXIT GAME", -230f); // into START NEW GAME's slot
-                foreach (var panel in Object.FindObjectsByType<Ronin7.Audio.SettingsPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                    removed += RogueRemoveSaveSection(panel.GetComponent<RectTransform>(), path);
-                if (removed == 0) { Debug.Log("[RogueEntry] No campaign buttons in " + path); continue; }
-                Debug.Log("[RogueEntry] Removed " + removed + " campaign objects from " + path);
-                EditorSceneManager.MarkSceneDirty(scene);
-                EditorSceneManager.SaveScene(scene);
+                    int removed = 0;
+                    foreach (var b in Object.FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                    {
+                        if (!RogueHasCall(b, "OnStartCampaignClicked") && !RogueHasCall(b, "OnContinueClicked")) continue;
+                        Debug.Log("[RogueEntry] Removing boot button " + b.name + " from " + path);
+                        Object.DestroyImmediate(b.gameObject);
+                        removed++;
+                    }
+                    var menu = Object.FindFirstObjectByType<MainMenuController>(FindObjectsInactive.Include);
+                    if (removed > 0 && menu != null) RogueStack(menu.GetComponent<RectTransform>(), "EXIT GAME", -230f); // into START NEW GAME's slot
+                    foreach (var panel in Object.FindObjectsByType<Ronin7.Audio.SettingsPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                        removed += RogueRemoveSaveSection(panel.GetComponent<RectTransform>(), path);
+                    if (removed == 0) { Debug.Log("[RogueEntry] No campaign buttons in " + path); return false; }
+                    Debug.Log("[RogueEntry] Removed " + removed + " campaign objects from " + path);
+                    return true;
+                });
             }
         }
 
@@ -143,82 +154,63 @@ namespace Ronin7.EditorTools
         /// panel(s). Additive and idempotent (see <see cref="SettingsPanelBuilder.AddComfortRows"/>).</summary>
         private static void RoguePatchRunArenaComfortRows()
         {
-            var scene = EditorSceneManager.OpenScene(RogueRunArenaScenePath, OpenSceneMode.Single);
-            bool changed = false;
-            foreach (var panel in Object.FindObjectsByType<Ronin7.Audio.SettingsPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                changed |= SettingsPanelBuilder.AddComfortRows(panel);
-            if (!changed)
+            PatchScene(RogueRunArenaScenePath, () =>
             {
-                Debug.Log("[RogueEntry] RunArena comfort rows already present (or no panel) — left as-is.");
-                return;
-            }
-            Debug.Log("[RogueEntry] Added Left-Handed / Teleport rows to RunArena's settings panel.");
-            EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene);
+                bool changed = false;
+                foreach (var panel in Object.FindObjectsByType<Ronin7.Audio.SettingsPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                    changed |= SettingsPanelBuilder.AddComfortRows(panel);
+                if (!changed)
+                {
+                    Debug.Log("[RogueEntry] RunArena comfort rows already present (or no panel) — left as-is.");
+                    return false;
+                }
+                Debug.Log("[RogueEntry] Added Left-Handed / Teleport rows to RunArena's settings panel.");
+                return true;
+            });
         }
 
         /// <summary>P6-02: add the Haptics / Reduce Flashes / Slow-mo / Vignette rows to the boot and RunArena
         /// settings panels. Additive and idempotent (see <see cref="SettingsPanelBuilder.AddComfortOptionRows"/>).</summary>
-        [MenuItem("Tools/Space Samurai/Roguelike/Patch Comfort Option Rows (P6-02)", priority = 511)]
         public static void RoguePatchComfortOptionRows()
         {
             foreach (var path in new[] { RogueBootScenePath, RogueRunArenaScenePath })
             {
-                var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
-                bool changed = false;
-                foreach (var panel in Object.FindObjectsByType<Ronin7.Audio.SettingsPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                    changed |= SettingsPanelBuilder.AddComfortOptionRows(panel);
-                if (!changed) { Debug.Log("[RogueEntry] Comfort option rows already present in " + path); continue; }
-                Debug.Log("[RogueEntry] Added P6-02 comfort option rows to " + path);
-                EditorSceneManager.MarkSceneDirty(scene);
-                EditorSceneManager.SaveScene(scene);
+                PatchScene(path, () =>
+                {
+                    bool changed = false;
+                    foreach (var panel in Object.FindObjectsByType<Ronin7.Audio.SettingsPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                        changed |= SettingsPanelBuilder.AddComfortOptionRows(panel);
+                    if (!changed) { Debug.Log("[RogueEntry] Comfort option rows already present in " + path); return false; }
+                    Debug.Log("[RogueEntry] Added P6-02 comfort option rows to " + path);
+                    return true;
+                });
             }
         }
 
         /// <summary>P6-03: second settings column (UI scale, assists, subtitles), UiScaleFollower on the wrist HUD and
         /// main menu, and a SubtitleDisplay, in Phase6_Boot and RunArena. Additive and idempotent.</summary>
-        [MenuItem("Tools/Space Samurai/Roguelike/Patch Accessibility (P6-03)", priority = 512)]
         public static void RoguePatchAccessibility()
         {
             foreach (var path in new[] { RogueBootScenePath, RogueRunArenaScenePath })
             {
-                var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
-                bool changed = false;
-                foreach (var panel in Object.FindObjectsByType<Ronin7.Audio.SettingsPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                    changed |= SettingsPanelBuilder.AddAccessibilityColumn(panel);
-                foreach (var hud in Object.FindObjectsByType<Ronin7.Flow.RunHudPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                    if (hud.GetComponent<Ronin7.Core.UiScaleFollower>() == null) { hud.gameObject.AddComponent<Ronin7.Core.UiScaleFollower>(); changed = true; }
-                foreach (var menu in Object.FindObjectsByType<Ronin7.Flow.MainMenuController>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                    if (menu.GetComponent<Ronin7.Core.UiScaleFollower>() == null) { menu.gameObject.AddComponent<Ronin7.Core.UiScaleFollower>(); changed = true; }
-                if (Object.FindAnyObjectByType<Ronin7.Flow.SubtitleDisplay>(FindObjectsInactive.Include) == null)
+                PatchScene(path, () =>
                 {
-                    new GameObject("Subtitles").AddComponent<Ronin7.Flow.SubtitleDisplay>();
-                    changed = true;
-                }
-                if (!changed) { Debug.Log("[RogueEntry] Accessibility already present in " + path); continue; }
-                Debug.Log("[RogueEntry] Added P6-03 accessibility to " + path);
-                EditorSceneManager.MarkSceneDirty(scene);
-                EditorSceneManager.SaveScene(scene);
-            }
-        }
-
-        /// <summary>P6-06: "Replay Tutorial" toggle row in the settings panel of Phase6_Boot and RunArena. Additive and idempotent.</summary>
-        [MenuItem("Tools/Space Samurai/Roguelike/Patch Replay Tutorial (P6-06)", priority = 513)]
-        public static void RoguePatchReplayTutorial()
-        {
-            foreach (var path in new[] { RogueBootScenePath, RogueRunArenaScenePath })
-            {
-                var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
-                bool changed = false;
-                foreach (var panel in Object.FindObjectsByType<Ronin7.Audio.SettingsPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                {
-                    changed |= SettingsPanelBuilder.AddReplayTutorialRow(panel);
-                    changed |= SettingsPanelBuilder.AddGestureTipsRow(panel); // P10-02
-                }
-                if (!changed) { Debug.Log("[RogueEntry] Replay Tutorial row already present in " + path); continue; }
-                Debug.Log("[RogueEntry] Added P6-06 Replay Tutorial row to " + path);
-                EditorSceneManager.MarkSceneDirty(scene);
-                EditorSceneManager.SaveScene(scene);
+                    bool changed = false;
+                    foreach (var panel in Object.FindObjectsByType<Ronin7.Audio.SettingsPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                        changed |= SettingsPanelBuilder.AddAccessibilityColumn(panel);
+                    foreach (var hud in Object.FindObjectsByType<Ronin7.Flow.RunHudPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                        if (hud.GetComponent<Ronin7.Core.UiScaleFollower>() == null) { hud.gameObject.AddComponent<Ronin7.Core.UiScaleFollower>(); changed = true; }
+                    foreach (var menu in Object.FindObjectsByType<Ronin7.Flow.MainMenuController>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                        if (menu.GetComponent<Ronin7.Core.UiScaleFollower>() == null) { menu.gameObject.AddComponent<Ronin7.Core.UiScaleFollower>(); changed = true; }
+                    if (Object.FindAnyObjectByType<Ronin7.Flow.SubtitleDisplay>(FindObjectsInactive.Include) == null)
+                    {
+                        new GameObject("Subtitles").AddComponent<Ronin7.Flow.SubtitleDisplay>();
+                        changed = true;
+                    }
+                    if (!changed) { Debug.Log("[RogueEntry] Accessibility already present in " + path); return false; }
+                    Debug.Log("[RogueEntry] Added P6-03 accessibility to " + path);
+                    return true;
+                });
             }
         }
 

@@ -62,18 +62,7 @@ namespace Ronin7.EditorTools
 
         private static void Capture(Camera cam, string file)
         {
-            var rt = RenderTexture.GetTemporary(1280, 1280, 24);
-            cam.targetTexture = rt;
-            cam.Render();
-            var old = RenderTexture.active;
-            RenderTexture.active = rt;
-            var tex = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
-            tex.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
-            RenderTexture.active = old;
-            cam.targetTexture = null;
-            RenderTexture.ReleaseTemporary(rt);
-            File.WriteAllBytes(file, tex.EncodeToPNG());
-            UnityEngine.Object.DestroyImmediate(tex);
+            EditorUtil.RenderToPng(cam, 1280, 1280, file);
         }
     }
 }

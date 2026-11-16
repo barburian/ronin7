@@ -153,7 +153,7 @@ namespace Ronin7.EditorTools
             arenaSo.ApplyModifiedPropertiesWithoutUndo();
 
             // ---- Save + register. ----
-            EditorPaths.EnsureFolder(SceneFolder);
+            EditorUtil.EnsureFolder(SceneFolder);
             EditorSceneManager.SaveScene(scene, RogueScenePath);
             EnsureScenesInBuild(RogueScenePath);
 
@@ -405,21 +405,6 @@ namespace Ronin7.EditorTools
             return true;
         }
 
-        /// <summary>A15.5: gives the shipped RunArena's off-hand sword (SwordLeft) its crimson blade. Additive and
-        /// idempotent: opens the scene, swaps one material slot, saves; never rebuilds the scene.</summary>
-        [MenuItem("Tools/Space Samurai/Roguelike/Patch Offhand Crimson Blade (A15.5)", priority = 515)]
-        public static void RoguePatchOffhandCrimson()
-        {
-            var scene = EditorSceneManager.OpenScene(RogueScenePath, OpenSceneMode.Single);
-            var anchor = Object.FindAnyObjectByType<VRRig>(FindObjectsInactive.Include)?.transform.Find(KatanaHolster.OffhandAnchorName);
-            var holster = anchor != null ? anchor.GetComponent<KatanaHolster>() : null;
-            if (holster == null || holster.Sword == null) { Debug.LogWarning("[RogueEntry] No OffhandHolster sword in RunArena."); return; }
-            if (!RoguePaintOffhandBlade(holster.Sword.transform)) { Debug.Log("[RogueEntry] Offhand blade already crimson."); return; }
-            EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene);
-            Debug.Log("[RogueEntry] Offhand blade set to crimson.");
-        }
-
         private const string RogueDarkMatPath = "Assets/Ronin7/Art/Materials/HeroVariants/Gritty_15_15_18_s.mat";
         private const string RogueGreyMatPath = "Assets/Ronin7/Art/Materials/HeroVariants/Gritty_107_117_133_m.mat";
 
@@ -582,42 +567,6 @@ namespace Ronin7.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
             WeaponMeshFit.ApplyTo(gear); // P9-04: Tripo visuals
             return true;
-        }
-
-        /// <summary>P9-02d: additive, idempotent. RunArena gets the Whip rig objects; Phase6_Boot's RunDirector.weapons gets
-        /// WhipHandle. Never rebuilds a scene. Ends with Phase6_Boot open.</summary>
-        [MenuItem("Tools/Space Samurai/Roguelike/Patch Whip (P9-02d)", priority = 517)]
-        public static void RoguePatchWhip()
-        {
-            var scene = EditorSceneManager.OpenScene(RogueScenePath, OpenSceneMode.Single);
-            var rig = Object.FindAnyObjectByType<VRRig>(FindObjectsInactive.Include);
-            if (rig == null) { Debug.LogWarning("[RogueEntry] No VRRig in RunArena."); return; }
-            if (RogueEnsureWhip(rig.transform))
-            {
-                EditorSceneManager.MarkSceneDirty(scene);
-                EditorSceneManager.SaveScene(scene);
-                Debug.Log("[RogueEntry] Whip added to RunArena.");
-            }
-            else Debug.Log("[RogueEntry] RunArena already has the Whip.");
-            RoguePatchBootWeapons();
-        }
-
-        /// <summary>P9-02c: additive, idempotent patch of the shipped scenes. RunArena gets the Polearm and Shield rig objects;
-        /// Phase6_Boot's RunDirector.weapons gets the Polearm definition. Never rebuilds a scene. Ends with Phase6_Boot open.</summary>
-        [MenuItem("Tools/Space Samurai/Roguelike/Patch Polearm + Shield (P9-02c)", priority = 516)]
-        public static void RoguePatchPolearmShield()
-        {
-            var scene = EditorSceneManager.OpenScene(RogueScenePath, OpenSceneMode.Single);
-            var rig = Object.FindAnyObjectByType<VRRig>(FindObjectsInactive.Include);
-            if (rig == null) { Debug.LogWarning("[RogueEntry] No VRRig in RunArena."); return; }
-            if (RogueEnsurePolearmShield(rig.transform))
-            {
-                EditorSceneManager.MarkSceneDirty(scene);
-                EditorSceneManager.SaveScene(scene);
-                Debug.Log("[RogueEntry] Polearm + Shield added to RunArena.");
-            }
-            else Debug.Log("[RogueEntry] RunArena already has the Polearm + Shield.");
-            RoguePatchBootWeapons();
         }
 
         /// <summary>P9-04 (A15.16): additive, idempotent. Swaps the Polearm, Shield and Whip placeholder VISUALS in RunArena for the

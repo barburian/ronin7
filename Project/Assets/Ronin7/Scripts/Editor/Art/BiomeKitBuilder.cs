@@ -234,9 +234,9 @@ namespace Ronin7.Editor.Art
 
         public static void Build(BiomeKit kit)
         {
-            EditorPaths.EnsureFolder(kit.MeshDir);
-            EditorPaths.EnsureFolder(kit.PrefabDir);
-            EditorPaths.EnsureFolder(kit.Root + "/Textures");
+            EditorUtil.EnsureFolder(kit.MeshDir);
+            EditorUtil.EnsureFolder(kit.PrefabDir);
+            EditorUtil.EnsureFolder(kit.Root + "/Textures");
             PrepareMaterials(kit);
             var mats = new Material[4];
             for (int i = 0; i < 4; i++) mats[i] = AssetDatabase.LoadAssetAtPath<Material>(kit.SlotMaterials[i]);

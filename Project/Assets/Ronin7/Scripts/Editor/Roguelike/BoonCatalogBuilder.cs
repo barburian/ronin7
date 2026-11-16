@@ -277,7 +277,7 @@ namespace Ronin7.EditorTools
         [MenuItem("Tools/Space Samurai/Roguelike/Build Boon Catalog")]
         public static void BuildBoonCatalog()
         {
-            EditorPaths.EnsureFolder(BoonsFolder);
+            EditorUtil.EnsureFolder(BoonsFolder);
 
             var boons = new BoonDefinition[Specs.Length];
             var report = new StringBuilder();

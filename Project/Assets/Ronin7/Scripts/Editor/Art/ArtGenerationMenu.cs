@@ -165,7 +165,7 @@ namespace Ronin7.Editor.Art
             const string TexFolder       = "Assets/Ronin7/Art/Generated/Planets";
             const string ToonShaderName  = "Ronin7/SamuraiToon";
 
-            EditorPaths.EnsureFolder(TexFolder);
+            EditorUtil.EnsureFolder(TexFolder);
 
             var shader = Shader.Find(ToonShaderName);
             if (shader == null)
@@ -344,7 +344,7 @@ namespace Ronin7.Editor.Art
                 return;
             }
 
-            EditorPaths.EnsureFolder(TexFolder);
+            EditorUtil.EnsureFolder(TexFolder);
 
             var families = new[]
             {
@@ -482,7 +482,7 @@ namespace Ronin7.Editor.Art
             const string TexFolder      = "Assets/Ronin7/Art/Generated/EP01";
             const int Size = 64;
 
-            EditorPaths.EnsureFolder(TexFolder);
+            EditorUtil.EnsureFolder(TexFolder);
 
             // Make sure the ally/civilian NPC body material exists before we assign detail/emission to
             // its family — batch NPCs + Kessler/Ronin9 tint from it (see ArtPrefabBuilder).

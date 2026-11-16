@@ -250,7 +250,7 @@ namespace Ronin7.EditorTools
         /// <param name="only">P8-06: build just this weapon (the additive archetype bake), leaving the others untouched.</param>
         internal static void BuildWeapons(string only = null)
         {
-            foreach (var f in new[] { DefFolder, PrefabFolder, MatFolder }) EditorPaths.EnsureFolder(f);
+            foreach (var f in new[] { DefFolder, PrefabFolder, MatFolder }) EditorUtil.EnsureFolder(f);
             var mats = new Material[Palette.Length];
             for (int i = 0; i < mats.Length; i++)
             {

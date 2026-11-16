@@ -139,7 +139,7 @@ namespace Ronin7.Editor.Art
         /// <summary>Procedural 32-128 px alpha masks (white RGB, alpha = shape); an existing PNG is left alone.</summary>
         private static void EnsureTextures()
         {
-            EditorPaths.EnsureFolder(TexFolder);
+            EditorUtil.EnsureFolder(TexFolder);
             WriteTex("SoftDot", 64, 64, (u, v) => Mathf.Pow(Mathf.Clamp01(1f - Mathf.Sqrt(u * u + v * v)), 2f));
             // Bright core line fading along x, thin in y.
             WriteTex("SparkStreak", 128, 32, (u, v) => Mathf.Clamp01(1f - Mathf.Abs(u)) * Mathf.Exp(-v * v * 18f));
@@ -187,7 +187,7 @@ namespace Ronin7.Editor.Art
         [MenuItem("Tools/Space Samurai/Art/Build Combat VFX Prefabs", priority = 5)]
         public static void BuildAll()
         {
-            EditorPaths.EnsureFolder(VfxResourceFolder);
+            EditorUtil.EnsureFolder(VfxResourceFolder);
             var mat = EnsureAdditiveMaterial();
             EnsureTextures();
             EnsureEffectMaterials();
@@ -205,8 +205,8 @@ namespace Ronin7.Editor.Art
         /// a fresnel material and the shell prefab. Kept out of Resources/Vfx so the particle-prefab caps test skips it.</summary>
         private static void BuildShell()
         {
-            EditorPaths.EnsureFolder(ShellFolder);
-            EditorPaths.EnsureFolder("Assets/Ronin7/Art/Meshes");
+            EditorUtil.EnsureFolder(ShellFolder);
+            EditorUtil.EnsureFolder("Assets/Ronin7/Art/Meshes");
             var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(ShellMeshPath);
             if (mesh == null) { mesh = MakeHemisphere(8, 24); AssetDatabase.CreateAsset(mesh, ShellMeshPath); }
 
@@ -331,7 +331,7 @@ namespace Ronin7.Editor.Art
             m.SetOverrideTag("RenderType", "Transparent");
             m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
             m.renderQueue = (int)RenderQueue.Transparent;
-            EditorPaths.EnsureFolder(MatFolder);
+            EditorUtil.EnsureFolder(MatFolder);
             AssetDatabase.CreateAsset(m, AdditiveMatPath);
             return AssetDatabase.LoadAssetAtPath<Material>(AdditiveMatPath);
         }

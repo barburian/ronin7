@@ -71,11 +71,9 @@ namespace Ronin7.EditorTools
             for (int v = 0; v < views.Length; v++)
             {
                 cam.transform.position = views[v].pos; cam.transform.LookAt(views[v].look); cam.fieldOfView = 55f;
-                var rt = RenderTexture.GetTemporary(1600, 800, 24);
-                cam.targetTexture = rt; cam.Render();
-                var old = RenderTexture.active; RenderTexture.active = rt;
-                sheet.ReadPixels(new Rect(0, 0, 1600, 800), v * 1600, 0);
-                RenderTexture.active = old; cam.targetTexture = null; RenderTexture.ReleaseTemporary(rt);
+                var view = EditorUtil.RenderToTexture(cam, 1600, 800);
+                sheet.SetPixels32(v * 1600, 0, 1600, 800, view.GetPixels32());
+                Object.DestroyImmediate(view);
             }
             var px = sheet.GetPixels32(); double lum = 0; long mag = 0;
             foreach (var p in px) { lum += (0.2126 * p.r + 0.7152 * p.g + 0.0722 * p.b) / 255.0; if (p.r > 200 && p.b > 200 && p.g < 80) mag++; }

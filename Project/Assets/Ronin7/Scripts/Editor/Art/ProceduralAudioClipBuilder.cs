@@ -76,8 +76,8 @@ namespace Ronin7.Editor.Art
         [MenuItem("Tools/Space Samurai/Art/Generate Ambience & Footstep Clips")]
         public static void GenerateAmbienceAndFootstepClips()
         {
-            EditorPaths.EnsureFolder(AmbienceFolder);
-            EditorPaths.EnsureFolder(FootstepFolder);
+            EditorUtil.EnsureFolder(AmbienceFolder);
+            EditorUtil.EnsureFolder(FootstepFolder);
 
             int ambienceCount = 0, footstepCount = 0;
             foreach (var job in AmbienceJobs)
@@ -108,7 +108,7 @@ namespace Ronin7.Editor.Art
         [MenuItem("Tools/Space Samurai/Art/Generate Combat Hit Clips")]
         public static void GenerateCombatHitClips()
         {
-            EditorPaths.EnsureFolder(CombatHitFolder);
+            EditorUtil.EnsureFolder(CombatHitFolder);
 
             int count = 0;
             foreach (var job in CombatHitJobs)

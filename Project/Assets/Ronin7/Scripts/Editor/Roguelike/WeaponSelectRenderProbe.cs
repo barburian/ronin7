@@ -32,21 +32,7 @@ namespace Ronin7.EditorTools
                 var cam = Camera.main;
                 cam.transform.SetPositionAndRotation(new Vector3(0f, 1.6f, 0f), Quaternion.identity);
                 cam.fieldOfView = 50f;
-                void Capture(string file)
-                {
-                    var rt = RenderTexture.GetTemporary(1920, 1200, 24);
-                    cam.targetTexture = rt;
-                    cam.Render();
-                    var old = RenderTexture.active;
-                    RenderTexture.active = rt;
-                    var tex = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
-                    tex.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
-                    RenderTexture.active = old;
-                    cam.targetTexture = null;
-                    RenderTexture.ReleaseTemporary(rt);
-                    File.WriteAllBytes(file, tex.EncodeToPNG());
-                    UnityEngine.Object.DestroyImmediate(tex);
-                }
+                void Capture(string file) => EditorUtil.RenderToPng(cam, 1920, 1200, file);
                 var panel = WeaponSelectPanelFactory.Build(cam, requireEventSystem: false);
 
                 Capture("Logs/WeaponSelect.png");

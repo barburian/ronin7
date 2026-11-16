@@ -214,19 +214,7 @@ namespace Ronin7.Editor
             {
                 var cam = Camera.main;
                 if (cam == null) return;
-                const int w = 960, h = 540;
-                var rt = RenderTexture.GetTemporary(w, h, 24);
-                var prevTarget = cam.targetTexture;
-                var prevActive = RenderTexture.active;
-                cam.targetTexture = rt;
-                cam.Render(); // full URP pipeline incl. post
-                RenderTexture.active = rt;
-                var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
-                tex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
-                tex.Apply();
-                cam.targetTexture = prevTarget;
-                RenderTexture.active = prevActive;
-                RenderTexture.ReleaseTemporary(rt);
+                var tex = Ronin7.EditorTools.EditorUtil.RenderToTexture(cam, 960, 540);
 
                 PerfBudget.ImageStats(tex.GetPixels32(), out samples[t].MeanLuminance, out samples[t].MagentaRatio);
                 File.WriteAllBytes(Path.Combine(ReportDir, $"{Sanitize(label)}_{TierName(t)}.png"), tex.EncodeToPNG());

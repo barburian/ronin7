@@ -114,7 +114,7 @@ namespace Ronin7.Editor.Art
 
                 // AssetDatabase-aware (not just filesystem) so SaveAsPrefabAsset can write into this
                 // brand-new subfolder on a fresh checkout.
-                EditorPaths.EnsureFolder(GeneratedFolder);
+                EditorUtil.EnsureFolder(GeneratedFolder);
                 string path = $"{GeneratedFolder}/{safeName}.prefab";
                 var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
                 Debug.Log($"[CharacterGen] Built '{safeName}' ({count} parts, role={role}) → {path}");

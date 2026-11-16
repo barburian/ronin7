@@ -140,7 +140,7 @@ namespace Ronin7.EditorTools
             BuildBootDressing();
 
             // 7. Save the scene and register every scene the flow can swap into.
-            EditorPaths.EnsureFolder(SceneFolder);
+            EditorUtil.EnsureFolder(SceneFolder);
             // Re-bake input action refs before saving (rebuilds null them — see RewireOpenScene).
             RewireOpenScene();
             EditorSceneManager.SaveScene(scene, BootScenePath);
@@ -448,7 +448,7 @@ namespace Ronin7.EditorTools
             var existing = AssetDatabase.LoadAssetAtPath<WeaponDefinition>(WeaponPath);
             if (existing != null) return existing;
 
-            EditorPaths.EnsureFolder(DataFolder);
+            EditorUtil.EnsureFolder(DataFolder);
             var def = ScriptableObject.CreateInstance<WeaponDefinition>();
             AssetDatabase.CreateAsset(def, WeaponPath);
             AssetDatabase.SaveAssets();

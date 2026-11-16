@@ -93,7 +93,7 @@ namespace Ronin7.EditorTools
         [MenuItem("Tools/Space Samurai/Roguelike/Build Spawn Table + Room Library")]
         public static void BuildSpawnTableAndRoomLibrary()
         {
-            EditorPaths.EnsureFolder(RoguelikeDataFolder);
+            EditorUtil.EnsureFolder(RoguelikeDataFolder);
             BuildRoguelikeDefinitions();
             BuildSpawnTable();
             BuildRoomLibrary();
@@ -108,7 +108,7 @@ namespace Ronin7.EditorTools
         /// </summary>
         private static void BuildRoguelikeDefinitions()
         {
-            EditorPaths.EnsureFolder(RoguelikeEnemyFolder);
+            EditorUtil.EnsureFolder(RoguelikeEnemyFolder);
             foreach (var t in TrashSpecs) EnsureClone(t.DefinitionName, "RL_" + t.RlName, Overrides(t.RlName));
             foreach (var b in BossSpecs) EnsureClone(b.DefinitionName, "RL_" + b.RlName, Overrides(b.RlName));
             foreach (var (source, rlName) in PhaseSpecs) EnsureClone(source, "RL_" + rlName, Overrides(rlName));

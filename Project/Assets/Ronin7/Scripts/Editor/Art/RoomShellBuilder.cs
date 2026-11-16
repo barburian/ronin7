@@ -236,7 +236,7 @@ namespace Ronin7.Editor.Art
 
             Lightmapping.lightingSettings = LightingAsset(kit);
             string path = ScenePath(kit, layout, half);
-            EditorPaths.EnsureFolder(Dir(kit));
+            EditorUtil.EnsureFolder(Dir(kit));
             EditorSceneManager.SaveScene(scene, path);
 
             string bakeInfo = "not baked";
@@ -381,7 +381,7 @@ namespace Ronin7.Editor.Art
             string path = $"{Dir(kit)}/{kit.Name}_Lighting.lighting";
             var ls = AssetDatabase.LoadAssetAtPath<LightingSettings>(path);
             if (ls != null) return FixedAtlasSize(ls);
-            EditorPaths.EnsureFolder(Dir(kit));
+            EditorUtil.EnsureFolder(Dir(kit));
             ls = new LightingSettings
             {
                 name = kit.Name + "_Lighting",
