@@ -737,5 +737,123 @@ namespace Ronin7.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(procs);
         }
+
+        /// <summary>
+        /// Attaches every permanent player ability shipped so far onto the rig root, each self-gating in
+        /// its own Awake on <c>CampaignState.HasAbility</c> so it is inert until unlocked. Chapter
+        /// builders from Ch7 on call this instead of hand-adding ability components, so a later chapter
+        /// can't silently drop an ability the player already earned (the abilities live on the rig in
+        /// EVERY scene from their unlock chapter onward; the unlock itself stays per-chapter via
+        /// <c>AbilityGranter</c>). Grow this list as each ability ships:
+        /// weakpoint-sight (Ch7) → Overdrive (Ch9) → Phase-step (Ch10) → Unbroken (Ch11) → Mirror (Ch12).
+        /// </summary>
+        private static void AttachPlayerAbilities(GameObject rig, Object[] refs)
+        {
+            var combatMods = rig.GetComponent<PlayerCombatModifiers>();
+            if (combatMods == null) combatMods = rig.AddComponent<PlayerCombatModifiers>();
+
+            // Ch7 — weakpoint-sight (X-button Hold toggle; 2x damage + weakpoint markers).
+            if (rig.GetComponent<WeakpointSight>() == null)
+            {
+                var weakpointSight = rig.AddComponent<WeakpointSight>();
+                var wpSo = new SerializedObject(weakpointSight);
+                SetObjectRef(wpSo, "toggleAction", FindRef(refs, "Left Hand", "Toggle Weakpoint Sight"));
+                SetObjectRef(wpSo, "combatModifiers", combatMods);
+                wpSo.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            // Ch9 — Overdrive (right-A Hold(0.4s) activation once the sword-hit meter is full; time-slow
+            // burst). Wrist meter anchors to the right hand (the same hand that activates it).
+            if (rig.GetComponent<OverdriveController>() == null)
+            {
+                var overdrive = rig.AddComponent<OverdriveController>();
+                var odSo = new SerializedObject(overdrive);
+                SetObjectRef(odSo, "activateAction", FindRef(refs, "Right Hand", "Activate Overdrive"));
+                var vrRig = rig.GetComponent<VRRig>();
+                if (vrRig != null) SetObjectRef(odSo, "anchor", vrRig.RightHand);
+                odSo.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            // Ch10 — Phase-step (right-secondaryButton Tap activation; shares the button with Recenter's
+            // Hold(0.35s) — tap blinks, hold recenters). Direction is the head's horizontal forward.
+            if (rig.GetComponent<PhaseStepController>() == null)
+            {
+                var phaseStep = rig.AddComponent<PhaseStepController>();
+                var psSo = new SerializedObject(phaseStep);
+                SetObjectRef(psSo, "activateAction", FindRef(refs, "Right Hand", "Phase Step"));
+                SetObjectRef(psSo, "moveAction", FindRef(refs, "Left Hand", "Move")); // P4-04 stick-aimed blink
+                var vrRig = rig.GetComponent<VRRig>();
+                if (vrRig != null) SetObjectRef(psSo, "headTransform", vrRig.Head);
+                psSo.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            // Ch11 — Unbroken (passive: no input action, no toggle). Registers itself as the rig's
+            // Health.DeathInterceptor on enable; survives one otherwise-lethal blow per life.
+            if (rig.GetComponent<UnbrokenWard>() == null)
+            {
+                rig.AddComponent<UnbrokenWard>();
+                // No SerializedObject wiring needed: UnbrokenWard resolves its Health via
+                // GetComponent<Health>() on the same rig GameObject when its own serialized field is
+                // left unset (see UnbrokenWard.Awake).
+            }
+
+            // Ch12 — Mirror (right-secondaryButton Hold(0.4s) activation; shares the button with
+            // Phase-step's Tap and the dead Recenter binding — see MirrorSummonController's class
+            // summary). Summons a ghost-tinted AllyCombatant double for a limited duration. Direction is
+            // the head's horizontal forward, same idiom as Phase-step.
+            if (rig.GetComponent<MirrorSummonController>() == null)
+            {
+                var mirror = rig.AddComponent<MirrorSummonController>();
+                var mirrorSo = new SerializedObject(mirror);
+                SetObjectRef(mirrorSo, "activateAction", FindRef(refs, "Right Hand", "Summon Mirror"));
+                var vrRig = rig.GetComponent<VRRig>();
+                if (vrRig != null) SetObjectRef(mirrorSo, "headTransform", vrRig.Head);
+                mirrorSo.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            EnsureSkills(rig);
+        }
+
+        private const string ChainLineMaterialPath = "Assets/Ronin7/Art/Materials/VfxNeon_Additive.mat";
+
+        /// <summary>P4-04: the eight skill components on the rig root (S1-S3 self-gate on their boon grant;
+        /// S4-S8 idle until equipped in an Art slot) plus the Chain Hook's line. Idempotent and additive.</summary>
+        internal static void EnsureSkills(GameObject rig)
+        {
+            if (rig.GetComponent<VRRig>() == null) return;
+            EnsureComponent<RiposteController>(rig);
+            EnsureComponent<QuickDrawController>(rig);
+            EnsureComponent<ZanshinController>(rig);
+            EnsureComponent<ChargedSlashController>(rig);
+            EnsureComponent<BladeThrowController>(rig);
+            EnsureComponent<KiaiPalmController>(rig);
+            EnsureComponent<ElementImbueController>(rig);
+            var chain = EnsureComponent<ChainHookController>(rig);
+
+            var lineT = rig.transform.Find("ChainHookLine");
+            if (lineT == null) { lineT = new GameObject("ChainHookLine").transform; lineT.SetParent(rig.transform, false); }
+            var lr = lineT.GetComponent<LineRenderer>();
+            if (lr == null) lr = lineT.gameObject.AddComponent<LineRenderer>();
+            lr.positionCount = 2;
+            lr.useWorldSpace = true;
+            lr.widthMultiplier = 0.015f;
+            lr.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(ChainLineMaterialPath);
+            lr.startColor = lr.endColor = new Color(0.4f, 0.9f, 1f, 1f);
+            lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            lr.receiveShadows = false;
+            lr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+            lr.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+            lr.enabled = false;
+            var so = new SerializedObject(chain);
+            SetObjectRef(so, "chainLine", lr);
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(chain);
+        }
+
+        private static T EnsureComponent<T>(GameObject go) where T : Component
+        {
+            var c = go.GetComponent<T>();
+            return c != null ? c : go.AddComponent<T>();
+        }
     }
 }

@@ -36,16 +36,13 @@ namespace Ronin7.EditorTools
         private const string PrefabPath = PrefabFolder + "/XR Rig.prefab";
         private const string SceneFolder = "Assets/Ronin7/Scenes";
         private const string BootScenePath = SceneFolder + "/Phase6_Boot.unity";
-        private const string OnFootSceneName = "Phase4_Zone";
         private const string DataFolder = "Assets/Ronin7/Data";
         private const string WeaponPath = DataFolder + "/Katana.asset";
-        private const string EnemyDefPath = DataFolder + "/Bandit.asset";
         private const string MaterialFolder = "Assets/Ronin7/Art/Materials";
         private const string SpaceSkyboxPath = MaterialFolder + "/SpaceBlackSkybox.mat";
         private const string NeonSkyboxPath = MaterialFolder + "/SpaceNeonNebulaSkybox.mat";
 
         // Art prefab paths — Agents 1, 3, 4, 5, 6 own the actual prefabs at these paths.
-        private const string EnemyFootPrefabPath = "Assets/Ronin7/Prefabs/Art/EnemyFoot.prefab";
         private const string HandLeftPrefabPath = "Assets/Ronin7/Prefabs/Art/Hand_L.prefab";
         private const string HandRightPrefabPath = "Assets/Ronin7/Prefabs/Art/Hand_R.prefab";
         private const string SwordPrefabPath = "Assets/Ronin7/Prefabs/Art/Sword_Katana.prefab";
@@ -74,15 +71,8 @@ namespace Ronin7.EditorTools
             if (loadOnStartProp != null) loadOnStartProp.boolValue = false;
             var bootProp = flowSo.FindProperty("bootScene");
             if (bootProp != null) bootProp.stringValue = "";
-            var onFootProp = flowSo.FindProperty("onFootScene");
-            if (onFootProp != null) onFootProp.stringValue = OnFootSceneName;
             var mainMenuProp = flowSo.FindProperty("mainMenuScene");
             if (mainMenuProp != null) mainMenuProp.stringValue = System.IO.Path.GetFileNameWithoutExtension(BootScenePath);
-            // Persistent session hub: Start launches into the Chapter 1 hub (Phase 4 wiring). The
-            // GameFlowManager is DontDestroyOnLoad, so this one value governs StartCampaign/StartNewGame
-            // for the whole session.
-            var shipHubProp = flowSo.FindProperty("shipHubScene");
-            if (shipHubProp != null) shipHubProp.stringValue = Ch1HubSceneName;
             flowSo.ApplyModifiedPropertiesWithoutUndo();
 
             // Persistent audio. Auto-wire any clips sitting in Assets/Ronin7/Audio by name so a
@@ -524,103 +514,6 @@ namespace Ronin7.EditorTools
             }
             Debug.LogWarning($"[Space Samurai] Main menu: input action {map}/{action} not found for the UI ray interactor.");
             return null;
-        }
-
-        private static EnemyDefinition EnsureEnemyDefinition()
-        {
-            var existing = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(EnemyDefPath);
-            if (existing != null) return existing;
-
-            EnsureFolder(DataFolder);
-            var def = ScriptableObject.CreateInstance<EnemyDefinition>();
-            AssetDatabase.CreateAsset(def, EnemyDefPath);
-            AssetDatabase.SaveAssets();
-            return def;
-        }
-
-        /// <summary>Builds a melee enemy (capsule body + overhead-chop weapon) and returns it.</summary>
-        private static Enemy BuildEnemy(Vector3 position, Health playerHealth, EnemyDefinition def)
-        {
-            var root = new GameObject("Enemy");
-            root.transform.position = position;
-            root.AddComponent<Health>();
-
-            // Try Agent 3's prefab body first; on miss, fall back to the greybox capsule.
-            System.Func<GameObject> bodyGreybox = () =>
-            {
-                var go = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-                go.name = "Body";
-                go.transform.localPosition = new Vector3(0f, 0.9f, 0f);
-                go.transform.localScale = new Vector3(0.5f, 0.9f, 0.5f);
-                return go;
-            };
-            var bodyGo = ArtPrefabRegistry.TryInstantiateOrFallback(EnemyFootPrefabPath, bodyGreybox, root.transform);
-            var bodyRenderer = bodyGo.GetComponent<Renderer>();
-
-            var armR = bodyGo.transform.Find("ArmR");
-            var bladeTip = bodyGo.transform.Find("ArmR/Sword/Blade/BladeTip");
-            if (armR == null || bladeTip == null)
-            {
-                var armRGo = new GameObject("ArmR");
-                armRGo.transform.SetParent(bodyGo.transform, false);
-                armRGo.transform.localPosition = new Vector3(0.28f, 0.95f, 0f);
-                var swordGo = new GameObject("Sword");
-                swordGo.transform.SetParent(armRGo.transform, false);
-                var bladeGo = new GameObject("Blade");
-                bladeGo.transform.SetParent(swordGo.transform, false);
-                var bladeTipGo = new GameObject("BladeTip");
-                bladeTipGo.transform.SetParent(bladeGo.transform, false);
-                bladeTipGo.transform.localPosition = new Vector3(0f, 0f, 0.5f);
-                armR = armRGo.transform;
-                bladeTip = bladeTipGo.transform;
-            }
-
-            var enemy = root.AddComponent<Enemy>();
-            var so = new SerializedObject(enemy);
-            SetObjectRef(so, "definition", def);
-            SetObjectRef(so, "weapon", armR);
-            SetObjectRef(so, "bladeTip", bladeTip);
-            SetObjectRef(so, "bodyRenderer", bodyRenderer);
-            SetObjectRef(so, "target", playerHealth);
-            so.ApplyModifiedPropertiesWithoutUndo();
-            return enemy;
-        }
-
-        /// <summary>
-        /// Edit-mode-safe tint: reuses one material per (base material, colour) pair via a static
-        /// cache instead of cloning a brand-new material per renderer. Cloning per-renderer used to
-        /// embed 50-164 unique materials in a single chapter scene and defeat the SRP batcher on
-        /// Quest; identical shared materials batch, so keying the cache on the exact colour keeps
-        /// the perf win while still giving every distinct tint its own material. Safe: none of the
-        /// callers (BuildWall/BuildFloorCeiling/BuildProp/BuildSlidingDoor/etc.) mutate a renderer's
-        /// sharedMaterial at runtime — audited, no hits outside this builder file.
-        /// </summary>
-        private static readonly Dictionary<(Material baseMat, Color32 color), Material> TintCache =
-            new Dictionary<(Material, Color32), Material>();
-
-        private static void TintShared(Renderer r, Color color)
-        {
-            if (r == null || r.sharedMaterial == null) return;
-            var baseMat = r.sharedMaterial;
-            var key = (baseMat, (Color32)color);
-            if (!TintCache.TryGetValue(key, out var mat) || mat == null)
-            {
-                mat = new Material(baseMat) { name = baseMat.name + "_Tint" };
-                // SamuraiToon exposes _BaseColor; legacy/Standard materials use _Color. Set whichever exists.
-                if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", color);
-                if (mat.HasProperty("_Color")) mat.color = color;
-                TintCache[key] = mat;
-            }
-            r.sharedMaterial = mat;
-        }
-
-        private static void SetObjectRefList(SerializedObject so, string property, List<Object> values)
-        {
-            var prop = so.FindProperty(property);
-            if (prop == null) return;
-            prop.arraySize = values.Count;
-            for (int i = 0; i < values.Count; i++)
-                prop.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
         }
 
         private static WeaponDefinition EnsureWeaponDefinition()
