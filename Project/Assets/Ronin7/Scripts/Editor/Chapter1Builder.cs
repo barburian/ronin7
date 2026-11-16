@@ -223,7 +223,7 @@ namespace Ronin7.EditorTools
 
             // Ship-drone "on a worn rail" in the command-room corner (carries the "Drone" lines).
             var commandDrone = BuildShipDrone(interior, "CommandDrone", new Vector3(-6f, 1.6f, 38f), new Color(0.3f, 0.9f, 1f));
-            commandDrone.AddComponent<Ronin7.Ship.TurntableRotator>();
+            commandDrone.AddComponent<Ronin7.World.TurntableRotator>();
             BuildDroneRail(interior, new Vector3(-6f, 1.6f, 38f)); // the worn rail the drone rides on
 
             // ---- The Dominion boarding party (Beat 3), inactive until the DefeatEnemies step. ----

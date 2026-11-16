@@ -124,7 +124,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             const string F = "Assets/Ronin7/Prefabs/Roguelike/Enemies/";
             T P<T>(string n) where T : Enemy => AssetDatabase.LoadAssetAtPath<GameObject>(F + n + ".prefab").GetComponent<T>();
             Assert.IsNotNull(P<ChargerEnemy>("Coil_Syndicate_Ganger"));
-            Assert.IsNotNull(P<Ronin7.Ship.RangedEnemy>("Hunter_Drone"));
+            Assert.IsNotNull(P<Ronin7.Enemies.RangedEnemy>("Hunter_Drone"));
             Assert.IsNotNull(P<SupportDrone>("Dominion_Scan-Drone"));
             Assert.IsNotNull(P<BlinkEnemy>("Dream_Ghost_Manifestation"));
             Assert.IsNotNull(P<BlinkEnemy>("Vane_Wraith-6")); // P3-07: blinks in phase 2 only

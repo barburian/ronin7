@@ -1,3 +1,4 @@
+using Ronin7.Enemies;
 using System.Collections.Generic;
 using System.IO;
 using Ronin7.Combat;

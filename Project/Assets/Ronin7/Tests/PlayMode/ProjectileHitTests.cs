@@ -1,8 +1,8 @@
+using Ronin7.Enemies;
 using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
 using Ronin7.Combat;
-using Ronin7.Ship;
 using UnityEngine;
 using UnityEngine.TestTools;
 

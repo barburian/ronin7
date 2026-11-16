@@ -64,7 +64,6 @@ namespace Ronin7.EditorTools
         private const string HandRightPrefabPath = "Assets/Ronin7/Prefabs/Art/Hand_R.prefab";
         private const string SwordPrefabPath = "Assets/Ronin7/Prefabs/Art/Sword_Katana.prefab";
         private const string AsteroidPrefabPath = "Assets/Ronin7/Prefabs/Art/Asteroid.prefab";
-        private const string WormholePrefabPath = "Assets/Ronin7/Prefabs/Art/Wormhole.prefab";
 
         [MenuItem("Tools/Space Samurai/Build XR Rig Prefab", priority = 0)]
         public static void BuildRigPrefab()
@@ -333,12 +332,6 @@ namespace Ronin7.EditorTools
                 entry.FindPropertyRelative("destinationScene").stringValue = OnFootSceneName;
             }
             lso.ApplyModifiedPropertiesWithoutUndo();
-
-            // Phase 3 wormholes: paired portals that instantly relocate the virtual ship across the
-            // universe (no scene load) with a comfort fade. Two pairs link the near combat area to far
-            // regions out among the planets so the jumps are dramatic.
-            BuildWormholePair(universe, shipCtrl, new Vector3(0f, 0f, 120f), new Vector3(-1100f, 160f, 350f));
-            BuildWormholePair(universe, shipCtrl, new Vector3(200f, 60f, -150f), new Vector3(600f, 180f, 1000f));
 
             EnsureFolder(SceneFolder);
             // Gameplay scenes carry the settings panel (with the save-slot buttons); build it here
@@ -1380,50 +1373,6 @@ namespace Ronin7.EditorTools
             // Apply per-planet color tint so it takes effect on the prefab path as well as greybox.
             if (renderer != null) TintShared(renderer, color);
             return go;
-        }
-
-        /// <summary>
-        /// Builds a pair of linked <see cref="Wormhole"/>s under <paramref name="universe"/> at
-        /// <paramref name="aPos"/>/<paramref name="bPos"/> (universe-local). Each is wired as the
-        /// other's exit and shares the universe + ship refs. Greybox visual: a flattened sphere as a
-        /// portal-disc placeholder (art is Phase 4 — swap for a torus/shader-ring prefab there).
-        /// </summary>
-        private static void BuildWormholePair(Transform universe, ShipController ship, Vector3 aPos, Vector3 bPos)
-        {
-            var a = BuildWormhole(universe, "Wormhole A", aPos, new Color(0.4f, 0.7f, 1f));
-            var b = BuildWormhole(universe, "Wormhole B", bPos, new Color(1f, 0.6f, 0.4f));
-
-            WireWormhole(a, b, universe, ship);
-            WireWormhole(b, a, universe, ship);
-        }
-
-        /// <summary>One greybox wormhole GameObject with its <see cref="Wormhole"/> component (unwired).</summary>
-        private static Wormhole BuildWormhole(Transform universe, string name, Vector3 position, Color color)
-        {
-            var go = new GameObject(name);
-            go.transform.SetParent(universe, false);
-            go.transform.localPosition = position;
-            // Art portal ring (Phase 4) instantiates as a CHILD of the root; greybox portal disc — a
-            // flattened sphere — is the fallback. The Wormhole component stays on the root (added
-            // below). Either way the visual is tinted to the per-end color (blue / orange).
-            System.Func<GameObject> greybox = () =>
-                AddVisualTinted(null, "Portal (greybox)", Vector3.zero,
-                    new Vector3(40f, 40f, 4f), PrimitiveType.Sphere, color);
-            var visual = ArtPrefabRegistry.TryInstantiateOrFallback(WormholePrefabPath, greybox, go.transform);
-            if (visual != null)
-                foreach (var r in visual.GetComponentsInChildren<Renderer>())
-                    TintShared(r, color);
-            return go.AddComponent<Wormhole>();
-        }
-
-        /// <summary>Serialized wiring for one wormhole: its exit + the shared universe/ship refs.</summary>
-        private static void WireWormhole(Wormhole hole, Wormhole exit, Transform universe, ShipController ship)
-        {
-            var so = new SerializedObject(hole);
-            SetObjectRef(so, "exit", exit);
-            SetObjectRef(so, "universe", universe);
-            SetObjectRef(so, "ship", ship);
-            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         /// <summary>A small worldspace TextMesh on the dashboard for the landing prompt (starts hidden).</summary>

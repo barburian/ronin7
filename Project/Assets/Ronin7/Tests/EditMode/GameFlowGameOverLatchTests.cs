@@ -1,7 +1,6 @@
 using System.Reflection;
 using NUnit.Framework;
 using Ronin7.Flow;
-using Ronin7.Ship;
 using UnityEngine;
 
 namespace Ronin7.Tests.EditMode

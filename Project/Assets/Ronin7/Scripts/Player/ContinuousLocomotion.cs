@@ -1,5 +1,4 @@
 using Ronin7.Core;
-using Ronin7.Ship;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
@@ -149,7 +148,7 @@ namespace Ronin7.Player
         public void SetComfortVignette(bool on)
         {
             useComfortVignette = on;
-            if (on) vignette = Ronin7.Ship.VignetteRig.Ensure(cameraTransform != null ? cameraTransform.GetComponent<Camera>() : Camera.main);
+            if (on) vignette = Ronin7.Player.VignetteRig.Ensure(cameraTransform != null ? cameraTransform.GetComponent<Camera>() : Camera.main);
             else if (vignette != null) vignette.SetIntensity(0f);
         }
 
@@ -256,7 +255,7 @@ namespace Ronin7.Player
 
         private void Start()
         {
-            if (useComfortVignette) vignette = Ronin7.Ship.VignetteRig.Ensure(cameraTransform != null ? cameraTransform.GetComponent<Camera>() : Camera.main);
+            if (useComfortVignette) vignette = Ronin7.Player.VignetteRig.Ensure(cameraTransform != null ? cameraTransform.GetComponent<Camera>() : Camera.main);
         }
 
         private void OnEnable()

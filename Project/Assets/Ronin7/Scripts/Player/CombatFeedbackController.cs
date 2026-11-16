@@ -31,7 +31,7 @@ namespace Ronin7.Player
         private const float ExploitBeatGap = 0.06f;
         private float chipBeatUnscaled = -1f; // P4-10: Unforgiving Guard chip tick, after the deflect pulse
         private const float ChipBeatGap = 0.14f; // the same-frame deflect pulse runs 0.12 s and would mask it
-        private Ronin7.Ship.ComfortVignette vignette;
+        private Ronin7.Player.ComfortVignette vignette;
 
         private void OnEnable()
         {
@@ -105,7 +105,7 @@ namespace Ronin7.Player
             Haptics.Pulse(XRNode.LeftHand, 0.6f * w.x, 0.18f);
             Haptics.Pulse(XRNode.RightHand, 0.6f * w.y, 0.18f);
 
-            if (vignette == null) vignette = Ronin7.Ship.VignetteRig.Ensure(head.GetComponent<Camera>());
+            if (vignette == null) vignette = Ronin7.Player.VignetteRig.Ensure(head.GetComponent<Camera>());
             if (vignette != null && !GameSettings.Active.ReduceFlashes) vignette.Flash(hitFlashColor, hitFlashStrength, hitFlashSeconds);
         }
 

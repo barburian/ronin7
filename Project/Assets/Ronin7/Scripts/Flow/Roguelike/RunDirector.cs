@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using Ronin7.Combat;
 using Ronin7.Core;
 using Ronin7.Player;
-using Ronin7.Ship;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.Rendering;

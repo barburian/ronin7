@@ -5,7 +5,6 @@ using Ronin7.Core;
 using Ronin7.Enemies;
 using Ronin7.EditorTools;
 using Ronin7.Player;
-using Ronin7.Ship;
 using UnityEditor;
 using UnityEngine;
 

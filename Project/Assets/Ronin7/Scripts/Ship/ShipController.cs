@@ -1,3 +1,4 @@
+using Ronin7.Player;
 using Ronin7.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;

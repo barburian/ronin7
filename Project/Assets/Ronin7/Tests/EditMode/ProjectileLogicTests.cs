@@ -1,8 +1,8 @@
+using Ronin7.Enemies;
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
 using Ronin7.Combat;
-using Ronin7.Ship;
 using UnityEngine;
 
 namespace Ronin7.Tests.EditMode

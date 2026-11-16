@@ -65,13 +65,6 @@ namespace Ronin7.Ship
         public ShipWeaponFired(Vector3 worldPoint) => WorldPoint = worldPoint;
     }
 
-    /// <summary>Published when any bolt (player or enemy) strikes a damageable. For impact SFX + VFX.</summary>
-    public readonly struct ProjectileImpact
-    {
-        public readonly Vector3 WorldPoint;
-        public ProjectileImpact(Vector3 worldPoint) => WorldPoint = worldPoint;
-    }
-
     /// <summary>Published when a space encounter (wave) begins.</summary>
     public readonly struct SpaceEncounterStarted
     {

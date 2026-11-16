@@ -4,7 +4,6 @@ using NUnit.Framework;
 using Ronin7.Combat;
 using Ronin7.Core;
 using Ronin7.Enemies;
-using Ronin7.Ship;
 using UnityEngine;
 
 namespace Ronin7.Tests.EditMode

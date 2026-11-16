@@ -598,7 +598,7 @@ namespace Ronin7.EditorTools
         public static void PatchArchetypePrefabs()
         {
             PatchOne("Coil_Syndicate_Ganger", typeof(ChargerEnemy), false);
-            PatchOne("Hunter_Drone", typeof(Ronin7.Ship.RangedEnemy), true);
+            PatchOne("Hunter_Drone", typeof(Ronin7.Enemies.RangedEnemy), true);
             PatchOne("Dominion_Scan-Drone", typeof(SupportDrone), true);
             PatchOne("Dream_Ghost_Manifestation", typeof(BlinkEnemy), false);
             PatchOne("Vane_Wraith-6", typeof(BlinkEnemy), false); // P3-07: blinks only in its Blink-weakness phase 2

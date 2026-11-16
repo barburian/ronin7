@@ -1,3 +1,4 @@
+using Ronin7.Enemies;
 using System;
 using System.Reflection;
 using NUnit.Framework;
@@ -6,7 +7,6 @@ using Ronin7.Core;
 using Ronin7.EditorTools;
 using Ronin7.Flow;
 using Ronin7.Player;
-using Ronin7.Ship;
 using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
