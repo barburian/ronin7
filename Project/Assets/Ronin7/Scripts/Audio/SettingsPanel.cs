@@ -60,9 +60,8 @@ namespace Ronin7.Audio
         [Header("Flow")]
         [SerializeField] private Button returnToMenuButton;
 
-        [Header("Save (wired by the builder)")]
+        [Header("Save (legacy; step 1b removes the buttons from the scenes)")]
         [SerializeField] private Button[] saveSlotButtons = new Button[3];
-        [SerializeField] private Text saveStatusLabel;
 
         private bool initializing;
 
@@ -94,14 +93,8 @@ namespace Ronin7.Audio
         private void OnEnable()
         {
             Refresh();
-            RefreshSaveButtons();
-            SetSaveStatus("");
-            InvokeRepeating(nameof(RefreshSaveButtons), 0.5f, 0.5f);
-        }
-
-        private void OnDisable()
-        {
-            CancelInvoke(nameof(RefreshSaveButtons));
+            // Campaign slot saves are gone; keep any still-serialized slot buttons greyed out as before.
+            foreach (var b in saveSlotButtons) if (b != null) b.interactable = false;
         }
 
         /// <summary>Pull current values from the service into the controls without re-triggering applies.</summary>
@@ -255,53 +248,6 @@ namespace Ronin7.Audio
                 Ronin7.Flow.GameFlowManager.Instance.ReturnToMainMenu();
             else
                 Debug.LogWarning("[SettingsPanel] Return-to-menu pressed but GameFlowManager is missing.");
-        }
-
-        /// <summary>UI bridge for the per-slot SAVE buttons (wired by the editor builder).</summary>
-        public void OnSaveSlotClicked(int slot)
-        {
-            if (!CanSaveNow())
-            {
-                SetSaveStatus("Can't save in combat");
-                return;
-            }
-            SaveSystem.Save(slot, CampaignState.ToSaveData());
-            SaveSystem.MostRecentSlot = slot;
-            SetSaveStatus($"Saved to slot {slot}");
-        }
-
-        /// <summary>Calm-moment gate: space with no live hostiles, or on foot with no aggroed enemies.</summary>
-        private static bool CanSaveNow()
-        {
-            // A run is not campaign progress: CampaignState is blank there, so a slot save would
-            // overwrite the player's campaign (the BUG-01 data loss through another door).
-            if (RunState.InRun) return false;
-            var mode = GameState.Instance != null ? GameState.Instance.Mode : GameMode.Boot;
-            return SaveGate.CanSave(mode, AnyEnemyShipAlive(), CombatActivity.OnFootAggro);
-        }
-
-        private static bool AnyEnemyShipAlive()
-        {
-            var list = Ronin7.Ship.EnemyShip.Active;
-            for (int i = 0; i < list.Count; i++)
-            {
-                if (list[i] != null && list[i].IsAlive) return true;
-            }
-            return false;
-        }
-
-        private void RefreshSaveButtons()
-        {
-            bool canSave = CanSaveNow();
-            for (int i = 0; i < saveSlotButtons.Length; i++)
-            {
-                if (saveSlotButtons[i] != null) saveSlotButtons[i].interactable = canSave;
-            }
-        }
-
-        private void SetSaveStatus(string msg)
-        {
-            if (saveStatusLabel != null) saveStatusLabel.text = msg;
         }
     }
 }

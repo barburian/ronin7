@@ -424,21 +424,19 @@ namespace Ronin7.Tests.EditMode.Roguelike.Boons
         }
 
         [Test]
-        public void AbilityAccess_InRun_IgnoresCampaign()
+        public void AbilityAccess_OnlyRunGrantsCount()
         {
             RunState.Reset();
-            CampaignState.Reset();
             try
             {
-                CampaignState.UnlockAbility("test_campaign_ability");
-                Assert.IsTrue(AbilityAccess.Has("test_campaign_ability"), "out of run: campaign counts");
+                Assert.IsFalse(AbilityAccess.Has("test_run_ability"), "out of run: nothing held");
 
                 RunState.Begin(1);
-                Assert.IsFalse(AbilityAccess.Has("test_campaign_ability"), "in run: campaign ignored");
+                Assert.IsFalse(AbilityAccess.Has("test_run_ability"), "in run, before grant");
                 RunState.GrantAbility("test_run_ability");
                 Assert.IsTrue(AbilityAccess.Has("test_run_ability"));
             }
-            finally { RunState.Reset(); CampaignState.Reset(); }
+            finally { RunState.Reset(); }
         }
 
         [Test]

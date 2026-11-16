@@ -152,19 +152,16 @@ namespace Ronin7.Flow
         {
             SubsystemManager.GetSubsystems(subscribed);
             foreach (var sub in subscribed) sub.trackingOriginUpdated += HandleTrackingOriginUpdated;
-            HideCampaignEntriesIfUnavailable();
+            HideCampaignEntries();
             RefreshRunButtons();
         }
 
         /// <summary>
-        /// P0-10/D-02: the roguelike build leaves the campaign scenes out, so START NEW GAME and
-        /// CONTINUE would lead nowhere. Hides every button wired to a campaign entry point — a one-time
-        /// lookup on enable, not per frame.
+        /// P0-10/D-02: the campaign is gone, so buttons still wired to its removed entry points would
+        /// lead nowhere. Hides them — a one-time lookup on enable, not per frame.
         /// </summary>
-        private void HideCampaignEntriesIfUnavailable()
+        private void HideCampaignEntries()
         {
-            var flow = GameFlowManager.Instance;
-            if (flow == null || flow.CampaignAvailable) return;
             foreach (var button in GetComponentsInChildren<Button>(true))
             {
                 for (int i = 0; i < button.onClick.GetPersistentEventCount(); i++)
@@ -176,11 +173,9 @@ namespace Ronin7.Flow
             }
         }
 
-        /// <summary>Menu callbacks that enter the story campaign. Pure. P0-10 test seam.</summary>
+        /// <summary>Removed campaign callbacks still wired in Phase6_Boot. Pure. P0-10 test seam.</summary>
         internal static bool IsCampaignEntry(string methodName) =>
-            methodName == nameof(OnStartNewGameClicked) || methodName == nameof(OnStartCampaignClicked) ||
-            methodName == nameof(OnContinueClicked) || methodName == nameof(OnLoadSlotClicked) ||
-            methodName == nameof(OnGoToSpaceClicked);
+            methodName == "OnStartCampaignClicked" || methodName == "OnContinueClicked";
 
         private void RefreshRunButtons()
         {
@@ -220,40 +215,6 @@ namespace Ronin7.Flow
                 if (rt == null || child == continueRunButton.transform || child.GetComponent<Button>() == null) continue;
                 if (close ? rt.anchoredPosition.y < y : rt.anchoredPosition.y <= y) rt.anchoredPosition += new Vector2(0f, close ? ContinueSlotHeight : -ContinueSlotHeight);
             }
-        }
-
-        public void OnStartNewGameClicked()
-        {
-            // Galaxy / ship-select removed — a new game drops straight into Kessler's ship hub on-foot.
-            GameFlowManager.Instance?.StartNewGame();
-        }
-
-        /// <summary>Boot "Start" → begin the campaign in Kessler's ship hub (on-foot).</summary>
-        public void OnStartCampaignClicked()
-        {
-            GameFlowManager.Instance?.StartCampaign();
-        }
-
-        /// <summary>UI bridge for the per-slot LOAD GAME buttons (wired by the boot-scene builder).</summary>
-        public void OnLoadSlotClicked(int slot)
-        {
-            GameFlowManager.Instance?.LoadGame(slot);
-        }
-
-        /// <summary>Menu "CONTINUE": resume from the most recently used save slot.</summary>
-        public void OnContinueClicked()
-        {
-            GameFlowManager.Instance?.LoadGame(SaveSystem.MostRecentSlot);
-        }
-
-        /// <summary>
-        /// Legacy in-ship "GO TO SPACE" prompt — superseded by <see cref="MissionLauncher"/>, which
-        /// launches the next campaign mission from the hub. Kept only so any old button wiring still
-        /// resolves; it now just restarts a fresh campaign at the hub.
-        /// </summary>
-        public void OnGoToSpaceClicked()
-        {
-            GameFlowManager.Instance?.StartNewGame();
         }
 
         public void OnExitGameClicked()

@@ -286,36 +286,6 @@ namespace Ronin7.Tests.EditMode
         }
 
         [Test]
-        public void ToSaveData_AndApplyFrom_RoundTripsStats()
-        {
-            // Arrange
-            CampaignStats.RecordEnemyDefeated();
-            CampaignStats.RecordEnemyDefeated();
-            CampaignStats.RecordPerfectParry();
-            CampaignStats.RecordPostureBreak();
-            CampaignStats.RecordCombo(3);
-            CampaignStats.RecordKillStreak(4);
-            CampaignStats.RecordNearMissStreak(5);
-            CampaignStats.RecordParryStreak(6);
-            CampaignStats.RecordFlawlessEncounter();
-
-            // Act
-            SaveData save = CampaignState.ToSaveData();
-            CampaignStats.Reset();
-            CampaignState.ApplyFrom(save);
-
-            // Assert
-            Assert.AreEqual(2, CampaignStats.EnemiesDefeated);
-            Assert.AreEqual(1, CampaignStats.PerfectParries);
-            Assert.AreEqual(1, CampaignStats.PostureBreaks);
-            Assert.AreEqual(3, CampaignStats.BestCombo);
-            Assert.AreEqual(4, CampaignStats.BestKillStreak);
-            Assert.AreEqual(5, CampaignStats.BestNearMissStreak);
-            Assert.AreEqual(6, CampaignStats.BestParryStreak);
-            Assert.AreEqual(1, CampaignStats.FlawlessEncounters);
-        }
-
-        [Test]
         public void ToSaveData_AndApplyFrom_RoundTripsDrillScores()
         {
             // Arrange

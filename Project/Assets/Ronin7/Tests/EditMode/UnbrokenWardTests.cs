@@ -14,14 +14,14 @@ namespace Ronin7.Tests.EditMode
         [SetUp]
         public void SetUp()
         {
-            CampaignState.Reset();
+            RunState.Reset();
         }
 
         [TearDown]
         public void TearDown()
         {
             if (_go != null) Object.DestroyImmediate(_go);
-            CampaignState.Reset();
+            RunState.Reset();
         }
 
         // ---- Pure decision (mirrors DuelYield.ShouldYield / ChapterOutro.ShouldPublish). ----
@@ -71,7 +71,8 @@ namespace Ronin7.Tests.EditMode
         [Test]
         public void AbilityUnlocked_SurvivesFirstLethalBlow_DiesOnSecond()
         {
-            CampaignState.UnlockAbility(AbilityId.Unbroken);
+            RunState.Begin(1);
+            RunState.GrantAbility(AbilityId.Unbroken);
 
             _go = new GameObject("UnbrokenWardTestTarget");
             var health = _go.AddComponent<Health>();
@@ -95,7 +96,8 @@ namespace Ronin7.Tests.EditMode
         [Test]
         public void AbilityUnlocked_PublishesAbilityActivated_OnceOnFirstIntercept()
         {
-            CampaignState.UnlockAbility(AbilityId.Unbroken);
+            RunState.Begin(1);
+            RunState.GrantAbility(AbilityId.Unbroken);
             EventBus.Clear();
 
             _go = new GameObject("UnbrokenWardTestTarget");
@@ -119,7 +121,8 @@ namespace Ronin7.Tests.EditMode
         [Test]
         public void OnDisable_ClearsInterceptor_WhenStillOwnedByThisWard()
         {
-            CampaignState.UnlockAbility(AbilityId.Unbroken);
+            RunState.Begin(1);
+            RunState.GrantAbility(AbilityId.Unbroken);
 
             _go = new GameObject("UnbrokenWardTestTarget");
             var health = _go.AddComponent<Health>();
@@ -135,7 +138,8 @@ namespace Ronin7.Tests.EditMode
         [Test]
         public void OnDisable_DoesNotClobber_InterceptorTakenOverByAnotherOwner()
         {
-            CampaignState.UnlockAbility(AbilityId.Unbroken);
+            RunState.Begin(1);
+            RunState.GrantAbility(AbilityId.Unbroken);
 
             _go = new GameObject("UnbrokenWardTestTarget");
             var health = _go.AddComponent<Health>();
@@ -152,7 +156,8 @@ namespace Ronin7.Tests.EditMode
         [Test]
         public void OnDisable_HealthAlreadyDestroyed_DoesNotThrow()
         {
-            CampaignState.UnlockAbility(AbilityId.Unbroken);
+            RunState.Begin(1);
+            RunState.GrantAbility(AbilityId.Unbroken);
 
             _go = new GameObject("UnbrokenWardTestTarget");
             var health = _go.AddComponent<Health>();

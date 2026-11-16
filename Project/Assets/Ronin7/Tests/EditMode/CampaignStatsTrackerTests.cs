@@ -98,42 +98,6 @@ namespace Ronin7.Tests.EditMode
         // ---- handler-level: the stats climb without any buff mechanic present ----
 
         [Test]
-        public void SwordImpacts_AcrossDistinctTargets_RecordBestCombo_WithoutComboController()
-        {
-            var a = new GameObject("VictimA");
-            var b = new GameObject("VictimB");
-            try
-            {
-                Invoke("OnSwordImpact", new SwordImpact(Vector3.zero, 5f, a));
-                Invoke("OnSwordImpact", new SwordImpact(Vector3.zero, 5f, b));
-                Assert.AreEqual(2, CampaignStats.BestCombo,
-                    "Chaining two distinct targets must record BEST COMBO 2 with no ComboMomentumController in the scene.");
-            }
-            finally
-            {
-                Object.DestroyImmediate(a);
-                Object.DestroyImmediate(b);
-            }
-        }
-
-        [Test]
-        public void SwordImpacts_SameTargetTwice_DoesNotInflateBestCombo()
-        {
-            var a = new GameObject("VictimA");
-            try
-            {
-                Invoke("OnSwordImpact", new SwordImpact(Vector3.zero, 5f, a));
-                Invoke("OnSwordImpact", new SwordImpact(Vector3.zero, 5f, a));
-                Assert.AreEqual(1, CampaignStats.BestCombo,
-                    "Double-hitting one target punishes the chain — best stays at the first hit's 1.");
-            }
-            finally
-            {
-                Object.DestroyImmediate(a);
-            }
-        }
-
-        [Test]
         public void EnemyDeaths_RecordDefeats_AndKillStreak_WithoutAdrenalineFlow()
         {
             var e1 = new GameObject("Enemy1");
@@ -143,8 +107,6 @@ namespace Ronin7.Tests.EditMode
                 Invoke("OnEntityDied", new EntityDied(e1));
                 Invoke("OnEntityDied", new EntityDied(e2));
                 Assert.AreEqual(2, CampaignStats.EnemiesDefeated);
-                Assert.AreEqual(2, CampaignStats.BestKillStreak,
-                    "Two same-window kills must record BEST KILL STREAK 2 with no AdrenalineFlow in any scene.");
             }
             finally
             {
@@ -165,7 +127,6 @@ namespace Ronin7.Tests.EditMode
             {
                 Invoke("OnEntityDied", new EntityDied(victim, killer));
                 Assert.AreEqual(0, CampaignStats.EnemiesDefeated, "NPC-vs-NPC kill must not count as a defeat.");
-                Assert.AreEqual(0, CampaignStats.BestKillStreak, "NPC-vs-NPC kill must not build the kill streak.");
             }
             finally
             {
@@ -186,7 +147,6 @@ namespace Ronin7.Tests.EditMode
             {
                 Invoke("OnEntityDied", new EntityDied(victim, killer));
                 Assert.AreEqual(0, CampaignStats.EnemiesDefeated, "An enemy's kill must not count as a player defeat.");
-                Assert.AreEqual(0, CampaignStats.BestKillStreak);
             }
             finally
             {
@@ -204,49 +164,11 @@ namespace Ronin7.Tests.EditMode
             {
                 Invoke("OnEntityDied", new EntityDied(victim));
                 Assert.AreEqual(1, CampaignStats.EnemiesDefeated);
-                Assert.AreEqual(1, CampaignStats.BestKillStreak);
             }
             finally
             {
                 Object.DestroyImmediate(victim);
             }
-        }
-
-        [Test]
-        public void SwordImpacts_OnTrainingDummies_DoNotBuildBestCombo()
-        {
-            var dummyA = new GameObject("DummyA");
-            var dummyB = new GameObject("DummyB");
-            dummyA.AddComponent<Ronin7.Enemies.TrainingDummy>();
-            dummyB.AddComponent<Ronin7.Enemies.TrainingDummy>();
-            try
-            {
-                Invoke("OnSwordImpact", new SwordImpact(Vector3.zero, 5f, dummyA));
-                Invoke("OnSwordImpact", new SwordImpact(Vector3.zero, 5f, dummyB));
-                Assert.AreEqual(0, CampaignStats.BestCombo,
-                    "Alternating swings between practice dummies must not farm the career combo.");
-            }
-            finally
-            {
-                Object.DestroyImmediate(dummyA);
-                Object.DestroyImmediate(dummyB);
-            }
-        }
-
-        [Test]
-        public void PerfectParries_RecordParryStreak_AndPlayerHitBreaksIt()
-        {
-            Invoke("OnPerfectParry", new PerfectParry(Vector3.zero, null, 0.9f));
-            Invoke("OnPerfectParry", new PerfectParry(Vector3.zero, null, 0.8f));
-            Invoke("OnPerfectParry", new PerfectParry(Vector3.zero, null, 0.7f));
-            Assert.AreEqual(3, CampaignStats.BestParryStreak,
-                "Three perfect parries must record BEST PARRY STREAK 3 with no ParryFlowController in the scene.");
-            Assert.AreEqual(3, CampaignStats.PerfectParries);
-
-            Invoke("OnPlayerHit", new PlayerHit(10f, Vector3.zero));
-            Invoke("OnPerfectParry", new PerfectParry(Vector3.zero, null, 0.9f));
-            Assert.AreEqual(3, CampaignStats.BestParryStreak,
-                "After a hit breaks the streak, the next parry restarts at 1 — best must not climb.");
         }
     }
 }

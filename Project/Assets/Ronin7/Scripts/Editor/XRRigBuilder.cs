@@ -835,31 +835,17 @@ namespace Ronin7.EditorTools
                 new Vector2(560f, 70f), 44, TextAnchor.MiddleCenter);
             title.fontStyle = FontStyle.Bold;
 
-            // Four stacked buttons. ~110 px vertical spacing keeps the action methods on the
+            // Stacked buttons. ~110 px vertical spacing keeps the action methods on the
             // controller (no fragile per-button wiring beyond the onClick listener).
             var controller = canvasGo.AddComponent<MainMenuController>();
-            var startBtn = MenuMakeButton(canvasRt, "START NEW GAME", new Vector2(0f, 130f));
-            var continueBtn = MenuMakeButton(canvasRt, "CONTINUE", new Vector2(0f, 20f));
             var recalBtn = MenuMakeButton(canvasRt, "RECALIBRATE HEIGHT", new Vector2(0f, -90f));
             var exitBtn = MenuMakeButton(canvasRt, "EXIT GAME", new Vector2(0f, -200f));
 
             // Persistent listeners — survive serialization so the buttons actually work at runtime.
-            // Start overwrites the current save (arrival autosave writes the most-recent slot);
-            // Continue resumes from that same slot.
-            UnityEventTools.AddPersistentListener(startBtn.onClick,
-                new UnityEngine.Events.UnityAction(controller.OnStartCampaignClicked));
-            UnityEventTools.AddPersistentListener(continueBtn.onClick,
-                new UnityEngine.Events.UnityAction(controller.OnContinueClicked));
             UnityEventTools.AddPersistentListener(recalBtn.onClick,
                 new UnityEngine.Events.UnityAction(controller.OnRecalibrateClicked));
             UnityEventTools.AddPersistentListener(exitBtn.onClick,
                 new UnityEngine.Events.UnityAction(controller.OnExitGameClicked));
-
-            // The controller greys CONTINUE out when the most recent slot is empty.
-            var controllerSo = new SerializedObject(controller);
-            var continueProp = controllerSo.FindProperty("continueButton");
-            if (continueProp != null) continueProp.objectReferenceValue = continueBtn;
-            controllerSo.ApplyModifiedPropertiesWithoutUndo();
 
             // 6. Right-hand ray interactor on the rig we just built (UI Press = Right Hand/Select).
             WireRightHandRayInteractorMenu();

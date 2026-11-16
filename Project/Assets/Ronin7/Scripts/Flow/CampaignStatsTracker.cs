@@ -54,22 +54,16 @@ namespace Ronin7.Flow
         {
             EventBus.Subscribe<EntityDied>(OnEntityDied);
             EventBus.Subscribe<PerfectParry>(OnPerfectParry);
-            EventBus.Subscribe<PostureBroken>(OnPostureBroken);
             EventBus.Subscribe<SwordImpact>(OnSwordImpact);
             EventBus.Subscribe<PlayerHit>(OnPlayerHit);
-            EventBus.Subscribe<NearMissStreakAdvanced>(OnNearMissStreakAdvanced);
-            EventBus.Subscribe<FlawlessEncounterCleared>(OnFlawlessEncounterCleared);
         }
 
         private void OnDisable()
         {
             EventBus.Unsubscribe<EntityDied>(OnEntityDied);
             EventBus.Unsubscribe<PerfectParry>(OnPerfectParry);
-            EventBus.Unsubscribe<PostureBroken>(OnPostureBroken);
             EventBus.Unsubscribe<SwordImpact>(OnSwordImpact);
             EventBus.Unsubscribe<PlayerHit>(OnPlayerHit);
-            EventBus.Unsubscribe<NearMissStreakAdvanced>(OnNearMissStreakAdvanced);
-            EventBus.Unsubscribe<FlawlessEncounterCleared>(OnFlawlessEncounterCleared);
         }
 
         private void OnEntityDied(EntityDied evt)
@@ -92,25 +86,19 @@ namespace Ronin7.Flow
             // Kill streak (same guards as the defeat stat: no player death, no practice dummies).
             killStreak = NextKillStreak(killStreak, lastKillTime, Time.time, KillWindowSeconds, MaxKillStreak);
             lastKillTime = Time.time;
-            CampaignStats.RecordKillStreak(killStreak);
         }
 
         private void OnPerfectParry(PerfectParry evt)
         {
-            CampaignStats.RecordPerfectParry();
-
             // Idle decay is lazy: only the NEXT parry needs to know whether the streak survived,
             // so an expiry check here replaces ParryFlowController's proactive Update() reset.
             // Unscaled time for the same reason as the mechanic: slow-mo must not stretch the window.
             if (Time.unscaledTime - lastParryUnscaledTime >= ParryIdleResetSeconds) parryStreak = 0;
             parryStreak = ParryTiming.NextStreak(parryStreak, evt.Quality, MaxParryStreak);
             lastParryUnscaledTime = Time.unscaledTime;
-            CampaignStats.RecordParryStreak(parryStreak);
         }
 
         private void OnPlayerHit(PlayerHit _) => parryStreak = 0; // getting hit ends the flow state
-
-        private void OnPostureBroken(PostureBroken _) => CampaignStats.RecordPostureBreak();
 
         private void OnSwordImpact(SwordImpact evt)
         {
@@ -123,12 +111,7 @@ namespace Ronin7.Flow
             (comboCount, comboLastTargetId) =
                 NextCombo(comboCount, comboLastTargetId, comboLastHitTime, targetId, Time.time, ComboWindowSeconds, MaxCombo);
             comboLastHitTime = Time.time;
-            CampaignStats.RecordCombo(comboCount);
         }
-
-        private void OnNearMissStreakAdvanced(NearMissStreakAdvanced evt) => CampaignStats.RecordNearMissStreak(evt.Count);
-
-        private void OnFlawlessEncounterCleared(FlawlessEncounterCleared _) => CampaignStats.RecordFlawlessEncounter();
 
         /// <summary>
         /// Pure combo-chain transition, mirroring <c>ComboMomentumController.RegisterHit</c>'s

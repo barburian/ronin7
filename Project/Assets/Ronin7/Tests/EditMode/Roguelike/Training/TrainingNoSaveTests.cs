@@ -57,15 +57,11 @@ namespace Ronin7.Tests.EditMode.Roguelike.Training
         [Test]
         public void CampaignStats_AndTutorial_AreSkipped()
         {
-            int kills = CampaignStats.EnemiesDefeated, parries = CampaignStats.PerfectParries, combo = CampaignStats.BestCombo;
+            int kills = CampaignStats.EnemiesDefeated;
             TrainingMode.Active = true;
             CampaignStats.RecordEnemyDefeated();
-            CampaignStats.RecordPerfectParry();
-            CampaignStats.RecordCombo(combo + 50);
             MetaProgression.CompleteTutorial();
             Assert.AreEqual(kills, CampaignStats.EnemiesDefeated);
-            Assert.AreEqual(parries, CampaignStats.PerfectParries);
-            Assert.AreEqual(combo, CampaignStats.BestCombo);
             TrainingMode.Active = false;
             Assert.IsFalse(File.ReadAllText(MetaFile).Contains("\"tutorialDone\": true"));
             CampaignStats.RecordEnemyDefeated();

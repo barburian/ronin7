@@ -33,7 +33,6 @@ namespace Ronin7.Flow
         public static GameFlowManager Instance { get; private set; }
 
         [Header("Scenes (must be in the Build Profiles scene list)")]
-        [SerializeField] private string onFootScene = "Phase4_Zone";
         [SerializeField] private string mainMenuScene = "Phase6_Boot";
         [Tooltip("Kessler's salvage ship — the persistent on-foot hub the player stages missions from. " +
                  "Never counts as a completed mission.")]
@@ -77,7 +76,6 @@ namespace Ronin7.Flow
             EventBus.Subscribe<LandingRequested>(OnLandingRequested);
             EventBus.Subscribe<ZoneCompleted>(OnZoneCompleted);
             EventBus.Subscribe<EntityDied>(OnEntityDied);
-            EventBus.Subscribe<PlayerShipDestroyed>(OnPlayerShipDestroyed);
         }
 
         // Reviewed for LoadSceneMode.Single leaks: the singleton is DontDestroyOnLoad (Awake) and
@@ -87,16 +85,13 @@ namespace Ronin7.Flow
             EventBus.Unsubscribe<LandingRequested>(OnLandingRequested);
             EventBus.Unsubscribe<ZoneCompleted>(OnZoneCompleted);
             EventBus.Unsubscribe<EntityDied>(OnEntityDied);
-            EventBus.Unsubscribe<PlayerShipDestroyed>(OnPlayerShipDestroyed);
         }
 
         private void Start()
         {
             if (loadFlightOnStart)
             {
-                // Quick-boot skips the menu (no New/Load choice was made), so arriving must not
-                // autosave — it would clobber MostRecentSlot with a blank campaign.
-                StartCoroutine(Transition(shipHubScene, GameMode.OnFoot, quickBoot: true));
+                StartCoroutine(Transition(shipHubScene, GameMode.OnFoot));
             }
         }
 
@@ -104,25 +99,13 @@ namespace Ronin7.Flow
         {
             if (transitioning) return;
 
-            string dest = string.IsNullOrEmpty(evt.DestinationScene) ? onFootScene : evt.DestinationScene;
-            // A mission is launched from the hub; that hub -> mission hop is the boundary that repoints
-            // "which mission am I on". Interior scene hops within a mission (e.g. market -> hideout)
-            // republish LandingRequested while already in the mission and must NOT repoint it — they
-            // are not launched from the hub. Persistence happens on arrival: every scene reach
-            // autosaves inside FadeLoadFade, after this state change lands.
-            bool fromHub = SceneManager.GetActiveScene().name == shipHubScene;
-            CampaignState.NoteLanding(dest, fromHub);
-            StartCoroutine(Transition(dest, GameMode.OnFoot));
+            StartCoroutine(Transition(evt.DestinationScene, GameMode.OnFoot));
         }
 
         private void OnZoneCompleted(ZoneCompleted _)
         {
             if (transitioning) return;
 
-            // A mission's terminal scene published ZoneCompleted: mark the mission (its entry scene,
-            // held in LastPlanetScene since the hub launch) complete and return to the hub. The hub is
-            // passed as the "never completes" guard so a stray ZoneCompleted in the hub is ignored.
-            CampaignState.NoteZoneCompleted(shipHubScene);
             StartCoroutine(Transition(shipHubScene, GameMode.OnFoot));
         }
 
@@ -144,13 +127,8 @@ namespace Ronin7.Flow
             TriggerGameOver();
         }
 
-        private void OnPlayerShipDestroyed(PlayerShipDestroyed _)
-        {
-            TriggerGameOver();
-        }
-
         /// <summary>
-        /// Single funnel for both death sources (on-foot EntityDied, ship PlayerShipDestroyed).
+        /// Funnel for the player's death (EntityDied).
         /// A death can land while `transitioning` is true (mid fade+load, e.g. a hazard/DoT tick
         /// during a hub&lt;-&gt;mission hop); previously that was dropped for good by the transitioning
         /// guard and the player arrived in the next scene "alive". Latch it instead and let the
@@ -202,31 +180,27 @@ namespace Ronin7.Flow
         internal void DiscardPendingGameOver() => pendingGameOver = false;
 
         /// <summary>Fade out, swap scenes, set the new mode, fade back in. Re-entrancy guarded.</summary>
-        private IEnumerator Transition(string scene, GameMode mode, bool quickBoot = false)
+        private IEnumerator Transition(string scene, GameMode mode)
         {
             if (transitioning) yield break;
             // P0-10: the roguelike build ships only the boot menu and RunArena (D-02). Campaign entry
             // points that would load a scene left out of the build stop here instead of failing.
-            if (!CanLoadScene(Application.CanStreamedLevelBeLoaded(scene)))
+            if (!Application.CanStreamedLevelBeLoaded(scene))
             {
                 Debug.LogWarning($"[Flow] '{scene}' is not in this build; ignoring the request.");
                 yield break;
             }
             transitioning = true;
-            yield return FadeLoadFade(scene, mode, runUnloadAfter: true, quickBoot: quickBoot);
+            yield return FadeLoadFade(scene, mode, runUnloadAfter: true);
             transitioning = false;
 
             // Ordering: consume the latch only after `transitioning` is already false, and only after
-            // FadeLoadFade has fully returned — which means its arrival autosave (step 5 inside
-            // FadeLoadFade) already ran. That autosave persists CampaignState (scene/mission progress)
-            // only; it has no "alive/dead" field, so a death that happened mid-fade can't corrupt it.
+            // FadeLoadFade has fully returned.
             // Consuming here just means the game-over path starts right after the player is safely
             // parked in the arrival scene instead of racing the in-flight transition. Clearing the flag
             // inside ConsumePendingGameOver before starting GameOverRoutine rules out a double-fire.
             if (ConsumePendingGameOver()) StartCoroutine(GameOverRoutine());
         }
-
-        private bool trainingLoad; // P11-01b: the Training arrival must not autosave (A17.8)
 
         /// <summary>Main menu TRAINING (A17.1): fade-loads the Training scene. Never autosaves.</summary>
         public void LoadTraining()
@@ -238,9 +212,7 @@ namespace Ronin7.Flow
         private IEnumerator LoadTrainingRoutine()
         {
             transitioning = true;
-            trainingLoad = true;
             yield return FadeLoadFade(TrainingController.SceneName, GameMode.OnFoot, runUnloadAfter: true, recenterRig: true);
-            trainingLoad = false;
             transitioning = false;
         }
 
@@ -269,75 +241,17 @@ namespace Ronin7.Flow
             DiscardPendingGameOver();
         }
 
-        /// <summary>Menu "Start New Game": reset progress and drop into the ship hub on-foot.</summary>
-        public void StartNewGame()
-        {
-            if (transitioning) return;
-            // Defensive: a fresh session must never inherit a stale latch from whatever came before it.
-            DiscardPendingGameOver();
-            Galaxy1Progress.Reset();
-            CampaignState.Reset();
-            CampaignStats.Reset();
-            DrillBestScores.Reset();
-            StartCoroutine(Transition(shipHubScene, GameMode.OnFoot));
-        }
-
-        /// <summary>Campaign entry: reset progress and load Kessler's ship hub (on-foot).</summary>
-        public void StartCampaign()
-        {
-            if (transitioning) return;
-            DiscardPendingGameOver();
-            Galaxy1Progress.Reset();
-            CampaignState.Reset();
-            CampaignStats.Reset();
-            DrillBestScores.Reset();
-            StartCoroutine(Transition(shipHubScene, GameMode.OnFoot));
-        }
-
-        /// <summary>Main-menu "Load Slot N": restore campaign state and return to the ship hub on-foot.</summary>
-        public void LoadGame(int slot)
-        {
-            if (transitioning) return;
-            var data = SaveSystem.Load(slot);
-            if (data == null)
-            {
-                Debug.LogWarning($"[Flow] Load requested for empty/unreadable slot {slot}.");
-                return;
-            }
-            DiscardPendingGameOver();
-            CampaignState.ApplyFrom(data);
-            SaveSystem.MostRecentSlot = slot;
-            StartCoroutine(Transition(shipHubScene, GameMode.OnFoot));
-        }
-
         /// <summary>
         /// Gate for the post-load camera wait: stop waiting once the head camera exists OR the frame
         /// budget is spent. The budget arm only bounds the wait so a never-arriving camera can't spin
         /// the coroutine forever — it is not a reveal: with no camera there is nothing to render or
         /// fade, so the caller logs a diagnostic and proceeds. Pure, so it is unit-testable.
         /// </summary>
-        internal static bool CanLoadScene(bool inBuild) => inBuild;
-
-        /// <summary>True when the campaign hub is in this build (the roguelike build leaves it out).</summary>
-        public bool CampaignAvailable => Application.CanStreamedLevelBeLoaded(shipHubScene);
-
         internal static bool ShouldReveal(bool cameraPresent, int framesWaited, int maxFrames)
             => cameraPresent || framesWaited >= maxFrames;
 
         /// <summary>
-        /// Arrival-autosave gate, checked once per completed scene load: reaching any player scene
-        /// is a checkpoint. Excluded: Boot arrivals (main menu, via Return-to-Menu or game over —
-        /// nothing new to persist there) and the quick-boot hub load (it runs before the player
-        /// chose New/Load, so saving would clobber MostRecentSlot), and every arrival during a
-        /// roguelike run (<see cref="RunState.InRun"/>): runs persist through their own
-        /// <c>run.json</c>/<c>meta.json</c>, and <see cref="CampaignState"/> is blank there, so an
-        /// autosave would overwrite the campaign slot (BUG-01). Pure, so it is unit-testable.
-        /// </summary>
-        internal static bool ShouldAutosaveOnArrival(GameMode mode, bool quickBoot, bool inRun)
-            => !quickBoot && mode != GameMode.Boot && !inRun;
-
-        /// <summary>
-        /// Public entry point for other persistent systems that need the same fade/load/autosave
+        /// Public entry point for other persistent systems that need the same fade/load
         /// path this file uses for every scene swap — currently <see cref="RunDirector"/>, so the
         /// roguelike run's per-node scene reloads (and its hub return) don't duplicate it. Always
         /// runs the post-load unload/GC step, matching every in-file caller.
@@ -381,8 +295,8 @@ namespace Ronin7.Flow
             if (stable >= MainMenuController.RequiredStableFrames) Ronin7.Player.XRRecenterUtility.RecenterRig();
         }
 
-        /// <summary>Shared inner body of every scene transition: fade out → load → mode → onLoaded → autosave → camera → fade in.</summary>
-        private IEnumerator FadeLoadFade(string scene, GameMode mode, bool runUnloadAfter, bool quickBoot = false, Action onLoaded = null, Func<bool> skipReveal = null, bool recenterRig = false)
+        /// <summary>Shared inner body of every scene transition: fade out → load → mode → onLoaded → camera → fade in.</summary>
+        private IEnumerator FadeLoadFade(string scene, GameMode mode, bool runUnloadAfter, Action onLoaded = null, Func<bool> skipReveal = null, bool recenterRig = false)
         {
             if (string.IsNullOrEmpty(scene))
             {
@@ -417,12 +331,6 @@ namespace Ronin7.Flow
 
             // 4.5. Caller hook, still under the black fade (A7.9 — see LoadSceneFaded's doc comment).
             onLoaded?.Invoke();
-
-            // 5. Autosave: the player has reached a new scene — persist campaign progress to the
-            //    active slot. Runs while still under the black fade so the save-file write can
-            //    never hitch a visible frame (VR 90 FPS budget).
-            if (ShouldAutosaveOnArrival(mode, quickBoot, RunState.InRun || trainingLoad))
-                SaveSystem.Autosave(CampaignState.ToSaveData());
 
             // 5.5. Skip the reveal entirely when the caller already knows another load is queued
             // (A7.9 — see LoadSceneFaded's doc comment). The screen is already black from step 1; do

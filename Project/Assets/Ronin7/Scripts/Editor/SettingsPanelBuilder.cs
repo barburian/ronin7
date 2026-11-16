@@ -133,45 +133,6 @@ namespace Ronin7.EditorTools
             var musicSlider = MakeSlider(rt, "Music Volume", 0f, 1f, 0.45f, ref y, out _);
             var ambienceSlider = MakeSlider(rt, "Ambience Volume", 0f, 1f, 0.5f, ref y, out _);
 
-            // SAVE GAME section: label, three slot buttons side-by-side, and status text.
-            MakeTitle(rt, "SAVE GAME", ref y);
-            var saveSlotButtons = new Button[3];
-            float[] slotX = { -165f, 0f, 165f };
-            string[] slotLabels = { "SLOT 1", "SLOT 2", "SLOT 3" };
-            float slotButtonY = y;
-            for (int i = 0; i < 3; i++)
-            {
-                var go = new GameObject("SaveSlot" + (i + 1), typeof(RectTransform));
-                var brt = go.GetComponent<RectTransform>();
-                brt.SetParent(rt, false);
-                Anchor(brt, new Vector2(slotX[i], slotButtonY), new Vector2(150f, 60f));
-                var img = go.AddComponent<Image>();
-                img.color = new Color(0.15f, 0.18f, 0.25f, 1f);
-                var btn = go.AddComponent<Button>();
-                btn.targetGraphic = img;
-                saveSlotButtons[i] = btn;
-
-                var labelGo = new GameObject("Text", typeof(RectTransform));
-                var lrt = labelGo.GetComponent<RectTransform>();
-                lrt.SetParent(brt, false);
-                lrt.anchorMin = Vector2.zero;
-                lrt.anchorMax = Vector2.one;
-                lrt.pivot = new Vector2(0.5f, 0.5f);
-                lrt.anchoredPosition = Vector2.zero;
-                lrt.sizeDelta = Vector2.zero;
-                var t = labelGo.AddComponent<Text>();
-                t.text = slotLabels[i];
-                t.font = LegacyFont();
-                t.fontSize = 24;
-                t.fontStyle = FontStyle.Bold;
-                t.color = Color.white;
-                t.alignment = TextAnchor.MiddleCenter;
-            }
-            y -= 80f;
-
-            var saveStatusLabel = NewText(rt, "", new Vector2(0f, y), new Vector2(560f, 50f), 18, TextAnchor.MiddleCenter);
-            y -= 60f;
-
             // Return to Main Menu button: appended at the bottom so existing rows are not perturbed.
             // Red-ish tint flags it as a destructive/navigation action distinct from the settings controls above.
             var returnBtn = MakeButton(rt, "RETURN TO MAIN MENU", new Color(0.5f, 0.15f, 0.18f, 1f), ref y);
@@ -189,26 +150,7 @@ namespace Ronin7.EditorTools
             SetRef(so, "ambienceSlider", ambienceSlider);
             SetRef(so, "returnToMenuButton", returnBtn);
 
-            // Wire save slot buttons and status label.
-            var saveSlotsProperty = so.FindProperty("saveSlotButtons");
-            if (saveSlotsProperty != null)
-            {
-                saveSlotsProperty.arraySize = 3;
-                for (int i = 0; i < 3; i++)
-                {
-                    saveSlotsProperty.GetArrayElementAtIndex(i).objectReferenceValue = saveSlotButtons[i];
-                }
-            }
-            SetRef(so, "saveStatusLabel", saveStatusLabel);
-
             so.ApplyModifiedPropertiesWithoutUndo();
-
-            // Wire onclick listeners for save slot buttons (1-based slot numbering).
-            for (int i = 0; i < 3; i++)
-            {
-                UnityEditor.Events.UnityEventTools.AddIntPersistentListener(saveSlotButtons[i].onClick,
-                    new UnityEngine.Events.UnityAction<int>(panel.OnSaveSlotClicked), i + 1);
-            }
 
             AddComfortRows(panel);
             AddComfortOptionRows(panel);

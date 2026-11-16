@@ -157,13 +157,6 @@ namespace Ronin7.Core
             save.shipHullIndex = ShipSelection.SelectedHullIndex;
 
             save.statsEnemiesDefeated = CampaignStats.EnemiesDefeated;
-            save.statsPerfectParries = CampaignStats.PerfectParries;
-            save.statsPostureBreaks = CampaignStats.PostureBreaks;
-            save.statsBestCombo = CampaignStats.BestCombo;
-            save.statsBestKillStreak = CampaignStats.BestKillStreak;
-            save.statsBestNearMissStreak = CampaignStats.BestNearMissStreak;
-            save.statsBestParryStreak = CampaignStats.BestParryStreak;
-            save.statsFlawlessEncounters = CampaignStats.FlawlessEncounters;
 
             save.drillScores = DrillBestScores.ToSaveList();
 
@@ -220,9 +213,6 @@ namespace Ronin7.Core
             LastPlanetScene = data.lastPlanetScene ?? "";
             Galaxy1Progress.FirstPlanetDeparted = data.firstPlanetDeparted;
             ShipSelection.SelectedHullIndex = data.shipHullIndex;
-
-            CampaignStats.LoadFrom(data.statsEnemiesDefeated, data.statsPerfectParries, data.statsPostureBreaks, data.statsBestCombo,
-                data.statsBestKillStreak, data.statsBestNearMissStreak, data.statsBestParryStreak, data.statsFlawlessEncounters);
 
             DrillBestScores.ApplyFrom(data.drillScores);
         }

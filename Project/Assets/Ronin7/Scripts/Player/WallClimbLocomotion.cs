@@ -7,7 +7,7 @@ namespace Ronin7.Player
     /// <summary>
     /// Grip-based wall climbing: while a grip is held with the hand over a <see cref="Climbable"/>
     /// collider, the rig is anchored to that hand and moves by the inverse of the hand's motion —
-    /// the classic VR hand-over-hand climb (mirrors <see cref="ZeroGGrabLocomotion"/>'s grab loop,
+    /// the classic VR hand-over-hand climb (mirrors the old zero-G grab loop,
     /// but in normal gravity). While climbing, <see cref="ContinuousLocomotion.MovementSuspended"/>
     /// freezes stick movement and gravity; on release the averaged hand velocity becomes a launch
     /// impulse (<see cref="ContinuousLocomotion.AddAirImpulse"/>) so throwing yourself upward off a
@@ -38,14 +38,15 @@ namespace Ronin7.Player
         private Transform anchorHand;
         private bool anchorIsLeft;
         private Vector3 lastAnchorPos;
-        private ZeroGGrabLocomotion.CircularBuffer<Vector3> velocityHistory;
+        private Vector3[] velocityHistory; // ring of the last velocityHistoryFrames hand velocities
+        private int velocityHead, velocityCount;
 
         private static readonly Collider[] OverlapBuf = new Collider[8];
 
         private void Awake()
         {
             controller = GetComponent<CharacterController>();
-            velocityHistory = new ZeroGGrabLocomotion.CircularBuffer<Vector3>(velocityHistoryFrames);
+            velocityHistory = new Vector3[Mathf.Max(1, velocityHistoryFrames)];
         }
 
         private void OnEnable()
@@ -99,7 +100,12 @@ namespace Ronin7.Player
             // Pull the rig by the inverse hand delta. Velocity is sampled BEFORE the move — the
             // hands are rig children, so moving the rig cancels the hand's world delta.
             Vector3 handDelta = anchorHand.position - lastAnchorPos;
-            if (Time.deltaTime > 0f) velocityHistory.Add(handDelta / Time.deltaTime);
+            if (Time.deltaTime > 0f)
+            {
+                velocityHistory[velocityHead] = handDelta / Time.deltaTime;
+                velocityHead = (velocityHead + 1) % velocityHistory.Length;
+                if (velocityCount < velocityHistory.Length) velocityCount++;
+            }
             controller.Move(-handDelta);
             lastAnchorPos = anchorHand.position;
         }
@@ -123,7 +129,7 @@ namespace Ronin7.Player
             anchorHand = hand;
             anchorIsLeft = isLeft;
             lastAnchorPos = hand.position;
-            velocityHistory = new ZeroGGrabLocomotion.CircularBuffer<Vector3>(velocityHistoryFrames);
+            velocityHead = velocityCount = 0;
             var loco = ContinuousLocomotion.Instance;
             if (loco != null) loco.MovementSuspended = true;
             Haptics.Pulse(isLeft ? XRNode.LeftHand : XRNode.RightHand, 0.35f, 0.05f);
@@ -140,7 +146,9 @@ namespace Ronin7.Player
             loco.MovementSuspended = false;
 
             if (!applyFling) return;
-            Vector3 avg = velocityHistory.Average((a, b) => a + b, (sum, s) => sum * s);
+            Vector3 avg = Vector3.zero;
+            for (int i = 0; i < velocityCount; i++) avg += velocityHistory[i];
+            if (velocityCount > 0) avg /= velocityCount;
             loco.AddAirImpulse(ClampFling(-avg, flingScale, maxFlingSpeed));
             Haptics.Pulse(wasLeft ? XRNode.LeftHand : XRNode.RightHand, 0.2f, 0.04f);
         }

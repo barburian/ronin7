@@ -233,13 +233,13 @@ namespace Ronin7.Tests.EditMode
             var boss = ScriptableObject.CreateInstance<EnemyDefinition>();
             boss.maxHealth = 400f;
             boss.postureMaxFraction = 0.35f;
-            Assert.AreEqual(140f, boss.PostureMax(0), 1e-3f);
+            Assert.AreEqual(140f, boss.PostureMax(), 1e-3f);
 
             boss.maxHealth = 800f; // run-scaled copy
-            Assert.AreEqual(280f, boss.PostureMax(0), 1e-3f);
+            Assert.AreEqual(280f, boss.PostureMax(), 1e-3f);
 
             boss.postureMaxFraction = 0f; // disabled -> 0
-            Assert.AreEqual(0f, boss.PostureMax(0));
+            Assert.AreEqual(0f, boss.PostureMax());
             Object.DestroyImmediate(boss);
         }
 

@@ -52,13 +52,6 @@ namespace Ronin7.Enemies
         [Tooltip("P8-01: natural attacks (claws, drone hull), no held weapon. Beasts, wraiths, drones; every other enemy holds a weapon.")]
         public bool naturalWeapon;
 
-        [Header("Progression scaling (opt-in)")]
-        [Tooltip("Extra max health per galaxy the player has finished (CampaignState.GalaxiesCompleted), " +
-                 "mirroring SpaceEncounterManager's per-galaxy ramp. 0 = no scaling (default).")]
-        public float healthAddedPerGalaxy = 0f;
-        [Tooltip("Extra attack damage per galaxy completed. 0 = no scaling (default).")]
-        public float damageAddedPerGalaxy = 0f;
-
         [Header("Poise")]
         public bool superArmor;
         public float postureGainMultiplier = 1f;
@@ -96,21 +89,7 @@ namespace Ronin7.Enemies
         [Tooltip("A15.9: set by the run spawner on a boss's clone (adds stay false). The Whip lasso cannot grab it.")]
         public bool isBoss;
 
-        /// <summary>Pure scaling helper: base value plus a flat per-galaxy bonus. Negative
-        /// galaxiesCompleted is clamped to 0 (can't happen via CampaignState, but keeps this safe
-        /// standalone). Mirrors SpaceEncounterManager.ComposeWave's per-galaxy ramp.</summary>
-        public static float ScaledByGalaxy(float baseValue, float perGalaxy, int galaxiesCompleted)
-            => baseValue + perGalaxy * Mathf.Max(0, galaxiesCompleted);
-
-        /// <summary>Max health scaled by story progress via <see cref="healthAddedPerGalaxy"/>.</summary>
-        public float ScaledMaxHealth(int galaxiesCompleted)
-            => ScaledByGalaxy(maxHealth, healthAddedPerGalaxy, galaxiesCompleted);
-
-        /// <summary>Posture-break threshold: scaled max health * postureMaxFraction (0 = disabled).</summary>
-        public float PostureMax(int galaxiesCompleted) => ScaledMaxHealth(galaxiesCompleted) * postureMaxFraction;
-
-        /// <summary>Attack damage scaled by story progress via <see cref="damageAddedPerGalaxy"/>.</summary>
-        public float ScaledDamage(int galaxiesCompleted)
-            => ScaledByGalaxy(damage, damageAddedPerGalaxy, galaxiesCompleted);
+        /// <summary>Posture-break threshold: max health * postureMaxFraction (0 = disabled).</summary>
+        public float PostureMax() => maxHealth * postureMaxFraction;
     }
 }

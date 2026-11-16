@@ -20,9 +20,7 @@ namespace Ronin7.World
             if (Time.time < nextRefreshTime) return;
             nextRefreshTime = Time.time + 1f;
 
-            string text = Format(CampaignStats.EnemiesDefeated, CampaignStats.PerfectParries,
-                CampaignStats.PostureBreaks, CampaignStats.BestCombo, CampaignStats.BestKillStreak,
-                CampaignStats.BestNearMissStreak, CampaignStats.BestParryStreak);
+            string text = Format(CampaignStats.EnemiesDefeated, 0, 0, 0, 0, 0, 0);
             if (text == lastDisplayed) return;
 
             lastDisplayed = text;

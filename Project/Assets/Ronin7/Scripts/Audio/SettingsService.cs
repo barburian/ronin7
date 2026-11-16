@@ -235,13 +235,6 @@ namespace Ronin7.Audio
                 loco.SetTeleport(settings.Locomotion == LocomotionMode.Teleport);
             }
 
-            var ship = ShipController.Instance;
-            if (ship != null)
-            {
-                ship.SetTurnStyle(settings.SnapTurn, settings.SnapTurnDegrees);
-                ship.SetComfortVignette(settings.ComfortVignette);
-            }
-
             // Volumes apply to the persistent audio director (may be null in test scenes).
             if (AudioDirector.Instance != null)
             {

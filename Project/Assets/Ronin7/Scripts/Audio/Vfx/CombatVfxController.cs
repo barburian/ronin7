@@ -31,9 +31,7 @@ namespace Ronin7.Audio.Vfx
         private const int DamageBurst = 4;
         private const int DeathBurst = 22;
         private const int BloodBurst = 10;
-        private const int MuzzleBurst = 6;
         private const int BoltBurst = 7;
-        private const int ExplosionBurst = 26;
         private const int TreasureBurst = 30;
         private const int ResistedBurst = DeflectBurst / 4;
         private static readonly Color32 ResistedTint = new Color32(120, 140, 170, 255); // blue-grey
@@ -56,7 +54,7 @@ namespace Ronin7.Audio.Vfx
 
         private VfxPool pool;
         private Material dissolveMat;
-        private ParticleSystem spark, blood, deflect, hitFlash, death, muzzle, bolt, explosion;
+        private ParticleSystem spark, blood, deflect, hitFlash, death, bolt;
         private ParticleSystem streak, wisp, ring, shard, embers, glyph, crescent; // P5-03
         private Afterimage afterimage;
         private UnbrokenShell shell;
@@ -89,9 +87,7 @@ namespace Ronin7.Audio.Vfx
             deflect = Load("DeflectFlash");
             hitFlash = Load("HitFlash");
             death = Load("DeathBurst");
-            muzzle = Load("MuzzleFlash");
             bolt = Load("BoltImpact");
-            explosion = Load("ShipExplosion");
             dissolveMat = Resources.Load<Material>("Vfx/EnemyPBR_Dissolve");
             streak = Load("SparkStreakFx");
             wisp = Load("SpectralWisp");
@@ -123,10 +119,7 @@ namespace Ronin7.Audio.Vfx
             EventBus.Subscribe<SwordDeflected>(OnDeflect);
             EventBus.Subscribe<EntityDamaged>(OnDamaged);
             EventBus.Subscribe<EntityDied>(OnDied);
-            EventBus.Subscribe<ShipWeaponFired>(OnShipFired);
             EventBus.Subscribe<ProjectileImpact>(OnBoltImpact);
-            EventBus.Subscribe<EnemyShipDestroyed>(OnEnemyShipDestroyed);
-            EventBus.Subscribe<PlayerShipDestroyed>(OnPlayerShipDestroyed);
             EventBus.Subscribe<TreasureOpened>(OnTreasureOpened);
             EventBus.Subscribe<HitResisted>(OnHitResisted);
             EventBus.Subscribe<WeaknessExploited>(OnWeaknessExploited);
@@ -146,10 +139,7 @@ namespace Ronin7.Audio.Vfx
             EventBus.Unsubscribe<SwordDeflected>(OnDeflect);
             EventBus.Unsubscribe<EntityDamaged>(OnDamaged);
             EventBus.Unsubscribe<EntityDied>(OnDied);
-            EventBus.Unsubscribe<ShipWeaponFired>(OnShipFired);
             EventBus.Unsubscribe<ProjectileImpact>(OnBoltImpact);
-            EventBus.Unsubscribe<EnemyShipDestroyed>(OnEnemyShipDestroyed);
-            EventBus.Unsubscribe<PlayerShipDestroyed>(OnPlayerShipDestroyed);
             EventBus.Unsubscribe<TreasureOpened>(OnTreasureOpened);
             EventBus.Unsubscribe<HitResisted>(OnHitResisted);
             EventBus.Unsubscribe<WeaknessExploited>(OnWeaknessExploited);
@@ -318,14 +308,7 @@ namespace Ronin7.Audio.Vfx
         internal static Color32 BoonTint(BoonRarity r)
             => r == BoonRarity.Epic ? BoonEpic : r == BoonRarity.Duo ? BoonDuo : r == BoonRarity.Rare ? BoonRare : BoonCommon;
 
-        private void OnShipFired(ShipWeaponFired e) { HandledCount++; Emit(muzzle, e.WorldPoint, MuzzleBurst); }
         private void OnBoltImpact(ProjectileImpact e) { HandledCount++; Emit(bolt, e.WorldPoint, BoltBurst); }
-
-        private void OnEnemyShipDestroyed(EnemyShipDestroyed e)
-        { HandledCount++; Emit(explosion, ShipPoint(e.Ship, e.UniversePosition), ExplosionBurst); }
-
-        private void OnPlayerShipDestroyed(PlayerShipDestroyed e)
-        { HandledCount++; Emit(explosion, e.WorldPoint, ExplosionBurst); }
 
         private void Emit(ParticleSystem prefab, Vector3 point, int baseCount, Color32? tint = null, float? size = null, Vector3? velocity = null, bool shared = false)
         {
@@ -343,9 +326,5 @@ namespace Ronin7.Audio.Vfx
             => victim != null && victim.GetComponentInParent<MeleeAttacker>() != null;
 
         private static Vector3 Center(GameObject go) => go != null ? go.transform.position : Vector3.zero;
-
-        // EnemyShipDestroyed carries a universe-local position; prefer the live ship transform when present.
-        private static Vector3 ShipPoint(GameObject ship, Vector3 fallback)
-            => ship != null ? ship.transform.position : fallback;
     }
 }

@@ -16,7 +16,7 @@ namespace Ronin7.Audio
     /// and plays assigned clips — so it needs no hard references to the systems that emit them
     /// (Core + Combat + Ship only for the event types). One-shots fire at the world point of the
     /// event via <see cref="AudioSource.PlayClipAtPoint"/>; per-mode ambience and combat/explore
-    /// music crossfade on looping sources, and an engine bed tracks ship speed while flying.
+    /// music crossfade on looping sources.
     ///
     /// Assets are user-supplied: drop AudioClips into Assets/Ronin7/Audio and assign them in
     /// the Inspector. Every clip field is optional — unassigned clips simply stay silent, so the
@@ -57,10 +57,7 @@ namespace Ronin7.Audio
         [SerializeField] private AudioClip weaknessHit;
 
         [Header("Space-combat one-shots")]
-        [SerializeField] private AudioClip shipGunFire;
         [SerializeField] private AudioClip boltImpact;
-        [SerializeField] private AudioClip enemyExplosion;
-        [SerializeField] private AudioClip shipHullHit;
 
         [Header("Flow one-shots")]
         [SerializeField] private AudioClip landing;
@@ -112,7 +109,6 @@ namespace Ronin7.Audio
         [SerializeField] private AudioMixerGroup uiGroup;
 
         [Header("Ambience (looping, per mode)")]
-        [SerializeField] private AudioClip flightAmbience;
         [SerializeField] private AudioClip onFootAmbience;
         [SerializeField, Range(0f, 1f)] private float ambienceVolume = 0.5f;
         [SerializeField] private float ambienceFade = 1.5f;
@@ -131,17 +127,8 @@ namespace Ronin7.Audio
         [SerializeField, Range(0f, 1f)] private float musicVolume = 0.45f;
         [SerializeField] private float musicFade = 1.5f;
 
-        [Header("Engine loop (2D, throttle-driven)")]
-        [SerializeField] private AudioClip engineLoop;
-        [SerializeField, Range(0f, 1f)] private float engineVolume = 0.5f;
-
         [Header("Mix")]
         [SerializeField, Range(0f, 1f)] private float sfxVolume = 1f;
-
-        // Engine response constants (kept out of the Inspector to limit knobs).
-        private const float EngineIdleFraction = 0.4f; // volume while flying at zero speed
-        private const float EnginePitchIdle = 0.85f;
-        private const float EnginePitchFull = 1.5f;
 
         private AudioSource ambience;
         private AudioClip ambienceTarget;
@@ -166,11 +153,6 @@ namespace Ronin7.Audio
         private RoomKind runKind;
         private static readonly HashSet<string> missingLogged = new();
 
-        private AudioSource engine;
-        private float engineLevel;
-
-        private GameMode currentMode;
-        private ShipController ship; // cached; re-found per scene for the engine loop
         private OneShotPool oneShots;
 
         private void Awake()
@@ -191,7 +173,6 @@ namespace Ronin7.Audio
             ambience = NewLoopSource(ambienceGroup);
             music[0] = NewLoopSource(musicGroup);
             music[1] = NewLoopSource(musicGroup);
-            engine = NewLoopSource(sfxGroup);
             lowHealth = NewLoopSource(sfxGroup);
             ambienceTarget = menuAmbience; // P6-01: the menu bed until a run node / game mode sets another
 
@@ -224,12 +205,7 @@ namespace Ronin7.Audio
             EventBus.Subscribe<LandingRequested>(OnLanding);
             EventBus.Subscribe<ZoneCompleted>(OnExtracted);
             EventBus.Subscribe<GameModeChanged>(OnModeChanged);
-            EventBus.Subscribe<ShipWeaponFired>(OnShipFired);
             EventBus.Subscribe<ProjectileImpact>(OnBoltImpact);
-            EventBus.Subscribe<EnemyShipDestroyed>(OnEnemyDestroyed);
-            EventBus.Subscribe<PlayerShipDamaged>(OnPlayerShipDamaged);
-            EventBus.Subscribe<SpaceEncounterStarted>(OnEncounterStarted);
-            EventBus.Subscribe<SpaceEncounterCleared>(OnEncounterCleared);
             EventBus.Subscribe<AttackWindupStarted>(OnAttackWindup);
             EventBus.Subscribe<EntityDied>(OnEntityDied);
             EventBus.Subscribe<AbilityActivated>(OnAbilityActivated);
@@ -255,12 +231,7 @@ namespace Ronin7.Audio
             EventBus.Unsubscribe<LandingRequested>(OnLanding);
             EventBus.Unsubscribe<ZoneCompleted>(OnExtracted);
             EventBus.Unsubscribe<GameModeChanged>(OnModeChanged);
-            EventBus.Unsubscribe<ShipWeaponFired>(OnShipFired);
             EventBus.Unsubscribe<ProjectileImpact>(OnBoltImpact);
-            EventBus.Unsubscribe<EnemyShipDestroyed>(OnEnemyDestroyed);
-            EventBus.Unsubscribe<PlayerShipDamaged>(OnPlayerShipDamaged);
-            EventBus.Unsubscribe<SpaceEncounterStarted>(OnEncounterStarted);
-            EventBus.Unsubscribe<SpaceEncounterCleared>(OnEncounterCleared);
             EventBus.Unsubscribe<AttackWindupStarted>(OnAttackWindup);
             EventBus.Unsubscribe<EntityDied>(OnEntityDied);
             EventBus.Unsubscribe<AbilityActivated>(OnAbilityActivated);
@@ -285,7 +256,6 @@ namespace Ronin7.Audio
             StepMusic();
             UpdateDuck();
             UpdateLowHealth();
-            UpdateEngine();
         }
 
         /// <summary>
@@ -427,36 +397,6 @@ namespace Ronin7.Audio
             return level;
         }
 
-        /// <summary>Engine hum whose volume + pitch track ship speed; only while flying.</summary>
-        private void UpdateEngine()
-        {
-            if (currentMode == GameMode.SpaceFlight)
-            {
-                if (ship == null) ship = ShipController.Instance;
-            }
-            else ship = null;
-
-            if (engine.clip != engineLoop)
-            {
-                engine.clip = engineLoop;
-                if (engineLoop != null) engine.Play();
-                else engine.Stop();
-            }
-
-            float targetVol = 0f, targetPitch = 1f;
-            if (ship != null && engineLoop != null && engineVolume > 0f)
-            {
-                float t = ship.MaxSpeed > 0f ? Mathf.Clamp01(Mathf.Abs(ship.CurrentSpeed) / ship.MaxSpeed) : 0f;
-                targetVol = engineVolume * (EngineIdleFraction + (1f - EngineIdleFraction) * t);
-                targetPitch = Mathf.Lerp(EnginePitchIdle, EnginePitchFull, t);
-            }
-
-            float rate = engineVolume > 0f ? engineVolume / 0.3f : 1f; // ~0.3s to full
-            engineLevel = Mathf.MoveTowards(engineLevel, targetVol, rate * Time.unscaledDeltaTime);
-            engine.volume = engineLevel;
-            engine.pitch = Mathf.Lerp(engine.pitch, targetPitch, 8f * Time.unscaledDeltaTime);
-        }
-
         private void OnDeflect(SwordDeflected e) => PlayAt(swordDeflect, e.Point);
         private void OnImpact(SwordImpact e)
         {
@@ -556,29 +496,16 @@ namespace Ronin7.Audio
             };
         }
 
-        private void OnShipFired(ShipWeaponFired e) => PlayAt(shipGunFire, e.WorldPoint);
         private void OnBoltImpact(ProjectileImpact e) => PlayAt(boltImpact, e.WorldPoint);
-        private void OnPlayerShipDamaged(PlayerShipDamaged e) => PlayAt(shipHullHit, e.WorldPoint);
-        private void OnEnemyDestroyed(EnemyShipDestroyed e) =>
-            PlayAt(enemyExplosion, e.Ship != null ? e.Ship.transform.position : ListenerPoint());
-
-        // Combat music swaps in for the duration of an encounter, then back to the explore bed.
-        private void OnEncounterStarted(SpaceEncounterStarted _) => musicTarget = combatMusic;
-        private void OnEncounterCleared(SpaceEncounterCleared _) => musicTarget = exploreMusic;
 
         private void OnModeChanged(GameModeChanged e)
         {
-            currentMode = e.Current;
-            // Set the desired beds; Update() handles the fade-out/swap/fade-in. The explore bed is
-            // the default music outside an active encounter (encounter events override it).
-            ambienceTarget = e.Current switch
+            // Set the desired beds; Update() handles the fade-out/swap/fade-in.
+            if (e.Current == GameMode.OnFoot)
             {
-                GameMode.SpaceFlight => flightAmbience,
-                GameMode.OnFoot => onFootAmbience,
-                _ => ambienceTarget
-            };
-            if (e.Current == GameMode.SpaceFlight || e.Current == GameMode.OnFoot)
+                ambienceTarget = onFootAmbience;
                 musicTarget = exploreMusic;
+            }
         }
 
         private void PlayAt(AudioClip clip, Vector3 point, float gain = 1f, float pitch = 1f, [CallerMemberName] string cue = "")

@@ -49,10 +49,6 @@ namespace Ronin7.Player
             if (shouldEnable)
             {
                 // First volume entered: enable zero-g globally.
-                var locomotion = ContinuousLocomotion.Instance;
-                if (locomotion != null)
-                    locomotion.SetZeroG(true, driftDamping);
-
                 var grabLoco = FindAnyObjectByType<ZeroGGrabLocomotion>();
                 if (grabLoco != null)
                     grabLoco.SetActive(true);
@@ -83,10 +79,6 @@ namespace Ronin7.Player
             if (shouldDisable)
             {
                 // Last volume exited: disable zero-g globally.
-                var locomotion = ContinuousLocomotion.Instance;
-                if (locomotion != null)
-                    locomotion.SetZeroG(false, driftDamping);
-
                 var grabLoco = FindAnyObjectByType<ZeroGGrabLocomotion>();
                 if (grabLoco != null)
                     grabLoco.SetActive(false);

@@ -164,10 +164,6 @@ namespace Ronin7.Player
                 (sum, scale) => sum * scale
             );
 
-            var locomotion = ContinuousLocomotion.Instance;
-            if (locomotion != null)
-                locomotion.AddDriftImpulse(-avgVelocity);
-
             lastGrabbedHand = null;
             lastGrabbedHandPos = Vector3.zero;
         }

@@ -80,7 +80,7 @@ namespace Ronin7.Enemies
         protected override float StaggerTime => definition.staggerTime;
         protected override Color EliteRim => definition.eliteRim;
         protected override float LifestealFraction => definition.vampiric ? 0.5f : 0f;
-        protected override float AttackDamage => definition.ScaledDamage(CampaignState.GalaxiesCompleted);
+        protected override float AttackDamage => definition.damage;
 
         // After Recover/Stagger, drop back into Chase rather than Idle — the Idle state's
         // 0.2s settle gate is meant for the very first spawn only.
@@ -249,9 +249,9 @@ namespace Ronin7.Enemies
         /// every boss phase swap (P3-07), so the per-hit weakness latches start fresh for the new rule.</summary>
         private void ApplyDefinition()
         {
-            health.Configure(definition.ScaledMaxHealth(CampaignState.GalaxiesCompleted));
+            health.Configure(definition.maxHealth);
             if (definition.postureMaxFraction > 0f && posture != null)
-                posture.Configure(definition.PostureMax(CampaignState.GalaxiesCompleted), definition.postureGainMultiplier);
+                posture.Configure(definition.PostureMax(), definition.postureGainMultiplier);
             if (definition.postureBreakBonusFraction > 0f && posture != null)
                 posture.BreakBonusDamage = health.Max * definition.postureBreakBonusFraction; // FilterDamage passes ApplyingBonus through unchanged
             health.DamageFilter = definition.weakness != WeaknessKind.None ? FilterDamage : null; // one delegate per spawn/phase
@@ -700,7 +700,7 @@ namespace Ronin7.Enemies
         /// <summary>Revive and reposition for a fresh duel.</summary>
         public virtual void Respawn(Vector3 position)
         {
-            if (definition != null) health.Configure(definition.ScaledMaxHealth(CampaignState.GalaxiesCompleted));
+            if (definition != null) health.Configure(definition.maxHealth);
             transform.SetPositionAndRotation(position, Quaternion.identity);
             groundY = position.y;
             currentEuler = restEuler;

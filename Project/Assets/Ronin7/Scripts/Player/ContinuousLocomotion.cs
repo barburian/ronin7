@@ -100,9 +100,6 @@ namespace Ronin7.Player
         [Tooltip("Move-stick deflection below which the aim is released (= teleport if the arc is valid).")]
         [SerializeField] private float teleportReleaseThreshold = 0.25f;
 
-        [Header("Zero-G")]
-        [SerializeField] private float maxDriftSpeed = 2.5f;
-
         private CharacterController controller;
         private float verticalVelocity;
         private bool snapArmed = true;
@@ -117,9 +114,6 @@ namespace Ronin7.Player
         private float currentEyeOffset;
         private float eyeOffsetVelocity;
         private float appliedEyeOffset;
-        private bool zeroGEnabled = false;
-        private float zeroGDamping = 0.6f;
-        private Vector3 driftVelocity = Vector3.zero;
         private bool movementSuspended;
         private Vector3 airImpulse;
         private float wallRunTimer;
@@ -214,27 +208,6 @@ namespace Ronin7.Player
             {
                 teleportRay.gameObject.SetActive(false); // hide only after the release has been processed
             }
-        }
-
-        /// <summary>Enable/disable zero-gravity mode. When on, gravity is zeroed and stick input
-        /// drives thrust accumulated into persistent drift velocity (all 3 axes, head-relative).
-        /// When off, normal gravity behavior is restored.</summary>
-        public void SetZeroG(bool enabled, float driftDamping)
-        {
-            zeroGEnabled = enabled;
-            zeroGDamping = driftDamping;
-            // Clear both on every toggle: entering zero-g must not inherit fall velocity,
-            // and leaving it must not jerk the player with stale drift.
-            verticalVelocity = 0f;
-            driftVelocity = Vector3.zero;
-        }
-
-        /// <summary>Inject a velocity impulse (world-space) that will be applied via drift
-        /// accumulation. Used when releasing from grab-locomotion in zero-g.</summary>
-        public void AddDriftImpulse(Vector3 worldVelocity)
-        {
-            if (zeroGEnabled)
-                driftVelocity += worldVelocity;
         }
 
         /// <summary>
@@ -445,14 +418,7 @@ namespace Ronin7.Player
 
         private void HandleMove()
         {
-            if (zeroGEnabled)
-            {
-                HandleZeroGMove();
-            }
-            else
-            {
-                HandleNormalMove();
-            }
+            HandleNormalMove();
         }
 
         private void HandleNormalMove()
@@ -619,33 +585,6 @@ namespace Ronin7.Player
             wallNormal.y = 0f;
             Vector3 push = wallNormal.sqrMagnitude > 0.0001f ? wallNormal.normalized * pushSpeed : Vector3.zero;
             return push + Vector3.up * jumpSpeed;
-        }
-
-        private void HandleZeroGMove()
-        {
-            // Read stick input (head-relative, all 3 axes allowed).
-            Vector2 input = moveAction != null && moveAction.action != null
-                ? moveAction.action.ReadValue<Vector2>()
-                : Vector2.zero;
-
-            Vector3 forward = cameraTransform != null ? cameraTransform.forward : transform.forward;
-            Vector3 right = cameraTransform != null ? cameraTransform.right : transform.right;
-            Vector3 up = cameraTransform != null ? cameraTransform.up : transform.up;
-
-            // Accumulate thrust into drift velocity (horizontal stick = forward+right, no Y from stick).
-            float thrustMagnitude = input.magnitude > 0.1f ? moveSpeed : 0f;
-            Vector3 thrust = (forward * input.y + right * input.x).normalized * thrustMagnitude;
-            driftVelocity += thrust * Time.deltaTime;
-
-            // Apply exponential damping.
-            driftVelocity *= Mathf.Exp(-zeroGDamping * Time.deltaTime);
-
-            // Clamp drift speed.
-            if (driftVelocity.magnitude > maxDriftSpeed)
-                driftVelocity = driftVelocity.normalized * maxDriftSpeed;
-
-            // Move the rig (no vertical gravity, no rotation).
-            controller.Move(driftVelocity * Time.deltaTime);
         }
 
         private void HandleTurn()

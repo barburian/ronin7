@@ -24,10 +24,8 @@ namespace Ronin7.Tests.EditMode
                 "Only the boot menu, RunArena, Training and the room shells ship in the roguelike build (D-02).");
         }
 
-        [TestCase(nameof(MainMenuController.OnStartNewGameClicked), true)]
-        [TestCase(nameof(MainMenuController.OnContinueClicked), true)]
-        [TestCase(nameof(MainMenuController.OnStartCampaignClicked), true)]
-        [TestCase(nameof(MainMenuController.OnLoadSlotClicked), true)]
+        [TestCase("OnContinueClicked", true)]
+        [TestCase("OnStartCampaignClicked", true)]
         [TestCase(nameof(MainMenuController.OnStartRunClicked), false)]
         [TestCase(nameof(MainMenuController.OnContinueRunClicked), false)]
         [TestCase(nameof(MainMenuController.OnRecalibrateClicked), false)]
@@ -35,13 +33,6 @@ namespace Ronin7.Tests.EditMode
         public void CampaignEntries_AreHiddenWithoutTheCampaign(string method, bool isCampaign)
         {
             Assert.AreEqual(isCampaign, MainMenuController.IsCampaignEntry(method));
-        }
-
-        [TestCase(true, true)]
-        [TestCase(false, false)]
-        public void Transition_RefusesScenesOutsideTheBuild(bool inBuild, bool expected)
-        {
-            Assert.AreEqual(expected, GameFlowManager.CanLoadScene(inBuild));
         }
     }
 }

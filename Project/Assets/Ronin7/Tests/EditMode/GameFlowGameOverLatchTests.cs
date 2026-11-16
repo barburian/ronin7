@@ -78,12 +78,12 @@ namespace Ronin7.Tests.EditMode
         }
 
         [Test]
-        public void OnPlayerShipDestroyed_WhileTransitioning_LatchesInsteadOfDropping()
+        public void TriggerGameOver_WhileTransitioning_LatchesInsteadOfDropping()
         {
             SetField("transitioning", true);
 
-            typeof(GameFlowManager).GetMethod("OnPlayerShipDestroyed", BindingFlags.NonPublic | BindingFlags.Instance)
-                .Invoke(manager, new object[] { new PlayerShipDestroyed(null, Vector3.zero) });
+            typeof(GameFlowManager).GetMethod("TriggerGameOver", BindingFlags.NonPublic | BindingFlags.Instance)
+                .Invoke(manager, null);
 
             Assert.IsTrue(GetField("pendingGameOver"),
                 "A death mid-transition must set the latch instead of being dropped by the transitioning guard.");
@@ -107,7 +107,7 @@ namespace Ronin7.Tests.EditMode
         [Test]
         public void DiscardPendingGameOver_WhenPending_ClearsLatchWithoutFiring()
         {
-            // Guards ReturnToMainMenuRoutine / StartNewGame / StartCampaign / LoadGame: a death
+            // Guards ReturnToMainMenuRoutine: a death
             // latched during a deliberate menu exit (or left stale from before a fresh/loaded
             // session) must be dropped, not fired later by the next Transition()'s consume step.
             SetField("pendingGameOver", true);
