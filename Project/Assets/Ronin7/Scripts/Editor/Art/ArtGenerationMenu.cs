@@ -31,8 +31,6 @@ namespace Ronin7.Editor.Art
             PixelatePlanetTextures();
             Debug.Log("[ArtGen Restyle] 4/6 art prefabs…");
             ArtPrefabBuilder.BuildAll();
-            Debug.Log("[ArtGen Restyle] 5/6 EP01 characters…");
-            ArtPrefabBuilder.BuildEp01Characters();
             Debug.Log("[ArtGen Restyle] 6/6 batch characters from specs…");
             CharacterBatchBuilder.BuildAll();
             Debug.Log("[ArtGen Restyle] combat VFX prefabs…");
@@ -685,13 +683,11 @@ namespace Ronin7.Editor.Art
             if (string.IsNullOrEmpty(apiKey))
             {
                 // Keyless-safe: rebuild the on-foot enemies with the existing hand-coded builders,
-                // which produce them unchanged. (BuildAll covers EnemyFoot; BuildEp01Characters
-                // covers the DominionTrooper.)
+                // which produce them unchanged. (BuildAll covers EnemyFoot.)
                 Debug.LogWarning("[ArtGen] No Gemini API key — falling back to the hand-coded on-foot " +
                     "enemy builders (rebuilds them unchanged). Set a key via " +
                     "Tools/Space Samurai/Art/Set Gemini API Key to generate AI variants instead.");
                 ArtPrefabBuilder.BuildAll();
-                ArtPrefabBuilder.BuildEp01Characters();
                 return;
             }
 
