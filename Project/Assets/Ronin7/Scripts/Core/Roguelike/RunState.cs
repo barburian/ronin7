@@ -28,8 +28,6 @@ namespace Ronin7.Core
         private static readonly HashSet<string> grantedAbilities = new();
         private static readonly List<string> temperLevels = new();
         private static readonly List<string> ownedActives = new();
-        private static string weaponArtId = "";
-        private static string offhandArtId = "";
         private static string loadoutId = WeaponId.Katana;
         private static readonly int[] heatRanks = new int[Heat.Count];
         private static DifficultyMode difficultyMode = DifficultyMode.Normal;
@@ -102,11 +100,6 @@ namespace Ronin7.Core
             return n;
         }
 
-        /// <summary>P4-03: equipped Weapon Art / Off-hand Art skill id ("" = none). One per slot. Legacy: no longer written, kept to migrate old snapshots. Cleared with the run. Persisted in RunSnapshot v3 (P4-11).</summary>
-        public static string WeaponArtId => weaponArtId;
-        public static string OffhandArtId => offhandArtId;
-        public static void SetWeaponArt(string id) => weaponArtId = id ?? "";
-        public static void SetOffhandArt(string id) => offhandArtId = id ?? "";
 
         /// <summary>P10-01b (A16.7): the run-scoped active skills (Art ids) the player owns, in pick order. Starts empty,
         /// wiped at run end, snapshotted in RunSnapshot.ownedActives.</summary>
@@ -177,8 +170,6 @@ namespace Ronin7.Core
             grantedAbilities.Clear();
             temperLevels.Clear();
             ownedActives.Clear();
-            weaponArtId = "";
-            offhandArtId = "";
             loadoutId = MetaProgression.SelectedLoadout;
             bool daily = Heat.IsDailySeed(runSeed);
             difficultyMode = daily ? DifficultyMode.Normal : MetaProgression.SelectedDifficulty;
@@ -286,8 +277,6 @@ namespace Ronin7.Core
                 depth = Depth,
                 maxHealthBonus = maxHealthBonus,
                 shards = shards,
-                weaponArtId = weaponArtId,
-                offhandArtId = offhandArtId,
                 loadoutId = loadoutId,
                 rerollTokens = rerollTokens,
                 revivesSpent = revivesSpent,
@@ -338,8 +327,6 @@ namespace Ronin7.Core
             foreach (string abilityId in snapshot.grantedAbilities) GrantAbility(abilityId);
             // v3 (P4-11): restore the run's own picks, not today's meta (Begin read loadout/heat from meta as defaults).
             temperLevels.AddRange(snapshot.temperLevels);
-            weaponArtId = snapshot.weaponArtId ?? "";
-            offhandArtId = snapshot.offhandArtId ?? "";
             // A weapon the player no longer owns (a dev-build Whip run resumed in a release build) plays as the Katana.
             // Off-roster ids (Tanto) stay verbatim: ApplyLoadout / Effective already fall them back to the Katana.
             if (!string.IsNullOrEmpty(snapshot.loadoutId))
@@ -347,10 +334,8 @@ namespace Ronin7.Core
             ownedActives.AddRange(snapshot.ownedActives ?? new List<string>());
             // P10-01b (A16 default b): a pre-P10 snapshot has only the old equipped Arts. Keep those that belong to this weapon
             // as owned actives (equipped ids are always owned in P10), drop the rest; the guaranteed pick then comes at the next offer.
-            foreach (string art in new[] { weaponArtId, offhandArtId })
+            foreach (string art in new[] { snapshot.weaponArtId, snapshot.offhandArtId })
                 if (SkillTable.BelongsTo(loadoutId, art)) GrantActive(art);
-            if (!HasActive(weaponArtId)) weaponArtId = "";
-            if (!HasActive(offhandArtId)) offhandArtId = "";
             difficultyMode = Core.Difficulty.From(snapshot.difficulty);
             heatTotal = 0;
             for (int i = 0; i < Heat.Count; i++)
@@ -397,8 +382,6 @@ namespace Ronin7.Core
             grantedAbilities.Clear();
             temperLevels.Clear();
             ownedActives.Clear();
-            weaponArtId = "";
-            offhandArtId = "";
             loadoutId = WeaponId.Katana;
             System.Array.Clear(heatRanks, 0, Heat.Count);
             heatTotal = 0;

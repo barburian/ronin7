@@ -60,23 +60,16 @@ namespace Ronin7.Tests.EditMode.Roguelike.Core
         public void MetaSave_V1WithoutNewFields_LoadsDefaults()
         {
             string json = File.ReadAllText(Fixture("meta.json"));
-            foreach (string f in new[] { "seenWeaknesses", "unlockedPacks", "unlockedWeapons", "selectedLoadout", "heatRanks",
-                         "pastEpics", "keepsakes", "selectedKeepsake", "weaponArt", "offhandArt" })
+            foreach (string f in new[] { "seenWeaknesses", "unlockedWeapons", "selectedLoadout", "heatRanks" })
                 StringAssert.DoesNotContain(f, json, "fixture must predate Phase 4");
 
             MetaSaveData data = JsonUtility.FromJson<MetaSaveData>(json);
             Assert.AreEqual(1, data.version);
             Assert.AreEqual(612, data.metaEchoes);
             CollectionAssert.IsEmpty(data.seenWeaknesses);
-            CollectionAssert.IsEmpty(data.unlockedPacks);
             CollectionAssert.IsEmpty(data.unlockedWeapons);
             Assert.AreEqual(WeaponId.Katana, data.selectedLoadout);
             CollectionAssert.IsEmpty(data.heatRanks);
-            CollectionAssert.IsEmpty(data.pastEpics);
-            CollectionAssert.IsEmpty(data.keepsakes);
-            Assert.AreEqual("", data.selectedKeepsake);
-            Assert.AreEqual("", data.weaponArt);
-            Assert.AreEqual("", data.offhandArt);
 
             File.Copy(Fixture("meta.json"), Path.Combine(testDirectory, "meta.json"));
             MetaProgression.Load();

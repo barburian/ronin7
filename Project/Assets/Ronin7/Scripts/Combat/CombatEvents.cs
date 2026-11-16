@@ -98,41 +98,6 @@ namespace Ronin7.Combat
     }
 
     /// <summary>
-    /// Follow-Through combo chain advanced (see <c>Ronin7.Player.ComboMomentumController</c>).
-    /// Published only when the chain's Count increases — never on a same-target reset to 0 — so
-    /// subscribers (e.g. campaign stat tracking for "best combo reached") only see forward progress.
-    /// </summary>
-    public readonly struct ComboChained
-    {
-        public readonly int Count;
-        public ComboChained(int count) => Count = count;
-    }
-
-    /// <summary>
-    /// Adrenaline Flow kill streak advanced (see <c>Ronin7.Player.AdrenalineFlow</c>). Published only
-    /// when the streak count increases — never on a window-expiry reset — so subscribers (e.g.
-    /// campaign stat tracking for "best kill streak reached") only see forward progress. Mirrors
-    /// <see cref="ComboChained"/>.
-    /// </summary>
-    public readonly struct KillStreakAdvanced
-    {
-        public readonly int Count;
-        public KillStreakAdvanced(int count) => Count = count;
-    }
-
-    /// <summary>
-    /// Sunder Beat perfect-parry streak advanced (see <see cref="Ronin7.Player.ParryFlowController"/>).
-    /// Published only when the streak count increases — never on a player-hit/idle-expiry reset — so
-    /// subscribers (e.g. campaign stat tracking for "best parry streak reached") only see forward
-    /// progress. Mirrors <see cref="KillStreakAdvanced"/>.
-    /// </summary>
-    public readonly struct ParryStreakAdvanced
-    {
-        public readonly int Count;
-        public ParryStreakAdvanced(int count) => Count = count;
-    }
-
-    /// <summary>
     /// G4 "Blade Clash": a deflect landed where BOTH the player's and the enemy's blade were
     /// genuinely moving hard (see <see cref="ParryTiming.IsClash"/>) — a true mutual clash, not just
     /// a well-timed parry against a slow swing. Published in addition to <see cref="SwordDeflected"/>
@@ -197,14 +162,5 @@ namespace Ronin7.Combat
         public readonly GameObject Boss;
         public readonly int Phase;
         public BossPhaseChanged(GameObject boss, int phase) { Boss = boss; Phase = phase; }
-    }
-
-    /// <summary>P3-04: a teleporting enemy chose its blink <see cref="Destination"/>; the positional cue
-    /// should play from there (the blink lands ~0.5 s later).</summary>
-    public readonly struct EnemyBlinkTelegraph
-    {
-        public readonly Vector3 Destination;
-        public readonly GameObject Enemy;
-        public EnemyBlinkTelegraph(Vector3 destination, GameObject enemy) { Destination = destination; Enemy = enemy; }
     }
 }

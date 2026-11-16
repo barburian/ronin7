@@ -19,7 +19,6 @@ namespace Ronin7.Core
 
         public static readonly int BladeMask = Mask(Blade);
         public static readonly int GrabbableMask = Mask(Grabbable);
-        public static readonly int EnemyHurtboxMask = Mask(EnemyHurtbox);
         public static readonly int HittableMask = Mask(Hittable);
 
         private static int Safe(string name)

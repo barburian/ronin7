@@ -28,9 +28,6 @@ namespace Ronin7.Player
         private float alpha; // current 0..1 opacity
         private Coroutine fade;
 
-        /// <summary>True once the screen is fully black (safe to swap scenes behind it).</summary>
-        public bool IsOpaque => alpha >= 0.999f;
-
         /// <summary>
         /// Find the head camera and ensure a single <see cref="ScreenFader"/> child on it.
         /// Returns null if no camera exists yet (caller should retry once the rig is live).

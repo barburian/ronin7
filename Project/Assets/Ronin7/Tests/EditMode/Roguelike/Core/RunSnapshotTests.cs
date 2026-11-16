@@ -195,8 +195,6 @@ namespace Ronin7.Tests.EditMode.Roguelike.Core
             RunState.AddTemper(BoonId.KeenEdge);
             RunState.AddTemper(BoonId.KeenEdge);
             RunState.AddTemper(BoonId.Ironskin);
-            RunState.SetWeaponArt(SkillTable.ChargedSlash); // P10-01b: Nodachi plays as Katana, both belong to it
-            RunState.SetOffhandArt(SkillTable.BladeThrow);
             var snapshot = RunState.ToSnapshot();
             Assert.AreEqual(3, snapshot.version);
             snapshot.loadoutId = WeaponId.Nodachi;           // meta still says katana / no heat
@@ -208,8 +206,6 @@ namespace Ronin7.Tests.EditMode.Roguelike.Core
             Assert.AreEqual(37, RunState.Shards);
             Assert.AreEqual(2, RunState.TemperLevel(BoonId.KeenEdge));
             Assert.AreEqual(1, RunState.TemperLevel(BoonId.Ironskin));
-            Assert.AreEqual(SkillTable.ChargedSlash, RunState.WeaponArtId);
-            Assert.AreEqual(SkillTable.BladeThrow, RunState.OffhandArtId);
             Assert.AreEqual(WeaponId.Nodachi, RunState.LoadoutId);
             Assert.AreEqual(2, RunState.HeatRankOf(HeatRank.SharpenedProgram));
             Assert.AreEqual(1, RunState.HeatRankOf(HeatRank.QuickTelegraph));

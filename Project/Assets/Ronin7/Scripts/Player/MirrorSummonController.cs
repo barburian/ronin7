@@ -51,9 +51,6 @@ namespace Ronin7.Player
         private MirrorSummonLogic logic;
         private GameObject phantomInstance;
 
-        /// <summary>True while the summoned phantom should still be alive in the world.</summary>
-        public bool IsSummoned => logic != null && logic.IsActive;
-
         private void Awake()
         {
             logic = new MirrorSummonLogic(activeDuration, cooldownSeconds);

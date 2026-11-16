@@ -75,9 +75,6 @@ namespace Ronin7.Player
         private float invulnStart = -1f;
         private static readonly RaycastHit[] _probeHits = new RaycastHit[16];
 
-        /// <summary>True while the fade-hidden teleport coroutine is running.</summary>
-        public bool IsBlinking => blinking;
-
         private void Awake()
         {
             controller = GetComponent<CharacterController>();

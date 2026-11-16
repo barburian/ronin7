@@ -54,7 +54,7 @@ namespace Ronin7.Core
         /// <summary>v3 (P4-11): the run's Shards. Never banked: a discarded v3+ run banks its loss Echo result.</summary>
         public int shards;
 
-        /// <summary>v3: equipped Weapon / Off-hand Art ids ("" = none) (P4-03/P4-10).</summary>
+        /// <summary>v3: legacy equipped Art ids ("" = none); read only to migrate pre-P10 runs to ownedActives, no longer written.</summary>
         public string weaponArtId = "";
         public string offhandArtId = "";
 

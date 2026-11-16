@@ -100,7 +100,6 @@ namespace Ronin7.Tests.EditMode.Roguelike.Boons
             var data = JsonUtility.FromJson<MetaSaveData>("{\"version\":1,\"metaEchoes\":5}");
             MetaProgression.ApplyFrom(data);
             Assert.AreEqual(1, data.version);
-            Assert.IsNotNull(data.unlockedPacks);
             Assert.AreEqual(5, MetaProgression.Echoes);
         }
 

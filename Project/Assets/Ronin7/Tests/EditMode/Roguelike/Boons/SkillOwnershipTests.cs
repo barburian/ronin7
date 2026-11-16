@@ -172,8 +172,6 @@ namespace Ronin7.Tests.EditMode.Roguelike.Boons
         {
             Assert.IsTrue(RunState.Restore(PreP10Snapshot(WeaponId.Katana, SkillTable.ChargedSlash, SkillTable.KiaiPalm)));
             CollectionAssert.AreEqual(new[] { SkillTable.ChargedSlash }, RunState.OwnedActives);
-            Assert.AreEqual(SkillTable.ChargedSlash, RunState.WeaponArtId);
-            Assert.AreEqual("", RunState.OffhandArtId, "Kiai Palm is not a Katana skill");
             Assert.IsEmpty(BoonOfferPicker.PickFirstSkill(Pool(), RunState.LoadoutId, RunState.OwnedActives.Count), "one is owned, so no guaranteed pick");
         }
 
@@ -182,8 +180,6 @@ namespace Ronin7.Tests.EditMode.Roguelike.Boons
         {
             Assert.IsTrue(RunState.Restore(PreP10Snapshot(WeaponId.Whip, SkillTable.ChargedSlash, SkillTable.KiaiPalm)));
             Assert.IsEmpty(RunState.OwnedActives);
-            Assert.AreEqual("", RunState.WeaponArtId);
-            Assert.AreEqual("", RunState.OffhandArtId);
             CollectionAssert.AreEqual(new[] { SkillTable.ElementImbue }, Ids(BoonOfferPicker.PickFirstSkill(Pool(), RunState.LoadoutId, 0)));
         }
 

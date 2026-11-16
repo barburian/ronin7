@@ -7,7 +7,7 @@ namespace Ronin7.Enemies
     /// <summary>
     /// P3-04 Teleporter (Dream_Ghost_Manifestation). In Chase it picks a flank point
     /// <see cref="FlankDistance"/> m to the player's side, announces it for <see cref="Lead"/> s
-    /// (<see cref="EnemyBlinkTelegraph"/> for the positional cue, optional floor glyph), then sets its
+    /// (optional floor glyph), then sets its
     /// transform there with no fade (an enemy teleporting is not camera motion), calls MarkBlinked
     /// (Blink weakness window) and attacks. Alternates sides each blink.
     /// </summary>
@@ -97,7 +97,6 @@ namespace Ronin7.Enemies
                 pending = true;
                 blinkAt = Time.time + Lead;
                 if (glyph != null) { glyph.position = new Vector3(destination.x, glyph.position.y, destination.z); glyph.gameObject.SetActive(true); }
-                EventBus.Publish(new EnemyBlinkTelegraph(destination, gameObject));
                 return;
             }
             base.OnChaseTick();
