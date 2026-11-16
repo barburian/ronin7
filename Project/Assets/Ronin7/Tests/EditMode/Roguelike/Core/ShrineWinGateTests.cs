@@ -19,9 +19,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Core
         {
             RunState.Reset();
             MetaProgression.ResetForTests();
-            dir = Path.Combine(Path.GetTempPath(), "ronin7_p903_" + Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(dir);
-            SaveSystem.DirectoryOverride = dir;
+            dir = TempSaveDir.Create();
             MetaProgression.Load();
         }
 
@@ -30,8 +28,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Core
         {
             RunState.Reset();
             MetaProgression.ResetForTests();
-            SaveSystem.DirectoryOverride = null;
-            if (Directory.Exists(dir)) Directory.Delete(dir, true);
+            TempSaveDir.Delete(dir);
         }
 
         private static void Wins(int n) { for (int i = 0; i < n; i++) MetaProgression.NoteRunEnded(15, true); }

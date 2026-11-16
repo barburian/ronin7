@@ -22,9 +22,7 @@ namespace Ronin7.Tests.EditMode
         {
             RunState.Reset();
             MetaProgression.ResetForTests();
-            dir = Path.Combine(Path.GetTempPath(), "ss_diff_" + Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(dir);
-            SaveSystem.DirectoryOverride = dir;
+            dir = TempSaveDir.Create();
         }
 
         [TearDown]
@@ -34,8 +32,7 @@ namespace Ronin7.Tests.EditMode
             created.Clear();
             RunState.Reset();
             MetaProgression.ResetForTests();
-            SaveSystem.DirectoryOverride = null;
-            try { Directory.Delete(dir, true); } catch (IOException) { }
+            TempSaveDir.Delete(dir);
         }
 
         private void WriteMeta(string json) => File.WriteAllText(Path.Combine(dir, "meta.json"), json);

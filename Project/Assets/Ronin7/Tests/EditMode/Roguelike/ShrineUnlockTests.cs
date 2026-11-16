@@ -22,9 +22,7 @@ namespace Ronin7.Tests.EditMode
         {
             MetaProgression.ResetForTests();
             RunState.Reset();
-            dir = Path.Combine(Path.GetTempPath(), "ss_shrine_" + Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(dir);
-            SaveSystem.DirectoryOverride = dir;
+            dir = TempSaveDir.Create();
             MetaProgression.Load(); // Save() refuses before Load (BUG-25)
         }
 
@@ -35,8 +33,7 @@ namespace Ronin7.Tests.EditMode
             created.Clear();
             MetaProgression.ResetForTests();
             RunState.Reset();
-            SaveSystem.DirectoryOverride = null;
-            try { Directory.Delete(dir, true); } catch (IOException) { }
+            TempSaveDir.Delete(dir);
         }
 
         [TestCase(WeaponId.TwinWakizashi, 300)]

@@ -16,9 +16,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Training
         public void SetUp()
         {
             MetaProgression.ResetForTests();
-            dir = Path.Combine(Path.GetTempPath(), "ss_training_" + Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(dir);
-            SaveSystem.DirectoryOverride = dir;
+            dir = TempSaveDir.Create();
             MetaProgression.Load();
             MetaProgression.AddEchoes(7);
             MetaProgression.Save(); // a real meta.json to compare against
@@ -30,8 +28,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Training
             TrainingMode.Active = false;
             RunState.Reset();
             MetaProgression.Reset();
-            SaveSystem.DirectoryOverride = null;
-            if (Directory.Exists(dir)) Directory.Delete(dir, true);
+            TempSaveDir.Delete(dir);
         }
 
         [Test]

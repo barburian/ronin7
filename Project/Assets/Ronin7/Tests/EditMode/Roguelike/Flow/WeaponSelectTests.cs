@@ -21,9 +21,7 @@ namespace Ronin7.Tests.EditMode
         {
             MetaProgression.ResetForTests();
             RunState.Reset();
-            dir = Path.Combine(Path.GetTempPath(), "ss_wselect_" + Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(dir);
-            SaveSystem.DirectoryOverride = dir;
+            dir = TempSaveDir.Create();
             MetaProgression.Load(); // Save() refuses before Load (BUG-25)
             camera = new GameObject("Cam", typeof(Camera));
         }
@@ -38,8 +36,7 @@ namespace Ronin7.Tests.EditMode
                 UnityEngine.Object.DestroyImmediate(p.gameObject);
             MetaProgression.ResetForTests();
             RunState.Reset();
-            SaveSystem.DirectoryOverride = null;
-            try { Directory.Delete(dir, true); } catch (IOException) { }
+            TempSaveDir.Delete(dir);
         }
 
         private WeaponSelectPanel Build()

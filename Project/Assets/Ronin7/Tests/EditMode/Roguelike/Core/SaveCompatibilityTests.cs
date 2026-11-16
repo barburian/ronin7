@@ -23,9 +23,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Core
         {
             RunState.Reset();
             MetaProgression.ResetForTests();
-            testDirectory = Path.Combine(Path.GetTempPath(), "ronin7_g7_" + Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(testDirectory);
-            SaveSystem.DirectoryOverride = testDirectory;
+            testDirectory = TempSaveDir.Create();
         }
 
         [TearDown]
@@ -33,8 +31,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Core
         {
             RunState.Reset();
             MetaProgression.ResetForTests();
-            SaveSystem.DirectoryOverride = null;
-            if (Directory.Exists(testDirectory)) Directory.Delete(testDirectory, true);
+            TempSaveDir.Delete(testDirectory);
         }
 
         private void Install(string phase, string file) =>

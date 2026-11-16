@@ -20,10 +20,7 @@ namespace Ronin7.Tests.EditMode
         public void SetUp()
         {
             RunState.Reset();
-            testDirectory = Path.Combine(Path.GetTempPath(), "ronin7_exit_" + Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(testDirectory);
-            SaveSystem.DirectoryOverride = testDirectory;
-            RunLog.DirectoryOverride = testDirectory; // AbandonSavedRun appends to runlog.jsonl
+            testDirectory = TempSaveDir.Create(true);
             MetaProgression.Load(); // fresh, from the empty temp dir
             directorGo = new GameObject("RunDirector");
         }
@@ -34,9 +31,7 @@ namespace Ronin7.Tests.EditMode
             UnityEngine.Object.DestroyImmediate(directorGo);
             RunState.Reset();
             MetaProgression.Reset();
-            SaveSystem.DirectoryOverride = null;
-            RunLog.DirectoryOverride = null;
-            if (Directory.Exists(testDirectory)) Directory.Delete(testDirectory, recursive: true);
+            TempSaveDir.Delete(testDirectory, true);
         }
 
         private static void WriteMidRunSnapshot(int echoes)

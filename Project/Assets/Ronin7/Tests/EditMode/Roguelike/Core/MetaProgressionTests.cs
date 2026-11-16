@@ -16,9 +16,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Core
         {
             MetaProgression.ResetForTests();
 
-            testDirectory = Path.Combine(Path.GetTempPath(), "ss_metatests_" + Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(testDirectory);
-            SaveSystem.DirectoryOverride = testDirectory;
+            testDirectory = TempSaveDir.Create();
             // BUG-25: Save() now refuses to run before Load(); a fresh Load of the empty temp dir is
             // the zeroed state these tests start from.
             MetaProgression.Load();
@@ -29,16 +27,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Core
         {
             MetaProgression.Reset();
 
-            SaveSystem.DirectoryOverride = null;
-            try
-            {
-                if (Directory.Exists(testDirectory))
-                    Directory.Delete(testDirectory, recursive: true);
-            }
-            catch (Exception ex)
-            {
-                Debug.LogWarning($"Failed to delete test directory {testDirectory}: {ex.Message}");
-            }
+            TempSaveDir.Delete(testDirectory);
         }
 
         [Test]

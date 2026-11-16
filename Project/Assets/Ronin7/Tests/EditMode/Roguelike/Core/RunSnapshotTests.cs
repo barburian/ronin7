@@ -15,9 +15,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Core
         public void SetUp()
         {
             RunState.Reset();
-            testDirectory = Path.Combine(Path.GetTempPath(), "ss_runsnaptests_" + Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(testDirectory);
-            SaveSystem.DirectoryOverride = testDirectory;
+            testDirectory = TempSaveDir.Create();
         }
 
         [TearDown]
@@ -25,15 +23,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Core
         {
             RunState.Reset();
             MetaProgression.ResetForTests();
-            SaveSystem.DirectoryOverride = null;
-            try
-            {
-                if (Directory.Exists(testDirectory)) Directory.Delete(testDirectory, recursive: true);
-            }
-            catch (Exception ex)
-            {
-                Debug.LogWarning($"Failed to delete test directory {testDirectory}: {ex.Message}");
-            }
+            TempSaveDir.Delete(testDirectory);
         }
 
         private static void PlayIntoMidRun()

@@ -23,10 +23,7 @@ namespace Ronin7.Tests.EditMode
         {
             MetaProgression.ResetForTests();
             RunState.Reset();
-            dir = Path.Combine(Path.GetTempPath(), "ronin7_fresh_" + Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(dir);
-            SaveSystem.DirectoryOverride = dir;
-            RunLog.DirectoryOverride = dir;
+            dir = TempSaveDir.Create(true);
             MetaProgression.Load();
             go = new GameObject("RunDirector");
             director = go.AddComponent<RunDirector>();
@@ -51,9 +48,7 @@ namespace Ronin7.Tests.EditMode
             RunState.Reset();
             RunSummary.Clear();
             MetaProgression.ResetForTests();
-            SaveSystem.DirectoryOverride = null;
-            RunLog.DirectoryOverride = null;
-            try { Directory.Delete(dir, true); } catch (IOException) { }
+            TempSaveDir.Delete(dir, true);
         }
 
         private void Start(uint seed)
