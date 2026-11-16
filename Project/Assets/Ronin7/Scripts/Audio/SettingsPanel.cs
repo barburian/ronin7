@@ -60,9 +60,6 @@ namespace Ronin7.Audio
         [Header("Flow")]
         [SerializeField] private Button returnToMenuButton;
 
-        [Header("Save (legacy; step 1b removes the buttons from the scenes)")]
-        [SerializeField] private Button[] saveSlotButtons = new Button[3];
-
         private bool initializing;
 
         private void Awake()
@@ -93,8 +90,6 @@ namespace Ronin7.Audio
         private void OnEnable()
         {
             Refresh();
-            // Campaign slot saves are gone; keep any still-serialized slot buttons greyed out as before.
-            foreach (var b in saveSlotButtons) if (b != null) b.interactable = false;
         }
 
         /// <summary>Pull current values from the service into the controls without re-triggering applies.</summary>

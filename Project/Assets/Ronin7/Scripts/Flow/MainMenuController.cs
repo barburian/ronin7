@@ -15,9 +15,6 @@ namespace Ronin7.Flow
         [Tooltip("Eye height (metres) the Recalibrate button calibrates the player's viewpoint to.")]
         [SerializeField] private float targetEyeHeight = 1.6f;
 
-        [Tooltip("Optional CONTINUE button — disabled when the most recent save slot is empty.")]
-        [SerializeField] private Button continueButton;
-
         [Tooltip("NEW RUN button; with a saved run its first click asks ABANDON SAVED RUN?.")]
         [SerializeField] private Button runButton;
 
@@ -152,30 +149,8 @@ namespace Ronin7.Flow
         {
             SubsystemManager.GetSubsystems(subscribed);
             foreach (var sub in subscribed) sub.trackingOriginUpdated += HandleTrackingOriginUpdated;
-            HideCampaignEntries();
             RefreshRunButtons();
         }
-
-        /// <summary>
-        /// P0-10/D-02: the campaign is gone, so buttons still wired to its removed entry points would
-        /// lead nowhere. Hides them — a one-time lookup on enable, not per frame.
-        /// </summary>
-        private void HideCampaignEntries()
-        {
-            foreach (var button in GetComponentsInChildren<Button>(true))
-            {
-                for (int i = 0; i < button.onClick.GetPersistentEventCount(); i++)
-                {
-                    if (!IsCampaignEntry(button.onClick.GetPersistentMethodName(i))) continue;
-                    button.gameObject.SetActive(false);
-                    break;
-                }
-            }
-        }
-
-        /// <summary>Removed campaign callbacks still wired in Phase6_Boot. Pure. P0-10 test seam.</summary>
-        internal static bool IsCampaignEntry(string methodName) =>
-            methodName == "OnStartCampaignClicked" || methodName == "OnContinueClicked";
 
         private void RefreshRunButtons()
         {
@@ -194,9 +169,6 @@ namespace Ronin7.Flow
                 continueRunButton.gameObject.SetActive(RunEntryOptions.ShowContinue(hasRun));
                 CloseContinueGap(!hasRun);
             }
-
-            if (continueButton != null)
-                continueButton.interactable = SaveSystem.SlotExists(SaveSystem.MostRecentSlot);
         }
 
         private const float ContinueSlotHeight = 82f;

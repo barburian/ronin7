@@ -1,6 +1,5 @@
 using System.Linq;
 using NUnit.Framework;
-using Ronin7.Flow;
 using UnityEditor;
 
 namespace Ronin7.Tests.EditMode
@@ -22,17 +21,6 @@ namespace Ronin7.Tests.EditMode
             // P5-05: baked room shells (Scenes/Rooms/) load additively into RunArena, so they ship too.
             CollectionAssert.AreEquivalent(new[] { Boot, Arena, Training }, enabled.Where(p => !p.StartsWith("Assets/Ronin7/Scenes/Rooms/")),
                 "Only the boot menu, RunArena, Training and the room shells ship in the roguelike build (D-02).");
-        }
-
-        [TestCase("OnContinueClicked", true)]
-        [TestCase("OnStartCampaignClicked", true)]
-        [TestCase(nameof(MainMenuController.OnStartRunClicked), false)]
-        [TestCase(nameof(MainMenuController.OnContinueRunClicked), false)]
-        [TestCase(nameof(MainMenuController.OnRecalibrateClicked), false)]
-        [TestCase(nameof(MainMenuController.OnExitGameClicked), false)]
-        public void CampaignEntries_AreHiddenWithoutTheCampaign(string method, bool isCampaign)
-        {
-            Assert.AreEqual(isCampaign, MainMenuController.IsCampaignEntry(method));
         }
     }
 }

@@ -74,6 +74,71 @@ namespace Ronin7.EditorTools
             }
         }
 
+        /// <summary>Phase 0 step 1b-ii: removes the dead campaign UI from the shipped scenes — the boot menu's
+        /// START NEW GAME / CONTINUE buttons and each settings panel's SAVE GAME section (title, three slots, status
+        /// line) — and closes both gaps. Buttons are matched by their persistent onClick method, so it is exact.
+        /// Additive-safe and idempotent (nothing left to remove = no change).</summary>
+        [MenuItem("Tools/Space Samurai/Roguelike/Patch Remove Campaign Buttons (Phase 0)", priority = 516)]
+        public static void RoguePatchRemoveCampaignButtons()
+        {
+            foreach (var path in new[] { RogueBootScenePath, RogueRunArenaScenePath, TrainingScenePath })
+            {
+                var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+                int removed = 0;
+                foreach (var b in Object.FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                {
+                    if (!RogueHasCall(b, "OnStartCampaignClicked") && !RogueHasCall(b, "OnContinueClicked")) continue;
+                    Debug.Log("[RogueEntry] Removing boot button " + b.name + " from " + path);
+                    Object.DestroyImmediate(b.gameObject);
+                    removed++;
+                }
+                var menu = Object.FindFirstObjectByType<MainMenuController>(FindObjectsInactive.Include);
+                if (removed > 0 && menu != null) RogueStack(menu.GetComponent<RectTransform>(), "EXIT GAME", -230f); // into START NEW GAME's slot
+                foreach (var panel in Object.FindObjectsByType<Ronin7.Audio.SettingsPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                    removed += RogueRemoveSaveSection(panel.GetComponent<RectTransform>(), path);
+                if (removed == 0) { Debug.Log("[RogueEntry] No campaign buttons in " + path); continue; }
+                Debug.Log("[RogueEntry] Removed " + removed + " campaign objects from " + path);
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+            }
+        }
+
+        private static bool RogueHasCall(Button b, string method)
+        {
+            for (int i = 0; i < b.onClick.GetPersistentEventCount(); i++)
+                if (b.onClick.GetPersistentMethodName(i) == method) return true;
+            return false;
+        }
+
+        /// <summary>The section SettingsPanelBuilder used to lay out: "SAVE GAME" title at y, the three slot buttons
+        /// at y-80 and an empty status line at y-160; the column below it then moves up its 220 px.</summary>
+        private static int RogueRemoveSaveSection(RectTransform panelRt, string path)
+        {
+            RectTransform title = null;
+            foreach (RectTransform c in panelRt)
+            {
+                var t = c.GetComponent<Text>();
+                if (t != null && t.text == "SAVE GAME") { title = c; break; }
+            }
+            if (title == null) return 0;
+            Vector2 at = title.anchoredPosition;
+            var doomed = new System.Collections.Generic.List<GameObject> { title.gameObject };
+            foreach (RectTransform c in panelRt)
+            {
+                var b = c.GetComponent<Button>();
+                var t = c.GetComponent<Text>();
+                if (b != null && RogueHasCall(b, "OnSaveSlotClicked")) doomed.Add(c.gameObject);
+                else if (t != null && t.text == "" && Vector2.Distance(c.anchoredPosition, at + new Vector2(0f, -160f)) < 1f) doomed.Add(c.gameObject);
+            }
+            int lifted = 0;
+            foreach (RectTransform c in panelRt)
+                if (!doomed.Contains(c.gameObject) && Mathf.Abs(c.anchoredPosition.x - at.x) < 1f && c.anchoredPosition.y < at.y - 160f)
+                { c.anchoredPosition += new Vector2(0f, 220f); lifted++; }
+            foreach (var go in doomed) Object.DestroyImmediate(go);
+            Debug.Log("[RogueEntry] Removed SAVE GAME section (" + doomed.Count + " objects, " + lifted + " lifted) from " + path);
+            return doomed.Count;
+        }
+
         /// <summary>P2-09: add the Left-Handed / Teleport rows to RunArena's shipped settings
         /// panel(s). Additive and idempotent (see <see cref="SettingsPanelBuilder.AddComfortRows"/>).</summary>
         private static void RoguePatchRunArenaComfortRows()
@@ -333,9 +398,7 @@ namespace Ronin7.EditorTools
             RogueStack(canvasRt, "SHRINE", 16f);
             RogueStack(canvasRt, "SETTINGS", -66f);
             RogueStack(canvasRt, "RECALIBRATE HEIGHT", -148f);
-            RogueStack(canvasRt, "START NEW GAME", -230f);
-            RogueStack(canvasRt, "CONTINUE", -312f);
-            RogueStack(canvasRt, "EXIT GAME", -394f);
+            RogueStack(canvasRt, "EXIT GAME", -230f); // Phase 0: START NEW GAME / CONTINUE removed
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
