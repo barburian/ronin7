@@ -21,17 +21,8 @@ namespace Ronin7.Flow
         {
             if (targetCamera == null) return null;
 
-            var canvasGo = new GameObject("Game Over Canvas");
-            var canvas = canvasGo.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.WorldSpace;
-            canvasGo.AddComponent<CanvasScaler>();
-            canvasGo.AddComponent<GraphicRaycaster>();
-            canvasGo.AddComponent<TrackedDeviceGraphicRaycaster>();
-
-            var rt = canvas.GetComponent<RectTransform>();
-            rt.sizeDelta = new Vector2(600f, 400f);
-            rt.localScale = Vector3.one * 0.001f;
-            rt.gameObject.AddComponent<UiScaleFollower>(); // P6-03
+            var rt = UiKit.WorldCanvas("Game Over Canvas", new Vector2(600f, 400f));
+            var canvasGo = rt.gameObject;
             // Pin 1m in front of the eyes at eye height, facing the camera.
             var camT = targetCamera.transform;
             rt.position = camT.position + camT.forward * 1.0f;

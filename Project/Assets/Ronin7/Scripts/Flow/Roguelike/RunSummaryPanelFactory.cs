@@ -23,16 +23,8 @@ namespace Ronin7.Flow
             if (targetCamera == null) return null;
             if (EventSystem.current == null) return null;
 
-            var canvasGo = new GameObject("Run Summary Canvas");
-            var canvas = canvasGo.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.WorldSpace;
-            canvasGo.AddComponent<CanvasScaler>();
-            canvasGo.AddComponent<GraphicRaycaster>();
-            canvasGo.AddComponent<TrackedDeviceGraphicRaycaster>();
-
-            var rt = canvas.GetComponent<RectTransform>();
-            rt.sizeDelta = new Vector2(760f, 900f);
-            rt.localScale = Vector3.one * 0.001f;
+            var rt = UiKit.WorldCanvas("Run Summary Canvas", new Vector2(760f, 900f), false);
+            var canvasGo = rt.gameObject;
 
             // Left of the menu at comfortable reading distance, at eye height. 1 unit = 1 m.
             RunSummaryPanel.Place(rt, targetCamera.transform);
@@ -115,28 +107,7 @@ namespace Ronin7.Flow
             y -= 56f;
         }
 
-        private static Button BuildDismissButton(RectTransform parent)
-        {
-            var btnGo = new GameObject("DismissButton");
-            btnGo.transform.SetParent(parent, false);
-            var btnRt = btnGo.AddComponent<RectTransform>();
-            btnRt.sizeDelta = new Vector2(360f, 84f);
-            btnRt.anchoredPosition = new Vector2(0f, -380f);
-            var img = btnGo.AddComponent<Image>();
-            UiKit.Frame(img, UiKit.Cyan, 0.92f);
-            var button = btnGo.AddComponent<Button>();
-            button.targetGraphic = img;
-
-            var labelGo = new GameObject("Label");
-            labelGo.transform.SetParent(btnRt, false);
-            var lrt = labelGo.AddComponent<RectTransform>();
-            lrt.anchorMin = Vector2.zero;
-            lrt.anchorMax = Vector2.one;
-            lrt.offsetMin = Vector2.zero;
-            lrt.offsetMax = Vector2.zero;
-            UiKit.Text(labelGo, "DISMISS", 32, Color.white, TextAlignmentOptions.Center, bold: true);
-
-            return button;
-        }
+        private static Button BuildDismissButton(RectTransform parent) =>
+            UiKit.Button(parent, "DismissButton", "DISMISS", new Vector2(360f, 84f), new Vector2(0f, -380f), 32);
     }
 }

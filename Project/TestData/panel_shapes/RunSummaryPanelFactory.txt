@@ -1,0 +1,30 @@
+Run Summary Canvas | RectTransform,Canvas,CanvasScaler,GraphicRaycaster,TrackedDeviceGraphicRaycaster,CanvasRenderer,Image,UiScaleFollower,RunSummaryPanel | pos -0.852,-0.1 size 760,900 scale 0.001,0.001,0.001 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.85
+Run Summary Canvas/Text[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,380 size 700,90 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp 'RUN LOST' 56
+Run Summary Canvas/Text[1] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,290 size 700,70 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp 'You fell in room 1 of 15.' 28
+Run Summary Canvas/Row[2] | RectTransform | pos 0,200 size 660,54 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5
+Run Summary Canvas/Row[2]/Label[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-0.65,1 pivot 0.5,0.5 | tmp 'ROOMS CLEARED' 28
+Run Summary Canvas/Row[2]/Value[1] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0.65,0-1,1 pivot 0.5,0.5 | tmp '0 / 15' 32
+Run Summary Canvas/Row[3] | RectTransform | pos 0,144 size 660,54 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5
+Run Summary Canvas/Row[3]/Label[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-0.65,1 pivot 0.5,0.5 | tmp 'ENEMIES DEFEATED' 28
+Run Summary Canvas/Row[3]/Value[1] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0.65,0-1,1 pivot 0.5,0.5 | tmp '0' 32
+Run Summary Canvas/Row[4] | RectTransform | pos 0,88 size 660,54 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5
+Run Summary Canvas/Row[4]/Label[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-0.65,1 pivot 0.5,0.5 | tmp 'BOONS HELD' 28
+Run Summary Canvas/Row[4]/Value[1] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0.65,0-1,1 pivot 0.5,0.5 | tmp '0' 32
+Run Summary Canvas/Row[5] | RectTransform | pos 0,32 size 660,54 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5
+Run Summary Canvas/Row[5]/Label[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-0.65,1 pivot 0.5,0.5 | tmp 'ECHOES EARNED' 28
+Run Summary Canvas/Row[5]/Value[1] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0.65,0-1,1 pivot 0.5,0.5 | tmp '0' 32
+Run Summary Canvas/Text[6] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,-48 size 700,48 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp 'LIFETIME' 30
+Run Summary Canvas/Row[7] | RectTransform | pos 0,-96 size 660,54 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5
+Run Summary Canvas/Row[7]/Label[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-0.65,1 pivot 0.5,0.5 | tmp 'BEST DEPTH' 28
+Run Summary Canvas/Row[7]/Value[1] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0.65,0-1,1 pivot 0.5,0.5 | tmp '0 / 15' 32
+Run Summary Canvas/Row[8] | RectTransform | pos 0,-152 size 660,54 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5
+Run Summary Canvas/Row[8]/Label[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-0.65,1 pivot 0.5,0.5 | tmp 'RUNS COMPLETED' 28
+Run Summary Canvas/Row[8]/Value[1] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0.65,0-1,1 pivot 0.5,0.5 | tmp '0' 32
+Run Summary Canvas/Row[9] | RectTransform | pos 0,-208 size 660,54 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5
+Run Summary Canvas/Row[9]/Label[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-0.65,1 pivot 0.5,0.5 | tmp 'RUNS WON' 28
+Run Summary Canvas/Row[9]/Value[1] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0.65,0-1,1 pivot 0.5,0.5 | tmp '0' 32
+Run Summary Canvas/Row[10] | RectTransform | pos 0,-264 size 660,54 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5
+Run Summary Canvas/Row[10]/Label[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-0.65,1 pivot 0.5,0.5 | tmp 'ECHOES BANKED' 28
+Run Summary Canvas/Row[10]/Value[1] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0.65,0-1,1 pivot 0.5,0.5 | tmp '0' 32
+Run Summary Canvas/DismissButton[11] | RectTransform,CanvasRenderer,Image,Button | pos 0,-380 size 360,84 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.92 | btn target=True
+Run Summary Canvas/DismissButton[11]/Label[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp 'DISMISS' 32

@@ -42,18 +42,9 @@ namespace Ronin7.Flow
         {
             if (targetCamera == null || (requireEventSystem && EventSystem.current == null)) return null;
 
-            var canvasGo = new GameObject("Meta Shop Canvas");
-            var canvas = canvasGo.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.WorldSpace;
-            canvasGo.AddComponent<CanvasScaler>();
-            canvasGo.AddComponent<GraphicRaycaster>();
-            canvasGo.AddComponent<TrackedDeviceGraphicRaycaster>();
-
-            var rt = canvas.GetComponent<RectTransform>();
             // P4-10: back to the P2-01 1000x800 footprint (arm reach); the sections now live on tabbed pages.
-            rt.sizeDelta = new Vector2(1000f, 800f);
-            rt.localScale = Vector3.one * 0.001f;
-            rt.gameObject.AddComponent<UiScaleFollower>(); // P6-03
+            var rt = UiKit.WorldCanvas("Meta Shop Canvas", new Vector2(1000f, 800f));
+            var canvasGo = rt.gameObject;
             BoonOfferPanel.Place(rt, targetCamera.transform);
             UiKit.Frame(canvasGo.AddComponent<Image>(), UiKit.Cyan);
             var accent = new Color(0.5f, 0.9f, 1f);

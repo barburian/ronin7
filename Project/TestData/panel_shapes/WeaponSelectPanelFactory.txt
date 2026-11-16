@@ -1,0 +1,68 @@
+Weapon Select Canvas | RectTransform,Canvas,CanvasScaler,GraphicRaycaster,TrackedDeviceGraphicRaycaster,UiScaleFollower,CanvasRenderer,Image,WeaponSelectPanel | pos 0,-0.1 size 1240,960 scale 0.001,0.001,0.001 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.85
+Weapon Select Canvas/Text[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,425 size 900,80 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp 'CHOOSE YOUR WEAPON' 48
+Weapon Select Canvas/KATANA[1] | RectTransform,CanvasRenderer,Image,Button,CanvasGroup | pos -450,100 size 285,560 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.95 | btn target=True
+Weapon Select Canvas/KATANA[1]/Text[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,-30 size 265,70 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp 'KATANA' 30
+Weapon Select Canvas/KATANA[1]/Text[1] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,-120 size 265,130 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp 'Fast, clean cuts. Parry to stagger.' 28
+Weapon Select Canvas/KATANA[1]/Text[2] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,-215 size 265,110 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp 'SELECTED' 28
+Weapon Select Canvas/KATANA[1]/Card_Katana[3] | Transform
+Weapon Select Canvas/KATANA[1]/Card_Katana[3]/Katana[0] | Transform
+Weapon Select Canvas/KATANA[1]/Card_Katana[3]/Katana[0]/Sword_Katana[0] | Transform
+Weapon Select Canvas/KATANA[1]/Card_Katana[3]/Katana[0]/Sword_Katana[0]/Handle[0] | Transform,MeshFilter,MeshRenderer
+Weapon Select Canvas/KATANA[1]/Card_Katana[3]/Katana[0]/Sword_Katana[0]/Guard[1] | Transform,MeshFilter,MeshRenderer
+Weapon Select Canvas/KATANA[1]/Card_Katana[3]/Katana[0]/Sword_Katana[0]/Kashira[2] | Transform,MeshFilter,MeshRenderer
+Weapon Select Canvas/KATANA[1]/Card_Katana[3]/Katana[0]/Sword_Katana[0]/Blade[3] | Transform,MeshFilter,MeshRenderer
+Weapon Select Canvas/KATANA[1]/Card_Katana[3]/Katana[0]/Sword_Katana[0]/Blade[3]/BladeTip[0] | Transform
+Weapon Select Canvas/KATANA[1]/Card_Katana[3]/Katana[0]/Sword_Katana[0]/Blade[3]/BladeTip[0]/BladeLight[0] | Transform
+Weapon Select Canvas/DOUBLE KATANA[2] | RectTransform,CanvasRenderer,Image,Button,CanvasGroup | pos -150,100 size 285,560 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.95 | btn target=True
+Weapon Select Canvas/DOUBLE KATANA[2]/Text[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,-30 size 265,70 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp 'DOUBLE KATANA' 30
+Weapon Select Canvas/DOUBLE KATANA[2]/Text[1] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,-120 size 265,130 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp 'A blade in each hand. Quicker, lighter hits.' 28
+Weapon Select Canvas/DOUBLE KATANA[2]/Text[2] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,-215 size 265,110 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp '300 ECHOES + 1 WIN' 28
+Weapon Select Canvas/DOUBLE KATANA[2]/Card_DoubleKatana[3] | Transform
+Weapon Select Canvas/DOUBLE KATANA[2]/Card_DoubleKatana[3]/Katana[0] | Transform
+Weapon Select Canvas/DOUBLE KATANA[2]/Card_DoubleKatana[3]/Katana[0]/Sword_Katana[0] | Transform
+Weapon Select Canvas/DOUBLE KATANA[2]/Card_DoubleKatana[3]/Katana[0]/Sword_Katana[0]/Handle[0] | Transform,MeshFilter,MeshRenderer
+Weapon Select Canvas/DOUBLE KATANA[2]/Card_DoubleKatana[3]/Katana[0]/Sword_Katana[0]/Guard[1] | Transform,MeshFilter,MeshRenderer
+Weapon Select Canvas/DOUBLE KATANA[2]/Card_DoubleKatana[3]/Katana[0]/Sword_Katana[0]/Kashira[2] | Transform,MeshFilter,MeshRenderer
+Weapon Select Canvas/DOUBLE KATANA[2]/Card_DoubleKatana[3]/Katana[0]/Sword_Katana[0]/Blade[3] | Transform,MeshFilter,MeshRenderer
+Weapon Select Canvas/DOUBLE KATANA[2]/Card_DoubleKatana[3]/Katana[0]/Sword_Katana[0]/Blade[3]/BladeTip[0] | Transform
+Weapon Select Canvas/DOUBLE KATANA[2]/Card_DoubleKatana[3]/Katana[0]/Sword_Katana[0]/Blade[3]/BladeTip[0]/BladeLight[0] | Transform
+Weapon Select Canvas/DOUBLE KATANA[2]/Card_DoubleKatana[3]/Katana[1] | Transform
+Weapon Select Canvas/DOUBLE KATANA[2]/Card_DoubleKatana[3]/Katana[1]/Sword_Katana[0] | Transform
+Weapon Select Canvas/DOUBLE KATANA[2]/Card_DoubleKatana[3]/Katana[1]/Sword_Katana[0]/Handle[0] | Transform,MeshFilter,MeshRenderer
+Weapon Select Canvas/DOUBLE KATANA[2]/Card_DoubleKatana[3]/Katana[1]/Sword_Katana[0]/Guard[1] | Transform,MeshFilter,MeshRenderer
+Weapon Select Canvas/DOUBLE KATANA[2]/Card_DoubleKatana[3]/Katana[1]/Sword_Katana[0]/Kashira[2] | Transform,MeshFilter,MeshRenderer
+Weapon Select Canvas/DOUBLE KATANA[2]/Card_DoubleKatana[3]/Katana[1]/Sword_Katana[0]/Blade[3] | Transform,MeshFilter,MeshRenderer
+Weapon Select Canvas/DOUBLE KATANA[2]/Card_DoubleKatana[3]/Katana[1]/Sword_Katana[0]/Blade[3]/BladeTip[0] | Transform
+Weapon Select Canvas/DOUBLE KATANA[2]/Card_DoubleKatana[3]/Katana[1]/Sword_Katana[0]/Blade[3]/BladeTip[0]/BladeLight[0] | Transform
+Weapon Select Canvas/POLEARM + SHIELD[3] | RectTransform,CanvasRenderer,Image,Button,CanvasGroup | pos 150,100 size 285,560 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.95 | btn target=True
+Weapon Select Canvas/POLEARM + SHIELD[3]/Text[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,-30 size 265,70 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp 'POLEARM + SHIELD' 30
+Weapon Select Canvas/POLEARM + SHIELD[3]/Text[1] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,-120 size 265,130 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp 'Thrust from range. Raise the shield to block.' 28
+Weapon Select Canvas/POLEARM + SHIELD[3]/Text[2] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,-215 size 265,110 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp '450 ECHOES + 2 WINS' 28
+Weapon Select Canvas/POLEARM + SHIELD[3]/Card_Polearm[3] | Transform
+Weapon Select Canvas/POLEARM + SHIELD[3]/Card_Polearm[3]/Polearm[0] | Transform
+Weapon Select Canvas/POLEARM + SHIELD[3]/Card_Polearm[3]/Polearm[0]/TripoMesh[0] | Transform
+Weapon Select Canvas/POLEARM + SHIELD[3]/Card_Polearm[3]/Polearm[0]/TripoMesh[0]/Mesh_Polearm[0] | Transform
+Weapon Select Canvas/POLEARM + SHIELD[3]/Card_Polearm[3]/Polearm[0]/TripoMesh[0]/Mesh_Polearm[0]/tripo_node_b8999304-4df1-4493-88ce-9898c50c8d94[0] | Transform,MeshFilter,MeshRenderer
+Weapon Select Canvas/POLEARM + SHIELD[3]/Card_Polearm[3]/Shield[1] | Transform
+Weapon Select Canvas/POLEARM + SHIELD[3]/Card_Polearm[3]/Shield[1]/TripoMesh[0] | Transform
+Weapon Select Canvas/POLEARM + SHIELD[3]/Card_Polearm[3]/Shield[1]/TripoMesh[0]/Mesh_Shield[0] | Transform
+Weapon Select Canvas/POLEARM + SHIELD[3]/Card_Polearm[3]/Shield[1]/TripoMesh[0]/Mesh_Shield[0]/tripo_node_62e19078-a56a-42aa-8106-da46547164f6[0] | Transform,MeshFilter,MeshRenderer
+Weapon Select Canvas/WHIP[4] | RectTransform,CanvasRenderer,Image,Button,CanvasGroup | pos 450,100 size 285,560 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.95 | btn target=True
+Weapon Select Canvas/WHIP[4]/Text[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,-30 size 265,70 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp 'WHIP' 30
+Weapon Select Canvas/WHIP[4]/Text[1] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,-120 size 265,130 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp 'Crack at range, lasso a foe, no parry.' 28
+Weapon Select Canvas/WHIP[4]/Text[2] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,-215 size 265,110 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp 'WIN ON NORMAL+ WITH 3 HITS MAX / BEST: --' 28
+Weapon Select Canvas/WHIP[4]/Card_Whip[3] | Transform
+Weapon Select Canvas/WHIP[4]/Card_Whip[3]/TripoMesh[0] | Transform
+Weapon Select Canvas/WHIP[4]/Card_Whip[3]/TripoMesh[0]/Mesh_WhipCoiled[0] | Transform
+Weapon Select Canvas/WHIP[4]/Card_Whip[3]/TripoMesh[0]/Mesh_WhipCoiled[0]/tripo_node_d3ab6193-afea-4fd4-8303-f7c3e0847ae6[0] | Transform,MeshFilter,MeshRenderer
+Weapon Select Canvas/EASY[5] | RectTransform,CanvasRenderer,Image,Button | pos -300,-230 size 280,70 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.95 | btn target=True
+Weapon Select Canvas/EASY[5]/Text[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp '[ EASY ]' 30
+Weapon Select Canvas/NORMAL[6] | RectTransform,CanvasRenderer,Image,Button | pos 0,-230 size 280,70 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.95 | btn target=True
+Weapon Select Canvas/NORMAL[6]/Text[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp 'NORMAL' 30
+Weapon Select Canvas/HARD[7] | RectTransform,CanvasRenderer,Image,Button | pos 300,-230 size 280,70 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.95 | btn target=True
+Weapon Select Canvas/HARD[7]/Text[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp 'HARD' 30
+Weapon Select Canvas/Text[8] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,-300 size 1180,50 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp '-25% ENEMY DAMAGE, SLOWER TELLS, FEWER FOES (NO WHIP)' 28
+Weapon Select Canvas/BACK[9] | RectTransform,CanvasRenderer,Image,Button | pos -170,-400 size 280,80 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.95 | btn target=True
+Weapon Select Canvas/BACK[9]/Text[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp 'BACK' 30
+Weapon Select Canvas/START[10] | RectTransform,CanvasRenderer,Image,Button | pos 170,-400 size 280,80 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.95 | btn target=True
+Weapon Select Canvas/START[10]/Text[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp 'START' 30

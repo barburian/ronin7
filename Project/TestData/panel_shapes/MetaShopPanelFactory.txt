@@ -1,0 +1,49 @@
+Meta Shop Canvas | RectTransform,Canvas,CanvasScaler,GraphicRaycaster,TrackedDeviceGraphicRaycaster,UiScaleFollower,CanvasRenderer,Image,MetaShopPanel | pos 0,-0.1 size 1000,800 scale 0.001,0.001,0.001 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.85
+Meta Shop Canvas/Text[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos -150,345 size 600,80 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp 'SHRINE OF ECHOES' 48
+Meta Shop Canvas/Text[1] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 330,345 size 320,80 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp 'ECHOES 0' 34
+Meta Shop Canvas/UPGRADES[2] | RectTransform,CanvasRenderer,Image,Button | pos -320,260 size 300,70 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.25,0.45,0.6,0.95 | btn target=True
+Meta Shop Canvas/UPGRADES[2]/Text[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp 'UPGRADES' 28
+Meta Shop Canvas/UPGRADES Page[3] | RectTransform | pos 0,0 size 1000,800 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5
+Meta Shop Canvas/UPGRADES Page[3]/Text[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos -300,160 size 380,80 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp 'STARTING HEALTH' 30
+Meta Shop Canvas/UPGRADES Page[3]/Text[1] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 10,160 size 240,80 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp '○○○○○' 34
+Meta Shop Canvas/UPGRADES Page[3]/Text[2] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 210,160 size 140,80 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp '♦ 40' 30
+Meta Shop Canvas/UPGRADES Page[3]/BUY[3] | RectTransform,CanvasRenderer,Image,Button | pos 390,160 size 160,80 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.95 | btn target=True
+Meta Shop Canvas/UPGRADES Page[3]/BUY[3]/Text[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp 'BUY' 30
+Meta Shop Canvas/UPGRADES Page[3]/Text[4] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos -300,60 size 380,80 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp 'STARTING DAMAGE' 30
+Meta Shop Canvas/UPGRADES Page[3]/Text[5] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 10,60 size 240,80 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp '○○○○○' 34
+Meta Shop Canvas/UPGRADES Page[3]/Text[6] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 210,60 size 140,80 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp '♦ 40' 30
+Meta Shop Canvas/UPGRADES Page[3]/BUY[7] | RectTransform,CanvasRenderer,Image,Button | pos 390,60 size 160,80 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.95 | btn target=True
+Meta Shop Canvas/UPGRADES Page[3]/BUY[7]/Text[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp 'BUY' 30
+Meta Shop Canvas/UPGRADES Page[3]/Text[8] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos -300,-40 size 380,80 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp 'STARTING BOON' 30
+Meta Shop Canvas/UPGRADES Page[3]/Text[9] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 10,-40 size 240,80 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp '○○○' 34
+Meta Shop Canvas/UPGRADES Page[3]/Text[10] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 210,-40 size 140,80 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp '♦ 80' 30
+Meta Shop Canvas/UPGRADES Page[3]/BUY[11] | RectTransform,CanvasRenderer,Image,Button | pos 390,-40 size 160,80 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.95 | btn target=True
+Meta Shop Canvas/UPGRADES Page[3]/BUY[11]/Text[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp 'BUY' 30
+Meta Shop Canvas/UPGRADES Page[3]/Text[12] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos -300,-140 size 380,80 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp 'REROLL TOKENS' 30
+Meta Shop Canvas/UPGRADES Page[3]/Text[13] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 10,-140 size 240,80 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp '○○○' 34
+Meta Shop Canvas/UPGRADES Page[3]/Text[14] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 210,-140 size 140,80 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp '♦ 50' 30
+Meta Shop Canvas/UPGRADES Page[3]/BUY[15] | RectTransform,CanvasRenderer,Image,Button | pos 390,-140 size 160,80 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.95 | btn target=True
+Meta Shop Canvas/UPGRADES Page[3]/BUY[15]/Text[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp 'BUY' 30
+Meta Shop Canvas/ARMORY[4] | RectTransform,CanvasRenderer,Image,Button | pos 0,260 size 300,70 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.2,0.2,0.28,0.95 | btn target=True
+Meta Shop Canvas/ARMORY[4]/Text[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp 'ARMORY' 28
+Meta Shop Canvas/ARMORY Page[5] | RectTransform | pos 0,0 size 1000,800 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5
+Meta Shop Canvas/ARMORY Page[5]/Text[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,175 size 400,50 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp 'LOADOUT' 34
+Meta Shop Canvas/ARMORY Page[5]/KATANA[1] | RectTransform,CanvasRenderer,Image,Button | pos -345,85 size 210,120 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.95 | btn target=True
+Meta Shop Canvas/ARMORY Page[5]/KATANA[1]/Text[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp 'KATANA
+OWNED' 28
+Meta Shop Canvas/ARMORY Page[5]/DOUBLE KATANA[2] | RectTransform,CanvasRenderer,Image,Button | pos -115,85 size 210,120 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.95 | btn target=True
+Meta Shop Canvas/ARMORY Page[5]/DOUBLE KATANA[2]/Text[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp 'DOUBLE KATANA
+♦ 300 + 1W' 28
+Meta Shop Canvas/ARMORY Page[5]/POLEARM + SHIELD[3] | RectTransform,CanvasRenderer,Image,Button | pos 115,85 size 210,120 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.95 | btn target=True
+Meta Shop Canvas/ARMORY Page[5]/POLEARM + SHIELD[3]/Text[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp 'POLEARM + SHIELD
+♦ 450 + 2W' 28
+Meta Shop Canvas/ARMORY Page[5]/WHIP[4] | RectTransform,CanvasRenderer,Image,Button | pos 345,85 size 210,120 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.95 | btn target=True
+Meta Shop Canvas/ARMORY Page[5]/WHIP[4]/Text[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp 'WHIP
+NORMAL+ WIN, 3 HITS MAX' 28
+Meta Shop Canvas/HEAT[6] | RectTransform,CanvasRenderer,Image,Button | pos 320,260 size 300,70 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.2,0.2,0.28,0.95 | btn target=True
+Meta Shop Canvas/HEAT[6]/Text[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp 'HEAT' 28
+Meta Shop Canvas/HEAT Page[7] | RectTransform | pos 0,0 size 1000,800 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5
+Meta Shop Canvas/HEAT Page[7]/Text[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,40 size 900,120 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp 'FRACTURE PRESSURE UNLOCKS
+AFTER YOUR FIRST WIN' 34
+Meta Shop Canvas/CLOSE[8] | RectTransform,CanvasRenderer,Image,Button | pos 0,-345 size 320,70 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.95 | btn target=True
+Meta Shop Canvas/CLOSE[8]/Text[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp 'CLOSE' 30

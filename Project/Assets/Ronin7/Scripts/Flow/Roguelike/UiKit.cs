@@ -1,6 +1,8 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.XR.Interaction.Toolkit.UI;
+using Ronin7.Core;
 
 namespace Ronin7.Flow
 {
@@ -47,6 +49,45 @@ namespace Ronin7.Flow
             img.type = Image.Type.Sliced;
             img.color = new Color(accent.r, accent.g, accent.b, alpha);
             return img;
+        }
+
+        /// <summary>World-space canvas (1 px = 1 mm) with both raycasters, ready to click at arm's length.</summary>
+        public static RectTransform WorldCanvas(string name, Vector2 size, bool scaleFollower = true)
+        {
+            var go = new GameObject(name);
+            go.AddComponent<Canvas>().renderMode = RenderMode.WorldSpace;
+            go.AddComponent<CanvasScaler>();
+            go.AddComponent<GraphicRaycaster>();
+            go.AddComponent<TrackedDeviceGraphicRaycaster>();
+            var rt = (RectTransform)go.transform;
+            rt.sizeDelta = size;
+            rt.localScale = Vector3.one * 0.001f;
+            if (scaleFollower) go.AddComponent<UiScaleFollower>(); // P6-03
+            return rt;
+        }
+
+        /// <summary>Framed button with a stretched bold white TMP label.</summary>
+        public static Button Button(RectTransform parent, string name, string label, Vector2 size, Vector2 pos, float fontSize)
+        {
+            var btnGo = new GameObject(name);
+            btnGo.transform.SetParent(parent, false);
+            var btnRt = btnGo.AddComponent<RectTransform>();
+            btnRt.sizeDelta = size;
+            btnRt.anchoredPosition = pos;
+            var img = btnGo.AddComponent<Image>();
+            Frame(img, Cyan, 0.92f);
+            var button = btnGo.AddComponent<Button>();
+            button.targetGraphic = img;
+
+            var labelGo = new GameObject("Label");
+            labelGo.transform.SetParent(btnRt, false);
+            var lrt = labelGo.AddComponent<RectTransform>();
+            lrt.anchorMin = Vector2.zero;
+            lrt.anchorMax = Vector2.one;
+            lrt.offsetMin = Vector2.zero;
+            lrt.offsetMax = Vector2.zero;
+            Text(labelGo, label, fontSize, Color.white, TextAlignmentOptions.Center, bold: true);
+            return button;
         }
 
         /// <summary>Signed distance from (x, y) to a rounded box of half-size <paramref name="half"/> (negative inside).</summary>

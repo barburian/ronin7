@@ -19,17 +19,8 @@ namespace Ronin7.Flow
         {
             if (targetCamera == null || (requireEventSystem && EventSystem.current == null)) return null;
 
-            var canvasGo = new GameObject("Weapon Select Canvas");
-            var canvas = canvasGo.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.WorldSpace;
-            canvasGo.AddComponent<CanvasScaler>();
-            canvasGo.AddComponent<GraphicRaycaster>();
-            canvasGo.AddComponent<TrackedDeviceGraphicRaycaster>();
-
-            var rt = canvas.GetComponent<RectTransform>();
-            rt.sizeDelta = new Vector2(1240f, 960f);
-            rt.localScale = Vector3.one * 0.001f;
-            rt.gameObject.AddComponent<UiScaleFollower>();
+            var rt = UiKit.WorldCanvas("Weapon Select Canvas", new Vector2(1240f, 960f));
+            var canvasGo = rt.gameObject;
             BoonOfferPanel.Place(rt, targetCamera.transform);
             UiKit.Frame(canvasGo.AddComponent<Image>(), UiKit.Cyan);
 

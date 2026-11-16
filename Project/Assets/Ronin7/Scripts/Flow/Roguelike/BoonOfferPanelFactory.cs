@@ -32,17 +32,8 @@ namespace Ronin7.Flow
             if (targetCamera == null || choices == null || choices.Count == 0) return null;
             if (EventSystem.current == null) return null;
 
-            var canvasGo = new GameObject("Boon Offer Canvas");
-            var canvas = canvasGo.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.WorldSpace;
-            canvasGo.AddComponent<CanvasScaler>();
-            canvasGo.AddComponent<GraphicRaycaster>();
-            canvasGo.AddComponent<TrackedDeviceGraphicRaycaster>();
-
-            var rt = canvas.GetComponent<RectTransform>();
-            rt.sizeDelta = new Vector2(1000f, 680f); // P5-07b: taller cards (icon + 28 px body)
-            rt.localScale = Vector3.one * 0.001f;
-            rt.gameObject.AddComponent<UiScaleFollower>(); // P6-03
+            var rt = UiKit.WorldCanvas("Boon Offer Canvas", new Vector2(1000f, 680f));
+            var canvasGo = rt.gameObject;
             BoonOfferPanel.Place(rt, targetCamera.transform);
 
             UiKit.Frame(canvasGo.AddComponent<Image>(), UiKit.Cyan);
@@ -92,17 +83,8 @@ namespace Ronin7.Flow
         {
             if (targetCamera == null || EventSystem.current == null) return null;
 
-            var canvasGo = new GameObject("Choice Canvas");
-            var canvas = canvasGo.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.WorldSpace;
-            canvasGo.AddComponent<CanvasScaler>();
-            canvasGo.AddComponent<GraphicRaycaster>();
-            canvasGo.AddComponent<TrackedDeviceGraphicRaycaster>();
-
-            var rt = canvas.GetComponent<RectTransform>();
-            rt.sizeDelta = new Vector2(1000f, 760f); // P5-07b: taller cards (icon + 28 px body)
-            rt.localScale = Vector3.one * 0.001f;
-            rt.gameObject.AddComponent<UiScaleFollower>(); // P6-03
+            var rt = UiKit.WorldCanvas("Choice Canvas", new Vector2(1000f, 760f));
+            var canvasGo = rt.gameObject;
             BoonOfferPanel.Place(rt, targetCamera.transform);
 
             UiKit.Frame(canvasGo.AddComponent<Image>(), UiKit.Cyan, 1f); // opaque: the glowing exit gates sit right behind it
@@ -247,28 +229,7 @@ namespace Ronin7.Flow
             return UiKit.Text(go, "", 30f, new Color(1f, 0.6f, 0.3f, 1f), TextAlignmentOptions.Center, bold: true);
         }
 
-        private static Button BuildRerollButton(RectTransform parent)
-        {
-            var btnGo = new GameObject("RerollButton");
-            btnGo.transform.SetParent(parent, false);
-            var btnRt = btnGo.AddComponent<RectTransform>();
-            btnRt.sizeDelta = new Vector2(320f, 70f);
-            btnRt.anchoredPosition = new Vector2(0f, -220f);
-            var btnImg = btnGo.AddComponent<Image>();
-            UiKit.Frame(btnImg, UiKit.Cyan, 0.92f);
-            var button = btnGo.AddComponent<Button>();
-            button.targetGraphic = btnImg;
-
-            var labelGo = new GameObject("Label");
-            labelGo.transform.SetParent(btnRt, false);
-            var labelRt = labelGo.AddComponent<RectTransform>();
-            labelRt.anchorMin = Vector2.zero;
-            labelRt.anchorMax = Vector2.one;
-            labelRt.offsetMin = Vector2.zero;
-            labelRt.offsetMax = Vector2.zero;
-            UiKit.Text(labelGo, "REROLL", 32f, Color.white, TextAlignmentOptions.Center, bold: true);
-
-            return button;
-        }
+        private static Button BuildRerollButton(RectTransform parent) =>
+            UiKit.Button(parent, "RerollButton", "REROLL", new Vector2(320f, 70f), new Vector2(0f, -220f), 32f);
     }
 }

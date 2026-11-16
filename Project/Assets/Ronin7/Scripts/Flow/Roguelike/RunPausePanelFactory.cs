@@ -22,17 +22,8 @@ namespace Ronin7.Flow
             if (targetCamera == null) return null;
             if (EventSystem.current == null) return null;
 
-            var canvasGo = new GameObject("Run Pause Canvas");
-            var canvas = canvasGo.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.WorldSpace;
-            canvasGo.AddComponent<CanvasScaler>();
-            canvasGo.AddComponent<GraphicRaycaster>();
-            canvasGo.AddComponent<TrackedDeviceGraphicRaycaster>();
-
-            var rt = canvas.GetComponent<RectTransform>();
-            rt.sizeDelta = new Vector2(620f, 860f);
-            rt.localScale = Vector3.one * 0.001f; // 1 px = 1 mm
-            rt.gameObject.AddComponent<UiScaleFollower>(); // P6-03
+            var rt = UiKit.WorldCanvas("Run Pause Canvas", new Vector2(620f, 860f));
+            var canvasGo = rt.gameObject;
 
             var camT = targetCamera.transform;
             Vector3 fwd = camT.forward;
@@ -96,27 +87,7 @@ namespace Ronin7.Flow
         }
 
         /// <summary>A large button (480 x 90 mm) — pressed at arm's length with a controller ray.</summary>
-        internal static Button AddButton(RectTransform parent, string label, float y)
-        {
-            var btnGo = new GameObject("Btn_" + label.Replace(' ', '_'));
-            btnGo.transform.SetParent(parent, false);
-            var btnRt = btnGo.AddComponent<RectTransform>();
-            btnRt.sizeDelta = new Vector2(480f, 90f);
-            btnRt.anchoredPosition = new Vector2(0f, y);
-            var img = btnGo.AddComponent<Image>();
-            UiKit.Frame(img, UiKit.Cyan, 0.92f);
-            var button = btnGo.AddComponent<Button>();
-            button.targetGraphic = img;
-
-            var labelGo = new GameObject("Label");
-            labelGo.transform.SetParent(btnRt, false);
-            var lrt = labelGo.AddComponent<RectTransform>();
-            lrt.anchorMin = Vector2.zero;
-            lrt.anchorMax = Vector2.one;
-            lrt.offsetMin = Vector2.zero;
-            lrt.offsetMax = Vector2.zero;
-            UiKit.Text(labelGo, label, 34, Color.white, TextAlignmentOptions.Center, bold: true);
-            return button;
-        }
+        internal static Button AddButton(RectTransform parent, string label, float y) =>
+            UiKit.Button(parent, "Btn_" + label.Replace(' ', '_'), label, new Vector2(480f, 90f), new Vector2(0f, y), 34);
     }
 }

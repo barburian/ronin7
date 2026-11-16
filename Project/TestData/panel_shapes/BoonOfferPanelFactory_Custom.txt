@@ -1,0 +1,22 @@
+Choice Canvas | RectTransform,Canvas,CanvasScaler,GraphicRaycaster,TrackedDeviceGraphicRaycaster,UiScaleFollower,CanvasRenderer,Image,BoonOfferPanel | pos 0,-0.1 size 1000,760 scale 0.001,0.001,0.001 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,1
+Choice Canvas/Title[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,335 size 960,80 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp 'SHOP' 56
+Choice Canvas/Subtitle[1] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,265 size 940,70 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp 'Shards are this run's currency.' 28
+Choice Canvas/Footer_0[2] | RectTransform,CanvasRenderer,Image,Button | pos -184,-300 size 320,70 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.92 | btn target=True
+Choice Canvas/Footer_0[2]/Label[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp 'MEND' 32
+Choice Canvas/Footer_1[3] | RectTransform,CanvasRenderer,Image,Button | pos 184,-300 size 320,70 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.92 | btn target=True
+Choice Canvas/Footer_1[3]/Label[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp 'LEAVE' 32
+Choice Canvas/Choice[4] | RectTransform,Canvas,GraphicRaycaster,TrackedDeviceGraphicRaycaster,CanvasRenderer,Image,Button | pos -160,0 size 300,440 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.92 | btn target=True
+Choice Canvas/Choice[4]/Icon[0] | RectTransform,CanvasRenderer,Image | pos 0,-16 size 96,96 scale 1,1,1 anchors 0.5,1-0.5,1 pivot 0.5,1 | img 1,1,1,1
+Choice Canvas/Choice[4]/Title[1] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,-116 size -28,84 scale 1,1,1 anchors 0,1-1,1 pivot 0.5,1 | tmp '' 34
+Choice Canvas/Choice[4]/Description[2] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,-76 size -36,-260 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp '' 28
+Choice Canvas/Choice[4]/Owned[3] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,12 size -28,38 scale 1,1,1 anchors 0,0-1,0 pivot 0.5,0 | tmp '' 28
+Choice Canvas/Choice[5] | RectTransform,Canvas,GraphicRaycaster,TrackedDeviceGraphicRaycaster,CanvasRenderer,Image,Button | pos 160,0 size 300,440 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.92 | btn target=True
+Choice Canvas/Choice[5]/Icon[0] | RectTransform,CanvasRenderer,Image | pos 0,-16 size 96,96 scale 1,1,1 anchors 0.5,1-0.5,1 pivot 0.5,1 | img 1,1,1,1
+Choice Canvas/Choice[5]/Title[1] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,-116 size -28,84 scale 1,1,1 anchors 0,1-1,1 pivot 0.5,1 | tmp '' 34
+Choice Canvas/Choice[5]/Description[2] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,-76 size -36,-260 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp '' 28
+Choice Canvas/Choice[5]/Owned[3] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,12 size -28,38 scale 1,1,1 anchors 0,0-1,0 pivot 0.5,0 | tmp '' 28
+Choice Canvas/Choice[6] | RectTransform,Canvas,GraphicRaycaster,TrackedDeviceGraphicRaycaster,CanvasRenderer,Image,Button | pos 320,0 size 300,440 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.92 | btn target=True
+Choice Canvas/Choice[6]/Icon[0] | RectTransform,CanvasRenderer,Image | pos 0,-16 size 96,96 scale 1,1,1 anchors 0.5,1-0.5,1 pivot 0.5,1 | img 1,1,1,1
+Choice Canvas/Choice[6]/Title[1] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,-116 size -28,84 scale 1,1,1 anchors 0,1-1,1 pivot 0.5,1 | tmp '' 34
+Choice Canvas/Choice[6]/Description[2] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,-76 size -36,-260 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp '' 28
+Choice Canvas/Choice[6]/Owned[3] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,12 size -28,38 scale 1,1,1 anchors 0,0-1,0 pivot 0.5,0 | tmp '' 28
