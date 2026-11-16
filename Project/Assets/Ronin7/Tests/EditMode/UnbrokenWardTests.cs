@@ -24,7 +24,7 @@ namespace Ronin7.Tests.EditMode
             RunState.Reset();
         }
 
-        // ---- Pure decision (mirrors DuelYield.ShouldYield / ChapterOutro.ShouldPublish). ----
+        // ---- Pure decision. ----
 
         [Test]
         public void ShouldIntercept_NotYetUsed_ReturnsTrue()

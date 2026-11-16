@@ -35,11 +35,4 @@ namespace Ronin7.Core
         /// never re-procs. APPEND-ONLY.</summary>
         Status
     }
-
-    /// <summary>Anything that can receive damage — players, enemies, ships, props.</summary>
-    public interface IDamageable
-    {
-        void ApplyDamage(in DamageInfo info);
-        bool IsAlive { get; }
-    }
 }

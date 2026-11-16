@@ -65,9 +65,6 @@ namespace Ronin7.EditorTools
 
             var flow = gameGo.AddComponent<GameFlowManager>();
             var flowSo = new SerializedObject(flow);
-            // The menu does NOT auto-load anything — buttons drive the transitions instead.
-            var loadOnStartProp = flowSo.FindProperty("loadFlightOnStart");
-            if (loadOnStartProp != null) loadOnStartProp.boolValue = false;
             var bootProp = flowSo.FindProperty("bootScene");
             if (bootProp != null) bootProp.stringValue = "";
             var mainMenuProp = flowSo.FindProperty("mainMenuScene");

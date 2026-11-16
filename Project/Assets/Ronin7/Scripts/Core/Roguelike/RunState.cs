@@ -5,8 +5,8 @@ using UnityEngine;
 namespace Ronin7.Core
 {
     /// <summary>
-    /// Static, in-session state for the run currently in progress (mirrors <see cref="CampaignState"/>'s
-    /// static-class pattern). Session-scoped: <see cref="End"/> clears it when a run finishes (win or
+    /// Static, in-session state for the run currently in progress (static class).
+    /// Session-scoped: <see cref="End"/> clears it when a run finishes (win or
     /// permadeath), so it never leaks into the next run or back into the hub.
     /// </summary>
     public static class RunState
@@ -140,10 +140,8 @@ namespace Ronin7.Core
         public static int HeatTotal => heatTotal;
 
         /// <summary>Records that a run-picked Epic boon grants this ability for the run only (A7.7:
-        /// unlike a story unlock this must never touch <see cref="CampaignState"/> — a run pick must
-        /// not permanently unlock a campaign ability, and a completed-campaign player must not find the
-        /// rarest boon tier a dead pick). Cleared with the run. Read via
-        /// <see cref="Ronin7.Core.AbilityAccess.Has"/>, never CampaignState directly.</summary>
+        /// there is no permanent ability unlock). Cleared with the run. Read via
+        /// <see cref="Ronin7.Core.AbilityAccess.Has"/>.</summary>
         public static void GrantAbility(string abilityId)
         {
             if (!string.IsNullOrEmpty(abilityId) && grantedAbilities.Add(abilityId)) AbilityGranted?.Invoke(abilityId);
@@ -367,8 +365,7 @@ namespace Ronin7.Core
         /// the Echo result (<c>RunScaling.EchoResult</c>) into <see cref="MetaProgression"/> before calling this; Shards are dropped.</summary>
         public static void End() => ClearRun();
 
-        /// <summary>Hard reset for tests/menu. Same effect as End(); kept as a separate entry point
-        /// per the CampaignState convention.</summary>
+        /// <summary>Hard reset for tests/menu. Same effect as End(); kept as a separate entry point.</summary>
         public static void Reset() => ClearRun();
 
         private static bool ReplayPath(List<int> saved)

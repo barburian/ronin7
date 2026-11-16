@@ -740,7 +740,7 @@ namespace Ronin7.EditorTools
 
         /// <summary>
         /// Attaches every permanent player ability shipped so far onto the rig root, each self-gating in
-        /// its own Awake on <c>CampaignState.HasAbility</c> so it is inert until unlocked. Chapter
+        /// its own Awake on <c>AbilityAccess.Has</c> so it is inert until unlocked. Chapter
         /// builders from Ch7 on call this instead of hand-adding ability components, so a later chapter
         /// can't silently drop an ability the player already earned (the abilities live on the rig in
         /// EVERY scene from their unlock chapter onward; the unlock itself stays per-chapter via

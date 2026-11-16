@@ -407,7 +407,7 @@ namespace Ronin7.EditorTools
         /// <summary>P2-09: the boot scene had no settings panel. Adds the standard one (comfort rows
         /// included), hidden, with its <see cref="Ronin7.Player.SettingsMenuToggle"/>. "Return to Main
         /// Menu" becomes BACK (we're already in it), wired to the toggle's Hide. Save slots stay but
-        /// are non-interactable here (SaveGate refuses GameMode.Boot). Idempotent.</summary>
+        /// are non-interactable here (the boot menu is non-interactive in GameMode.Boot). Idempotent.</summary>
         private static Ronin7.Player.SettingsMenuToggle RogueEnsureBootSettingsPanel()
         {
             var toggle = Object.FindAnyObjectByType<Ronin7.Player.SettingsMenuToggle>(FindObjectsInactive.Include);

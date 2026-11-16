@@ -36,7 +36,7 @@ namespace Ronin7.Combat
     }
 
     /// <summary>Standard health pool. Implements the Core damage contract so any system can hurt it.</summary>
-    public class Health : MonoBehaviour, IDamageable
+    public class Health : MonoBehaviour
     {
         /// <summary>All enabled Health components, for cheap lookups (nearest-target retargeting,
         /// weakpoint-sight scans) without a scene-wide FindObjectsByType every frame/interval. Mirrors

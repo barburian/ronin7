@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Ronin7.Player
 {
     /// <summary>
-    /// Sunder Beat: an opt-in rig component (no CampaignState ability gate — place it on the rig to turn
+    /// Sunder Beat: an opt-in rig component (no ability gate — place it on the rig to turn
     /// the mechanic on, mirroring how <see cref="PlayerCombatModifiers"/> itself is just present-or-not)
     /// that turns a run of on-time parries into a stacking damage buff. Subscribes to
     /// <see cref="PerfectParry"/> (published by <c>MeleeAttacker.Deflect</c> only when the deflect landed

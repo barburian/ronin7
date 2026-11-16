@@ -16,7 +16,6 @@ namespace Ronin7.Tests.EditMode.Roguelike.Training
         public void SetUp()
         {
             MetaProgression.ResetForTests();
-            CampaignState.Reset();
             dir = Path.Combine(Path.GetTempPath(), "ss_training_" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(dir);
             SaveSystem.DirectoryOverride = dir;
@@ -31,7 +30,6 @@ namespace Ronin7.Tests.EditMode.Roguelike.Training
             TrainingMode.Active = false;
             RunState.Reset();
             MetaProgression.Reset();
-            CampaignState.Reset();
             SaveSystem.DirectoryOverride = null;
             if (Directory.Exists(dir)) Directory.Delete(dir, true);
         }
@@ -46,12 +44,9 @@ namespace Ronin7.Tests.EditMode.Roguelike.Training
             MetaProgression.Save();
             LogAssert.Expect(UnityEngine.LogType.Warning, new System.Text.RegularExpressions.Regex(@"\[Training\] blocked save run\.json"));
             RunSnapshot.Write(new RunSnapshot());
-            LogAssert.Expect(UnityEngine.LogType.Warning, new System.Text.RegularExpressions.Regex(@"\[Training\] blocked save slot1\.json"));
-            SaveSystem.Save(1, CampaignState.ToSaveData());
 
             CollectionAssert.AreEqual(before, File.ReadAllBytes(MetaFile));
             Assert.IsFalse(File.Exists(Path.Combine(dir, "run.json")));
-            Assert.IsFalse(File.Exists(Path.Combine(dir, "slot1.json")));
         }
 
         [Test]

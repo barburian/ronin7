@@ -7,7 +7,7 @@ namespace Ronin7.Ship
     /// <summary>
     /// A pooled energy bolt. Travels in a straight line along its own +Z at a fixed speed,
     /// applies a single <see cref="DamageType.Projectile"/> hit to the first
-    /// <see cref="IDamageable"/> it touches, and returns itself to its owning
+    /// <see cref="Health"/> it touches, and returns itself to its owning
     /// <see cref="ProjectilePool"/> on hit or when its lifetime expires. No per-shot
     /// instantiate/destroy — that allocation churn is exactly what we cannot afford on Quest.
     ///
@@ -180,7 +180,7 @@ namespace Ronin7.Ship
 
         /// <summary>
         /// Resolve a contact: ignore the firer (and its children), apply damage to the first
-        /// <see cref="IDamageable"/> found up the hierarchy, then recycle. Returns true if the bolt
+        /// <see cref="Health"/> found up the hierarchy, then recycle. Returns true if the bolt
         /// was consumed (so the caller stops moving it this frame).
         /// </summary>
         private bool TryHit(Collider other, Vector3 point, Vector3 dir)
@@ -211,7 +211,7 @@ namespace Ronin7.Ship
                 }
             }
 
-            var damageable = other.GetComponentInParent<IDamageable>();
+            var damageable = other.GetComponentInParent<Health>();
             if (!ShouldDamage(owner, other.transform, damageable?.IsAlive ?? false)) return false;
             if (other.GetComponentInParent<CharacterController>() != null && IncomingGuard.TryBlock(owner, point, false))
             {
@@ -281,6 +281,6 @@ namespace Ronin7.Ship
         protected virtual void OnLaunched() { }
 
         /// <summary>Called when the bolt strikes a damageable. Hook impact VFX / hit SFX here.</summary>
-        protected virtual void OnHit(Vector3 point, IDamageable target) { }
+        protected virtual void OnHit(Vector3 point, Health target) { }
     }
 }

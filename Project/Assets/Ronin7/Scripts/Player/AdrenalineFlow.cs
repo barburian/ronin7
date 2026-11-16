@@ -34,7 +34,7 @@ namespace Ronin7.Player
     /// <see cref="minTickInterval"/> are first-pass numbers, flagged for a design/headset tuning pass
     /// once this is actually placed in a scene — not treated as final balance here.
     ///
-    /// DUEL BOSSES: 1v1 <see cref="DuelYield"/> encounters resolve via a single boss kill, so a streak
+    /// DUEL BOSSES: 1v1 DuelYield encounters resolve via a single boss kill, so a streak
     /// here never exceeds 1 and this never triggers a heal in those fights — nothing extra to guard.
     /// </summary>
     public class AdrenalineFlow : MonoBehaviour

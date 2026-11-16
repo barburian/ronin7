@@ -628,7 +628,7 @@ namespace Ronin7.Flow
 
         /// <summary>
         /// Records a boon as held (RunState + BoonChosen) and, per A7.7, grants a GrantAbility-effect
-        /// boon's ability for this run only — never <see cref="CampaignState.UnlockAbility"/>, which is
+        /// boon's ability for this run only — never a permanent unlock, which is
         /// permanent and would otherwise let a single run pick unlock a story ability in the player's
         /// campaign save forever. Shared by the two acquisition paths that grant one specific boon
         /// outright (an offer pick, a Treasure grant). ApplyStartingBonuses deliberately calls

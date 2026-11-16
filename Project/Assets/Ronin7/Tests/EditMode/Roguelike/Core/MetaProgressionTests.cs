@@ -9,23 +9,12 @@ namespace Ronin7.Tests.EditMode.Roguelike.Core
 {
     public class MetaProgressionTests
     {
-        private bool savedFirstPlanetDeparted;
-        private int savedShipHullIndex;
         private string testDirectory;
 
         [SetUp]
         public void SetUp()
         {
-            // CampaignState.ApplyFrom also writes Galaxy1Progress/ShipSelection; save/restore so the
-            // ApplyFrom test below doesn't leak state into other test classes (mirrors
-            // CampaignStateAbilityTests.cs).
-            savedFirstPlanetDeparted = Galaxy1Progress.FirstPlanetDeparted;
-            savedShipHullIndex = ShipSelection.SelectedHullIndex;
             MetaProgression.ResetForTests();
-            // A2.4: this class mutates the same global CampaignState every sibling test class shares
-            // (indirectly, via CampaignState.Reset()/ApplyFrom below) — reset it too, matching
-            // CampaignStateAbilityTests' idiom exactly, or a later test class inherits stray state.
-            CampaignState.Reset();
 
             testDirectory = Path.Combine(Path.GetTempPath(), "ss_metatests_" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(testDirectory);
@@ -39,9 +28,6 @@ namespace Ronin7.Tests.EditMode.Roguelike.Core
         public void TearDown()
         {
             MetaProgression.Reset();
-            CampaignState.Reset();
-            Galaxy1Progress.FirstPlanetDeparted = savedFirstPlanetDeparted;
-            ShipSelection.SelectedHullIndex = savedShipHullIndex;
 
             SaveSystem.DirectoryOverride = null;
             try
@@ -318,45 +304,6 @@ namespace Ronin7.Tests.EditMode.Roguelike.Core
         }
 
         [Test]
-        public void CampaignState_Reset_DoesNotClearMetaProgression()
-        {
-            MetaProgression.AddEchoes(50);
-            MetaProgression.SetUpgradeLevel(MetaUpgradeId.StartingHealth, 2);
-
-            CampaignState.Reset();
-
-            Assert.AreEqual(50, MetaProgression.Echoes);
-            Assert.AreEqual(2, MetaProgression.UpgradeLevel(MetaUpgradeId.StartingHealth));
-        }
-
-        [Test]
-        public void CampaignState_ToSaveData_DoesNotIncludeMetaProgression()
-        {
-            // A2.1: meta lives in its own meta.json now, not in the per-slot SaveData — confirms
-            // CampaignState.ToSaveData() has no coupling left to MetaProgression at all.
-            MetaProgression.AddEchoes(77);
-
-            SaveData save = CampaignState.ToSaveData();
-
-            Assert.IsFalse(HasField(save, "metaEchoes"));
-        }
-
-        [Test]
-        public void CampaignState_ApplyFrom_DoesNotTouchMetaProgression()
-        {
-            MetaProgression.AddEchoes(33);
-
-            CampaignState.ApplyFrom(new SaveData());
-
-            Assert.AreEqual(33, MetaProgression.Echoes);
-        }
-
-        private static bool HasField(object obj, string fieldName)
-        {
-            return obj.GetType().GetField(fieldName) != null;
-        }
-
-        [Test]
         public void Reset_ClearsEverything()
         {
             MetaProgression.AddEchoes(50);
@@ -446,39 +393,6 @@ namespace Ronin7.Tests.EditMode.Roguelike.Core
         /// <summary>Reconstructs SaveSystem.MetaPath's value without exposing the internal — mirrors
         /// how the slot tests know their own file layout.</summary>
         private string SaveSystemMetaPathForTest() => Path.Combine(testDirectory, "meta.json");
-
-        [Test]
-        public void NewGameAfterLoad_DoesNotWipeOrLeakMetaAcrossProfiles()
-        {
-            // Regression for the exact bug in Roguelike-Design.md A2.1: player banks 500 Echoes,
-            // meta.json holds them. Next session boots (MetaProgression.Load()), then the player
-            // hits "Start New Game" WITHOUT loading a slot first. That must not zero the banked
-            // Echoes, and the resulting per-slot autosave must carry no meta fields to leak into
-            // (or wipe) any other slot's profile.
-            MetaProgression.AddEchoes(500);
-            MetaProgression.Save();
-
-            // Simulate the next boot loading meta once, globally.
-            MetaProgression.Reset();
-            MetaProgression.Load();
-            Assert.AreEqual(500, MetaProgression.Echoes, "meta.json round trip failed to set up the regression scenario");
-
-            // "Start New Game" (no prior slot Load): CampaignState.Reset() runs, MetaProgression is
-            // untouched by design (A2.1's whole point).
-            CampaignState.Reset();
-            Assert.AreEqual(500, MetaProgression.Echoes, "Start New Game must not wipe banked Echoes");
-
-            // Arrival autosave to slot 1 — a fresh SaveData has no meta fields left to write zeros
-            // into another profile with, because SaveData no longer carries meta at all.
-            SaveData arrivalSave = CampaignState.ToSaveData();
-            SaveSystem.Save(1, arrivalSave);
-
-            // A different profile (slot 2) reads the SAME meta.json — there is no per-slot copy to
-            // leak from or into.
-            MetaProgression.Reset();
-            MetaProgression.Load();
-            Assert.AreEqual(500, MetaProgression.Echoes, "meta must survive a New Game + autosave round trip");
-        }
 
         // ---- BUG-25: save hardening ----
 

@@ -5,13 +5,10 @@ using UnityEngine;
 namespace Ronin7.Core
 {
     /// <summary>
-    /// Persistent, cross-run meta-currency and upgrades (mirrors <see cref="CampaignState"/>'s
-    /// static-class pattern). Unlike <see cref="RunState"/>, this survives a run ending — and
-    /// survives <see cref="CampaignState.Reset"/> too, since meta progress outlives any one campaign.
-    /// Persisted to its own <c>meta.json</c> file beside the numbered save slots (see
-    /// <see cref="MetaSaveData"/> and <see cref="Save"/>/<see cref="Load"/>) rather than inside
-    /// <see cref="SaveData"/> — Roguelike-Design.md Amendment 2 (A2.1): meta progress is account-wide,
-    /// not per-slot, so storing it in a slot caused real data loss and a cross-profile leak.
+    /// Persistent, cross-run meta-currency and upgrades (static class).
+    /// Unlike <see cref="RunState"/>, this survives a run ending. Persisted to its own <c>meta.json</c>
+    /// file (see <see cref="MetaSaveData"/> and <see cref="Save"/>/<see cref="Load"/>); meta progress is
+    /// account-wide.
     /// </summary>
     public static class MetaProgression
     {
@@ -309,7 +306,7 @@ namespace Ronin7.Core
         }
 
         /// <summary>Writes current meta state into a MetaSaveData for persistence. Upgrades are
-        /// sorted by id for deterministic files (mirrors CampaignState's sorted-list save pattern).
+        /// sorted by id for deterministic files.
         /// A2.6: entries at level 0 are skipped rather than written — an upgrade that was set back
         /// down to 0 (or never inserted, see <see cref="SetUpgradeLevel"/>) shouldn't linger in the
         /// file as dead weight.</summary>

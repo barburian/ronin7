@@ -2,8 +2,7 @@ namespace Ronin7.Core
 {
     /// <summary>Stable boon id strings, tracked by <see cref="RunState"/> for the run in progress.
     /// Tier 3 ids grant the already-built abilities (see <see cref="AbilityId"/>) via
-    /// <see cref="RunState.GrantAbility"/> (roguelike runs, via <see cref="AbilityAccess"/>) or
-    /// <see cref="CampaignState.UnlockAbility"/> (story campaign).</summary>
+    /// <see cref="RunState.GrantAbility"/> (via <see cref="AbilityAccess"/>).</summary>
     public static class BoonId
     {
         // Tier 1 (Common)

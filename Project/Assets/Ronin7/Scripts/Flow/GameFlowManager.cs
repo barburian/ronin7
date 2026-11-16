@@ -12,11 +12,8 @@ using UnityEngine.SceneManagement;
 namespace Ronin7.Flow
 {
     /// <summary>
-    /// The missing subscriber that turns the isolated phase scenes into one playable loop.
-    /// A persistent singleton (mirrors <see cref="GameState"/>) that owns scene transitions and
-    /// the high-level mode flow:
-    ///
-    ///   Ship hub --(LandingRequested)--> OnFoot mission --(ZoneCompleted)--> Ship hub --> ...
+    /// A persistent singleton (mirrors <see cref="GameState"/>) that owns scene transitions
+    /// (boot menu / RunArena / game over) and the high-level mode flow.
     ///
     /// It listens on the <see cref="EventBus"/> (events live in Core, so this assembly never
     /// needs to reference World/Ship), and covers every scene swap with a <see cref="ScreenFader"/>
@@ -33,13 +30,6 @@ namespace Ronin7.Flow
 
         [Header("Scenes (must be in the Build Profiles scene list)")]
         [SerializeField] private string mainMenuScene = "Phase6_Boot";
-        [Tooltip("Kessler's salvage ship — the persistent on-foot hub the player stages missions from. " +
-                 "Never counts as a completed mission.")]
-        [SerializeField] private string shipHubScene = "Galaxy1_Ch1_Hub";
-
-        [Header("Boot")]
-        [Tooltip("Load the hub automatically on start (used for quick-boot / in-editor testing).")]
-        [SerializeField] private bool loadFlightOnStart = true;
 
         [Header("Transition")]
         [SerializeField] private float fadeDuration = 0.4f;
@@ -72,8 +62,6 @@ namespace Ronin7.Flow
 
         private void OnEnable()
         {
-            EventBus.Subscribe<LandingRequested>(OnLandingRequested);
-            EventBus.Subscribe<ZoneCompleted>(OnZoneCompleted);
             EventBus.Subscribe<EntityDied>(OnEntityDied);
         }
 
@@ -81,31 +69,7 @@ namespace Ronin7.Flow
         // these unsubscribes balance every Subscribe (incl. a destroyed duplicate's), so no leak.
         private void OnDisable()
         {
-            EventBus.Unsubscribe<LandingRequested>(OnLandingRequested);
-            EventBus.Unsubscribe<ZoneCompleted>(OnZoneCompleted);
             EventBus.Unsubscribe<EntityDied>(OnEntityDied);
-        }
-
-        private void Start()
-        {
-            if (loadFlightOnStart)
-            {
-                StartCoroutine(Transition(shipHubScene, GameMode.OnFoot));
-            }
-        }
-
-        private void OnLandingRequested(LandingRequested evt)
-        {
-            if (transitioning) return;
-
-            StartCoroutine(Transition(evt.DestinationScene, GameMode.OnFoot));
-        }
-
-        private void OnZoneCompleted(ZoneCompleted _)
-        {
-            if (transitioning) return;
-
-            StartCoroutine(Transition(shipHubScene, GameMode.OnFoot));
         }
 
         private void OnEntityDied(EntityDied evt)

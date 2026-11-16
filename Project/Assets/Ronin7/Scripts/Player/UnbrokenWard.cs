@@ -7,7 +7,7 @@ namespace Ronin7.Player
     /// <summary>
     /// Ch11 ("Ghosts and Origins") permanent ability: Aldric/Knight-1's freed blade-shadow, inherited by
     /// Echo on the kill, wards Cipher against one otherwise-lethal blow per life. Self-disables in
-    /// <see cref="Awake"/> unless <c>AbilityAccess.Has(AbilityId.Unbroken)</c> (campaign unlock OR run-scoped boon grant) — mirrors
+    /// <see cref="Awake"/> unless <c>AbilityAccess.Has(AbilityId.Unbroken)</c> (run-scoped boon grant) — mirrors
     /// <see cref="WeakpointSight"/>/<see cref="OverdriveController"/>/<see cref="PhaseStepController"/> —
     /// so it is harmless to place on the rig in every scene, locked or not.
     ///
@@ -22,8 +22,7 @@ namespace Ronin7.Player
     /// <see cref="AbilityActivated"/> so <c>EchoPresence</c> reacts, and returns false on every
     /// subsequent lethal blow for that life — the ward is spent, not recharging, matching the source
     /// script's "once. Spend it well." The pure decision is extracted to
-    /// <see cref="ShouldIntercept(bool)"/> (mirrors <c>DuelYield.ShouldYield</c>/
-    /// <c>ChapterOutro.ShouldPublish</c>'s "pure decision seam" idiom) so it's testable without a
+    /// <see cref="ShouldIntercept(bool)"/> ("pure decision seam" idiom) so it's testable without a
     /// MonoBehaviour instance.
     ///
     /// FEAR-WARD: the source script's "a mind it can't drown, a fear it can't pour into you, a narcosis

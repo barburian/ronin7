@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Ronin7.World
 {
     /// <summary>
-    /// Light counterpart to ProximityAmbienceLayer: a beacon that brightens as the player approaches —
+    /// A beacon that brightens as the player approaches —
     /// full brightness inside <see cref="innerRadius"/>, easing down to the minimum by
     /// <see cref="outerRadius"/>. Intensity eases toward the target via
     /// <see cref="Mathf.MoveTowards"/> so it never pops. Null-safe if <see cref="targetLight"/> is

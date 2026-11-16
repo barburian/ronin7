@@ -201,8 +201,6 @@ namespace Ronin7.Audio
             EventBus.Subscribe<SwordDeflected>(OnDeflect);
             EventBus.Subscribe<SwordImpact>(OnImpact);
             EventBus.Subscribe<PlayerHit>(OnPlayerHit);
-            EventBus.Subscribe<LandingRequested>(OnLanding);
-            EventBus.Subscribe<ZoneCompleted>(OnExtracted);
             EventBus.Subscribe<GameModeChanged>(OnModeChanged);
             EventBus.Subscribe<ProjectileImpact>(OnBoltImpact);
             EventBus.Subscribe<AttackWindupStarted>(OnAttackWindup);
@@ -227,8 +225,6 @@ namespace Ronin7.Audio
             EventBus.Unsubscribe<SwordDeflected>(OnDeflect);
             EventBus.Unsubscribe<SwordImpact>(OnImpact);
             EventBus.Unsubscribe<PlayerHit>(OnPlayerHit);
-            EventBus.Unsubscribe<LandingRequested>(OnLanding);
-            EventBus.Unsubscribe<ZoneCompleted>(OnExtracted);
             EventBus.Unsubscribe<GameModeChanged>(OnModeChanged);
             EventBus.Unsubscribe<ProjectileImpact>(OnBoltImpact);
             EventBus.Unsubscribe<AttackWindupStarted>(OnAttackWindup);
@@ -423,8 +419,6 @@ namespace Ronin7.Audio
         }
         private void OnHitResisted(HitResisted e) { latch.Mark(e.Victim); PlayAt(hitResisted, e.Point); }
         private void OnWeaknessExploited(WeaknessExploited e) { duck.Trigger(Time.unscaledTime); latch.Mark(e.Victim); PlayAt(weaknessHit, e.Point, ExploitGain); }
-        private void OnLanding(LandingRequested _) => PlayAt(landing, ListenerPoint());
-        private void OnExtracted(ZoneCompleted _) => PlayAt(extraction, ListenerPoint());
 
         private void OnAttackWindup(AttackWindupStarted e) => PlayAt(e.Heavy && windupHeavy != null ? windupHeavy : WindupFor(e.Attacker), e.Point, 1f, e.Pitch);
 

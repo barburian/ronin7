@@ -17,7 +17,6 @@ namespace Ronin7.Tests.EditMode.Roguelike.Core
         public void TearDown()
         {
             RunState.Reset();
-            CampaignState.Reset();
             foreach (var obj in _created)
             {
                 if (obj != null) Object.DestroyImmediate(obj);
@@ -359,20 +358,15 @@ namespace Ronin7.Tests.EditMode.Roguelike.Core
             Assert.LessOrEqual(health.Current, health.Max);
         }
 
-        /// <summary>A4.3's original wording asked for "every GrantAbility boon results in
-        /// CampaignState.HasAbility(id)" — superseded by A7.7, which found that contract wrong (a run
-        /// pick must never permanently unlock a campaign ability). This asserts the corrected
-        /// behaviour: the ability is visible through AbilityAccess.Has for the run, but the campaign
-        /// save is never touched.</summary>
+        /// <summary>A GrantAbility boon makes the ability visible through AbilityAccess.Has for the run.</summary>
         [Test]
-        public void GrantAbility_MakesAbilityAccessHasTrue_WithoutTouchingCampaignState()
+        public void GrantAbility_MakesAbilityAccessHasTrue_ForTheRun()
         {
             RunState.Begin(13);
 
             RunState.GrantAbility(AbilityId.Unbroken);
 
             Assert.IsTrue(AbilityAccess.Has(AbilityId.Unbroken));
-            Assert.IsFalse(CampaignState.HasAbility(AbilityId.Unbroken));
         }
 
         [Test]

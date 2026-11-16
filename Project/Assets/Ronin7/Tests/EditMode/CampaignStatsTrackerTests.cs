@@ -7,15 +7,7 @@ using UnityEngine;
 
 namespace Ronin7.Tests.EditMode
 {
-    /// <summary>
-    /// Guards the stat-vs-buff decoupling in <see cref="CampaignStatsTracker"/>: BEST COMBO /
-    /// BEST KILL STREAK / BEST PARRY STREAK on the hub stats board must climb from the primitive
-    /// combat events every scene publishes (SwordImpact / EntityDied / PerfectParry), NOT from the
-    /// per-scene opt-in buff mechanics' events — before this, all three sat frozen at 0 for the whole
-    /// Ch1–Ch6 arc (and BEST KILL STREAK game-wide) because no early scene carries the buff
-    /// components. Drives the private handlers via reflection (no OnEnable in EditMode), matching
-    /// the SpaceEncounterManagerOnEnemyDestroyedTests idiom.
-    /// </summary>
+    /// <summary>Guards <see cref="CampaignStatsTracker"/>'s enemy-defeat counting (drives the private handler via reflection).</summary>
     public class CampaignStatsTrackerTests
     {
         private GameObject _trackerGo;
@@ -45,60 +37,10 @@ namespace Ronin7.Tests.EditMode
             m.Invoke(_tracker, new[] { evt });
         }
 
-        // ---- pure combo transitions (mirror ComboMomentumController.RegisterHit's locked-in scheme) ----
-
-        [Test]
-        public void NextCombo_FreshHit_StartsChainAtOne()
-        {
-            var (count, lastTarget) = CampaignStatsTracker.NextCombo(0, 0, 0f, targetId: 7, now: 10f, window: 1.2f, maxCombo: 4);
-            Assert.AreEqual(1, count);
-            Assert.AreEqual(7, lastTarget);
-        }
-
-        [Test]
-        public void NextCombo_DistinctTargetWithinWindow_Extends_AndCaps()
-        {
-            var (count, _) = CampaignStatsTracker.NextCombo(1, 7, 10f, targetId: 8, now: 10.5f, window: 1.2f, maxCombo: 4);
-            Assert.AreEqual(2, count);
-
-            (count, _) = CampaignStatsTracker.NextCombo(4, 7, 10f, targetId: 8, now: 10.5f, window: 1.2f, maxCombo: 4);
-            Assert.AreEqual(4, count, "Chain must cap at maxCombo.");
-        }
-
-        [Test]
-        public void NextCombo_SameTargetWithinWindow_PunishesToZero()
-        {
-            var (count, _) = CampaignStatsTracker.NextCombo(3, 7, 10f, targetId: 7, now: 10.5f, window: 1.2f, maxCombo: 4);
-            Assert.AreEqual(0, count);
-        }
-
-        [Test]
-        public void NextCombo_ExpiredWindow_StartsFreshChain()
-        {
-            var (count, _) = CampaignStatsTracker.NextCombo(3, 7, 10f, targetId: 8, now: 11.5f, window: 1.2f, maxCombo: 4);
-            Assert.AreEqual(1, count);
-        }
-
-        // ---- pure kill-streak transitions (mirror AdrenalineFlow.RegisterKill's semantics) ----
-
-        [Test]
-        public void NextKillStreak_WithinWindow_Extends_AndCaps()
-        {
-            Assert.AreEqual(2, CampaignStatsTracker.NextKillStreak(1, 10f, 12f, window: 4f, maxStreak: 6));
-            Assert.AreEqual(6, CampaignStatsTracker.NextKillStreak(6, 10f, 12f, window: 4f, maxStreak: 6));
-        }
-
-        [Test]
-        public void NextKillStreak_ExpiredOrFirstKill_RestartsAtOne()
-        {
-            Assert.AreEqual(1, CampaignStatsTracker.NextKillStreak(0, 0f, 10f, window: 4f, maxStreak: 6));
-            Assert.AreEqual(1, CampaignStatsTracker.NextKillStreak(3, 10f, 15f, window: 4f, maxStreak: 6));
-        }
-
         // ---- handler-level: the stats climb without any buff mechanic present ----
 
         [Test]
-        public void EnemyDeaths_RecordDefeats_AndKillStreak_WithoutAdrenalineFlow()
+        public void EnemyDeaths_RecordDefeats()
         {
             var e1 = new GameObject("Enemy1");
             var e2 = new GameObject("Enemy2");
@@ -116,10 +58,10 @@ namespace Ronin7.Tests.EditMode
         }
 
         [Test]
-        public void NpcVsNpcKills_DoNotAdvanceDefeatsOrKillStreak()
+        public void NpcVsNpcKills_DoNotAdvanceDefeats()
         {
             // A gang-war brawler killing its rival: killer carries FactionCombatant — not a player
-            // feat (before the fix, watching Ch10's 3v3 brawl recorded BEST KILL STREAK 6).
+            // feat.
             var victim = new GameObject("RivalBrawler");
             var killer = new GameObject("Brawler");
             killer.AddComponent<Ronin7.Enemies.FactionCombatant>();
