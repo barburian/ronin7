@@ -153,7 +153,7 @@ namespace Ronin7.EditorTools
             arenaSo.ApplyModifiedPropertiesWithoutUndo();
 
             // ---- Save + register. ----
-            EnsureFolder(SceneFolder);
+            EditorPaths.EnsureFolder(SceneFolder);
             EditorSceneManager.SaveScene(scene, RogueScenePath);
             EnsureScenesInBuild(RogueScenePath);
 

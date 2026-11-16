@@ -5,6 +5,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
+using Ronin7.EditorTools;
 
 namespace Ronin7.Editor.Art
 {
@@ -170,7 +171,7 @@ namespace Ronin7.Editor.Art
             string path = MatDir + "/Boot_HoloMap.mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (m != null) return m;
-            EnsureFolder(MatDir);
+            EditorPaths.EnsureFolder(MatDir);
             m = new Material(Shader.Find("Ronin7/VistaUnlit")) { name = "Boot_HoloMap" };
             m.SetColor("_BaseColor", new Color(2f, 2f, 2f)); // HDR: clears the 0.9 bloom threshold
             AssetDatabase.CreateAsset(m, path);
@@ -206,7 +207,7 @@ namespace Ronin7.Editor.Art
         /// (same object, so no visual change). An existing asset of that name is updated in place (GUID kept).</summary>
         public static int MoveEmbeddedMaterials(UnityEngine.SceneManagement.Scene scene)
         {
-            EnsureFolder(MatDir);
+            EditorPaths.EnsureFolder(MatDir);
             var done = new Dictionary<Material, Material>();
             int moved = 0;
             Material Fix(Material m, string owner)
@@ -262,12 +263,5 @@ namespace Ronin7.Editor.Art
             return ls;
         }
 
-        private static void EnsureFolder(string path)
-        {
-            if (AssetDatabase.IsValidFolder(path)) return;
-            string parent = System.IO.Path.GetDirectoryName(path).Replace('\\', '/');
-            EnsureFolder(parent);
-            AssetDatabase.CreateFolder(parent, System.IO.Path.GetFileName(path));
-        }
     }
 }

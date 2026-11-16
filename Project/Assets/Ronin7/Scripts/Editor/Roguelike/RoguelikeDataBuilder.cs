@@ -93,7 +93,7 @@ namespace Ronin7.EditorTools
         [MenuItem("Tools/Space Samurai/Roguelike/Build Spawn Table + Room Library")]
         public static void BuildSpawnTableAndRoomLibrary()
         {
-            EnsureFolder(RoguelikeDataFolder);
+            EditorPaths.EnsureFolder(RoguelikeDataFolder);
             BuildRoguelikeDefinitions();
             BuildSpawnTable();
             BuildRoomLibrary();
@@ -108,7 +108,7 @@ namespace Ronin7.EditorTools
         /// </summary>
         private static void BuildRoguelikeDefinitions()
         {
-            EnsureFolder(RoguelikeEnemyFolder);
+            EditorPaths.EnsureFolder(RoguelikeEnemyFolder);
             foreach (var t in TrashSpecs) EnsureClone(t.DefinitionName, "RL_" + t.RlName, Overrides(t.RlName));
             foreach (var b in BossSpecs) EnsureClone(b.DefinitionName, "RL_" + b.RlName, Overrides(b.RlName));
             foreach (var (source, rlName) in PhaseSpecs) EnsureClone(source, "RL_" + rlName, Overrides(rlName));
@@ -399,13 +399,5 @@ namespace Ronin7.EditorTools
             return mat;
         }
 
-        private static void EnsureFolder(string folder)
-        {
-            if (AssetDatabase.IsValidFolder(folder)) return;
-            string parent = System.IO.Path.GetDirectoryName(folder).Replace('\\', '/');
-            string leaf = System.IO.Path.GetFileName(folder);
-            if (!AssetDatabase.IsValidFolder(parent)) EnsureFolder(parent);
-            AssetDatabase.CreateFolder(parent, leaf);
-        }
     }
 }

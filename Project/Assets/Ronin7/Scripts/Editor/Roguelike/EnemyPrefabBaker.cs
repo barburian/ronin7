@@ -131,7 +131,7 @@ namespace Ronin7.EditorTools
         [MenuItem("Tools/Space Samurai/Roguelike/Bake Enemy Prefabs")]
         public static void BakeEnemyPrefabs()
         {
-            EnsureFolder(OutputFolder);
+            EditorPaths.EnsureFolder(OutputFolder);
             var report = new StringBuilder();
             int baked = 0, failed = 0;
 
@@ -258,7 +258,7 @@ namespace Ronin7.EditorTools
                 return;
             }
 
-            EnsureFolder(MaterialFolder);
+            EditorPaths.EnsureFolder(MaterialFolder);
             string path = MaterialFolder + "/" + name + "_Enemy.mat";
             var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (mat == null) { mat = new Material(shader); AssetDatabase.CreateAsset(mat, path); }
@@ -905,7 +905,7 @@ namespace Ronin7.EditorTools
         public static void ExtractTextures(string folder, string name, Material mat, Material src)
         {
             string dir = folder + "/" + name + "_Tex";
-            EnsureFolder(dir);
+            EditorPaths.EnsureFolder(dir);
             var albedo = ExtractOne(src, "baseColorTexture", dir + "/Albedo.png", true, false);
             var mr = ExtractOne(src, "metallicRoughnessTexture", dir + "/MR.png", false, false);
             var normal = ExtractOne(src, "normalTexture", dir + "/Normal.png", false, true);
@@ -1009,13 +1009,5 @@ namespace Ronin7.EditorTools
             if (prop != null) prop.objectReferenceValue = value;
         }
 
-        private static void EnsureFolder(string folder)
-        {
-            if (AssetDatabase.IsValidFolder(folder)) return;
-            string parent = System.IO.Path.GetDirectoryName(folder).Replace('\\', '/');
-            string leaf = System.IO.Path.GetFileName(folder);
-            if (!AssetDatabase.IsValidFolder(parent)) EnsureFolder(parent);
-            AssetDatabase.CreateFolder(parent, leaf);
-        }
     }
 }

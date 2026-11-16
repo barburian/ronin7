@@ -1,3 +1,4 @@
+using Ronin7.EditorTools;
 using Ronin7.Combat;
 using UnityEditor;
 using UnityEngine;
@@ -104,7 +105,7 @@ namespace Ronin7.Editor.Art
             m.SetFloat("_EdgeWidth", 0.14f);
             m.SetFloat("_Smoothness", 0.9f);
             m.SetColor("_EmissionColor", new Color(0.375f, 2.125f, 2.5f, 2.5f));
-            EnsureAssetFolder("Assets/Ronin7/Art/Materials/HeroVariants");
+            EditorPaths.EnsureFolder("Assets/Ronin7/Art/Materials/HeroVariants");
             AssetDatabase.CreateAsset(m, CyberSwordMatPath);
             return AssetDatabase.LoadAssetAtPath<Material>(CyberSwordMatPath);
         }
@@ -121,7 +122,7 @@ namespace Ronin7.Editor.Art
             m.EnableKeyword("_EMISSION");
             if (m.HasProperty("_RimStrength")) m.SetFloat("_RimStrength", 1.2f);
             if (m.HasProperty("_RimColor")) m.SetColor("_RimColor", energy);
-            EnsureAssetFolder(MatFolder);
+            EditorPaths.EnsureFolder(MatFolder);
             AssetDatabase.CreateAsset(m, path);
             return AssetDatabase.LoadAssetAtPath<Material>(path);
         }
@@ -142,7 +143,7 @@ namespace Ronin7.Editor.Art
             m.SetOverrideTag("RenderType", "Transparent");
             m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
             m.renderQueue = (int)RenderQueue.Transparent;
-            EnsureAssetFolder(MatFolder);
+            EditorPaths.EnsureFolder(MatFolder);
             AssetDatabase.CreateAsset(m, PlasmaTrailMatPath);
             return AssetDatabase.LoadAssetAtPath<Material>(PlasmaTrailMatPath);
         }

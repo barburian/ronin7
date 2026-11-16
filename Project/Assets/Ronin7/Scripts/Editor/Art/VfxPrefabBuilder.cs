@@ -1,6 +1,7 @@
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
+using Ronin7.EditorTools;
 
 namespace Ronin7.Editor.Art
 {
@@ -138,7 +139,7 @@ namespace Ronin7.Editor.Art
         /// <summary>Procedural 32-128 px alpha masks (white RGB, alpha = shape); an existing PNG is left alone.</summary>
         private static void EnsureTextures()
         {
-            EnsureFolder(TexFolder);
+            EditorPaths.EnsureFolder(TexFolder);
             WriteTex("SoftDot", 64, 64, (u, v) => Mathf.Pow(Mathf.Clamp01(1f - Mathf.Sqrt(u * u + v * v)), 2f));
             // Bright core line fading along x, thin in y.
             WriteTex("SparkStreak", 128, 32, (u, v) => Mathf.Clamp01(1f - Mathf.Abs(u)) * Mathf.Exp(-v * v * 18f));
@@ -186,7 +187,7 @@ namespace Ronin7.Editor.Art
         [MenuItem("Tools/Space Samurai/Art/Build Combat VFX Prefabs", priority = 5)]
         public static void BuildAll()
         {
-            EnsureFolder(VfxResourceFolder);
+            EditorPaths.EnsureFolder(VfxResourceFolder);
             var mat = EnsureAdditiveMaterial();
             EnsureTextures();
             EnsureEffectMaterials();
@@ -204,8 +205,8 @@ namespace Ronin7.Editor.Art
         /// a fresnel material and the shell prefab. Kept out of Resources/Vfx so the particle-prefab caps test skips it.</summary>
         private static void BuildShell()
         {
-            EnsureFolder(ShellFolder);
-            EnsureFolder("Assets/Ronin7/Art/Meshes");
+            EditorPaths.EnsureFolder(ShellFolder);
+            EditorPaths.EnsureFolder("Assets/Ronin7/Art/Meshes");
             var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(ShellMeshPath);
             if (mesh == null) { mesh = MakeHemisphere(8, 24); AssetDatabase.CreateAsset(mesh, ShellMeshPath); }
 
@@ -330,19 +331,10 @@ namespace Ronin7.Editor.Art
             m.SetOverrideTag("RenderType", "Transparent");
             m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
             m.renderQueue = (int)RenderQueue.Transparent;
-            EnsureFolder(MatFolder);
+            EditorPaths.EnsureFolder(MatFolder);
             AssetDatabase.CreateAsset(m, AdditiveMatPath);
             return AssetDatabase.LoadAssetAtPath<Material>(AdditiveMatPath);
         }
 
-        /// <summary>Creates <paramref name="folder"/> (and any missing parents) if absent.</summary>
-        private static void EnsureFolder(string folder)
-        {
-            if (AssetDatabase.IsValidFolder(folder)) return;
-            string parent = System.IO.Path.GetDirectoryName(folder).Replace('\\', '/');
-            string leaf = System.IO.Path.GetFileName(folder);
-            if (!AssetDatabase.IsValidFolder(parent)) EnsureFolder(parent);
-            AssetDatabase.CreateFolder(parent, leaf);
-        }
     }
 }

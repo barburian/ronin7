@@ -4,6 +4,7 @@ using System.IO;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
+using Ronin7.EditorTools;
 
 namespace Ronin7.Editor.Art
 {
@@ -233,9 +234,9 @@ namespace Ronin7.Editor.Art
 
         public static void Build(BiomeKit kit)
         {
-            EnsureFolder(kit.MeshDir);
-            EnsureFolder(kit.PrefabDir);
-            EnsureFolder(kit.Root + "/Textures");
+            EditorPaths.EnsureFolder(kit.MeshDir);
+            EditorPaths.EnsureFolder(kit.PrefabDir);
+            EditorPaths.EnsureFolder(kit.Root + "/Textures");
             PrepareMaterials(kit);
             var mats = new Material[4];
             for (int i = 0; i < 4; i++) mats[i] = AssetDatabase.LoadAssetAtPath<Material>(kit.SlotMaterials[i]);
@@ -1032,14 +1033,6 @@ namespace Ronin7.Editor.Art
             var png = tex.EncodeToPNG();
             UnityEngine.Object.DestroyImmediate(tex);
             return png;
-        }
-
-        private static void EnsureFolder(string path)
-        {
-            if (AssetDatabase.IsValidFolder(path)) return;
-            string parent = Path.GetDirectoryName(path).Replace('\\', '/');
-            EnsureFolder(parent);
-            AssetDatabase.CreateFolder(parent, Path.GetFileName(path));
         }
 
         private static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);

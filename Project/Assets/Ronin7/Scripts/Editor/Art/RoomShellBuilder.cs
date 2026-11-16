@@ -6,6 +6,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using Debug = UnityEngine.Debug;
+using Ronin7.EditorTools;
 
 namespace Ronin7.Editor.Art
 {
@@ -235,7 +236,7 @@ namespace Ronin7.Editor.Art
 
             Lightmapping.lightingSettings = LightingAsset(kit);
             string path = ScenePath(kit, layout, half);
-            EnsureFolder(Dir(kit));
+            EditorPaths.EnsureFolder(Dir(kit));
             EditorSceneManager.SaveScene(scene, path);
 
             string bakeInfo = "not baked";
@@ -380,7 +381,7 @@ namespace Ronin7.Editor.Art
             string path = $"{Dir(kit)}/{kit.Name}_Lighting.lighting";
             var ls = AssetDatabase.LoadAssetAtPath<LightingSettings>(path);
             if (ls != null) return FixedAtlasSize(ls);
-            EnsureFolder(Dir(kit));
+            EditorPaths.EnsureFolder(Dir(kit));
             ls = new LightingSettings
             {
                 name = kit.Name + "_Lighting",
@@ -412,12 +413,5 @@ namespace Ronin7.Editor.Art
             return ls;
         }
 
-        private static void EnsureFolder(string path)
-        {
-            if (AssetDatabase.IsValidFolder(path)) return;
-            string parent = System.IO.Path.GetDirectoryName(path).Replace('\\', '/');
-            EnsureFolder(parent);
-            AssetDatabase.CreateFolder(parent, System.IO.Path.GetFileName(path));
-        }
     }
 }

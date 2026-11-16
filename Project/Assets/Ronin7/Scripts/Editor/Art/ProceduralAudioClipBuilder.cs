@@ -5,6 +5,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using Ronin7.EditorTools;
 
 namespace Ronin7.Editor.Art
 {
@@ -75,8 +76,8 @@ namespace Ronin7.Editor.Art
         [MenuItem("Tools/Space Samurai/Art/Generate Ambience & Footstep Clips")]
         public static void GenerateAmbienceAndFootstepClips()
         {
-            EnsureFolder(AmbienceFolder);
-            EnsureFolder(FootstepFolder);
+            EditorPaths.EnsureFolder(AmbienceFolder);
+            EditorPaths.EnsureFolder(FootstepFolder);
 
             int ambienceCount = 0, footstepCount = 0;
             foreach (var job in AmbienceJobs)
@@ -107,7 +108,7 @@ namespace Ronin7.Editor.Art
         [MenuItem("Tools/Space Samurai/Art/Generate Combat Hit Clips")]
         public static void GenerateCombatHitClips()
         {
-            EnsureFolder(CombatHitFolder);
+            EditorPaths.EnsureFolder(CombatHitFolder);
 
             int count = 0;
             foreach (var job in CombatHitJobs)
@@ -281,12 +282,5 @@ namespace Ronin7.Editor.Art
             AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
         }
 
-        internal static void EnsureFolder(string assetPath)
-        {
-            if (AssetDatabase.IsValidFolder(assetPath)) return;
-            string parent = Path.GetDirectoryName(assetPath)?.Replace('\\', '/');
-            if (!string.IsNullOrEmpty(parent)) EnsureFolder(parent);
-            AssetDatabase.CreateFolder(parent, Path.GetFileName(assetPath));
-        }
     }
 }

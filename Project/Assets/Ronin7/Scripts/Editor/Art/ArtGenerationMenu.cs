@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Networking;
+using Ronin7.EditorTools;
 
 namespace Ronin7.Editor.Art
 {
@@ -164,7 +165,7 @@ namespace Ronin7.Editor.Art
             const string TexFolder       = "Assets/Ronin7/Art/Generated/Planets";
             const string ToonShaderName  = "Ronin7/SamuraiToon";
 
-            EnsureFolder(TexFolder);
+            EditorPaths.EnsureFolder(TexFolder);
 
             var shader = Shader.Find(ToonShaderName);
             if (shader == null)
@@ -318,12 +319,6 @@ namespace Ronin7.Editor.Art
             }
         }
 
-        private static void EnsureFolder(string assetPath)
-        {
-            string abs = Path.Combine(Directory.GetCurrentDirectory(), assetPath);
-            if (!Directory.Exists(abs)) Directory.CreateDirectory(abs);
-        }
-
         /// <summary>
         /// Paints subtle tileable detail maps onto the EP01 material families (reuses the planet
         /// generation pattern: PNG → import sRGB+mips → assign _BaseMap). Detail maps are near-WHITE
@@ -349,7 +344,7 @@ namespace Ronin7.Editor.Art
                 return;
             }
 
-            EnsureFolder(TexFolder);
+            EditorPaths.EnsureFolder(TexFolder);
 
             var families = new[]
             {
@@ -487,7 +482,7 @@ namespace Ronin7.Editor.Art
             const string TexFolder      = "Assets/Ronin7/Art/Generated/EP01";
             const int Size = 64;
 
-            EnsureFolder(TexFolder);
+            EditorPaths.EnsureFolder(TexFolder);
 
             // Make sure the ally/civilian NPC body material exists before we assign detail/emission to
             // its family — batch NPCs + Kessler/Ronin9 tint from it (see ArtPrefabBuilder).

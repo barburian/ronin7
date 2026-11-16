@@ -277,7 +277,7 @@ namespace Ronin7.EditorTools
         [MenuItem("Tools/Space Samurai/Roguelike/Build Boon Catalog")]
         public static void BuildBoonCatalog()
         {
-            EnsureFolder(BoonsFolder);
+            EditorPaths.EnsureFolder(BoonsFolder);
 
             var boons = new BoonDefinition[Specs.Length];
             var report = new StringBuilder();
@@ -329,13 +329,5 @@ namespace Ronin7.EditorTools
             return boon;
         }
 
-        private static void EnsureFolder(string folder)
-        {
-            if (AssetDatabase.IsValidFolder(folder)) return;
-            string parent = System.IO.Path.GetDirectoryName(folder).Replace('\\', '/');
-            string leaf = System.IO.Path.GetFileName(folder);
-            if (!AssetDatabase.IsValidFolder(parent)) EnsureFolder(parent);
-            AssetDatabase.CreateFolder(parent, leaf);
-        }
     }
 }

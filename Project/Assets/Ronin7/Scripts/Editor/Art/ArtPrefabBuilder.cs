@@ -4,6 +4,7 @@ using System.IO;
 using Ronin7.Combat;
 using UnityEditor;
 using UnityEngine;
+using Ronin7.EditorTools;
 
 namespace Ronin7.Editor.Art
 {
@@ -41,7 +42,7 @@ namespace Ronin7.Editor.Art
         [MenuItem("Tools/Space Samurai/Art/Build All Art Prefabs", priority = 50)]
         public static void BuildAll()
         {
-            EnsureFolder(PrefabFolder);
+            EditorPaths.EnsureFolder(PrefabFolder);
             RestyleBaseMaterials();
 
             int built = 0;
@@ -141,7 +142,7 @@ namespace Ronin7.Editor.Art
             var existing = AssetDatabase.LoadAssetAtPath<Material>(NpcBodyMatPath);
             if (existing != null) return existing;
 
-            EnsureAssetFolder(MatFolder);
+            EditorPaths.EnsureFolder(MatFolder);
             var src = AssetDatabase.LoadAssetAtPath<Material>(EnemyFootMatPath);
             var m = src != null ? new Material(src) : new Material(Shader.Find("Ronin7/SamuraiToon"));
             m.name = "SamuraiToon_Npc";
@@ -163,7 +164,7 @@ namespace Ronin7.Editor.Art
             m.name = "SamuraiToon_Bolt";
             if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", Color.white);   // per-shot RendererTint overrides this
             if (m.HasProperty("_ShadowThreshold")) m.SetFloat("_ShadowThreshold", -1f); // self-luminous (whole surface in lit step)
-            EnsureAssetFolder(MatFolder);
+            EditorPaths.EnsureFolder(MatFolder);
             AssetDatabase.CreateAsset(m, BoltMatPath);
             return AssetDatabase.LoadAssetAtPath<Material>(BoltMatPath) ?? m;
         }
@@ -267,7 +268,7 @@ namespace Ronin7.Editor.Art
                 foreach (var p in parts) UnityEngine.Object.DestroyImmediate(p.mesh);
 
                 // Overwrite in place so prefab references to the mesh asset survive re-runs.
-                EnsureAssetFolder(ArtMeshFolder);
+                EditorPaths.EnsureFolder(ArtMeshFolder);
                 var asset = AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);
                 if (asset == null) { AssetDatabase.CreateAsset(combined, meshPath); asset = combined; }
                 else { EditorUtility.CopySerialized(combined, asset); UnityEngine.Object.DestroyImmediate(combined); }
@@ -361,7 +362,7 @@ namespace Ronin7.Editor.Art
         [MenuItem("Tools/Space Samurai/Art/Regenerate Projectile Bolt", priority = 53)]
         public static void RegenerateProjectileBolt()
         {
-            EnsureFolder(PrefabFolder);
+            EditorPaths.EnsureFolder(PrefabFolder);
             int built = BuildProjectilePrefab() ? 1 : 0;
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -572,7 +573,7 @@ namespace Ronin7.Editor.Art
             var m = new Material(shader) { name = "SamuraiOutline" };
             if (m.HasProperty("_OutlineColor")) m.SetColor("_OutlineColor", new Color(0.02f, 0.02f, 0.03f));
             if (m.HasProperty("_OutlineWidth")) m.SetFloat("_OutlineWidth", 0.012f);
-            EnsureAssetFolder(MatFolder);
+            EditorPaths.EnsureFolder(MatFolder);
             AssetDatabase.CreateAsset(m, OutlineMatPath);
             return AssetDatabase.LoadAssetAtPath<Material>(OutlineMatPath) ?? m;
         }
@@ -607,7 +608,7 @@ namespace Ronin7.Editor.Art
         /// </summary>
         private static Material TintInstance(Material src, Color color)
         {
-            EnsureAssetFolder(VariantFolder);
+            EditorPaths.EnsureFolder(VariantFolder);
             string variantName = $"{src.name}_{ColorTag(color)}";
             string path = $"{VariantFolder}/{variantName}.mat";
             var existing = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -636,7 +637,7 @@ namespace Ronin7.Editor.Art
         /// </summary>
         private static Material TintEmissiveInstance(Material src, Color baseColor, Color emission)
         {
-            EnsureAssetFolder(VariantFolder);
+            EditorPaths.EnsureFolder(VariantFolder);
             string variantName = $"{src.name}_{ColorTag(baseColor)}_e{ColorTag(emission)}";
             string path = $"{VariantFolder}/{variantName}.mat";
             var existing = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -669,32 +670,6 @@ namespace Ronin7.Editor.Art
         {
             var p = so.FindProperty(prop);
             if (p != null) p.objectReferenceValue = value;
-        }
-
-        private static void EnsureFolder(string assetPath)
-        {
-            string abs = Path.Combine(Directory.GetCurrentDirectory(), assetPath);
-            if (!Directory.Exists(abs)) Directory.CreateDirectory(abs);
-        }
-
-        /// <summary>
-        /// Registers a folder with the Unity AssetDatabase so CreateAsset can write into it.
-        /// Walks the path from project root and calls AssetDatabase.CreateFolder for each segment
-        /// that isn't already a known asset folder — a plain filesystem Directory.Create is NOT
-        /// enough; CreateAsset silently no-ops if the parent isn't a registered AssetDatabase folder.
-        /// </summary>
-        private static void EnsureAssetFolder(string assetFolderPath)
-        {
-            if (AssetDatabase.IsValidFolder(assetFolderPath)) return;
-            string[] segments = assetFolderPath.Split('/');
-            string built = segments[0]; // "Assets"
-            for (int i = 1; i < segments.Length; i++)
-            {
-                string next = built + "/" + segments[i];
-                if (!AssetDatabase.IsValidFolder(next))
-                    AssetDatabase.CreateFolder(built, segments[i]);
-                built = next;
-            }
         }
     }
 }
