@@ -3,8 +3,8 @@ using UnityEngine;
 namespace Ronin7.World
 {
     /// <summary>
-    /// Shared obstacle probe for the transform-interpolation NPC movers (<see cref="NpcWander"/>,
-    /// <see cref="StoryNpcWander"/>, <see cref="NpcWalker"/>). Those scripts deliberately move without
+    /// Shared obstacle probe for the transform-interpolation NPC movers (NpcWander,
+    /// StoryNpcWander, <see cref="NpcWalker"/>). Those scripts deliberately move without
     /// colliders/rigidbodies (Quest-cheap), which let NPCs walk straight through props and walls; this
     /// adds the missing awareness with a single chest-height sphere cast per query instead of a
     /// NavMesh — no shipped scene has baked nav data, and baking would mean touching all 14 scenes

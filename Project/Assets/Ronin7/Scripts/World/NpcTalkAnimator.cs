@@ -1,5 +1,4 @@
 using UnityEngine;
-using Ronin7.World.Story;
 
 namespace Ronin7.World
 {
@@ -41,7 +40,7 @@ namespace Ronin7.World
 
     /// <summary>
     /// Drives a subtle amplitude-driven "talking" nod on the Rig_Body bone (baked in by the
-    /// NpcAutoRigger, see <see cref="NpcWalkAnimator"/>) while this NPC's <see cref="StoryNpc.Dialogue"/>
+    /// NpcAutoRigger, see <see cref="NpcWalkAnimator"/>) while this NPC's StoryNpc.Dialogue
     /// line audio is playing. Tripo characters have no jaw bone or blend shapes — the whole head is
     /// rigidly weighted to Rig_Body (see NpcRigSolver) — so a small pitch nod reads as talking without
     /// a literal jaw. Rotation-only: NpcWalkAnimator exclusively owns Rig_Body's localPosition (torso
@@ -70,7 +69,6 @@ namespace Ronin7.World
         private Transform jaw;
         private Quaternion bodyRestRotation;
         private Quaternion jawRestRotation;
-        private StoryNpc storyNpc;
         private float[] sampleBuffer;
         private float weight;
         private bool driving;
@@ -92,7 +90,6 @@ namespace Ronin7.World
                 return;
             }
 
-            storyNpc = GetComponent<StoryNpc>();
             sampleBuffer = new float[SampleCount];
             jaw = FindDeep(transform, NpcWalkAnimator.JawBoneName); // null on pre-jaw rigs: nod-only
         }
@@ -100,9 +97,9 @@ namespace Ronin7.World
         // LateUpdate so it runs after any movement/animation this frame, matching NpcWalkAnimator.
         private void LateUpdate()
         {
-            var dialogue = storyNpc != null ? storyNpc.Dialogue : null;
-            var audioSource = dialogue != null ? dialogue.AudioSource : null;
-            bool speaking = dialogue != null && dialogue.IsPlaying && audioSource != null && audioSource.isPlaying;
+            // StoryNpc/DialoguePlayer (the only speech source) were deleted in Phase 0 step 2b; never speaks until rewired.
+            AudioSource audioSource = null;
+            bool speaking = false;
 
             float targetWeight = 0f;
             if (speaking)

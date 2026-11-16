@@ -1,6 +1,5 @@
 using Ronin7.Core;
 using Ronin7.Enemies;
-using Ronin7.World.Story;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -121,7 +120,7 @@ namespace Ronin7.Player
             if (col != null) Destroy(col); // a ghost double, not a physical body — never blocks the player
             // P5-03: saved asset (Resources/Vfx/MirrorGhost.mat, built by VfxPrefabBuilder); the runtime build is only a fallback.
             var ghost = Resources.Load<Material>("Vfx/MirrorGhost");
-            body.GetComponent<Renderer>().sharedMaterial = ghost != null ? ghost : MemoryFlashbackController.MakeGhostMaterial();
+            body.GetComponent<Renderer>().sharedMaterial = ghost != null ? ghost : MakeGhostMaterial();
 
             go.AddComponent<AllyCombatant>().Configure(AllyDamage(
                 RunState.InRun ? RunScaling.HealthMultiplier(RunState.Depth, RunState.CurrentNode.Kind) : 1f,
@@ -133,6 +132,23 @@ namespace Ronin7.Player
         internal static float AllyDamage(float depthScale, float boonMultiplier) => BaseAllyDamage * depthScale * boonMultiplier;
 
         internal const float BaseAllyDamage = 8f;
+
+        private static Material MakeGhostMaterial()
+        {
+            var mat = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+            Color ghostColor = new Color(0.75f, 0.85f, 1.0f, 0.35f);
+            if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", ghostColor);
+            if (mat.HasProperty("_Color")) mat.color = ghostColor;
+            mat.SetFloat("_Surface", 1f);
+            mat.SetFloat("_Blend", 0f);
+            mat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            mat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            mat.SetInt("_ZWrite", 0);
+            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            mat.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+            mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            return mat;
+        }
 
         private void DespawnPhantom()
         {

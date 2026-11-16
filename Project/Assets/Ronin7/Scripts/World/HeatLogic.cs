@@ -6,7 +6,7 @@ namespace Ronin7.World
     /// Chapter 4's ambient manhunt-pressure logic ("heat"): rises with detection exposure (scan-drones,
     /// Coil patrols), decays over time, and reports each time normalized <see cref="Value"/> (0..1)
     /// crosses one of <c>thresholds</c> going upward. Pure C# (no UnityEngine dependency) so it is
-    /// deterministic and unit-testable, mirroring how <see cref="Story.EchoCalloutSelector"/> is kept
+    /// deterministic and unit-testable, mirroring how EchoCalloutSelector is kept
     /// separate from the MonoBehaviour that drives it.
     ///
     /// A threshold re-arms once heat decays back below it, so it can fire again on a later rise (the

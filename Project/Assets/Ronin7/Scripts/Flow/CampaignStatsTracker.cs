@@ -68,10 +68,6 @@ namespace Ronin7.Flow
         private void OnEntityDied(EntityDied evt)
         {
             if (VRRig.Instance != null && evt.Entity == VRRig.Instance.gameObject) return;
-            // Practice targets don't count as defeats — a player grinding the dojo dummy to zero
-            // outside a drill would otherwise inflate the career stat. String-based GetComponent
-            // keeps Flow decoupled from the Ronin7.Enemies assembly (rare event, cost is fine).
-            if (evt.Entity != null && evt.Entity.GetComponent("TrainingDummy") != null) return;
             // NPC-vs-NPC kills are not player feats: a gang-war brawler downing its rival, hive
             // friendly fire, or an enemy killing a protected NPC must not advance career defeats or
             // the kill streak (the player can just stand and watch Ch10's tier-4 brawl). The killer
@@ -102,9 +98,6 @@ namespace Ronin7.Flow
         private void OnSwordImpact(SwordImpact evt)
         {
             if (evt.FeedbackOnly) return; // R5
-            // Practice targets don't build the career combo either (mirrors OnEntityDied's dummy
-            // exclusion — alternating swings between two dojo dummies would otherwise farm BEST COMBO).
-            if (evt.Victim != null && evt.Victim.GetComponent("TrainingDummy") != null) return;
 
             int targetId = evt.Victim != null ? evt.Victim.GetEntityId().GetHashCode() : 0;
             (comboCount, comboLastTargetId) =

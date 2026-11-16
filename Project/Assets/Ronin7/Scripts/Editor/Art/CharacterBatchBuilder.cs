@@ -13,7 +13,7 @@ namespace Ronin7.Editor.Art
     ///
     ///   Decorative/ → BuildCharacterFromSpec(spec, Decorative)         (named cast, allies, NPC looks)
     ///   Combat/     → BuildCharacterFromSpec(spec, Combat)             (fightable enemy rig + katana)
-    ///   Filler/     → Decorative build, then an <see cref="NpcWander"/> baked on so the prefab roams
+    ///   Filler/     → Decorative build, then an NpcWander baked on so the prefab roams
     ///
     /// Every prefab lands in Prefabs/Art/Generated/ (the same place the single-character generator
     /// writes), named from the spec's own <c>name</c> field.
@@ -58,7 +58,6 @@ namespace Ronin7.Editor.Art
                     var prefab = ArtPrefabBuilder.BuildCharacterFromSpec(spec, role);
                     if (prefab == null) { failed++; continue; }
 
-                    if (wander) AttachWander(prefab);
                     built++;
                 }
                 catch (System.Exception ex)
@@ -70,19 +69,6 @@ namespace Ronin7.Editor.Art
 
             Debug.Log($"[CharacterBatchBuilder] {assetFolder}: built {built} of {files.Length}.");
             return built;
-        }
-
-        /// <summary>Re-opens the just-saved prefab and bakes an NpcWander onto its root.</summary>
-        private static void AttachWander(GameObject prefab)
-        {
-            string path = AssetDatabase.GetAssetPath(prefab);
-            GameObject root = PrefabUtility.LoadPrefabContents(path);
-            try
-            {
-                if (root.GetComponent<NpcWander>() == null) root.AddComponent<NpcWander>();
-                PrefabUtility.SaveAsPrefabAsset(root, path);
-            }
-            finally { PrefabUtility.UnloadPrefabContents(root); }
         }
     }
 }

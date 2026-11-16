@@ -9,6 +9,17 @@ namespace Ronin7.Tests.EditMode
 {
     public class PostureMeterTests
     {
+        private sealed class StubMeleeAttacker : MeleeAttacker
+        {
+            protected override float TelegraphTime => 0.5f;
+            protected override float ActiveTime => 0.2f;
+            protected override float RecoverTime => 0.5f;
+            protected override float StaggerTime => 0.5f;
+            protected override float AttackDamage => 1f;
+            protected override void TryDetectParry() { }
+            protected override bool IsInLandHitRange() => false;
+        }
+
         private GameObject _go;
 
         [TearDown]
@@ -147,7 +158,7 @@ namespace Ronin7.Tests.EditMode
             _go = new GameObject("PostureMeterLethalTestTarget");
             var health = _go.AddComponent<Health>();
             health.Configure(125f);
-            var dummy = _go.AddComponent<TrainingDummy>(); // concrete MeleeAttacker; lifecycle NOT driven
+            var dummy = _go.AddComponent<StubMeleeAttacker>(); // concrete MeleeAttacker; lifecycle NOT driven
             var meter = StartMeter(_go);
 
             // 120 dmg: leaves 5 HP (alive), posture 120*0.9=108 >= 100 breaks, bonus 12 kills.

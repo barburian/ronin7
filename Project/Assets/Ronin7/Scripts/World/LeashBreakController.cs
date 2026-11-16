@@ -9,7 +9,7 @@ namespace Ronin7.World
     /// drains both passively (via convictionDrainPerSecond) and actively (via ReadEvidence() calls).
     /// When conviction falls to or below breakThreshold, her leash breaks and she turns ally —
     /// fires a one-shot onLeashBreak event.
-    /// Mirrors the shape of <see cref="FailsafeErosionPulse"/> (a meter state with Tick(dt),
+    /// Mirrors the shape of FailsafeErosionPulse (a meter state with Tick(dt),
     /// public state, one-shot UnityEvents, and an autoAdvance toggle for deterministic tests).
     /// </summary>
     public class LeashBreakController : MonoBehaviour

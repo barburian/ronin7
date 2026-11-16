@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using UnityEngine;
 using Ronin7.Combat;
-using Ronin7.World.Story;
 
 namespace Ronin7.World
 {
@@ -16,7 +15,6 @@ namespace Ronin7.World
         public class Wave
         {
             public Health[] enemies;
-            public DialoguePlayer bark;
         }
 
         [SerializeField] private Wave[] waves;
@@ -108,12 +106,6 @@ namespace Ronin7.World
             if (waveSting != null && audioSource != null)
             {
                 audioSource.PlayOneShot(waveSting);
-            }
-
-            // Play bark dialogue if configured (non-blocking).
-            if (wave.bark != null)
-            {
-                wave.bark.Play();
             }
 
             // If no enemies in this wave, advance immediately.

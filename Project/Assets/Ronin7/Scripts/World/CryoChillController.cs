@@ -13,7 +13,7 @@ namespace Ronin7.World
     ///
     /// When chill reaches <c>frostbiteThreshold</c> the player enters the frostbite state and
     /// takes periodic minor damage via their <see cref="Health"/>; warming back below the
-    /// threshold clears it. Mirrors the shape of <see cref="PollenHazeController"/> (a [0,1]
+    /// threshold clears it. Mirrors the shape of PollenHazeController (a [0,1]
     /// meter with <c>Tick(dt)</c>, public state, one-shot UnityEvents, and an autoAdvance toggle
     /// for deterministic tests).
     /// </summary>

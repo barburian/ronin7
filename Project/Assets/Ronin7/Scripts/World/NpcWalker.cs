@@ -34,14 +34,8 @@ namespace Ronin7.World
             if (hasWalked) return;
             hasWalked = true;
 
-            // Disable StoryNpcWander if the target has one, so scripted walking takes priority.
             if (target != null)
             {
-                StoryNpcWander wander = target.GetComponent<StoryNpcWander>();
-                if (wander != null)
-                {
-                    wander.enabled = false;
-                }
                 NpcWalkAnimator.EnsureOn(target.gameObject);
             }
 
