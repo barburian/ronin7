@@ -54,7 +54,8 @@ namespace Ronin7.Player
         private PlayerCombatModifiers mods;
         private HandVelocityTracker leftVelocity;
         private Enemy latched, pulling;
-        private float staggerAt = -1f, readyAt = float.NegativeInfinity;
+        private float staggerAt = -1f;
+        private SkillCooldown cooldown;
 
         private bool wasArmed, fired, handBusy, onCooldown;
         private float peakYank, aimSince;
@@ -62,7 +63,7 @@ namespace Ronin7.Player
 
         private void OnEnable()
         {
-            ArtSlots.RegisterCooldown(ArtId.ChainHook, () => Mathf.Max(0f, readyAt - Time.unscaledTime));
+            ArtSlots.RegisterCooldown(ArtId.ChainHook, () => cooldown.ReadyIn(Time.unscaledTime));
         }
 
         private void OnDisable()
@@ -103,7 +104,7 @@ namespace Ronin7.Player
             {
                 if (wasArmed && !fired)
                     Debug.Log($"[Arts] {ArtId.ChainHook} failed: " + (handBusy ? "off hand not empty"
-                        : onCooldown ? $"on cooldown {Mathf.Max(0f, readyAt - now):0.0}s"
+                        : onCooldown ? $"on cooldown {cooldown.ReadyIn(now):0.0}s"
                         : latched == null ? $"no target held in aim ({ChainLogic.AimHoldSeconds}s on one enemy needed)"
                         : $"yank too weak (peak {peakYank:0.0} of {ChainLogic.MinYankSpeed} m/s toward body)"));
                 wasArmed = false;
@@ -118,7 +119,7 @@ namespace Ronin7.Player
             if (hand == null) return;
             var grabber = hand.GetComponent<Grabber>();
             if (grabber != null && grabber.Held != null) { handBusy = true; Drop(); return; }
-            if (now < readyAt) { onCooldown = true; return; }
+            if (!cooldown.IsReady(now)) { onCooldown = true; return; }
             if (latched == null)
             {
                 Enemy e = FindTarget(hand);
@@ -143,7 +144,7 @@ namespace Ronin7.Player
             pulling = latched;
             staggerAt = now + ChainLogic.PullSeconds;
             if (mods == null) mods = GetComponentInParent<PlayerCombatModifiers>();
-            readyAt = staggerAt + cooldownSeconds * SkillRig.CooldownScale(mods); // A16.5: cooldown starts when the pull ends
+            cooldown.Start(staggerAt, cooldownSeconds * SkillRig.CooldownScale(mods)); // A16.5: cooldown starts when the pull ends
             fired = true;
             Haptics.Pulse(HandednessRig.OffHand(GameSettings.Active.LeftHanded), 1f, 0.12f);
             EventBus.Publish(new AbilityActivated(ArtId.ChainHook));

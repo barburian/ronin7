@@ -23,14 +23,14 @@ namespace Ronin7.Player
             return Vector3.Dot(handVelocity.normalized, headForward.normalized) >= MinForwardDot;
         }
 
-        private float readyAt = float.NegativeInfinity;
+        private SkillCooldown cooldown;
 
-        public float ReadyIn(float now) => Mathf.Max(0f, readyAt - now);
+        public float ReadyIn(float now) => cooldown.ReadyIn(now);
 
         public bool TryFire(float handSpeed, float now, float cooldownScale)
         {
-            if (handSpeed < MinSpeed || now < readyAt) return false;
-            readyAt = now + Cooldown * cooldownScale;
+            if (handSpeed < MinSpeed || !cooldown.IsReady(now)) return false;
+            cooldown.Start(now, Cooldown * cooldownScale);
             return true;
         }
 

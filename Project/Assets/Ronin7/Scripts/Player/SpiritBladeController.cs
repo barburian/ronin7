@@ -15,13 +15,14 @@ namespace Ronin7.Player
 
         public enum Tap { None, Cast, Gripped, Cooldown }
 
-        private float readyAt = float.NegativeInfinity, guardEnd, scale = 1f;
+        private SkillCooldown cooldown;
+        private float guardEnd, scale = 1f;
         private bool wasNear;
 
         public bool Guarding { get; private set; }
 
         /// <summary>Full cooldown while the guard is up (it has not started counting yet).</summary>
-        public float ReadyIn(float now) => Guarding ? Cooldown : Mathf.Max(0f, readyAt - now);
+        public float ReadyIn(float now) => Guarding ? Cooldown : cooldown.ReadyIn(now);
 
         /// <summary>Forget the previous hand position (the skill was just armed): a hand already at the hip counts as a fresh entry.</summary>
         public void Rearm() => wasNear = false;
@@ -34,7 +35,7 @@ namespace Ronin7.Player
             wasNear = near;
             if (!entered) return Tap.None;
             if (gripHeld) return Tap.Gripped;
-            if (Guarding || now < readyAt) return Tap.Cooldown;
+            if (Guarding || !cooldown.IsReady(now)) return Tap.Cooldown;
             Guarding = true; guardEnd = now + GuardSeconds; scale = cooldownScale;
             return Tap.Cast;
         }
@@ -60,7 +61,7 @@ namespace Ronin7.Player
         {
             if (!Guarding) return;
             Guarding = false;
-            readyAt = now + Cooldown * scale;
+            cooldown.Start(now, Cooldown * scale);
         }
     }
 

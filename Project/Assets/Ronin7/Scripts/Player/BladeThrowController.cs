@@ -42,7 +42,8 @@ namespace Ronin7.Player
         private Grabber rightGrabber;
         private HandVelocityTracker rightVelocity;
         private Vector3 flightVelocity, recallFrom;
-        private float phaseStart, readyAt, lastSpeed;
+        private float phaseStart, lastSpeed;
+        private SkillCooldown cooldown;
         private PlayerCombatModifiers mods;
         private static readonly RaycastHit[] stepHits = new RaycastHit[4];
 
@@ -52,7 +53,7 @@ namespace Ronin7.Player
         }
 
         // Away = the full cooldown is still ahead of us (it starts when the throw ends).
-        private float CooldownLeft() => phase != Phase.Idle ? ThrowLogic.Cooldown : Mathf.Max(0f, readyAt - Time.unscaledTime);
+        private float CooldownLeft() => phase != Phase.Idle ? ThrowLogic.Cooldown : cooldown.ReadyIn(Time.unscaledTime);
 
         private void OnDisable()
         {
@@ -178,7 +179,7 @@ namespace Ronin7.Player
             phase = Phase.Idle;
             holster.SuppressResheathe = false;
             if (mods == null) mods = GetComponentInParent<PlayerCombatModifiers>();
-            readyAt = Time.unscaledTime + ThrowLogic.Cooldown * SkillRig.CooldownScale(mods); // A16.5: cooldown starts when the throw ends
+            cooldown.Start(Time.unscaledTime, ThrowLogic.Cooldown * SkillRig.CooldownScale(mods)); // A16.5: cooldown starts when the throw ends
         }
     }
 }

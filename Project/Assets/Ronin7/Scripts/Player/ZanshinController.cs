@@ -10,15 +10,15 @@ namespace Ronin7.Player
     {
         public const float Scale = 0.4f, RealSeconds = 0.6f, Cooldown = 5f;
 
-        private float readyAt = float.NegativeInfinity;
+        private SkillCooldown cooldown;
         private float endAt = -1f;
 
         public bool Active => endAt >= 0f;
 
         public bool TryTrigger(float now, float cooldownScale)
         {
-            if (now < readyAt) return false;
-            readyAt = now + Cooldown * cooldownScale;
+            if (!cooldown.IsReady(now)) return false;
+            cooldown.Start(now, Cooldown * cooldownScale);
             endAt = now + RealSeconds;
             return true;
         }

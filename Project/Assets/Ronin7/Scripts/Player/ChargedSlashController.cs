@@ -20,7 +20,7 @@ namespace Ronin7.Player
 
         private Phase phase;
         private float phaseStart, peakDown;
-        private float readyAt = float.NegativeInfinity;
+        private SkillCooldown cooldown;
 
         /// <summary>Seconds spent overhead on the aborted attempt, and best downswing speed seen; for the failure log.</summary>
         public float LastHeld { get; private set; }
@@ -32,7 +32,7 @@ namespace Ronin7.Player
         public float Charge01(float now) => phase == Phase.Ready || phase == Phase.Window ? 1f
             : phase == Phase.Charging ? Mathf.Clamp01((now - phaseStart) / OverheadSeconds) : 0f;
 
-        public float ReadyIn(float now) => Mathf.Max(0f, readyAt - now);
+        public float ReadyIn(float now) => cooldown.ReadyIn(now);
 
         public void Reset() => phase = Phase.Idle;
 
@@ -45,7 +45,7 @@ namespace Ronin7.Player
             switch (phase)
             {
                 case Phase.Idle:
-                    if (overhead && now >= readyAt) { phase = Phase.Charging; phaseStart = now; peakDown = 0f; }
+                    if (overhead && cooldown.IsReady(now)) { phase = Phase.Charging; phaseStart = now; peakDown = 0f; }
                     return Result.None;
                 case Phase.Charging:
                     if (!overhead) { LastHeld = now - phaseStart; phase = Phase.Idle; return Result.LeftOverheadEarly; }
@@ -67,7 +67,7 @@ namespace Ronin7.Player
             if (downSpeed >= MinDownSwingSpeed)
             {
                 phase = Phase.Idle;
-                readyAt = now + Cooldown * cooldownScale;
+                cooldown.Start(now, Cooldown * cooldownScale);
                 return Result.Fired;
             }
             if (overhead) { phase = Phase.Ready; return Result.None; } // raised again: keep waiting
