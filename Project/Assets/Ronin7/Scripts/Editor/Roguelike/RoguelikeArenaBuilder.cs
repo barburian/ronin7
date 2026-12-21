@@ -199,7 +199,7 @@ namespace Ronin7.EditorTools
         /// (the unpacked offhand copy does not inherit it). Idempotent; also the additive patch for a built RunArena.</summary>
         public static void EnsureSwordTrailDrivers()
         {
-            foreach (var holster in Object.FindObjectsByType<KatanaHolster>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            foreach (var holster in Object.FindObjectsByType<KatanaHolster>(FindObjectsInactive.Include))
             {
                 if (holster.Sword == null) continue;
                 foreach (var trail in holster.Sword.GetComponentsInChildren<TrailRenderer>(true))

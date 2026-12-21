@@ -28,7 +28,7 @@ namespace Ronin7.EditorTools
                 EditorSceneManager.OpenScene("Assets/Ronin7/Scenes/Phase6_Boot.unity", OpenSceneMode.Single);
                 MetaProgression.Reset();
                 MetaProgression.Load();
-                var menu = UnityEngine.Object.FindFirstObjectByType<MainMenuController>(FindObjectsInactive.Include);
+                var menu = UnityEngine.Object.FindAnyObjectByType<MainMenuController>(FindObjectsInactive.Include);
                 var canvas = menu.GetComponent<Canvas>();
                 canvas.enabled = true;
                 menu.gameObject.SetActive(true);

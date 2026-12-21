@@ -26,7 +26,7 @@ namespace Ronin7.EditorTools
                 return;
             }
             var scene = EditorSceneManager.OpenScene(TrainingScenePath, OpenSceneMode.Single);
-            var arena = Object.FindFirstObjectByType<Ronin7.World.RunArenaController>();
+            var arena = Object.FindAnyObjectByType<Ronin7.World.RunArenaController>();
             var table = arena != null ? new SerializedObject(arena).FindProperty("spawnTable").objectReferenceValue : null;
             if (arena != null) Object.DestroyImmediate(arena.gameObject);
             var training = new GameObject("Training");
@@ -132,7 +132,7 @@ namespace Ronin7.EditorTools
         public static void PatchBootTrainingButton()
         {
             var scene = EditorSceneManager.OpenScene(RogueBootScenePath, OpenSceneMode.Single);
-            var controller = Object.FindFirstObjectByType<MainMenuController>();
+            var controller = Object.FindAnyObjectByType<MainMenuController>();
             if (controller == null) { Debug.LogError("[Training] No MainMenuController in Phase6_Boot."); return; }
             var canvasRt = controller.GetComponent<RectTransform>();
             if (canvasRt.Find(TrainingButtonName) != null) { Debug.Log("[Training] Boot menu already has TRAINING."); return; }

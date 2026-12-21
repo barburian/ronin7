@@ -62,7 +62,7 @@ namespace Ronin7.EditorTools
                 PatchScene(path, () =>
                 {
                     bool changed = false;
-                    foreach (var panel in Object.FindObjectsByType<Ronin7.Audio.SettingsPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                    foreach (var panel in Object.FindObjectsByType<Ronin7.Audio.SettingsPanel>(FindObjectsInactive.Include))
                     {
                         var rt = panel.GetComponent<RectTransform>();
                         RectTransform seated = null;
@@ -96,16 +96,16 @@ namespace Ronin7.EditorTools
                 PatchScene(path, () =>
                 {
                     int removed = 0;
-                    foreach (var b in Object.FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                    foreach (var b in Object.FindObjectsByType<Button>(FindObjectsInactive.Include))
                     {
                         if (!RogueHasCall(b, "OnStartCampaignClicked") && !RogueHasCall(b, "OnContinueClicked")) continue;
                         Debug.Log("[RogueEntry] Removing boot button " + b.name + " from " + path);
                         Object.DestroyImmediate(b.gameObject);
                         removed++;
                     }
-                    var menu = Object.FindFirstObjectByType<MainMenuController>(FindObjectsInactive.Include);
+                    var menu = Object.FindAnyObjectByType<MainMenuController>(FindObjectsInactive.Include);
                     if (removed > 0 && menu != null) RogueStack(menu.GetComponent<RectTransform>(), "EXIT GAME", -230f); // into START NEW GAME's slot
-                    foreach (var panel in Object.FindObjectsByType<Ronin7.Audio.SettingsPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                    foreach (var panel in Object.FindObjectsByType<Ronin7.Audio.SettingsPanel>(FindObjectsInactive.Include))
                         removed += RogueRemoveSaveSection(panel.GetComponent<RectTransform>(), path);
                     if (removed == 0) { Debug.Log("[RogueEntry] No campaign buttons in " + path); return false; }
                     Debug.Log("[RogueEntry] Removed " + removed + " campaign objects from " + path);
@@ -157,7 +157,7 @@ namespace Ronin7.EditorTools
             PatchScene(RogueRunArenaScenePath, () =>
             {
                 bool changed = false;
-                foreach (var panel in Object.FindObjectsByType<Ronin7.Audio.SettingsPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                foreach (var panel in Object.FindObjectsByType<Ronin7.Audio.SettingsPanel>(FindObjectsInactive.Include))
                     changed |= SettingsPanelBuilder.AddComfortRows(panel);
                 if (!changed)
                 {
@@ -178,7 +178,7 @@ namespace Ronin7.EditorTools
                 PatchScene(path, () =>
                 {
                     bool changed = false;
-                    foreach (var panel in Object.FindObjectsByType<Ronin7.Audio.SettingsPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                    foreach (var panel in Object.FindObjectsByType<Ronin7.Audio.SettingsPanel>(FindObjectsInactive.Include))
                         changed |= SettingsPanelBuilder.AddComfortOptionRows(panel);
                     if (!changed) { Debug.Log("[RogueEntry] Comfort option rows already present in " + path); return false; }
                     Debug.Log("[RogueEntry] Added P6-02 comfort option rows to " + path);
@@ -196,11 +196,11 @@ namespace Ronin7.EditorTools
                 PatchScene(path, () =>
                 {
                     bool changed = false;
-                    foreach (var panel in Object.FindObjectsByType<Ronin7.Audio.SettingsPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                    foreach (var panel in Object.FindObjectsByType<Ronin7.Audio.SettingsPanel>(FindObjectsInactive.Include))
                         changed |= SettingsPanelBuilder.AddAccessibilityColumn(panel);
-                    foreach (var hud in Object.FindObjectsByType<Ronin7.Flow.RunHudPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                    foreach (var hud in Object.FindObjectsByType<Ronin7.Flow.RunHudPanel>(FindObjectsInactive.Include))
                         if (hud.GetComponent<Ronin7.Core.UiScaleFollower>() == null) { hud.gameObject.AddComponent<Ronin7.Core.UiScaleFollower>(); changed = true; }
-                    foreach (var menu in Object.FindObjectsByType<Ronin7.Flow.MainMenuController>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                    foreach (var menu in Object.FindObjectsByType<Ronin7.Flow.MainMenuController>(FindObjectsInactive.Include))
                         if (menu.GetComponent<Ronin7.Core.UiScaleFollower>() == null) { menu.gameObject.AddComponent<Ronin7.Core.UiScaleFollower>(); changed = true; }
                     if (Object.FindAnyObjectByType<Ronin7.Flow.SubtitleDisplay>(FindObjectsInactive.Include) == null)
                     {
@@ -292,7 +292,7 @@ namespace Ronin7.EditorTools
         {
             var scene = EditorSceneManager.OpenScene(RogueBootScenePath, OpenSceneMode.Single);
 
-            var controller = Object.FindFirstObjectByType<MainMenuController>();
+            var controller = Object.FindAnyObjectByType<MainMenuController>();
             if (controller == null)
             {
                 Debug.LogError("[RogueEntry] No MainMenuController in Phase6_Boot — cannot add the run button.");

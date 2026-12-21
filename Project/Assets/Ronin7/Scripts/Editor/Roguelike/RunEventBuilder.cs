@@ -90,7 +90,7 @@ namespace Ronin7.EditorTools
             var events = new RunEventDefinition[guids.Length];
             for (int i = 0; i < guids.Length; i++)
                 events[i] = AssetDatabase.LoadAssetAtPath<RunEventDefinition>(AssetDatabase.GUIDToAssetPath(guids[i]));
-            var director = Object.FindFirstObjectByType<RunDirector>();
+            var director = Object.FindAnyObjectByType<RunDirector>();
             if (director == null)
             {
                 Debug.LogError("[RunEventBuilder] No RunDirector in Phase6_Boot — run the arena builder first.");

@@ -30,9 +30,9 @@ namespace Ronin7.Tests.EditMode
         public void TearDown()
         {
             UnityEngine.Object.DestroyImmediate(camera);
-            foreach (var p in UnityEngine.Object.FindObjectsByType<WeaponSelectPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            foreach (var p in UnityEngine.Object.FindObjectsByType<WeaponSelectPanel>(FindObjectsInactive.Include))
                 UnityEngine.Object.DestroyImmediate(p.gameObject);
-            foreach (var p in UnityEngine.Object.FindObjectsByType<MetaShopPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            foreach (var p in UnityEngine.Object.FindObjectsByType<MetaShopPanel>(FindObjectsInactive.Include))
                 UnityEngine.Object.DestroyImmediate(p.gameObject);
             MetaProgression.ResetForTests();
             RunState.Reset();

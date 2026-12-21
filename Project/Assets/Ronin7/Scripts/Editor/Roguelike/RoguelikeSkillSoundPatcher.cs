@@ -14,7 +14,7 @@ namespace Ronin7.EditorTools
         {
             PatchScene(RogueBootScenePath, () =>
             {
-                var director = Object.FindFirstObjectByType<AudioDirector>(FindObjectsInactive.Include);
+                var director = Object.FindAnyObjectByType<AudioDirector>(FindObjectsInactive.Include);
                 if (director == null) { Debug.LogError("[SkillSounds] No AudioDirector in Phase6_Boot."); return false; }
                 var so = new SerializedObject(director);
                 int n = RunAudioBuilder.WireSkillSfx(so);
