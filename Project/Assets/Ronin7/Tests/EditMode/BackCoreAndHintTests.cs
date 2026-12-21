@@ -59,6 +59,27 @@ namespace Ronin7.Tests.EditMode
         }
 
         [Test]
+        public void Hint_TextFitsItsBox_AndTheView()
+        {
+            var go = new GameObject("HintMeasure");
+            try
+            {
+                var t = go.AddComponent<TMPro.TextMeshPro>();
+                t.rectTransform.sizeDelta = StrikeBackHint.Box;
+                t.fontStyle = TMPro.FontStyles.Bold;
+                t.fontSize = StrikeBackHint.FontSize;
+                t.text = StrikeBackHint.Text;
+                t.ForceMeshUpdate();
+                Assert.IsFalse(t.isTextOverflowing, "fits its box");
+                // A resisted hit lands ~1.3 m from the eyes: keep the line under ~50 deg of a ~90 deg Quest view.
+                float deg = 2f * Mathf.Atan(t.textBounds.size.x * 0.5f / 1.3f) * Mathf.Rad2Deg;
+                Assert.Less(deg, 50f);
+                Assert.Greater(deg, 25f, "still a big, readable call-out");
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
+        [Test]
         public void WantsBackCore_CachedPerDefinition_NoPerFrameAlloc()
         {
             var go = new GameObject("BackCoreEnemy");

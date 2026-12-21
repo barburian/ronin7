@@ -11,7 +11,9 @@ namespace Ronin7.Enemies
     /// </summary>
     public static class StrikeBackHint
     {
-        public const float Seconds = 1.5f, Lift = 0.45f, FontSize = 4f;
+        // FontSize 1.5 measures ~1.0 x 0.5 m (about 42 deg wide at a 1.3 m hit). It was 4: 2.7 m, wider than the Quest view.
+        public const float Seconds = 1.5f, Lift = 0.45f, FontSize = 1.5f;
+        public static readonly Vector2 Box = new Vector2(1.4f, 0.6f);
         public const string Text = "STRIKE ITS BACK\n<size=160%>V</size>";
 
         /// <summary>Pure: a resisted front hit on a Backstab enemy, not shown yet this run.</summary>
@@ -31,11 +33,11 @@ namespace Ronin7.Enemies
                 if (d.sqrMagnitude > 1e-4f) go.transform.rotation = Quaternion.LookRotation(d);
             }
             var t = go.AddComponent<TextMeshPro>();
-            t.rectTransform.sizeDelta = new Vector2(3f, 1.2f);
+            t.rectTransform.sizeDelta = Box;
             t.alignment = TextAlignmentOptions.Center;
             t.fontStyle = FontStyles.Bold;
             t.fontSize = FontSize;
-            t.color = BackCore.CoreColor * 1.5f;
+            t.color = GameSettings.Active.ReduceFlashes ? BackCore.CoreColor : BackCore.CoreColor * 1.5f; // HDR blooms
             t.text = Text;
             Object.Destroy(go, Seconds);
         }
