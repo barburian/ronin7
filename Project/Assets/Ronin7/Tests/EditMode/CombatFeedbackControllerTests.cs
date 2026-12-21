@@ -167,5 +167,27 @@ namespace Ronin7.Tests.EditMode
             var e = new PlayerHit(5f, new Vector3(1f, 2f, 3f));
             Assert.AreEqual(e.Point, e.Source);
         }
+            [Test]
+        public void UnattributedHit_OnlyNullSourceNonProjectile()
+        {
+            var src = new GameObject("Src");
+            try
+            {
+                Assert.IsTrue(CombatFeedbackController.IsUnattributedHit(new DamageInfo(15f, Vector3.zero, Vector3.up, null, DamageType.Status)));
+                Assert.IsTrue(CombatFeedbackController.IsUnattributedHit(new DamageInfo(20f, Vector3.zero, Vector3.up, null, DamageType.Melee)));
+                Assert.IsFalse(CombatFeedbackController.IsUnattributedHit(new DamageInfo(10f, Vector3.zero, Vector3.up, src, DamageType.Melee)), "enemy hits use PlayerHit");
+                Assert.IsFalse(CombatFeedbackController.IsUnattributedHit(new DamageInfo(10f, Vector3.zero, Vector3.up, null, DamageType.Projectile)), "projectiles publish PlayerHit");
+            }
+            finally { Object.DestroyImmediate(src); }
+        }
+
+        [Test]
+        public void OnEnable_SubscribesToEntityDamaged_PlayerHazardPublishDoesNotThrow()
+        {
+            StartController();
+            Assert.IsTrue(HasSubscriber<EntityDamaged>());
+            _go.AddComponent<CharacterController>();
+            Assert.DoesNotThrow(() => EventBus.Publish(new EntityDamaged(_go, new DamageInfo(4f, Vector3.zero, Vector3.up, null, DamageType.Status), 96f, 100f)));
+        }
     }
 }
