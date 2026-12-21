@@ -702,6 +702,39 @@ namespace Ronin7.Tests.EditMode.Roguelike.World
             Assert.IsFalse(WaveComposer.FrontArcPosition(new Vector2(0f, 4.9f), Vector2.up, 4f, 7f, 70f, 5f, ref rng, out _));
         }
 
+        [Test]
+        public void SafeSpawn_FacingWall_NeverLandsOnPlayer()
+        {
+            // 8 m room, head against the +Z wall facing it, pre-rolled point right on the player.
+            var head = new Vector2(0f, 6.5f);
+            for (uint seed = 1; seed <= 50; seed++)
+            {
+                var rng = new RunRng(seed);
+                Vector3 p = WaveComposer.SafeSpawnPosition(head, Vector2.up, 8f, new Vector3(0f, 0f, 6.5f), ref rng);
+                Assert.GreaterOrEqual(Vector2.Distance(new Vector2(p.x, p.z), head), 4f, "seed " + seed);
+                Assert.LessOrEqual(Mathf.Abs(p.x), 7f); Assert.LessOrEqual(Mathf.Abs(p.z), 7f);
+            }
+        }
+
+        [Test]
+        public void SafeSpawn_NothingFits_UsesFarCornerUnlessFallbackIsSafe()
+        {
+            // 3.5 m half-extent (bound 2.5): the farthest corner is 3.54 m from the centre, so no 4-7 m point fits.
+            var rng = new RunRng(3);
+            Assert.AreEqual(new Vector3(-2.5f, 0f, -2.5f), WaveComposer.SafeSpawnPosition(new Vector2(0.01f, 0.01f), Vector2.up, 3.5f, Vector3.zero, ref rng));
+            var safe = new Vector3(-3f, 0f, -3f);
+            rng = new RunRng(3);
+            Assert.AreEqual(safe, WaveComposer.SafeSpawnPosition(new Vector2(0.01f, 0.01f), Vector2.up, 3.5f, safe, ref rng));
+        }
+
+        [Test]
+        public void SafeSpawn_ArcFits_MatchesFrontArcExactly()
+        {
+            var a = new RunRng(11); var b = new RunRng(11);
+            Assert.IsTrue(WaveComposer.FrontArcPosition(Vector2.zero, Vector2.up, 4f, 7f, 70f, 11f, ref a, out Vector3 expected));
+            Assert.AreEqual(expected, WaveComposer.SafeSpawnPosition(Vector2.zero, Vector2.up, 11f, new Vector3(9f, 0f, 9f), ref b));
+        }
+
         // ---- P2-08 onboarding ----
 
         [Test]

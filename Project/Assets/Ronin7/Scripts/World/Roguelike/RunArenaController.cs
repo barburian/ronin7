@@ -564,8 +564,7 @@ namespace Ronin7.World
                 Transform t = entry.Health.transform;
                 RunRng rng = RunRng.ForNode(runSeed, currentNodeIndex * 31 + placedCount++);
                 GetHeadLocal(out Vector2 head, out Vector2 fwd);
-                if (WaveComposer.FrontArcPosition(head, fwd, 4f, 7f, 70f, halfExtent, ref rng, out Vector3 p))
-                    t.localPosition = p;
+                t.localPosition = WaveComposer.SafeSpawnPosition(head, fwd, halfExtent, t.localPosition, ref rng);
                 Vector3 local = SpawnFloorPoint(t.localPosition, halfExtent); // also covers the fallback pre-rolled point
                 t.localPosition = local;
                 t.localRotation = Quaternion.Euler(0f, WaveComposer.YawToward(new Vector2(local.x, local.z), head, t.localEulerAngles.y), 0f); // spawn facing the player

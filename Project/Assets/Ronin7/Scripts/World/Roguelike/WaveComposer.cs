@@ -65,6 +65,20 @@ namespace Ronin7.World
             return false;
         }
 
+        /// <summary>Where a released enemy goes: the front arc (4-7 m, +/-70 deg) as before; if that can't fit
+        /// (player near a wall, facing it), any direction at 4-7 m; else the pre-rolled <paramref name="fallback"/>
+        /// if it is still at least <see cref="MinPlayerDistance"/> from the head; else the room corner farthest
+        /// from the head. Never on top of the player. The first arc call is unchanged, so seeded rooms that
+        /// already fit place exactly as before.</summary>
+        internal static Vector3 SafeSpawnPosition(Vector2 headXZ, Vector2 forwardXZ, float arenaHalfExtent, Vector3 fallback, ref RunRng rng)
+        {
+            if (FrontArcPosition(headXZ, forwardXZ, 4f, 7f, 70f, arenaHalfExtent, ref rng, out Vector3 p)) return p;
+            if (FrontArcPosition(headXZ, forwardXZ, 4f, 7f, 180f, arenaHalfExtent, ref rng, out p)) return p;
+            if ((new Vector2(fallback.x, fallback.z) - headXZ).sqrMagnitude >= MinPlayerDistance * MinPlayerDistance) return fallback;
+            float bound = Mathf.Max(0.1f, arenaHalfExtent - WallMargin);
+            return new Vector3(headXZ.x > 0f ? -bound : bound, 0f, headXZ.y > 0f ? -bound : bound);
+        }
+
         /// <summary>
         /// Places <paramref name="count"/> points inside the arena (a <paramref name="arenaHalfExtent"/>
         /// square centred on the origin), each at least <see cref="MinSeparation"/> apart and at least
