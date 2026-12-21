@@ -24,6 +24,10 @@ namespace Ronin7.Flow
         Vector3 fromPos, toPos;
         Quaternion fromRot, toRot;
 
+        /// <summary>Optional (head position, view direction) → where the panel belongs instead of dead ahead. Looking
+        /// around then never moves it, and it recentres after <see cref="Ronin7.Core.ArchSightline.MarginDeg"/>.</summary>
+        public System.Func<Vector3, Vector3, Vector3> Aim;
+
         /// <param name="yawOffsetDeg">Where the panel sits relative to the view direction (the summary
         /// panel parks beside the menu rather than dead ahead).</param>
         public LazyFollow(float distance, float yawOffsetDeg = 0f)
@@ -64,7 +68,8 @@ namespace Ronin7.Flow
         public void Snap(Transform panel, Transform head)
         {
             lastFwd = FlatForward(head.forward, head.up, lastFwd);
-            FollowPose(head.position, lastFwd, yawOffsetDeg, distance, out var p, out var r);
+            var fwd = Aim != null ? Aim(head.position, lastFwd) : lastFwd;
+            FollowPose(head.position, fwd, yawOffsetDeg, distance, out var p, out var r);
             panel.SetPositionAndRotation(p, r);
             moving = false;
         }
@@ -83,13 +88,14 @@ namespace Ronin7.Flow
 
             var offset = panel.position - head.position;
             var toPanelFlat = Vector3.ProjectOnPlane(offset, Vector3.up);
-            var desired = Quaternion.AngleAxis(yawOffsetDeg, Vector3.up) * lastFwd;
+            var fwd = Aim != null ? Aim(head.position, lastFwd) : lastFwd;
+            var desired = Quaternion.AngleAxis(yawOffsetDeg, Vector3.up) * fwd;
             bool drifted = Mathf.Abs(toPanelFlat.magnitude - Mathf.Abs(distance)) > DriftMeters
                            || Mathf.Abs(offset.y + HeightDrop) > 0.2f;
-            if (!drifted && !ShouldRecenter(desired, toPanelFlat)) return;
+            if (!drifted && !ShouldRecenter(desired, toPanelFlat, Aim != null ? Ronin7.Core.ArchSightline.MarginDeg : RecenterAngle)) return;
 
             fromPos = panel.position; fromRot = panel.rotation;
-            FollowPose(head.position, lastFwd, yawOffsetDeg, distance, out toPos, out toRot);
+            FollowPose(head.position, fwd, yawOffsetDeg, distance, out toPos, out toRot);
             t = 0f;
             moving = true;
         }

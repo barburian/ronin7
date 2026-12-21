@@ -248,6 +248,7 @@ namespace Ronin7.World
             root.transform.SetParent(parent, false);
             int n = choices.Count;
             float z = halfExtent - WallThickness * 0.5f - 0.15f;
+            ArchSightline.Arches.Clear();
             for (int i = 0; i < n; i++)
             {
                 RoomKind kind = choices[i];
@@ -255,6 +256,7 @@ namespace Ronin7.World
                 var gate = new GameObject("Gate_" + i + "_" + kind);
                 gate.transform.SetParent(root.transform, false);
                 gate.transform.localPosition = new Vector3(GateX(i, n, halfExtent), 0f, z);
+                ArchSightline.Arches.Add(gate.transform.position);
 
                 float half = GateWidth * 0.5f;
                 GatePart(gate.transform, "PostL", new Vector3(-half - 0.1f, GateHeight * 0.5f, 0f), new Vector3(0.2f, GateHeight, 0.3f), c * 0.6f, surfaceMaterial, true);

@@ -60,6 +60,75 @@ namespace Ronin7.Tests.EditMode.Roguelike.World
         }
 
         [Test]
+        public void SectorArch_LabelAndFrame_CarryTheSectorColour([Values] SectorId id)
+        {
+            var parent = new GameObject("Parent");
+            try
+            {
+                var root = ArenaGeometryBuilder.BuildExitGates(parent.transform, new[] { RoomKind.Combat }, 11f, null, new[] { id });
+                var label = root.GetComponentInChildren<TMPro.TextMeshPro>();
+                Assert.AreEqual(SectorText.Name(id), label.text);
+                Assert.AreEqual((Color32)SectorText.Color(id), (Color32)label.color);
+                var block = new MaterialPropertyBlock();
+                root.transform.GetChild(0).Find("Lintel").GetComponent<Renderer>().GetPropertyBlock(block);
+                Color expected = SectorText.Color(id) * 0.6f, actual = block.GetColor("_BaseColor");
+                Assert.Less(Vector4.Distance(expected, actual), 0.01f);
+            }
+            finally
+            {
+                Object.DestroyImmediate(parent);
+            }
+        }
+
+        [Test]
+        public void CheckpointPanel_NeverCoversAnArch([Values(1, 2, 3)] int count, [Values(5f, 11f)] float half)
+        {
+            const float panelHalf = 0.5f, distance = 1.3f; // the 1000 px panel at 0.001 scale
+            float wall = half - 0.4f;
+            var arches = new System.Collections.Generic.List<Vector3>();
+            for (int i = 0; i < count; i++) arches.Add(new Vector3(ArenaGeometryBuilder.GateX(i, count, half), 0f, wall));
+
+            for (float x = -half + 1f; x <= half - 1f; x += 1f)
+            for (float z = -half + 1f; z <= half - 2f; z += 1f)
+            {
+                var head = new Vector3(x, 1.6f, z);
+                Vector3 dir = ArchSightline.ClearDirection(head, arches, Mathf.Atan2(panelHalf, distance) * Mathf.Rad2Deg, Vector3.forward);
+                Vector3 across = Vector3.Cross(Vector3.up, dir);
+                for (float s = -panelHalf; s <= panelHalf; s += 0.05f)
+                {
+                    Vector3 ray = dir * distance + across * s; // eye through this column of the panel
+                    if (ray.z <= 0f) continue; // looks away from the north wall
+                    float hit = head.x + ray.x * (wall - head.z) / ray.z;
+                    foreach (var arch in arches)
+                        Assert.Greater(Mathf.Abs(hit - arch.x), ArchSightline.ArchHalfWidth, $"head {head} covers arch at {arch.x}");
+                }
+            }
+        }
+
+        [Test]
+        public void ArchAimedPanel_IgnoresHeadTurns()
+        {
+            var head = new GameObject("head");
+            var panel = new GameObject("panel");
+            try
+            {
+                var follow = new Ronin7.Flow.LazyFollow(1.3f) { Aim = (from, fwd) => Vector3.right };
+                follow.Snap(panel.transform, head.transform);
+                Vector3 parked = panel.transform.position;
+                head.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+                follow.Tick(panel.transform, head.transform, 1f);
+                follow.Tick(panel.transform, head.transform, 1f);
+                Assert.AreEqual(1.3f, parked.x, 1e-3f);
+                Assert.Less(Vector3.Distance(parked, panel.transform.position), 1e-3f);
+            }
+            finally
+            {
+                Object.DestroyImmediate(head);
+                Object.DestroyImmediate(panel);
+            }
+        }
+
+        [Test]
         public void BuildExitGates_OneArchPerChoice_WithKindLabel()
         {
             var parent = new GameObject("Arena");

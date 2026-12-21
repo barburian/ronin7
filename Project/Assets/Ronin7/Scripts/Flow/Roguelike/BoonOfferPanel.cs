@@ -232,6 +232,15 @@ namespace Ronin7.Flow
         /// <summary>P1-13 (BUG-16): lazy follow — see <see cref="LazyFollow"/>.</summary>
         internal void Follow(Transform head, float dt) => follow.Tick(transform, head, dt);
 
+        /// <summary>P13-04: park the panel beside the exit arches so it never hides one.</summary>
+        internal void KeepClearOfArches(Transform head)
+        {
+            var rt = (RectTransform)transform;
+            follow.Aim = (from, fwd) => ArchSightline.ClearDirection(from, ArchSightline.Arches,
+                Mathf.Atan2(rt.rect.width * rt.lossyScale.x * 0.5f, FollowDistance) * Mathf.Rad2Deg, fwd);
+            follow.Snap(transform, head);
+        }
+
         private void Update()
         {
             var cam = Camera.main;

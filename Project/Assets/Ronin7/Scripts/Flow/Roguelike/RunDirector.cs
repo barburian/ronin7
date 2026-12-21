@@ -797,6 +797,7 @@ namespace Ronin7.Flow
                 Debug.LogWarning("[RunDirector] Sector panel could not be built (no camera/EventSystem); the gates are up.");
                 return;
             }
+            choicePanel.KeepClearOfArches(Camera.main.transform);
             panelMode = PanelMode.Sector;
             choicePanel.FooterSelected += OnChoicePanelFooter;
         }
@@ -969,6 +970,7 @@ namespace Ronin7.Flow
                 else stillSeconds = float.NegativeInfinity; // gates still work; don't retry every frame
                 return;
             }
+            if (pathSectors != null) choicePanel.KeepClearOfArches(Camera.main.transform);
             panelMode = PanelMode.Path;
             for (int i = 0; i < pathChoices.Length; i++)
             {
