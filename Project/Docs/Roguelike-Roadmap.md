@@ -1642,17 +1642,30 @@ Passives listed in the panel, plus a small pulse + sound on each proc.
 
 Render check at both tiers, Export Gate, v0.11.0 builds, `Playtest-v0.11.0.md` covering: each weapon's 2 skills, a left-handed pass, the pop-up toggle, panel slow-mo comfort, the Automaton/club/QuickDraw fixes, Charged Slash and Blade Throw working on device. The user tags after sign-off.
 
+**[x] Phase 10 closed 2026-12-21 by the user**, after three headset rounds on the skills (0.12.0 to 0.12.2, fixes through `3b8ff9d4`, v0.12.3). All six skills of the three playable weapons cast first try on 0.12.2. The Whip (and Rapid Lash) is on hold as COMING SOON until the rest of the game is done. Open items: see the carry-over list under Phase 11. Tag `roguelike-phase10` is the user's.
+
 ## PHASE 11 — Training area (v0.12.0)
 
 Added 2026-11-09 (user): a safe room where the player picks their weapon and fights one random enemy at a time. Rulings: **Amendment 17** (P11-00, user 2026-11-09). Reuse: the P9-01 select screen, the P10 skill panel, `EnemySpawnTable`, front-arc spawn + telegraph (P2-06), a baked room shell (P5-05), `ShellLoadFloor` (e56f427).
 
 - [x] **P11-00** Design session → A17 (entry on the boot menu, unlocked weapons in-memory pick, both actives, trash-only one-at-a-time, centred lectern SPAWN/WEAPON/EXIT with SPAWN ignored while alive, can't die + refill on kill, nothing written, left-handed honoured + tested, calm reused bed, own scene).
-- [ ] **P11-00a** Fixes from the 0.11.0 playtest (when it happens).
-- [ ] **P11-01** Training scene + entry/exit: `Training.unity` built by an editor builder (rig, HUD, ShellLoadFloor, one additive shell), added to Build Settings; TRAINING button in `MainMenuController`; EXIT via `GameFlowManager`; RunDirector rig wiring extracted into a shared helper (pure refactor, no behaviour change).
-- [ ] **P11-02** Weapon + skill select: `WeaponSelectPanel` `persist` flag (Training = false, no `TrySelectLoadout`/`Save`); in-memory `RunState.LoadoutId` + `SkillTable.ForWeapon` actives; rig re-wire on WEAPON swap.
-- [ ] **P11-03** One-enemy spawner: pure `TrainingSpawnLogic` (random trash, no repeat, rejects while alive) + EditMode tests; thin `TrainingSpawner` (Configure, `WaveComposer.FrontArcPosition`, shared telegraph, `Health.Active`); lectern UI; HP floor 1 + refill on kill; no game-over in Training; calm bed via AudioDirector.
-- [ ] **P11-04** No-save guard: `Training.Active` checked by `CampaignStats.RecordEnemyDefeated`, `TutorialPrompt.CompleteTutorial`, `MetaProgression.Save` (no-op + warning); EditMode tests show a simulated session leaves meta/snapshot bytes and counters unchanged; G7 fixtures still load; one Training PlayMode test.
-- [ ] **P11-05** Exit: quest-render-check on Training + RunArena at Mobile and PC tiers; Export Gate; 0.12.0 / versionCode 14; Windows dev + release, Quest dev + release APK; dev APK `adb install -r`; `Playtest-v0.12.0.md`; roadmap, CLAUDE.md, memory. The user tags `roguelike-phase11` after sign-off.
+- [x] **P11-00a** Fixes from the skill playtests (done 2026-12-21: `3b8ff9d4`; rulings at the end of A16).
+- [x] **P11-01** (done: 036e32e2, 1f785a50) Training scene + entry/exit: `Training.unity` built by an editor builder (rig, HUD, ShellLoadFloor, one additive shell), added to Build Settings; TRAINING button in `MainMenuController`; EXIT via `GameFlowManager`; RunDirector rig wiring extracted into a shared helper (pure refactor, no behaviour change).
+- [x] **P11-02** (done: 89924ea3) Weapon + skill select: `WeaponSelectPanel` `persist` flag (Training = false, no `TrySelectLoadout`/`Save`); in-memory `RunState.LoadoutId` + `SkillTable.ForWeapon` actives; rig re-wire on WEAPON swap.
+- [x] **P11-03** (done: ab787d1d, 93a53c40) One-enemy spawner: pure `TrainingSpawnLogic` (random trash, no repeat, rejects while alive) + EditMode tests; thin `TrainingSpawner` (Configure, `WaveComposer.FrontArcPosition`, shared telegraph, `Health.Active`); lectern UI; HP floor 1 + refill on kill; no game-over in Training; calm bed via AudioDirector.
+- [x] **P11-04** (done: 26e5a5f0) No-save guard: `Training.Active` checked by `CampaignStats.RecordEnemyDefeated`, `TutorialPrompt.CompleteTutorial`, `MetaProgression.Save` (no-op + warning); EditMode tests show a simulated session leaves meta/snapshot bytes and counters unchanged; G7 fixtures still load; one Training PlayMode test.
+- [x] **P11-05** (closed by the user; the parts not run are carried over below) Exit: quest-render-check on Training + RunArena at Mobile and PC tiers; Export Gate; 0.12.0 / versionCode 14; Windows dev + release, Quest dev + release APK; dev APK `adb install -r`; `Playtest-v0.12.0.md`; roadmap, CLAUDE.md, memory. The user tags `roguelike-phase11` after sign-off.
+
+**[x] Phase 11 closed 2026-12-21 by the user**, at v0.12.3 / versionCode 17 (`3b8ff9d4`). EditMode 1968/0/0, PlayMode 18/18, render check passed at both tiers, Quest dev APK installed. Tag `roguelike-phase11` is the user's.
+
+**Carried over from Phases 10 and 11 (not run or not confirmed, do not read as passed):**
+- 0.12.3 itself has not been played in the headset yet: the shield blocking red attacks and the longer Spirit Blade are proven in the editor only. Kiai Palm has never been seen hitting an enemy or a bolt on device.
+- **Enemy bodies push the player.** An enemy capsule that overlaps the player's `CharacterController` moves the whole view (up to ~0.28 m per step in a scripted editor run). Comfort issue, feeds the nausea pass.
+- A raised shield stops red attacks by direction, but a normal attack still needs the weapon to touch the shield. Decide whether both should work the same way.
+- Skill cast, impact, deflect and player-hit sounds have no clips.
+- G5 full run on seed 2026, G6 frame timing (the headset ran 72 Hz, 90 requested) and G8 VRC checks on device; left-handed pass; the rest of the 0.11.0 and 0.12.0 playtest checklists.
+- Windows and Quest release builds of 0.12.3 do not exist (only the Quest dev APK).
+- The comfort pass the user asked for on 2026-11-06, due after the current phases. Known trigger: circling an enemy with the smooth stick.
 
 ## PHASE 12 — Permanent Relics vs in-run boons (v0.13.0)
 - **Relics:** bought with Echoes at the Shrine of Echoes (extend P2-01 and the P9-03 unlocks, don't rebuild), persisted in `meta.json`, shown in their own row.
