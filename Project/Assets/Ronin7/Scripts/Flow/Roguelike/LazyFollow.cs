@@ -15,10 +15,14 @@ namespace Ronin7.Flow
         public const float Duration = 0.25f;
         public const float HeightDrop = 0.1f;
         const float DriftMeters = 0.5f;
+        const float WallGap = 0.15f;    // panel stays this far in front of a wall
+        const float MinDistance = 0.6f; // never closer than this, even against a wall
+        static readonly RaycastHit[] Hits = new RaycastHit[8];
 
         readonly float distance;
         readonly float yawOffsetDeg;
         Vector3 lastFwd = Vector3.forward;
+        float placedDistance; // the wall-cleared distance last used; the drift check compares against this
         bool moving;
         float t;
         Vector3 fromPos, toPos;
@@ -34,7 +38,29 @@ namespace Ronin7.Flow
         {
             this.distance = distance;
             this.yawOffsetDeg = yawOffsetDeg;
+            placedDistance = distance;
         }
+
+        /// <summary>How far along <paramref name="dir"/> (normalized) a panel can sit before a wall: <paramref name="distance"/>
+        /// when the way is clear, else <see cref="WallGap"/> in front of the nearest solid collider, never under
+        /// <see cref="MinDistance"/>. World UI is depth-tested, so a panel past a wall is hidden. Ignores triggers,
+        /// rigidbodies (held weapons, props) and anything under <paramref name="ignoreRoot"/> (the player rig).</summary>
+        public static float ClearDistance(Vector3 head, Vector3 dir, float distance, Transform ignoreRoot)
+        {
+            if (distance <= MinDistance) return distance;
+            int n = Physics.RaycastNonAlloc(head, dir, Hits, distance + WallGap, ~0, QueryTriggerInteraction.Ignore);
+            float clear = distance;
+            for (int i = 0; i < n; i++)
+            {
+                var c = Hits[i].collider;
+                if (c.attachedRigidbody != null || (ignoreRoot != null && c.transform.IsChildOf(ignoreRoot))) continue;
+                clear = Mathf.Min(clear, Hits[i].distance - WallGap);
+            }
+            return Mathf.Max(MinDistance, clear);
+        }
+
+        float Cleared(Transform head, Vector3 fwd) =>
+            ClearDistance(head.position, Quaternion.AngleAxis(yawOffsetDeg, Vector3.up) * fwd, distance, head.root);
 
         /// <summary>View direction flattened onto the horizontal plane. When the head looks straight
         /// up/down that degenerates, so fall back to the head's up axis (which points forward-of-body
@@ -69,7 +95,8 @@ namespace Ronin7.Flow
         {
             lastFwd = FlatForward(head.forward, head.up, lastFwd);
             var fwd = Aim != null ? Aim(head.position, lastFwd) : lastFwd;
-            FollowPose(head.position, fwd, yawOffsetDeg, distance, out var p, out var r);
+            placedDistance = Cleared(head, fwd);
+            FollowPose(head.position, fwd, yawOffsetDeg, placedDistance, out var p, out var r);
             panel.SetPositionAndRotation(p, r);
             moving = false;
         }
@@ -90,12 +117,13 @@ namespace Ronin7.Flow
             var toPanelFlat = Vector3.ProjectOnPlane(offset, Vector3.up);
             var fwd = Aim != null ? Aim(head.position, lastFwd) : lastFwd;
             var desired = Quaternion.AngleAxis(yawOffsetDeg, Vector3.up) * fwd;
-            bool drifted = Mathf.Abs(toPanelFlat.magnitude - Mathf.Abs(distance)) > DriftMeters
+            bool drifted = Mathf.Abs(toPanelFlat.magnitude - Mathf.Abs(placedDistance)) > DriftMeters
                            || Mathf.Abs(offset.y + HeightDrop) > 0.2f;
             if (!drifted && !ShouldRecenter(desired, toPanelFlat, Aim != null ? Ronin7.Core.ArchSightline.MarginDeg : RecenterAngle)) return;
 
             fromPos = panel.position; fromRot = panel.rotation;
-            FollowPose(head.position, fwd, yawOffsetDeg, distance, out toPos, out toRot);
+            placedDistance = Cleared(head, fwd);
+            FollowPose(head.position, fwd, yawOffsetDeg, placedDistance, out toPos, out toRot);
             t = 0f;
             moving = true;
         }

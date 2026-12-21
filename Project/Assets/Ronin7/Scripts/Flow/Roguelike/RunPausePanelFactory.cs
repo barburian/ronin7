@@ -30,7 +30,7 @@ namespace Ronin7.Flow
             fwd.y = 0f;
             if (fwd.sqrMagnitude < 0.0001f) fwd = Vector3.forward;
             fwd.Normalize();
-            rt.SetPositionAndRotation(camT.position + fwd * Distance, Quaternion.LookRotation(fwd, Vector3.up));
+            rt.SetPositionAndRotation(camT.position + fwd * LazyFollow.ClearDistance(camT.position, fwd, Distance, camT.root), Quaternion.LookRotation(fwd, Vector3.up));
 
             UiKit.Frame(canvasGo.AddComponent<Image>(), UiKit.Cyan, 0.88f);
 
