@@ -57,5 +57,32 @@ namespace Ronin7.Tests.EditMode
             var v = new[] { new Vector3(-.5f, -.5f), new Vector3(-.5f, .5f), new Vector3(.5f, .5f), new Vector3(.5f, -.5f) };
             Assert.Less(Vector3.Cross(v[t[1]] - v[t[0]], v[t[2]] - v[t[0]]).z, 0f, "faces -Z");
         }
+
+        [Test]
+        public void WantsBackCore_CachedPerDefinition_NoPerFrameAlloc()
+        {
+            var go = new GameObject("BackCoreEnemy");
+            var automaton = ScriptableObject.CreateInstance<EnemyDefinition>();
+            automaton.name = "RL_HumanoidAutomaton"; automaton.weakness = WeaknessKind.Backstab;
+            var other = ScriptableObject.CreateInstance<EnemyDefinition>();
+            other.name = "RL_HumanoidAutomaton"; other.weakness = WeaknessKind.HeavyBreak;
+            try
+            {
+                var enemy = go.AddComponent<Enemy>();
+                enemy.Configure(automaton);
+                Assert.IsTrue(enemy.WantsBackCore);
+                bool sink = false;
+                long before = System.GC.GetAllocatedBytesForCurrentThread();
+                for (int i = 0; i < 1000; i++) sink ^= enemy.WantsBackCore;
+                Assert.AreEqual(0, System.GC.GetAllocatedBytesForCurrentThread() - before);
+                enemy.Configure(other);
+                Assert.IsFalse(enemy.WantsBackCore, "cache resets when the definition changes");
+                Assert.IsNotNull(sink.ToString());
+            }
+            finally
+            {
+                Object.DestroyImmediate(go); Object.DestroyImmediate(automaton); Object.DestroyImmediate(other);
+            }
+        }
     }
 }

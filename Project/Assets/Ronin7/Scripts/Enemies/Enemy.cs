@@ -426,7 +426,21 @@ namespace Ronin7.Enemies
 
         // P10-00b: Automaton back core (Backstab weak spot). Lazy, then only toggled.
         private BackCore backCore;
-        private bool WantsBackCore => definition != null && definition.weakness == WeaknessKind.Backstab && definition.name.Contains("HumanoidAutomaton");
+        // Cached per definition: Object.name allocates a string, and this runs every frame (TickMarkers).
+        private EnemyDefinition backCoreDef;
+        private bool wantsBackCore;
+        internal bool WantsBackCore
+        {
+            get
+            {
+                if (!ReferenceEquals(definition, backCoreDef))
+                {
+                    backCoreDef = definition;
+                    wantsBackCore = definition != null && definition.weakness == WeaknessKind.Backstab && definition.name.Contains("HumanoidAutomaton");
+                }
+                return wantsBackCore;
+            }
+        }
 
         protected override void TickMarkers()
         {
