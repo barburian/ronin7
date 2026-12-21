@@ -68,7 +68,18 @@ namespace Ronin7.Enemies
         /// <summary>P8-06: the small pennant shown above the head while rallied (made once, then toggled).</summary>
         internal GameObject RallyCue;
         /// <summary>P8-06: windup multiplier from a living commander's banner (read at each windup start).</summary>
-        public float WindupScale => RalliedBy != null ? BannerCommander.RallyWindupScale : 1f;
+        public float WindupScale => RalliedBy != null ? BannerCommander.RallyWindupScale
+            : Time.time < HasteUntil ? SectorMechanicRules.HasteWindupScale : 1f; // never stacked
+
+        /// <summary>A18.7 scan beam: every enemy attacks faster until this Time.time (set and cleared by SectorHazards).</summary>
+        public static float HasteUntil;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetHaste() => HasteUntil = 0f;
+
+        /// <summary>Seconds until the next attack, after the scan-beam haste and the P6-03 assist.</summary>
+        internal float NextCooldown() => AccessibilityOptions.Cooldown(
+            definition.attackCooldown * (Time.time < HasteUntil ? SectorMechanicRules.HasteCooldownScale : 1f), GameSettings.Active.EnemyCooldownScale);
 
         /// <summary>P8-06: where Chase stops walking. Melee still only swings within attackRange (Leaper waits at
         /// leap range, Banner Commander hangs back behind its allies).</summary>
@@ -508,10 +519,10 @@ namespace Ronin7.Enemies
         {
             if (CurrentStrike.Ranged) FireStrike(CurrentStrike);
             if (ComboPending) { chainDeadline = Time.time + StrikeRecover + ChainGrace; return; } // P8-03: next strike of the pattern
-            if (CurrentStrike.Ranged) { nextAttackTime = Time.time + AccessibilityOptions.Cooldown(definition.attackCooldown, GameSettings.Active.EnemyCooldownScale); return; }
+            if (CurrentStrike.Ranged) { nextAttackTime = Time.time + NextCooldown(); return; }
             if (++chainDone < definition.chainHits) { chainDeadline = Time.time + RecoverTime + ChainGrace; return; }
             chainDone = 0;
-            nextAttackTime = Time.time + AccessibilityOptions.Cooldown(definition.attackCooldown, GameSettings.Active.EnemyCooldownScale); // P6-03 assist
+            nextAttackTime = Time.time + NextCooldown();
         }
 
         /// <summary>Every movement write (chase, leap, flinch, anything later) lands before this, so the

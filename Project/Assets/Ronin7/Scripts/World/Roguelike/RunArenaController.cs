@@ -244,6 +244,11 @@ namespace Ronin7.World
                 return;
             }
 
+            // A18.7: the sector mechanic (depth 5+, never in boss rooms); it stops with the fight.
+            SectorHazards hazards = SectorHazards.TrySpawn(transform, RunState.CurrentSector, node.Kind, node.Depth, halfExtent,
+                RunRng.ForNode(RunState.Seed ^ 0x4A2Au, node.Index).NextUInt());
+            if (hazards != null) Cleared += () => hazards.gameObject.SetActive(false);
+
             waves = WaveComposer.SplitWaves(queued.Count, WaveSize);
             if (node.Kind.Base() == RoomKind.Elite) BuildBlastPool(); // pre-build the Volatile rings, not in the kill frame
             ActivateNextWave();
