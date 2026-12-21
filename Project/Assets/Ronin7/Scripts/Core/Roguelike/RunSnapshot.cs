@@ -18,8 +18,9 @@ namespace Ronin7.Core
         /// snapshot with any other version is discarded rather than resumed — its Echoes banked first
         /// (P0-09). v2 (P2-04): branching map; nodeIndex is a node id, plus path/depth/maxHealthBonus.
         /// v3 (P4-11): Shards split from Echoes, the deferred P4-03..P4-09 run fields, and the BUG-35
-        /// <see cref="RunRng.ForNode"/> seed mix (a v2 run would resume with different node contents).</summary>
-        public const int CurrentVersion = 3;
+        /// <see cref="RunRng.ForNode"/> seed mix (a v2 run would resume with different node contents).
+        /// v4 (P13-02): the run's sector order; a v3 run is migrated (<see cref="Migrate"/>), not discarded.</summary>
+        public const int CurrentVersion = 4;
 
         public int version; // no initializer: a file missing the field reads as 0 → discarded
         public uint seed;
@@ -77,9 +78,24 @@ namespace Ronin7.Core
         /// <summary>R13: the run's <see cref="DifficultyMode"/>. APPENDED (version stays 3); legacy saves load Normal.</summary>
         public int difficulty = (int)DifficultyMode.Normal;
 
+        /// <summary>v4 (A18.10): the sectors drawn so far, by run position (SectorId values).</summary>
+        public List<int> sectorOrder = new List<int>();
+
+        /// <summary>v4: saved from the CHECKPOINT after a beaten Boss, before a sector was picked: resuming reopens the
+        /// choice in the emptied boss room instead of refighting it.</summary>
+        public bool checkpoint;
+
+        /// <summary>v3 -> v4: every v3 run was Rust, Program, Garden in that order. Other versions are left alone.</summary>
+        public static void Migrate(RunSnapshot s)
+        {
+            if (s.version != 3) return;
+            s.sectorOrder = new List<int> { (int)SectorId.Rust, (int)SectorId.Program, (int)SectorId.SilentGarden };
+            s.version = 4;
+        }
+
         /// <summary>Depth reached by a saved run, for banking it as a loss: v1 (linear map) stored the
         /// depth in nodeIndex; v2+ store it in <see cref="depth"/>.</summary>
-        public static int DepthOf(RunSnapshot s) => s.version <= 1 ? s.nodeIndex : s.depth;
+        public static int DepthOf(RunSnapshot s) => s.version <= 1 ? s.nodeIndex : s.checkpoint ? s.depth + 1 : s.depth;
 
         public static void Write(RunSnapshot snapshot)
         {
@@ -104,7 +120,9 @@ namespace Ronin7.Core
         public static RunSnapshot Read()
         {
             RunSnapshot snapshot = SaveSystem.ReadJson<RunSnapshot>(SaveSystem.RunSnapshotPath);
-            if (snapshot == null || snapshot.version == CurrentVersion) return snapshot;
+            if (snapshot == null) return null;
+            Migrate(snapshot);
+            if (snapshot.version == CurrentVersion) return snapshot;
 
             int echoes = DiscardEchoes(snapshot);
             Debug.LogWarning($"RunSnapshot: discarding version {snapshot.version} snapshot (current {CurrentVersion}); banking its {echoes} Echoes.");

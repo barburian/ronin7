@@ -1,0 +1,16 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7e2ff78f0d7d3c40a2f2282f63bff6a, type: 3}
+  m_Name: Sector_Rust
+  m_EditorClassIdentifier: Ronin7.World::Ronin7.World.SectorDefinition
+  id: 0
+  boss: {fileID: 11400000, guid: 827814da30a066f4887a89086b4bf1c1, type: 2}

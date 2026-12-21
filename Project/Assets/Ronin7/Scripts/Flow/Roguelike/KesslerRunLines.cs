@@ -132,13 +132,12 @@ namespace Ronin7.Flow
             }
         }
 
-        /// <summary>Win with Heat beats win; first-ever run beats the per-sector loss lines; else the sector of the death room (5 rooms each).</summary>
-        public static KesslerOutcome Outcome(bool won, int depth, bool firstRun, int heat)
+        /// <summary>Win with Heat beats win; first-ever run beats the per-sector loss lines; else the sector the run died in.</summary>
+        public static KesslerOutcome Outcome(bool won, SectorId sector, bool firstRun, int heat)
         {
             if (won) return heat > 0 ? KesslerOutcome.WonHeat : KesslerOutcome.Won;
             if (firstRun) return KesslerOutcome.FirstRun;
-            int sector = Mathf.Clamp(depth / RunMapGenerator.NodesPerSector, 0, RunMapGenerator.SectorCount - 1);
-            return KesslerOutcome.DiedRust + sector;
+            return KesslerOutcome.DiedRust + (int)sector;
         }
 
         /// <summary>Random variant that never equals <paramref name="last"/> (-1 = none yet). <paramref name="rand"/> is any non-negative int.</summary>

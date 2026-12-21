@@ -41,8 +41,8 @@ namespace Ronin7.Flow
 
         private void OnNodeEntered(RunNodeEntered e)
         {
-            sector = e.Sector;
-            if (e.Kind == RoomKind.Boss) Speak(KesslerRunLines.BossIntro(e.Sector));
+            sector = (int)e.Sector;
+            if (e.Kind == RoomKind.Boss) Speak(KesslerRunLines.BossIntro(sector));
         }
 
         private void OnBossPhase(BossPhaseChanged e)

@@ -73,5 +73,16 @@ namespace Ronin7.World
 
         public Entry[] trash;
         public BossEntry[] bosses;
+
+        [Tooltip("P13-01: one sheet per SectorId.")]
+        public SectorDefinition[] sectors;
+
+        /// <summary>The sheet for <paramref name="id"/>, or null when the table has none (bare test tables).</summary>
+        public SectorDefinition SectorFor(Ronin7.Core.SectorId id)
+        {
+            if (sectors != null)
+                foreach (SectorDefinition s in sectors) if (s != null && s.id == id) return s;
+            return null;
+        }
     }
 }

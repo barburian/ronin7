@@ -1851,3 +1851,62 @@ Background found in the code: `RunArenaController.Start` refuses to run without 
 - A17.10. **Audio.** Reuse an existing calm placeholder bed through `AudioDirector`, with normal combat SFX. No new assets.
 - A17.11. **Structure.** Its own `Training.unity` scene with a `TrainingController`. `RunState.InRun` stays false, so `RunSnapshot`/`EndRun` code can't run. One fixed baked room shell loads additively with the `ShellLoadFloor` guard (e56f427). RunDirector's rig wiring is extracted into a shared helper, not copied.
 - Implementer default (vetoable): leaving Training clears the in-memory `RunState` loadout and actives, so a NEW RUN starts clean.
+
+## Amendment 18: Phase 13 nine sectors (P13-00 design session, user 2026-12-21)
+
+Binding for P13. Items marked *default* are implementer choices the user can veto. Phase 12 (Relics) is skipped for now. Settled earlier: 9 sectors with one unique biome each (D-13), 3 sectors per run with 5 nodes each (D-15), a random first sector, then a choice between 2 random unvisited ones.
+
+Background found in the code: `RunNode.Sector` (0-2) means both "position in the run" and "which biome". No hazard runs in the shipped game (`HeatVent` is unused; the P5-05 `ShockMine` and `PollenHazeController` were deleted). The shipped `EnemySpawnTable` has 15 regulars, `RoguelikeDataBuilder.TrashSpecs` only 11.
+
+- A18.1. **Biomes.** The 3 existing plus Iron Dojo, Bone Canyon, Ninefold Mines, Velorum, The Tide and Obsidian Throne.
+- A18.2. **Difficulty is by position only.** The 1st sector is the easiest and the 3rd the hardest, whichever biomes they are. Any boss gets 450 / 650 / 900 total health by position, and boss base damage is evened out so none is unfair early. Any boss can come first, Maelgorn included. No sector has its own danger rating.
+- A18.3. **Position and identity are separate.** `RunNode.Sector` stays the position and keeps driving `RunScaling`, affixes, escorts and skill offers. A new append-only `SectorId` picks biome, roster, boss, mechanic, music, name and colour.
+- A18.4. **One sheet per sector:**
+
+  | Sector | Palette | Boss | New regular | Mechanic |
+  |---|---|---|---|---|
+  | Rust | orange | Kerrax | - | Steam vents |
+  | Program | cyan | Ronin Edition | - | Scan beam |
+  | Silent Garden | green | The Warden | - | Pollen clouds |
+  | Iron Dojo | red, white | Master Kaelen | Stance Monk | Cold and braziers |
+  | Bone Canyon | ivory, dust | Aldric (Knight-1) | Bone Caller | Restless bones |
+  | Ninefold Mines | violet | Sever (Ninja-2) | Sapper | Explosive crystals |
+  | Velorum | gold, magenta | The Broker | Collector | Bounty light |
+  | The Tide | deep blue | Vane (Wraith-6) | Diver | Charged tide |
+  | Obsidian Throne | crimson, black | Maelgorn | Glass Knight | Molten cracks |
+
+- A18.5. **Boss moves.** A boss moves only once its replacement works. In 13A Kerrax, the Edition and the Warden take Rust, Program and Garden; Vane and Maelgorn sit out until 13C.
+- A18.6. **Six new regulars**, one per new biome, not the 2-3 per sector of the old roadmap text:
+  - **Stance Monk:** guards high or low and visibly switches; hit the open half.
+  - **Bone Caller:** raises one fallen enemy at half health; kill it first.
+  - **Sapper:** lobs bombs in a slow arc that can be batted back.
+  - **Collector:** steals Shards on a hit and backs off; killing it returns them.
+  - **Diver:** sinks into the floor, a ripple tracks it, it surfaces with a slash; hit it as it surfaces.
+  - **Glass Knight:** glass armour that shatters after a few hits, then it is exposed (chosen by the user over an enemy that splits in two).
+  - At most 4 enemies are active at once, raised ones included. Raised enemies are pre-instantiated (A5.5).
+- A18.7. **Sector mechanics**, nine unique ones (user choice). Combat and Elite rooms only, never in boss rooms, from depth 5, so the first sector of a run has none. Each has a clear cue before it acts. None moves the player, shakes the view or covers it.
+  - **Steam vents:** floor grates hiss, then burst for one hit. Hurts enemies too.
+  - **Scan beam:** no damage; being caught makes enemies attack faster for 5 s.
+  - **Pollen clouds:** drift slowly, poison the player, heal enemies.
+  - **Cold and braziers:** a chill builds up and does small damage when full; standing near a brazier warms the player. Start from `CryoChillController` / `HeatVent`.
+  - **Restless bones:** ribs snap up 2 s later where an enemy died. Hurts enemies too.
+  - **Explosive crystals:** a struck crystal explodes after a beat. Hurts everyone near it.
+  - **Bounty light:** marks an enemy. Killed in time it pays bonus Shards, otherwise it enrages.
+  - **Charged tide:** half the floor floods and shocks, then the side swaps. Hurts enemies too.
+  - **Molten cracks:** floor plates turn to lava for the rest of the fight, at most 40% of the floor. Hurts enemies too.
+- A18.8. *Default:* **rosters.** About 4-5 types each, from the 15 shipped regulars plus the new ones. (E) = elite-only. Every roster needs at least 2 regulars available from its first room and at least 1 elite, because any sector can come first; other types still unlock with depth. Elite variants use the existing affixes.
+
+  | Sector | Roster |
+  |---|---|
+  | Rust | AshScavenger, CoilGanger, Juggernaut, HumanoidAutomaton (E) |
+  | Program | ProgramGrunt, DominionTrooper, HunterDrone, ScanDrone, RedactionConstruct (E) |
+  | Silent Garden | AshScavenger, Leaper, Duelist, GraveGuardian (E), DreamGhost (E) |
+  | Iron Dojo | Stance Monk, ProgramGrunt, Duelist, Banner Commander, IronWarden (E) |
+  | Bone Canyon | Bone Caller, AshScavenger, Leaper, GraveGuardian (E), DreamGhost (E) |
+  | Ninefold Mines | Sapper, AshScavenger, DominionTrooper, Juggernaut, HumanoidAutomaton (E) |
+  | Velorum | Collector, CoilGanger, DominionTrooper, Banner Commander, HumanoidAutomaton (E) |
+  | The Tide | Diver, CoilGanger, Leaper, HunterDrone, GraveGuardian (E) |
+  | Obsidian Throne | Glass Knight, Leaper, Duelist, Banner Commander, RedactionConstruct (E) |
+
+- A18.9. *Default:* **choosing.** All 9 sectors are in the draw from the start. The offers come from the run seed on their own RNG stream, so quitting cannot reroll them and existing maps do not change. A sector never repeats in a run. With fewer than 2 unvisited sectors built, the choice shows what is left.
+- A18.10. *Default:* **saves.** `RunSnapshot` v4 adds the sector order. A v3 save is migrated to Rust, Program, Garden and resumes; v1 and v2 keep today's discard-and-bank. SAVE & QUIT before choosing brings back the same choice on resume.

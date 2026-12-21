@@ -214,7 +214,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Core
 
             RunSnapshot snapshot = RunSnapshot.Read();
             Assert.IsNotNull(snapshot);
-            Assert.AreEqual(3, snapshot.version);
+            Assert.AreEqual(4, snapshot.version, "P13-02: v3 is migrated, not discarded");
             Assert.IsTrue(RunState.Restore(snapshot));
             Assert.AreEqual(2026u, RunState.Seed);
             Assert.AreEqual(4, RunState.Depth);
@@ -228,7 +228,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Core
 
             RunSnapshot again = RunState.ToSnapshot();
             again.runKills = snapshot.runKills;
-            Assert.AreEqual(File.ReadAllText(Fixture("saves_phase4", "run.json")), JsonUtility.ToJson(again).Replace("\"shrineBoons\":[],", "").Replace(",\"hitsTaken\":0", "").Replace(",\"difficulty\":1", "").Replace(",\"ownedActives\":[\"art.charged_slash\"]", "").Replace("\"weaponArtId\":\"\"", "\"weaponArtId\":\"art.charged_slash\"").Replace("\"offhandArtId\":\"\"", "\"offhandArtId\":\"art.kiai_palm\""), "v3 must round-trip byte-for-byte");
+            Assert.AreEqual(File.ReadAllText(Fixture("saves_phase4", "run.json")), JsonUtility.ToJson(again).Replace("\"version\":4", "\"version\":3").Replace(",\"sectorOrder\":[0,1,2],\"checkpoint\":false", "").Replace("\"shrineBoons\":[],", "").Replace(",\"hitsTaken\":0", "").Replace(",\"difficulty\":1", "").Replace(",\"ownedActives\":[\"art.charged_slash\"]", "").Replace("\"weaponArtId\":\"\"", "\"weaponArtId\":\"art.charged_slash\"").Replace("\"offhandArtId\":\"\"", "\"offhandArtId\":\"art.kiai_palm\""), "v3 must round-trip byte-for-byte");
         }
 
         // ---- Phase 9 ----
@@ -288,6 +288,33 @@ namespace Ronin7.Tests.EditMode.Roguelike.Core
             Assert.IsTrue(RunState.HasActive("art.blade_throw"));
             Assert.AreEqual(2, RunState.HitsTaken);
             Assert.AreEqual(940, MetaProgression.Echoes, "resuming banks nothing");
+        }
+
+        // ---- Phase 13 ----
+
+        /// <summary>A v3 run in its second sector resumes in place as Rust, Program, Garden, with nothing banked.</summary>
+        [Test]
+        public void P13_V3Run_MigratesAndResumes()
+        {
+            StringAssert.Contains("\"version\":3", File.ReadAllText(Fixture("saves_phase13", "run.json")));
+            Install("saves_phase13", "meta.json");
+            Install("saves_phase13", "run.json");
+            MetaProgression.Load();
+            int echoes = MetaProgression.Echoes;
+
+            RunSnapshot snapshot = RunSnapshot.Read();
+            Assert.IsNotNull(snapshot);
+            Assert.IsTrue(RunState.Restore(snapshot));
+            Assert.AreEqual(11, RunState.NodeIndex);
+            Assert.AreEqual(6, RunState.Depth);
+            Assert.AreEqual(1, RunState.CurrentNode.Sector);
+            Assert.AreEqual(SectorId.Program, RunState.CurrentSector);
+            CollectionAssert.AreEqual(new[] { SectorId.SilentGarden }, RunState.SectorOffers);
+            Assert.AreEqual(83, RunState.Shards);
+            Assert.AreEqual(echoes, MetaProgression.Echoes, "resuming banks nothing");
+            while (RunState.CurrentNode.Kind != RoomKind.Boss) Assert.IsTrue(RunState.Advance(RunState.NextChoices[0]));
+            Assert.IsTrue(RunState.Advance(RunState.NextChoices[0]));
+            Assert.AreEqual(SectorId.SilentGarden, RunState.CurrentSector);
         }
     }
 }

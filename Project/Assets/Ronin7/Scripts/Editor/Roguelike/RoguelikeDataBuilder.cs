@@ -325,6 +325,10 @@ namespace Ronin7.EditorTools
             var table = AssetDatabase.LoadAssetAtPath<EnemySpawnTable>(SpawnTablePath);
             bool isNew = table == null;
             if (isNew) table = ScriptableObject.CreateInstance<EnemySpawnTable>();
+            // Keep entries other builders appended (P8-06 Duelist, Juggernaut, Leaper, Banner Commander): TrashSpecs does not list them.
+            if (table.trash != null)
+                foreach (var old in table.trash)
+                    if (old != null && old.definition != null && !trash.Exists(t => t.definition == old.definition)) trash.Add(old);
             table.trash = trash.ToArray();
             EnemyWeaponBuilder.AssignKits(table); // P8-02b: rollable loadouts
             table.bosses = bosses.ToArray();

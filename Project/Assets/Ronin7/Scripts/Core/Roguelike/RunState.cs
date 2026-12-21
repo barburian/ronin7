@@ -28,6 +28,7 @@ namespace Ronin7.Core
         private static readonly HashSet<string> grantedAbilities = new();
         private static readonly List<string> temperLevels = new();
         private static readonly List<string> ownedActives = new();
+        private static readonly List<SectorId> sectorOrder = new();
         private static string loadoutId = WeaponId.Katana;
         private static readonly int[] heatRanks = new int[Heat.Count];
         private static DifficultyMode difficultyMode = DifficultyMode.Normal;
@@ -46,6 +47,26 @@ namespace Ronin7.Core
         /// <c>{0, 0, 0, Combat}</c> node) when called outside a run — callers must check
         /// <see cref="InRun"/> first rather than trusting this value on its own.</summary>
         public static RunNode CurrentNode => graph != null && nodeIndex < graph.Nodes.Length ? graph.Nodes[nodeIndex] : default;
+
+        /// <summary>A18.3: which sector the current node is in (<see cref="RunNode.Sector"/> is only its position). Rust outside a run.</summary>
+        public static SectorId CurrentSector => CurrentNode.Sector < sectorOrder.Count ? sectorOrder[CurrentNode.Sector] : default;
+
+        /// <summary>A18.9: the sectors on offer after the current one (1 or 2), stable across a resume. A sector that is
+        /// already decided (picked, or a migrated v3 run) is the only offer.</summary>
+        public static SectorId[] SectorOffers => sectorOrder.Count > CurrentNode.Sector + 1
+            ? new[] { sectorOrder[CurrentNode.Sector + 1] } : SectorDraw.Offers(seed, sectorOrder);
+
+        /// <summary>Decides the next sector. False (no change) unless it is one of <see cref="SectorOffers"/>.</summary>
+        public static bool ChooseSector(SectorId id)
+        {
+            if (!InRun || System.Array.IndexOf(SectorOffers, id) < 0) return false;
+            if (sectorOrder.Count == CurrentNode.Sector + 1) sectorOrder.Add(id);
+            return true;
+        }
+
+        /// <summary>A18.10: this sector's Boss is beaten and rewarded, the next sector not entered yet. Cleared by <see cref="Advance"/>.</summary>
+        public static bool AtCheckpoint { get; private set; }
+        public static void MarkCheckpoint() => AtCheckpoint = InRun && CurrentNode.Kind == RoomKind.Boss;
 
         /// <summary>A2.6: wrapped with <see cref="System.Array.AsReadOnly{T}"/> on <see cref="Begin"/>
         /// so a caller can't downcast this back to the live <c>RunNode[]</c> and rewrite the run.
@@ -156,6 +177,9 @@ namespace Ronin7.Core
             nodeIndex = graph.StartId;
             path.Clear();
             path.Add(nodeIndex);
+            sectorOrder.Clear();
+            sectorOrder.Add(SectorDraw.Start(runSeed));
+            AtCheckpoint = false;
             maxHealthBonus = 0f;
             InRun = true;
             shards = 0;
@@ -186,6 +210,9 @@ namespace Ronin7.Core
         public static bool Advance(int nextId)
         {
             if (!InRun || graph == null || !graph.HasEdge(nodeIndex, nextId)) return false;
+            // Entering a sector nobody picked (dev jump, panel fallback): take the first offer rather than run without one.
+            if (sectorOrder.Count <= graph.Nodes[nextId].Sector) sectorOrder.Add(SectorOffers[0]);
+            AtCheckpoint = false;
             nodeIndex = nextId;
             path.Add(nextId);
             return true;
@@ -292,6 +319,8 @@ namespace Ronin7.Core
             snapshot.ownedActives.AddRange(ownedActives);
             snapshot.grantedAbilities.AddRange(grantedAbilities);
             snapshot.path.AddRange(path);
+            foreach (SectorId s in sectorOrder) snapshot.sectorOrder.Add((int)s);
+            snapshot.checkpoint = AtCheckpoint;
             snapshot.temperLevels.AddRange(temperLevels);
             snapshot.heatRanks.AddRange(heatRanks);
             return snapshot;
@@ -302,14 +331,18 @@ namespace Ronin7.Core
         /// the seed's map ending at <see cref="RunSnapshot.nodeIndex"/>.</summary>
         public static bool Restore(RunSnapshot snapshot)
         {
-            if (snapshot == null || snapshot.version != RunSnapshot.CurrentVersion) return false;
+            if (snapshot == null) return false;
+            RunSnapshot.Migrate(snapshot);
+            if (snapshot.version != RunSnapshot.CurrentVersion) return false;
 
             Begin(snapshot.seed);
+            RestoreSectors(snapshot.sectorOrder); // before the replay: Advance fills any sector still missing
             if (!ReplayPath(snapshot.path) || nodeIndex != snapshot.nodeIndex)
             {
                 Reset();
                 return false;
             }
+            if (snapshot.checkpoint) MarkCheckpoint();
             maxHealthBonus = snapshot.maxHealthBonus;
             shards = snapshot.shards;
             rerollTokens = snapshot.rerollTokens;
@@ -355,6 +388,21 @@ namespace Ronin7.Core
         /// <summary>Hard reset for tests/menu. Same effect as End(); kept as a separate entry point.</summary>
         public static void Reset() => ClearRun();
 
+        /// <summary>Stops at the first unknown or repeated id (damaged save), so the run keeps a valid order.</summary>
+        private static void RestoreSectors(List<int> saved)
+        {
+            var order = new List<SectorId>();
+            if (saved != null)
+                foreach (int id in saved)
+                {
+                    if ((uint)id >= SectorDraw.Count || order.Contains((SectorId)id) || order.Count == RunMapGenerator.SectorCount) break;
+                    order.Add((SectorId)id);
+                }
+            if (order.Count == 0) return;
+            sectorOrder.Clear();
+            sectorOrder.AddRange(order);
+        }
+
         private static bool ReplayPath(List<int> saved)
         {
             if (saved == null || saved.Count == 0 || saved[0] != graph.StartId) return false;
@@ -371,6 +419,8 @@ namespace Ronin7.Core
             mapView = null;
             nodeIndex = 0;
             path.Clear();
+            sectorOrder.Clear();
+            AtCheckpoint = false;
             maxHealthBonus = 0f;
             shards = 0;
             rerollTokens = 0;

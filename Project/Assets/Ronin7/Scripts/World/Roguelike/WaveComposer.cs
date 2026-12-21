@@ -133,10 +133,10 @@ namespace Ronin7.World
         /// <c>minDepth &lt;= node.Depth</c>, and <c>eliteOnly</c> entries only when the node is
         /// Elite/Boss. Forge/Treasure/Shop/Event emit an empty list. Boss nodes emit exactly one
         /// <see cref="SpawnRequest"/> (<c>IsBoss = true</c>) picked from <c>bosses[]</c> matching
-        /// <c>node.Sector</c>, falling back to the last boss entry if none match.</summary>
+        /// <paramref name="sector"/>'s boss (or <c>node.Sector</c> when there is no sheet), falling back to the last boss entry if none match.</summary>
         public static List<SpawnRequest> Compose(
             EnemySpawnTable table, RunNode node, float arenaHalfExtent, Vector3 playerSpawn, ref RunRng rng, bool tutorial = false,
-            int swarmRanks = 0, int countDelta = 0)
+            int swarmRanks = 0, int countDelta = 0, SectorDefinition sector = null)
         {
             var result = new List<SpawnRequest>();
             if (table == null) return result;
@@ -146,7 +146,7 @@ namespace Ronin7.World
 
             if (node.Kind == RoomKind.Boss)
             {
-                int bossIndex = SelectBossIndex(table.bosses, node.Sector);
+                int bossIndex = SelectBossIndex(table.bosses, node.Sector, sector != null ? sector.boss : null);
                 if (bossIndex < 0) return result;
                 List<Vector3> bossPos = Positions(1, arenaHalfExtent, playerSpawn, ref rng);
                 result.Add(new SpawnRequest(bossIndex, bossPos[0], isBoss: true));
@@ -285,7 +285,7 @@ namespace Ronin7.World
         /// <summary>A5.1: null-prefab bosses are excluded from both the sector match and the
         /// last-entry fallback — a null prefab in either path is what let a Boss node clear silently
         /// with no fight (winning the run with no boss).</summary>
-        private static int SelectBossIndex(EnemySpawnTable.BossEntry[] bosses, int sector)
+        private static int SelectBossIndex(EnemySpawnTable.BossEntry[] bosses, int sector, Ronin7.Enemies.EnemyDefinition boss)
         {
             if (bosses == null || bosses.Length == 0) return -1;
 
@@ -295,7 +295,7 @@ namespace Ronin7.World
                 EnemySpawnTable.BossEntry entry = bosses[i];
                 if (entry == null || entry.prefab == null) continue;
                 lastUsable = i;
-                if (entry.sector == sector) return i;
+                if (boss != null ? entry.definition == boss : entry.sector == sector) return i;
             }
             return lastUsable; // fall back to the last usable boss entry, or -1 if none
         }

@@ -70,7 +70,7 @@ namespace Ronin7.Tests.EditMode
             RunState.Reset();
             Assert.IsTrue(RunState.Restore(snap));
             Assert.IsTrue(RunState.UnbrokenUsed, "node reload must not refresh Unbroken");
-            Assert.AreEqual(3, RunSnapshot.CurrentVersion, "P2-04/P4-11 bumps; unbrokenUsed itself never needed one");
+            Assert.AreEqual(4, RunSnapshot.CurrentVersion, "P2-04/P4-11/P13-02 bumps; unbrokenUsed itself never needed one");
 
             RunState.Begin(123u);
             Assert.IsFalse(RunState.UnbrokenUsed, "new run resets it");

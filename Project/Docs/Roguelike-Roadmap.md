@@ -1672,22 +1672,39 @@ Added 2026-11-09 (user): a safe room where the player picks their weapon and fig
 - **Run boons:** last the whole run, wiped at run end.
 - `MetaSaveData` appended fields only; G7 fixture of v0.7.0 saves.
 
-## PHASE 13 — 9 sectors, one unique biome each (v0.14.0 +, split into sub-phases)
+## PHASE 13 — 9 sectors, one unique biome each (v0.14.0 +, three sub-phases)
 
-### P13-01 Sector data
-`SectorDefinition`: biome, enemy roster with stat/ability mods, hazards, music trio, boss. The existing 3 biomes become the first 3 sectors.
+Rulings: **Amendment 18** (P13-00, user 2026-12-21). Phase 12 is skipped for now by the user. Each sub-phase ends with its own Export Gate and headset playtest.
 
-### P13-02 Run structure (D-15)
-3 sectors per run (5 nodes each), drawn from the 9. Start in a random sector; after each sector choose between 2 random unvisited sectors. `RunSnapshot` v4 with migration + G7 fixture.
+- [x] **P13-00** Design session → A18. Building starts at P13-01 once the user OKs the amendment and this list.
 
-### P13-03 Rosters
-Each sector gets its own enemies (2-3 new archetypes + elite variants) and a boss.
+**Traps for every task here**
+- **Never run `Build Spawn Table + Room Library`:** `TrashSpecs` has 11 regulars, the shipped table 15, so it would drop the Duelist, Juggernaut, Leaper and Banner Commander. Patch the asset additively and bring the builder source up to date (P13-01).
+- New enemies are subclasses in new files; bake only their own prefabs. Never rebuild a shipped scene.
+- Unity AI credits only after the user agrees to a listed cost.
 
-### P13-04 Sector transition
-Doors open, a walk-through gate, sector card + VO line. Comfort: no forced camera motion.
+### 13A — Structure on the 3 existing biomes (v0.14.0)
+- [x] **P13-01 Sector data.** `SectorId` enum in `Ronin7.Core`; `SectorDefinition` asset in `Ronin7.World` (biome, roster, boss, mechanic, music, ambience). Rust, Program and Garden are the first 3, with no gameplay change yet. Identity lookups move to `SectorId`: `SectorText`, `ArenaRoomLibrary.ForSector`, `WaveComposer.SelectBossIndex`, `AudioDirector.MusicFor` / `SectorAmbience`, `KesslerRunLines`, `RunVoice`, the run log. Tests: every sector resolves to a biome, boss and valid roster; `RunScaling` still reads position. *Needs the Track B sounds finished first (both edit `AudioDirector`).* *Done 2026-12-21. Deviation: the sheet holds only id + boss so far. The biome stays in `ArenaRoomLibrary` and music/ambience in `AudioDirector`, both indexed by `SectorId` (Audio cannot reference World); rosters join in P13-03, mechanics in P13-05.*
+- [x] **P13-02 Run structure.** `RunState` sector order and seeded offers (A18.9); two arches after a boss plus the panel version; `RunSnapshot` v4 with the v3 migration (A18.10). Tests: same seed gives the same start and offers, no repeats, map golden vectors unchanged, a real v3 `run.json` in `TestData/saves_phase13` resumes, v4 round-trips, SAVE & QUIT mid-choice restores the choice. PlayMode: boss, choose, the next room loads the chosen biome. *Done 2026-12-21: EditMode 1981/0/0, PlayMode 20/20, checkpoint room rendered at both tiers. The v3 fixture was built from `saves_phase10`, not captured on a headset. Sector names on arches and the entry title card are already in; P13-04 keeps the rest.*
+- [ ] **P13-03 Rosters and bosses** for the 3 sectors (A18.4, A18.5, A18.8): Kerrax and the Ronin Edition as new fights, the Warden moves to Garden. Boss health by position tested for each boss. Attack-pose check of each new body for arm tearing.
+- [ ] **P13-04 Sector transition.** Sector name and colour on each arch, sector card. Fixes the P7-05 leftover (the opaque panel can hide an arch behind it). No forced camera motion. The VO line waits for P14.
+- [ ] **P13-05 Mechanics:** steam vents, scan beam, pollen clouds. Tests: none in boss rooms or below depth 5.
+- [ ] **P13-06 Exit 13A:** `quest-render-check` at both tiers, Export Gate, APK size recorded, playtest.
 
-### P13-05..06 New biomes, 3 per sub-phase (D-13: 6 new, 9 total)
-Per biome: kit (`BiomeKitBuilder`), 6 baked shells (`RoomShellBuilder`), Unity AI sky, music trio, hazard. Raise the user's image→3D hero-prop runs **at the start** of each sub-phase, not before the build. Each sub-phase has its own Export Gate. Heads-up (guess): APK grows with every biome (141 MB at v0.7.0), so track the size per sub-phase.
+### 13B — Iron Dojo, Bone Canyon, Ninefold Mines (v0.15.0)
+- [ ] **P13-07 Credit request to the user first:** skies and hero props, with a cost for each. Hero-prop image→3D runs are raised here, not before the build.
+- [ ] **P13-08 Biomes:** per biome a kit (`BiomeKitBuilder`), 6 baked shells (`RoomShellBuilder`), sky (`SkyBuilder`), music trio, Kessler lines as text.
+- [ ] **P13-09 Fights:** Stance Monk, Bone Caller, Sapper; Kaelen, Aldric, Sever; cold and braziers, restless bones, explosive crystals.
+- [ ] **P13-10 Exit 13B:** as P13-06.
+
+### 13C — Velorum, The Tide, Obsidian Throne (v0.16.0)
+Last because Vane and Maelgorn need the arm-tearing mesh work that is on hold.
+- [ ] **P13-11 Credit request to the user first:** as P13-07, plus the Vane and Maelgorn meshes if the user takes that job off hold.
+- [ ] **P13-12 Biomes:** as P13-08.
+- [ ] **P13-13 Fights:** Collector, Diver, Glass Knight; the Broker, with Vane and Maelgorn returning; bounty light, charged tide, molten cracks.
+- [ ] **P13-14 Exit 13C:** as P13-06, with all 9 sectors in the draw.
+
+Heads-up (guess): the APK grows with every biome (141 MB at v0.7.0), so track the size per sub-phase.
 
 ## PHASE 14 — Dialogue and voice (any time)
 - Lines written with personality for the existing narrative hooks (P6-04 `KesslerRunLines`, `RunVoice`) and new ones (sector intros, skill unlocks).

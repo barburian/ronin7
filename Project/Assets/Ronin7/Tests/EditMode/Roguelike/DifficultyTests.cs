@@ -188,7 +188,7 @@ namespace Ronin7.Tests.EditMode
             MetaProgression.SelectDifficulty(DifficultyMode.Hard);
             RunState.Begin(11);
             RunSnapshot snap = RunState.ToSnapshot();
-            Assert.AreEqual(3, snap.version, "version stays 3");
+            Assert.AreEqual(RunSnapshot.CurrentVersion, snap.version);
             Assert.AreEqual((int)DifficultyMode.Hard, snap.difficulty);
             RunState.Reset();
             MetaProgression.SelectDifficulty(DifficultyMode.Easy);

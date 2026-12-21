@@ -51,9 +51,9 @@ namespace Ronin7.Core
     /// Ronin7.World.</summary>
     public readonly struct RunNodeEntered
     {
-        public readonly int Sector;
+        public readonly SectorId Sector;
         public readonly RoomKind Kind;
-        public RunNodeEntered(int sector, RoomKind kind) { Sector = sector; Kind = kind; }
+        public RunNodeEntered(SectorId sector, RoomKind kind) { Sector = sector; Kind = kind; }
     }
 
     /// <summary>P1-13: published by the arena on room activate and after each enemy death — enemies
@@ -78,14 +78,17 @@ namespace Ronin7.Core
     public readonly struct PathChoiceOffered
     {
         public readonly int[] Choices;
-        public PathChoiceOffered(int[] choices) { Choices = choices; }
+        /// <summary>P13-02: after a sector's Boss, the sector behind each choice (every choice is then the same node). Null otherwise.</summary>
+        public readonly SectorId[] Sectors;
+        public PathChoiceOffered(int[] choices, SectorId[] sectors = null) { Choices = choices; Sectors = sectors; }
     }
 
     /// <summary>P2-04: the player picked node <see cref="NodeId"/> (exit gate walked into, or panel button).</summary>
     public readonly struct PathChosen
     {
         public readonly int NodeId;
-        public PathChosen(int nodeId) { NodeId = nodeId; }
+        public readonly SectorId? Sector;
+        public PathChosen(int nodeId, SectorId? sector = null) { NodeId = nodeId; Sector = sector; }
     }
 
     /// <summary>P2-02: the player took the Treasure boon at <see cref="Point"/> (world space);

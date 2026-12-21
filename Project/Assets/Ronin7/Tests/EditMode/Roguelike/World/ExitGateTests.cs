@@ -37,6 +37,29 @@ namespace Ronin7.Tests.EditMode.Roguelike.World
         }
 
         [Test]
+        public void SectorLabels_StayWithinTheirArchSpacing([Values] SectorId id)
+        {
+            var parent = new GameObject("Parent");
+            var material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            try
+            {
+                GameObject gates = ArenaGeometryBuilder.BuildExitGates(parent.transform, new[] { RoomKind.Combat, RoomKind.Combat }, 11f, material, new[] { id, id });
+                float spacing = ArenaGeometryBuilder.GateX(1, 2, 11f) - ArenaGeometryBuilder.GateX(0, 2, 11f);
+                foreach (var label in gates.GetComponentsInChildren<TMPro.TextMeshPro>())
+                {
+                    label.ForceMeshUpdate();
+                    Assert.Greater(label.textBounds.size.x, 0.5f, "text was laid out");
+                    Assert.Less(label.textBounds.size.x, spacing, label.text);
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(parent);
+                Object.DestroyImmediate(material);
+            }
+        }
+
+        [Test]
         public void BuildExitGates_OneArchPerChoice_WithKindLabel()
         {
             var parent = new GameObject("Arena");

@@ -87,6 +87,7 @@ namespace Ronin7.World
         // P2-04 exit gates: node ids behind each raised arch (null = no gates up) and the gate the
         // head was in last frame, so only stepping/teleporting INTO an arch picks it.
         private int[] gateChoices;
+        private SectorId[] gateSectors; // P13-02: the sector behind each arch after a Boss, else null
         private GameObject gatesRoot;
         private int lastGate = -1;
         private readonly List<RoomKind> gateKinds = new(3);
@@ -133,8 +134,9 @@ namespace Ronin7.World
             foreach (int id in offer.Choices) gateKinds.Add(RunState.Map[id].Kind);
             if (halfExtent <= 0f) halfExtent = arenaHalfExtent > 0f ? arenaHalfExtent : RunScaling.ArenaHalfExtent(RunState.CurrentNode.Kind);
             gatesRoot = ArenaGeometryBuilder.BuildExitGates(transform, gateKinds, halfExtent,
-                roomLibrary != null ? roomLibrary.surfaceMaterial : null);
+                roomLibrary != null ? roomLibrary.surfaceMaterial : null, offer.Sectors);
             gateChoices = offer.Choices;
+            gateSectors = offer.Sectors;
             GetHeadLocal(out Vector2 head, out _);
             lastGate = ArenaGeometryBuilder.GateIndexAt(head, gateChoices.Length, halfExtent);
         }
@@ -148,7 +150,7 @@ namespace Ronin7.World
             {
                 int id = gateChoices[gate];
                 gateChoices = null;
-                EventBus.Publish(new PathChosen(id));
+                EventBus.Publish(new PathChosen(id, gateSectors != null ? gateSectors[gate] : (SectorId?)null));
                 return;
             }
             lastGate = gate;
@@ -184,10 +186,10 @@ namespace Ronin7.World
             // Audio (and anything else) reacts to the node's sector/kind via the EventBus rather than a
             // hard reference into this assembly — see RunNodeEntered's doc comment.
             RunTally.SampleAssist(); // P6-03
-            EventBus.Publish(new RunNodeEntered(node.Sector, node.Kind));
+            EventBus.Publish(new RunNodeEntered(RunState.CurrentSector, RunState.AtCheckpoint ? RoomKind.Combat : node.Kind));
 
             halfExtent = arenaHalfExtent > 0f ? arenaHalfExtent : RunScaling.ArenaHalfExtent(node.Kind);
-            ArenaRoomLibrary.Biome biome = roomLibrary.ForSector(node.Sector);
+            ArenaRoomLibrary.Biome biome = roomLibrary.ForSector((int)RunState.CurrentSector);
             RunRng shellRng = RunRng.ForNode(RunState.Seed ^ 0x5EE11u, node.Index); // own stream: never moves spawn/prop goldens
             string shell = biome != null ? ArenaRoomLibrary.PickRoomScene(biome.roomScenes, halfExtent, ref shellRng) : null;
             if (shell != null && Application.CanStreamedLevelBeLoaded(shell))
@@ -217,8 +219,9 @@ namespace Ronin7.World
                 TutorialPrompt.Create(transform, halfExtent);
                 if (replay) EventBus.Publish(new TutorialReplayShown());
             }
-            List<SpawnRequest> requests = WaveComposer.Compose(spawnTable, node, halfExtent, exclusionCentreLocal, ref rng, tutorial,
-                RunState.HeatRankOf(HeatRank.SwarmProtocol), Difficulty.EnemyDelta(RunState.Difficulty)); // P4-09 Swarm Protocol: more total, same concurrent cap; R13 mode: -1/+1 per Combat room
+            // A18.10: resumed at the checkpoint of a beaten boss: an empty room, only the sector choice left.
+            List<SpawnRequest> requests = RunState.AtCheckpoint ? new List<SpawnRequest>() : WaveComposer.Compose(spawnTable, node, halfExtent, exclusionCentreLocal, ref rng, tutorial,
+                RunState.HeatRankOf(HeatRank.SwarmProtocol), Difficulty.EnemyDelta(RunState.Difficulty), spawnTable.SectorFor(RunState.CurrentSector)); // P4-09 Swarm Protocol: more total, same concurrent cap; R13 mode: -1/+1 per Combat room
 
             rangedThisRoom = 0;
             foreach (SpawnRequest request in requests)
@@ -234,7 +237,7 @@ namespace Ronin7.World
                 // failed) would otherwise clear silently — a Boss node "winning" the run with no
                 // fight, or a Combat/Elite node with a broken table doing the same. Clearing is still
                 // the safe failure (a soft-lock is worse), but it must not be silent.
-                if (node.Kind == RoomKind.Combat || node.Kind.Base() == RoomKind.Elite || node.Kind == RoomKind.Boss)
+                if (!RunState.AtCheckpoint && (node.Kind == RoomKind.Combat || node.Kind.Base() == RoomKind.Elite || node.Kind == RoomKind.Boss))
                     Debug.LogError($"[RunArenaController] Node {node.Index} ({node.Kind}) composed/spawned zero enemies — clearing rather than soft-locking the run.", this);
                 ledgerReady = true;
                 CheckStrays();

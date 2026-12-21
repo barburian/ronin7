@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using Ronin7.Core;
 using Ronin7.Flow;
 
 namespace Ronin7.Tests.EditMode
@@ -47,19 +48,15 @@ namespace Ronin7.Tests.EditMode
             foreach (var l in KesslerRunLines.AllLines()) Assert.IsTrue(seen.Add(l.Clip), l.Clip);
         }
 
-        [TestCase(true, 14, false, 2, KesslerOutcome.WonHeat)]
-        [TestCase(true, 14, true, 0, KesslerOutcome.Won)]
-        [TestCase(false, 3, true, 0, KesslerOutcome.FirstRun)]
-        [TestCase(false, 3, false, 0, KesslerOutcome.DiedRust)]
-        [TestCase(false, 4, false, 3, KesslerOutcome.DiedRust)]
-        [TestCase(false, 5, false, 0, KesslerOutcome.DiedProgram)]
-        [TestCase(false, 9, false, 0, KesslerOutcome.DiedProgram)]
-        [TestCase(false, 10, false, 0, KesslerOutcome.DiedGarden)]
-        [TestCase(false, 99, false, 0, KesslerOutcome.DiedGarden)]
-        [TestCase(false, -2, false, 0, KesslerOutcome.DiedRust)]
-        public void Outcome_KeysBySectorWinAndHeat(bool won, int depth, bool first, int heat, KesslerOutcome expected)
+        [TestCase(true, SectorId.SilentGarden, false, 2, KesslerOutcome.WonHeat)]
+        [TestCase(true, SectorId.SilentGarden, true, 0, KesslerOutcome.Won)]
+        [TestCase(false, SectorId.Rust, true, 0, KesslerOutcome.FirstRun)]
+        [TestCase(false, SectorId.Rust, false, 0, KesslerOutcome.DiedRust)]
+        [TestCase(false, SectorId.Program, false, 0, KesslerOutcome.DiedProgram)]
+        [TestCase(false, SectorId.SilentGarden, false, 0, KesslerOutcome.DiedGarden)]
+        public void Outcome_KeysBySectorWinAndHeat(bool won, SectorId sector, bool first, int heat, KesslerOutcome expected)
         {
-            Assert.AreEqual(expected, KesslerRunLines.Outcome(won, depth, first, heat));
+            Assert.AreEqual(expected, KesslerRunLines.Outcome(won, sector, first, heat));
         }
 
         [Test]

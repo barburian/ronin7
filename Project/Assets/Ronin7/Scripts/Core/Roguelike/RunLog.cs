@@ -23,7 +23,8 @@ namespace Ronin7.Core
         // P4-00a / BUG-41 (append-only): old lines simply lack these. evt: "start" | "end" (empty on old lines).
         public string evt;
         public string outcome;      // "won" | "died" | "abandoned" (end lines)
-        public int sector;          // sector of the node the run ended on (0-based)
+        public int sector;          // run position of the sector the run ended in (0-based)
+        public string sectorId;     // P13: which sector that was (SectorId name)
         public int elites;          // elite spawns
         public int resistedHits;
         public int weaknessHits;

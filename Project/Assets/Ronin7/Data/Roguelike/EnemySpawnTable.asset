@@ -210,3 +210,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 7cbdd0e7f107819499aed555822d4531, type: 2}
     addEntry: 0
     addCount: 2
+  sectors:
+  - {fileID: 11400000, guid: f45e59941e58a334589b054211646837, type: 2}
+  - {fileID: 11400000, guid: 3b4f721cf411557439bb1e2c71e556e1, type: 2}
+  - {fileID: 11400000, guid: 35445ebbc40ad924b9d93ea048fac50f, type: 2}

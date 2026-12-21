@@ -59,7 +59,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Core
 
             Assert.IsTrue(RunState.InRun);
             Assert.AreEqual(12345u, RunState.Seed);
-            Assert.AreEqual(3, loaded.version);
+            Assert.AreEqual(4, loaded.version);
             Assert.AreEqual(node, RunState.NodeIndex);
             Assert.AreEqual(2, RunState.Depth);
             Assert.AreEqual(2, loaded.depth);
@@ -186,7 +186,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Core
             RunState.AddTemper(BoonId.KeenEdge);
             RunState.AddTemper(BoonId.Ironskin);
             var snapshot = RunState.ToSnapshot();
-            Assert.AreEqual(3, snapshot.version);
+            Assert.AreEqual(4, snapshot.version);
             snapshot.loadoutId = WeaponId.Nodachi;           // meta still says katana / no heat
             snapshot.heatRanks = new System.Collections.Generic.List<int> { 2, 0, 1, 0, 1 }; // short list: rest read 0
             string json = JsonUtility.ToJson(snapshot);

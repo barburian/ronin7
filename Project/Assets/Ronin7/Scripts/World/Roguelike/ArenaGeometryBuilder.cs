@@ -240,9 +240,9 @@ namespace Ronin7.World
         }
 
         /// <summary>Raises one arch per choice on the north wall: two posts, a lintel, a glowing kind-coloured
-        /// doorway and a big TextMeshPro label ("ELITE" + one-line hint). Called once, after the reward
+        /// doorway and a big TextMeshPro label ("ELITE" + one-line hint; the sector's name and colour when <paramref name="sectors"/> is set). Called once, after the reward
         /// is resolved. Returns the root (destroy it to drop the gates).</summary>
-        public static GameObject BuildExitGates(Transform parent, IReadOnlyList<RoomKind> choices, float halfExtent, Material surfaceMaterial)
+        public static GameObject BuildExitGates(Transform parent, IReadOnlyList<RoomKind> choices, float halfExtent, Material surfaceMaterial, SectorId[] sectors = null)
         {
             var root = new GameObject("ExitGates");
             root.transform.SetParent(parent, false);
@@ -251,7 +251,7 @@ namespace Ronin7.World
             for (int i = 0; i < n; i++)
             {
                 RoomKind kind = choices[i];
-                Color c = RoomKindText.Color(kind);
+                Color c = sectors != null ? SectorText.Color(sectors[i]) : RoomKindText.Color(kind);
                 var gate = new GameObject("Gate_" + i + "_" + kind);
                 gate.transform.SetParent(root.transform, false);
                 gate.transform.localPosition = new Vector3(GateX(i, n, halfExtent), 0f, z);
@@ -269,11 +269,11 @@ namespace Ronin7.World
                 var tmp = labelGo.AddComponent<TextMeshPro>();
                 tmp.rectTransform.sizeDelta = new Vector2(GateSpacing - 0.2f, 1.1f);
                 tmp.alignment = TextAlignmentOptions.Center;
-                tmp.textWrappingMode = TextWrappingModes.NoWrap;
+                tmp.textWrappingMode = sectors != null ? TextWrappingModes.Normal : TextWrappingModes.NoWrap; // sector names are wider than the arch spacing
                 tmp.fontStyle = FontStyles.Bold;
                 tmp.fontSize = 5f; // ponytail: first-guess size (~0.35 m caps), tune in-headset
                 tmp.color = c;
-                tmp.text = RoomKindText.Name(kind) + "\n<size=45%>" + RoomKindText.Hint(kind) + "</size>";
+                tmp.text = sectors != null ? SectorText.Name(sectors[i]) : RoomKindText.Name(kind) + "\n<size=45%>" + RoomKindText.Hint(kind) + "</size>";
             }
             return root;
         }

@@ -321,7 +321,7 @@ namespace Ronin7.Tests.EditMode
         [TestCase(2, "SECTOR 3 — THE SILENT GARDEN")]
         public void SectorTitle_UsesBiomeNames(int sector, string expected)
         {
-            Assert.AreEqual(expected, SectorText.Title(sector));
+            Assert.AreEqual(expected, SectorText.Title(sector, (SectorId)sector));
         }
 
         [Test]
@@ -369,7 +369,7 @@ namespace Ronin7.Tests.EditMode
         }
 
         [Test]
-        public void SectorCheckpoint_SaveAndQuit_ResumesAtNextSectorEntry()
+        public void SectorCheckpoint_SaveAndQuit_ResumesAtTheSameSectorChoice()
         {
             var dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "ronin7_ckpt_" + Guid.NewGuid().ToString("N"));
             System.IO.Directory.CreateDirectory(dir);
@@ -385,16 +385,24 @@ namespace Ronin7.Tests.EditMode
                 Assert.AreEqual(0, RunState.CurrentNode.Sector);
                 RunState.NotePlayerHealth(77f);
 
-                Assert.IsTrue(director.CheckpointAdvance());
-                int entry = RunState.NodeIndex;
-                Assert.AreEqual(1, RunState.CurrentNode.Sector, "advanced past the boss into sector 2");
+                int bossNode = RunState.NodeIndex;
+                SectorId first = RunState.CurrentSector;
+                SectorId[] offers = RunState.SectorOffers;
+                director.SaveCheckpoint();
 
                 RunState.Reset();
                 var snapshot = RunSnapshot.Read();
                 Assert.IsNotNull(snapshot);
                 Assert.IsTrue(RunState.Restore(snapshot));
-                Assert.AreEqual(entry, RunState.NodeIndex, "resume lands at the next sector's first room");
-                Assert.AreEqual(1, RunState.CurrentNode.Sector);
+                Assert.AreEqual(5, RunSnapshot.DepthOf(snapshot), "the beaten boss counts as cleared");
+                Assert.AreEqual(bossNode, RunState.NodeIndex);
+                Assert.IsTrue(RunState.AtCheckpoint, "the boss is not refought");
+                Assert.AreEqual(first, RunState.CurrentSector);
+                CollectionAssert.AreEqual(offers, RunState.SectorOffers, "quitting must not reroll the offer");
+                Assert.IsTrue(RunState.ChooseSector(offers[1]));
+                Assert.IsTrue(RunState.Advance(RunState.NextChoices[0]));
+                Assert.IsFalse(RunState.AtCheckpoint);
+                Assert.AreEqual(offers[1], RunState.CurrentSector);
                 Assert.AreEqual(77f, RunState.PlayerHealth);
             }
             finally
@@ -436,7 +444,7 @@ namespace Ronin7.Tests.EditMode
 
                 Assert.IsNotNull(panelField.GetValue(director), "CHECKPOINT panel is up");
                 Assert.IsNotNull(offered, "gates raised with the CHECKPOINT panel");
-                CollectionAssert.AreEqual(new[] { entry }, offered);
+                CollectionAssert.AreEqual(new[] { entry, entry }, offered, "one arch per sector on offer");
                 Assert.AreEqual(1, RunState.Map[entry].Sector);
             }
             finally

@@ -128,6 +128,7 @@ namespace Ronin7.Flow
         private PanelMode panelMode;
         private BoonOfferPanel choicePanel;
         private int[] pathChoices;
+        private SectorId[] pathSectors; // P13-02: after a Boss, the sector behind each path choice; else null
         private float stillSeconds;
         private Vector3 stillAnchor;
         private List<BoonDefinition> shopStock;
@@ -434,6 +435,8 @@ namespace Ronin7.Flow
             if (!RunState.InRun || evt.NodeIndex != RunState.NodeIndex) return;
             if (evt.NodeIndex == lastClearedNode) return; // A7.9: idempotence — no double echoes/offer
             lastClearedNode = evt.NodeIndex;
+
+            if (RunState.AtCheckpoint) { ShowSectorPanel(); return; } // resumed after the reward: only the choice is left
 
             var node = RunState.CurrentNode;
             // P4-11 (D-11): rooms pay Shards (run currency). EchoGain + heat now scale only the run-end Echo result (EndRun).
@@ -757,7 +760,7 @@ namespace Ronin7.Flow
         /// <summary>P2-02: after a sector-0/1 Boss boon the sector card comes first; otherwise the gates.</summary>
         private void AfterBoonOffer()
         {
-            if (ShouldShowSectorCard(offerNode.Kind, offerNode.Sector)) ShowSectorCard(offerNode.Sector + 1);
+            if (ShouldShowSectorCard(offerNode.Kind, offerNode.Sector)) ShowSectorCard();
             else AdvanceNode();
         }
 
@@ -765,8 +768,9 @@ namespace Ronin7.Flow
         internal static bool ShouldShowSectorCard(RoomKind kind, int sector) =>
             kind == RoomKind.Boss && sector < RunMapGenerator.SectorCount - 1;
 
-        /// <summary>Heals 20% of missing HP, shows the sector title for 2.5 s, then CONTINUE / SAVE &amp; QUIT.</summary>
-        private void ShowSectorCard(int newSector)
+        /// <summary>Heals 20% of missing HP, shows SECTOR CLEARED for 2.5 s, then CONTINUE / SAVE &amp; QUIT. The next sector's
+        /// own title shows on entering it (<see cref="OnArenaLoaded"/>): it is not picked yet here.</summary>
+        private void ShowSectorCard()
         {
             var health = VRRig.Instance != null ? VRRig.Instance.GetComponent<Health>() : null;
             if (health != null)
@@ -774,7 +778,7 @@ namespace Ronin7.Flow
                 health.SetCurrent(Mathf.Clamp(health.Current + RunState.HealAmountForSector(health.Current, health.Max), 0f, health.Max));
                 RunState.NotePlayerHealth(health.Current);
             }
-            RunTitleCard.Show(Camera.main, SectorText.Title(newSector), SectorText.Color(newSector), SectorTitleSeconds);
+            RunTitleCard.Show(Camera.main, "SECTOR CLEARED", SectorText.Color(RunState.CurrentSector), SectorTitleSeconds);
             StartCoroutine(DelayThen(SectorTitleSeconds, ShowSectorPanel));
         }
 
@@ -786,7 +790,8 @@ namespace Ronin7.Flow
             AdvanceNode();
             if (pathChoices == null) return; // no out-edge: AdvanceNode ended the run
             DismissChoicePanel(); // seated: the CHECKPOINT panel comes first; CONTINUE brings the path panel back
-            choicePanel = BoonOfferPanelFactory.BuildCustom(Camera.main, "CHECKPOINT", "20% of your missing health restored.", 0, "CONTINUE", "SAVE & QUIT");
+            choicePanel = BoonOfferPanelFactory.BuildCustom(Camera.main, "CHECKPOINT",
+                RunState.AtCheckpoint ? "Choose your next sector." : "20% of your missing health restored.", 0, "CONTINUE", "SAVE & QUIT");
             if (choicePanel == null)
             {
                 Debug.LogWarning("[RunDirector] Sector panel could not be built (no camera/EventSystem); the gates are up.");
@@ -796,15 +801,12 @@ namespace Ronin7.Flow
             choicePanel.FooterSelected += OnChoicePanelFooter;
         }
 
-        /// <summary>SAVE &amp; QUIT at the sector card: a Boss node's only out-edge is the next sector's
-        /// first node, so take it exactly as CONTINUE would (Path/Depth stay valid) and snapshot the entry
-        /// with the healed HP already noted by <see cref="ShowSectorCard"/>. False (nothing moved) otherwise.</summary>
-        internal bool CheckpointAdvance()
+        /// <summary>SAVE &amp; QUIT at the sector card (A18.10): snapshot the beaten Boss room with the healed HP already
+        /// noted by <see cref="ShowSectorCard"/>, so resuming reopens the same sector choice without the fight.</summary>
+        internal void SaveCheckpoint()
         {
-            var next = RunState.NextChoices;
-            if (next.Count != 1 || !RunState.Advance(next[0])) return false;
+            RunState.MarkCheckpoint();
             WriteRunSnapshot();
-            return true;
         }
 
         private static IEnumerator DelayThen(float seconds, Action then)
@@ -921,11 +923,13 @@ namespace Ronin7.Flow
                 EndRun(won: true);
                 return;
             }
-            pathChoices = new int[next.Count];
-            for (int i = 0; i < pathChoices.Length; i++) pathChoices[i] = next[i];
+            // P13-02: a Boss leads to one node; the choice is which sector it belongs to.
+            pathSectors = RunState.CurrentNode.Kind == RoomKind.Boss ? RunState.SectorOffers : null;
+            pathChoices = new int[pathSectors != null ? pathSectors.Length : next.Count];
+            for (int i = 0; i < pathChoices.Length; i++) pathChoices[i] = next[pathSectors != null ? 0 : i];
             stillSeconds = 0f;
             stillAnchor = Camera.main != null ? Camera.main.transform.position : Vector3.zero;
-            EventBus.Publish(new PathChoiceOffered(pathChoices));
+            EventBus.Publish(new PathChoiceOffered(pathChoices, pathSectors));
             if (ShouldShowPathPanel(GameSettings.Active.Seated, 0f)) ShowPathPanel();
         }
 
@@ -952,7 +956,7 @@ namespace Ronin7.Flow
         private void ShowPathPanel()
         {
             DismissChoicePanel();
-            choicePanel = BoonOfferPanelFactory.BuildCustom(Camera.main, "CHOOSE YOUR PATH",
+            choicePanel = BoonOfferPanelFactory.BuildCustom(Camera.main, pathSectors != null ? "CHOOSE YOUR SECTOR" : "CHOOSE YOUR PATH",
                 "Walk through an arch, or point and squeeze grip.", pathChoices.Length);
             if (choicePanel == null)
             {
@@ -960,7 +964,7 @@ namespace Ronin7.Flow
                 {
                     // Seated with no clickable panel: never strand the run.
                     Debug.LogWarning("[RunDirector] Path panel could not be built while seated; taking the first path.");
-                    AdvanceTo(pathChoices[0]);
+                    ChoosePath(0);
                 }
                 else stillSeconds = float.NegativeInfinity; // gates still work; don't retry every frame
                 return;
@@ -968,6 +972,11 @@ namespace Ronin7.Flow
             panelMode = PanelMode.Path;
             for (int i = 0; i < pathChoices.Length; i++)
             {
+                if (pathSectors != null)
+                {
+                    choicePanel.SetOption(i, SectorText.Name(pathSectors[i]), SectorText.Color(pathSectors[i]), string.Empty, string.Empty, true);
+                    continue;
+                }
                 RoomKind kind = RunState.Map[pathChoices[i]].Kind;
                 choicePanel.SetOption(i, RoomKindText.Name(kind), RoomKindText.Color(kind), RoomKindText.Hint(kind), string.Empty, true);
             }
@@ -977,14 +986,18 @@ namespace Ronin7.Flow
         private void OnPathChosen(PathChosen evt)
         {
             if (pathChoices == null || Array.IndexOf(pathChoices, evt.NodeId) < 0) return;
-            AdvanceTo(evt.NodeId);
+            AdvanceTo(evt.NodeId, evt.Sector);
         }
 
-        private void AdvanceTo(int nodeId)
+        private void ChoosePath(int index) => AdvanceTo(pathChoices[index], pathSectors != null ? pathSectors[index] : (SectorId?)null);
+
+        private void AdvanceTo(int nodeId, SectorId? sector)
         {
             pathChoices = null;
+            pathSectors = null;
             DismissChoicePanel();
             NoteCurrentPlayerHealth();
+            if (sector.HasValue) RunState.ChooseSector(sector.Value);
             if (!RunState.Advance(nodeId))
             {
                 Debug.LogError($"[RunDirector] Node {nodeId} is not reachable from {RunState.NodeIndex}; ignoring the pick.");
@@ -999,7 +1012,7 @@ namespace Ronin7.Flow
             switch (panelMode)
             {
                 case PanelMode.Path:
-                    if (pathChoices != null && index >= 0 && index < pathChoices.Length) AdvanceTo(pathChoices[index]);
+                    if (pathChoices != null && index >= 0 && index < pathChoices.Length) ChoosePath(index);
                     break;
                 case PanelMode.Shop:
                     BuyShopBoon(index);
@@ -1033,7 +1046,7 @@ namespace Ronin7.Flow
                 if (index == 0) LeaveRoom();
                 else
                 {
-                    CheckpointAdvance(); // resume at the next sector's entry, not the boss
+                    SaveCheckpoint(); // resume at the sector choice, not the boss
                     SuspendRun();
                 }
             }
@@ -1271,6 +1284,7 @@ namespace Ronin7.Flow
                 evt = "end",
                 outcome = RunLog.Outcome(won, deathBy),
                 sector = RunState.CurrentNode.Sector,
+                sectorId = RunState.CurrentSector.ToString(),
                 elites = RunTally.Elites,
                 resistedHits = RunTally.Resisted,
                 weaknessHits = RunTally.Exploited,
@@ -1583,6 +1597,8 @@ namespace Ronin7.Flow
         {
             awaitingRigRestore = false;
             ApplyBoonInventoryToRig();
+            if (RunState.InRun && RunState.CurrentNode.IndexInSector == 0)
+                RunTitleCard.Show(Camera.main, SectorText.Title(RunState.CurrentNode.Sector, RunState.CurrentSector), SectorText.Color(RunState.CurrentSector), SectorTitleSeconds);
             if (deferredClear is RoomCleared c)
             {
                 deferredClear = null;

@@ -143,7 +143,7 @@ namespace Ronin7.Tests.EditMode.Roguelike
             RunState.Reset();
 
             var loaded = JsonUtility.FromJson<RunSnapshot>(json);
-            Assert.AreEqual(3, loaded.version, "no version bump");
+            Assert.AreEqual(RunSnapshot.CurrentVersion, loaded.version);
             Assert.IsTrue(RunState.Restore(loaded));
             Assert.AreEqual(branch.Index, RunState.NodeIndex);
             Assert.AreEqual(RoomKind.DoubleElite, RunState.CurrentNode.Kind);
