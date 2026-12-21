@@ -461,6 +461,50 @@ namespace Ronin7.Tests.EditMode
         }
 
         [Test]
+        public void LossDepth_CountsOnlyABeatenBoss()
+        {
+            Assert.AreEqual(4, RunDirector.LossDepth(4, false));
+            Assert.AreEqual(5, RunDirector.LossDepth(4, true));
+        }
+
+        [Test]
+        public void AbandonAtSectorCheckpoint_PaysLikeSavedCheckpoint()
+        {
+            var dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "ronin7_abck_" + Guid.NewGuid().ToString("N"));
+            System.IO.Directory.CreateDirectory(dir);
+            SaveSystem.DirectoryOverride = dir;
+            RunLog.DirectoryOverride = dir;
+            MetaProgression.ResetForTests();
+            MetaProgression.Load();
+            var go = new GameObject("RunDirector");
+            var director = go.AddComponent<RunDirector>();
+            try
+            {
+                RunState.Begin(7u);
+                while (RunState.CurrentNode.Kind != RoomKind.Boss) Assert.IsTrue(RunState.Advance(RunState.NextChoices[0]));
+                director.SaveCheckpoint();
+                int saved = RunSnapshot.DepthOf(RunSnapshot.Read());
+                Assert.AreEqual(5, saved);
+                int echoesBefore = MetaProgression.Echoes;
+
+                director.AbandonRun();
+                LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex("No GameFlowManager"));
+
+                Assert.AreEqual(saved, MetaProgression.BestDepth, "the beaten boss counts as cleared");
+                Assert.AreEqual(RunDirector.RunEchoResult(false, saved, 0f, 0), MetaProgression.Echoes - echoesBefore);
+            }
+            finally
+            {
+                RunState.Reset();
+                UnityEngine.Object.DestroyImmediate(go);
+                SaveSystem.DirectoryOverride = null;
+                RunLog.DirectoryOverride = null;
+                MetaProgression.Reset();
+                try { System.IO.Directory.Delete(dir, true); } catch { }
+            }
+        }
+
+        [Test]
         public void ClearEndingLatch_UnblocksLaterRuns()
         {
             var dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "ronin7_latch_" + Guid.NewGuid().ToString("N"));

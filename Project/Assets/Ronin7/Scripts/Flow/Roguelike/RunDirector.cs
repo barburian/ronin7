@@ -1358,6 +1358,8 @@ namespace Ronin7.Flow
         internal static int ApplyHeatEchoes(int echoes, int heatRanks) => Mathf.RoundToInt(echoes * HeatEchoMultiplier(heatRanks));
 
         /// <summary>P4-11: the Echoes a finished run banks: <see cref="RunScaling.EchoResult"/> scaled by EchoGain, then heat.</summary>
+        internal static int LossDepth(int depth, bool bossCleared) => bossCleared ? depth + 1 : depth;
+
         internal static int RunEchoResult(bool won, int depth, float echoGainBonus, int heatRanks) =>
             ApplyHeatEchoes(ApplyEchoGain(RunScaling.EchoResult(won ? RunMapGenerator.TotalNodes : depth, won), echoGainBonus), heatRanks);
 
@@ -1378,7 +1380,9 @@ namespace Ronin7.Flow
             if (EndingRun) return; // P2-02: a second death/clear during the beat must not double-bank
             EndingRun = true;
             deferredClear = null;
-            int depth = RunState.Depth; // P2-04: rows cleared, never the node id
+            // P2-04: rows cleared, never the node id. A beaten sector boss counts, as RunSnapshot.DepthOf does for a
+            // checkpoint save, so abandoning at the sector card pays the same as Save & Quit then ABANDON.
+            int depth = LossDepth(RunState.Depth, RunState.CurrentNode.Kind == RoomKind.Boss && (RunState.AtCheckpoint || lastClearedNode == RunState.NodeIndex));
             // P4-11 (D-11): Echoes are paid once, here, from the result; Shards are dropped with the run.
             int echoes = RunEchoResult(won, depth, boonInventory.Bonus(BoonEffectKind.EchoGain), RunState.HeatTotal);
             bool firstRun = MetaProgression.RunsCompleted == 0; // P6-04: read before NoteRunEnded counts this run
