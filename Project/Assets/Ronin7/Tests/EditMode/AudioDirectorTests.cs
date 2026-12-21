@@ -83,5 +83,16 @@ namespace Ronin7.Tests.EditMode
             var combat = NewClip("combat");
             Assert.AreSame(combat, AudioDirector.CombatOrExploreMusic(true, explore, combat));
         }
+
+        // ---- Hazard hits on the player (vents, pollen, Volatile blasts): quieter hit clip, throttled ----
+
+        [Test]
+        public void HazardHit_OnlyUnattributedPlayerDamage_Throttled()
+        {
+            Assert.IsTrue(AudioDirector.ShouldPlayHazardHit(true, true, 10f, 10f));
+            Assert.IsFalse(AudioDirector.ShouldPlayHazardHit(false, true, 10f, 0f), "enemy hits use PlayerHit's own cue");
+            Assert.IsFalse(AudioDirector.ShouldPlayHazardHit(true, false, 10f, 0f), "enemies taking hazard damage stay silent");
+            Assert.IsFalse(AudioDirector.ShouldPlayHazardHit(true, true, 10f, 10f + AudioDirector.HazardHitGap * 0.5f), "within the gap");
+        }
     }
 }

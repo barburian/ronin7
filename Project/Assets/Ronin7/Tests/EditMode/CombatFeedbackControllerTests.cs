@@ -173,10 +173,10 @@ namespace Ronin7.Tests.EditMode
             var src = new GameObject("Src");
             try
             {
-                Assert.IsTrue(CombatFeedbackController.IsUnattributedHit(new DamageInfo(15f, Vector3.zero, Vector3.up, null, DamageType.Status)));
-                Assert.IsTrue(CombatFeedbackController.IsUnattributedHit(new DamageInfo(20f, Vector3.zero, Vector3.up, null, DamageType.Melee)));
-                Assert.IsFalse(CombatFeedbackController.IsUnattributedHit(new DamageInfo(10f, Vector3.zero, Vector3.up, src, DamageType.Melee)), "enemy hits use PlayerHit");
-                Assert.IsFalse(CombatFeedbackController.IsUnattributedHit(new DamageInfo(10f, Vector3.zero, Vector3.up, null, DamageType.Projectile)), "projectiles publish PlayerHit");
+                Assert.IsTrue(new EntityDamaged(null, new DamageInfo(15f, Vector3.zero, Vector3.up, null, DamageType.Status), 0f, 100f).IsUnattributed);
+                Assert.IsTrue(new EntityDamaged(null, new DamageInfo(20f, Vector3.zero, Vector3.up, null, DamageType.Melee), 0f, 100f).IsUnattributed);
+                Assert.IsFalse(new EntityDamaged(null, new DamageInfo(10f, Vector3.zero, Vector3.up, src, DamageType.Melee), 0f, 100f).IsUnattributed, "enemy hits use PlayerHit");
+                Assert.IsFalse(new EntityDamaged(null, new DamageInfo(10f, Vector3.zero, Vector3.up, null, DamageType.Projectile), 0f, 100f).IsUnattributed, "projectiles publish PlayerHit");
             }
             finally { Object.DestroyImmediate(src); }
         }

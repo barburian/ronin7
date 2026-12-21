@@ -111,14 +111,10 @@ namespace Ronin7.Player
             if (vignette != null && !GameSettings.Active.ReduceFlashes) vignette.Flash(hitFlashColor, hitFlashStrength, hitFlashSeconds);
         }
 
-        /// <summary>Damage with no attacker (sector hazards, Volatile blasts) never publishes PlayerHit, on purpose
-        /// (no-hit tally, parry streak), so it got no feedback. Projectiles always publish PlayerHit themselves.</summary>
-        internal static bool IsUnattributedHit(in DamageInfo info) => info.Source == null && info.Type != DamageType.Projectile;
-
         // Softer than PlayerHit's 0.6/0.18 and no vignette: reads as "the room hurt you", not "an enemy hit you".
         private void OnEntityDamaged(EntityDamaged e)
         {
-            if (IsUnattributedHit(e.Info) && e.Entity != null && e.Entity.TryGetComponent(out CharacterController _))
+            if (e.IsUnattributed && e.Entity != null && e.Entity.TryGetComponent(out CharacterController _))
                 PulseBoth(0.3f, 0.1f);
         }
 

@@ -225,6 +225,7 @@ namespace Ronin7.Audio
             EventBus.Subscribe<BoonOffered>(OnBoonOffered);
             EventBus.Subscribe<PostureBroken>(OnPostureBroken);
             EventBus.Subscribe<BossPhaseChanged>(OnBossPhase);
+            EventBus.Subscribe<EntityDamaged>(OnEntityDamaged);
         }
 
         private void OnDisable()
@@ -249,6 +250,7 @@ namespace Ronin7.Audio
             EventBus.Unsubscribe<BoonOffered>(OnBoonOffered);
             EventBus.Unsubscribe<PostureBroken>(OnPostureBroken);
             EventBus.Unsubscribe<BossPhaseChanged>(OnBossPhase);
+            EventBus.Unsubscribe<EntityDamaged>(OnEntityDamaged);
         }
 
         private void Update()
@@ -406,6 +408,20 @@ namespace Ronin7.Audio
             PlayAt(swordImpact, e.Point);
         }
         private void OnPlayerHit(PlayerHit e) => PlayAt(playerHit, e.Point);
+
+        // Hazard hits (vents, pollen, Volatile blasts) reuse the hit clip, quieter and lower, at most every HazardHitGap
+        // so a pollen cloud's 1 s ticks don't stack with a vent burst.
+        internal const float HazardHitGap = 0.5f;
+        private float nextHazardHit;
+        internal static bool ShouldPlayHazardHit(bool unattributed, bool isPlayer, float now, float next) =>
+            unattributed && isPlayer && now >= next;
+        private void OnEntityDamaged(EntityDamaged e)
+        {
+            if (!e.IsUnattributed || e.Entity == null) return; // cheap reject first: this fires for every hit on anything
+            if (!ShouldPlayHazardHit(true, e.Entity.TryGetComponent(out CharacterController _), Time.unscaledTime, nextHazardHit)) return;
+            nextHazardHit = Time.unscaledTime + HazardHitGap;
+            PlayAt(playerHit, e.Info.Point, 0.6f, 0.85f);
+        }
         private void OnRunStarted(RunStarted _) { PlayAt(runStarted, ListenerPoint()); RouteVoice(); }
         private void OnRoomCleared(RoomCleared _) => PlayAt(roomCleared, ListenerPoint());
         private void OnBoonOffered(BoonOffered _) => PlayAt(boonOffered, ListenerPoint());

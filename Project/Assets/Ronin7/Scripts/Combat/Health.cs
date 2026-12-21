@@ -16,6 +16,10 @@ namespace Ronin7.Combat
         {
             Entity = entity; Info = info; Current = current; Max = max;
         }
+
+        /// <summary>Damage with no attacker (sector hazards, Volatile blasts). It never publishes PlayerHit, on purpose
+        /// (no-hit tally, parry streak), so feedback hooks this instead. Projectiles always publish PlayerHit themselves.</summary>
+        public bool IsUnattributed => Info.Source == null && Info.Type != DamageType.Projectile;
     }
 
     /// <summary>Published on the EventBus when an entity's health reaches zero.</summary>
