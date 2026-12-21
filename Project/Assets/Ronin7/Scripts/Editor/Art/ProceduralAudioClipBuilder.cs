@@ -73,6 +73,70 @@ namespace Ronin7.Editor.Art
             ("Hit_WeaknessHit", 0.45f, 412, 1400f, 1800f, 9f),  // bright shing with a rising tone
         };
 
+        private const string SkillSfxFolder = "Assets/Ronin7/Audio/Generated/SkillSfx";
+        private const string OrphanSfxFolder = "Assets/Ronin7/Art/Generated/Audio";
+
+        /// <summary>Every AudioDirector one-shot slot that was left empty after the campaign purge (clip path -> field).
+        /// RunAudioBuilder.Wire assigns these, so a Boot rebuild keeps them filled.</summary>
+        public static readonly (string path, string field)[] SkillSfx =
+        {
+            (OrphanSfxFolder + "/SwordDeflect.wav", "swordDeflect"),
+            (OrphanSfxFolder + "/SwordImpact.wav", "swordImpact"),
+            (OrphanSfxFolder + "/PlayerHit.wav", "playerHit"),
+            (SkillSfxFolder + "/Skill_Generic.wav", "abilityActivate"),
+            (SkillSfxFolder + "/Skill_ChargedSlash.wav", "skillChargedSlash"),
+            (SkillSfxFolder + "/Skill_BladeThrow.wav", "skillBladeThrow"),
+            (SkillSfxFolder + "/Skill_KiaiPalm.wav", "skillKiaiPalm"),
+            (SkillSfxFolder + "/Skill_SpiritBlade.wav", "skillSpiritBlade"),
+            (SkillSfxFolder + "/Skill_ChainHook.wav", "skillChainHook"),
+            (SkillSfxFolder + "/Skill_ShieldBash.wav", "skillShieldBash"),
+        };
+
+        /// <summary>Pure: the seven skill-cue buffers by file name, each peak-normalised to 0.9 (the old cues peak 0.92).</summary>
+        internal static Dictionary<string, float[]> GenerateSkillBuffers()
+        {
+            // Chain rattle: a quick burst of short high metallic ticks.
+            var rattle = new float[Mathf.RoundToInt(SampleRate * 0.4f)];
+            float[] offsets = { 0f, 0.045f, 0.1f, 0.14f, 0.2f, 0.25f };
+            for (int k = 0; k < offsets.Length; k++)
+            {
+                float[] tick = ProceduralAudioSynth.GenerateMetalStrike(SampleRate, 0.1f, 510 + k, 1100f + 90f * k, 0f, 45f);
+                int at = Mathf.RoundToInt(SampleRate * offsets[k]);
+                for (int i = 0; i < tick.Length && at + i < rattle.Length; i++) rattle[at + i] += tick[i];
+            }
+            var d = new Dictionary<string, float[]>
+            {
+                ["Skill_Generic"] = ProceduralAudioSynth.GenerateMetalStrike(SampleRate, 0.25f, 501, 700f, 500f, 12f),
+                ["Skill_ChargedSlash"] = ProceduralAudioSynth.GenerateWhoosh(SampleRate, 0.55f, 502, 0.06f, 80f, 300f, 1.2f, 0.18f, 4f, 0f),
+                ["Skill_BladeThrow"] = ProceduralAudioSynth.GenerateWhoosh(SampleRate, 0.35f, 503, 0.3f, 600f, 1500f, 0.5f, 0.02f, 6f, 22f),
+                ["Skill_KiaiPalm"] = ProceduralAudioSynth.GenerateWhoosh(SampleRate, 0.35f, 504, 0.8f, 0f, 0f, 0f, 0.03f, 8f, 0f),
+                ["Skill_SpiritBlade"] = ProceduralAudioSynth.GenerateMetalStrike(SampleRate, 0.6f, 505, 2400f, 3000f, 6f),
+                ["Skill_ChainHook"] = rattle,
+                ["Skill_ShieldBash"] = ProceduralAudioSynth.GenerateMetalStrike(SampleRate, 0.4f, 506, 55f, 0f, 9f),
+            };
+            foreach (var samples in d.Values)
+            {
+                float peak = 0f;
+                foreach (float s in samples) peak = Mathf.Max(peak, Mathf.Abs(s));
+                if (peak > 0f) for (int i = 0; i < samples.Length; i++) samples[i] *= 0.9f / peak;
+            }
+            return d;
+        }
+
+        [MenuItem("Tools/Space Samurai/Art/Generate Skill Sound Clips")]
+        public static void GenerateSkillClips()
+        {
+            EditorUtil.EnsureFolder(SkillSfxFolder);
+            foreach (var kv in GenerateSkillBuffers())
+            {
+                string path = $"{SkillSfxFolder}/{kv.Key}.wav";
+                CreateOrUpdateClip(path, kv.Value);
+                RunAudioBuilder.ApplyTo(path);
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[ProceduralAudioClipBuilder] Generated 7 skill cue(s) -> {SkillSfxFolder}/.");
+        }
+
         [MenuItem("Tools/Space Samurai/Art/Generate Ambience & Footstep Clips")]
         public static void GenerateAmbienceAndFootstepClips()
         {

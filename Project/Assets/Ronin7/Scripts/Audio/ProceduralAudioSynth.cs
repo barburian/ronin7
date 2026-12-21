@@ -82,6 +82,32 @@ namespace Ronin7.Audio
         }
 
         /// <summary>
+        /// Skill whoosh: lowpassed noise (<paramref name="noiseAlpha"/>: low = dark, high = airy) plus an optional
+        /// sine gliding <paramref name="startHz"/> to <paramref name="endHz"/> (<paramref name="toneGain"/> 0 = noise only),
+        /// optionally chopped at <paramref name="spinHz"/> for a spinning blade. Linear attack, exponential decay.
+        /// Unnormalised; the caller scales the peak. Deterministic per seed.
+        /// </summary>
+        public static float[] GenerateWhoosh(int sampleRate, float durationSeconds, int seed, float noiseAlpha,
+            float startHz, float endHz, float toneGain, float attackSeconds, float decayRate, float spinHz)
+        {
+            int n = Mathf.Max(1, Mathf.RoundToInt(sampleRate * durationSeconds));
+            var rng = new System.Random(seed);
+            var samples = new float[n];
+            float unitStd = 1f / Mathf.Sqrt(noiseAlpha / (2f - noiseAlpha)); // a 1-pole lowpass of white noise has std sqrt(a/(2-a))
+            float filtered = 0f, phase = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)sampleRate;
+                filtered += ((float)(rng.NextDouble() * 2.0 - 1.0) - filtered) * noiseAlpha;
+                phase += 2f * Mathf.PI * Mathf.Lerp(startHz, endHz, t / durationSeconds) / sampleRate;
+                float v = filtered * unitStd * 0.35f + Mathf.Sin(phase) * toneGain;
+                if (spinHz > 0f) v *= 0.55f + 0.45f * Mathf.Sin(2f * Mathf.PI * spinHz * t);
+                samples[i] = v * Mathf.Clamp01(t / Mathf.Max(attackSeconds, 1e-4f)) * Mathf.Exp(-decayRate * t);
+            }
+            return samples;
+        }
+
+        /// <summary>
         /// Loopable ambience bed: a low sine drone layered with filtered noise, weighted per
         /// <paramref name="theme"/> (more noise/less tone for wind, more tone/less noise for a dread
         /// drone, a balance for a hangar hum). The tail is crossfaded into the head so the returned

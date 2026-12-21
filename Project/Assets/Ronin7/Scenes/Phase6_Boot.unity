@@ -285,9 +285,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8d416e0631a09cf4e981dd1fc239afc1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ronin7.Audio::Ronin7.Audio.AudioDirector
-  swordDeflect: {fileID: 0}
-  swordImpact: {fileID: 0}
-  playerHit: {fileID: 0}
+  swordDeflect: {fileID: 8300000, guid: a1067e34d842f4b47a9797e9e935d3f4, type: 3}
+  swordImpact: {fileID: 8300000, guid: e2e580525a4651e48af0e10a53ae7d5f, type: 3}
+  playerHit: {fileID: 8300000, guid: cd9748972f090f94e905a2efe2ec7f03, type: 3}
   hitResisted: {fileID: 8300000, guid: 52ca31bb21c6ebb468bc946e0ab4808e, type: 3}
   weaknessHit: {fileID: 8300000, guid: 5aa7d472a3726ec4a9a1015348013242, type: 3}
   boltImpact: {fileID: 0}
@@ -296,7 +296,13 @@ MonoBehaviour:
   attackWindup: {fileID: 8300000, guid: e37ca17f4fdc0c7479f52a0a05be191f, type: 3}
   windupHeavy: {fileID: 8300000, guid: 0b2a8fac39ab72d4cb11a43acaf98ede, type: 3}
   enemyDefeated: {fileID: 8300000, guid: 64056d2884929874a99e177ff69e7fbb, type: 3}
-  abilityActivate: {fileID: 0}
+  abilityActivate: {fileID: 8300000, guid: b6174800982dec1489124fd8016e949c, type: 3}
+  skillChargedSlash: {fileID: 8300000, guid: c3aa53dfe5db15b44bcf346a52aa3686, type: 3}
+  skillBladeThrow: {fileID: 8300000, guid: 049fb17ddda39a940b8c75840a05fb5e, type: 3}
+  skillKiaiPalm: {fileID: 8300000, guid: 8bcd738961b0d0e448988cac5988410c, type: 3}
+  skillSpiritBlade: {fileID: 8300000, guid: e040a0d9b92f1ff45a869ad74c703db0, type: 3}
+  skillChainHook: {fileID: 8300000, guid: 747af54ee0037194480540f3a0d0355c, type: 3}
+  skillShieldBash: {fileID: 8300000, guid: a42c5bc6c110eee47b4190f1993fdfa7, type: 3}
   boonChosen: {fileID: 8300000, guid: 8521608d64cb35047bdeb7a421ebebfb, type: 3}
   runLost: {fileID: 8300000, guid: 05e1ad57563e783419ce4cb390b0ee8b, type: 3}
   runWon: {fileID: 8300000, guid: a5a9055087cef4a4ead835b381c0e93e, type: 3}
@@ -350,8 +356,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Ronin7.Flow::Ronin7.Flow.GameFlowManager
   mainMenuScene: Phase6_Boot
-  shipHubScene: Galaxy1_Ch1_Hub
-  loadFlightOnStart: 0
   fadeDuration: 0.4
   maxCameraWaitFrames: 30
   gameOverPanelDuration: 4
@@ -13073,7 +13077,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Ronin7.Flow::Ronin7.Flow.MainMenuController
   targetEyeHeight: 1.6
-  continueButton: {fileID: 0}
   runButton: {fileID: 1033368205}
   continueRunButton: {fileID: 111982432}
   echoesLabel: {fileID: 281763594}
@@ -19932,10 +19935,6 @@ MonoBehaviour:
   musicSlider: {fileID: 82263624}
   ambienceSlider: {fileID: 277011086}
   returnToMenuButton: {fileID: 0}
-  saveSlotButtons:
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
 --- !u!114 &1626959629
 MonoBehaviour:
   m_ObjectHideFlags: 0

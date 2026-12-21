@@ -70,6 +70,13 @@ namespace Ronin7.Audio
         [SerializeField] private AudioClip windupHeavy;
         [SerializeField] private AudioClip enemyDefeated;
         [SerializeField] private AudioClip abilityActivate;
+        [Tooltip("Per-skill cast cues; an empty slot (or any other ability id) falls back to abilityActivate.")]
+        [SerializeField] private AudioClip skillChargedSlash;
+        [SerializeField] private AudioClip skillBladeThrow;
+        [SerializeField] private AudioClip skillKiaiPalm;
+        [SerializeField] private AudioClip skillSpiritBlade;
+        [SerializeField] private AudioClip skillChainHook;
+        [SerializeField] private AudioClip skillShieldBash;
 
         [Header("Roguelike run one-shots")]
         [SerializeField] private AudioClip boonChosen;
@@ -446,7 +453,25 @@ namespace Ronin7.Audio
             PlayAt(enemyDefeated, e.Entity != null ? e.Entity.transform.position : ListenerPoint());
         }
 
-        private void OnAbilityActivated(AbilityActivated _) => PlayAt(abilityActivate, ListenerPoint());
+        private void OnAbilityActivated(AbilityActivated e) =>
+            PlayAt(SkillClip(e.Id, abilityActivate, skillChargedSlash, skillBladeThrow, skillKiaiPalm, skillSpiritBlade, skillChainHook, skillShieldBash), ListenerPoint());
+
+        /// <summary>Pure skill id -> cast clip; an unknown id or an empty slot falls back to <paramref name="fallback"/>. Test seam.</summary>
+        internal static AudioClip SkillClip(string id, AudioClip fallback, AudioClip charged, AudioClip bladeThrow,
+            AudioClip kiai, AudioClip spirit, AudioClip chain, AudioClip bash)
+        {
+            AudioClip c = id switch
+            {
+                SkillTable.ChargedSlash => charged,
+                SkillTable.BladeThrow => bladeThrow,
+                SkillTable.KiaiPalm => kiai,
+                SkillTable.SpiritBlade => spirit,
+                SkillTable.ChainHook => chain,
+                SkillTable.ShieldBashWave => bash,
+                _ => null,
+            };
+            return c != null ? c : fallback;
+        }
         // P10-05: soft chime = the ability cue, quieter and higher (no new clip). Mirror/Weakpoint already play the full cue.
         private const float PassiveChimeGain = 0.4f, PassiveChimePitch = 1.4f;
         private void OnPassiveProc(PassiveProc e)
@@ -469,8 +494,8 @@ namespace Ronin7.Audio
         /// actual fade-out/swap/fade-in.</summary>
         private void OnRunNodeEntered(RunNodeEntered e)
         {
-            ambienceTarget = SectorAmbience(e.Sector, sectorAmbienceRust, sectorAmbienceProgram, sectorAmbienceGarden);
-            inRunNode = true; runSector = e.Sector; runKind = e.Kind; // UpdateRunMusic picks the loop each frame
+            ambienceTarget = SectorAmbience((int)e.Sector, sectorAmbienceRust, sectorAmbienceProgram, sectorAmbienceGarden);
+            inRunNode = true; runSector = (int)e.Sector; runKind = e.Kind; // UpdateRunMusic picks the loop each frame
             RouteVoice();
         }
 

@@ -130,6 +130,7 @@ namespace Ronin7.Editor
             var so = new SerializedObject(director);
             int n = 0;
             foreach (var c in Cues) n += Set(so, c.field, AssetDatabase.LoadAssetAtPath<AudioClip>(c.path));
+            n += WireSkillSfx(so);
             var music = so.FindProperty("runMusic");
             if (music != null)
             {
@@ -152,6 +153,14 @@ namespace Ronin7.Editor
             }
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(director);
+            return n;
+        }
+
+        /// <summary>Assigns only the sword/player-hit/ability and six skill cue slots (the Boot patcher's additive path).</summary>
+        public static int WireSkillSfx(SerializedObject so)
+        {
+            int n = 0;
+            foreach (var c in ProceduralAudioClipBuilder.SkillSfx) n += Set(so, c.field, AssetDatabase.LoadAssetAtPath<AudioClip>(c.path));
             return n;
         }
 
@@ -205,7 +214,7 @@ namespace Ronin7.Editor
             Debug.Log("[RunAudioBuilder] Quest import settings applied to " + n + " clip(s) (Vorbis q0.5, mono).");
         }
 
-        private static bool ApplyTo(string path)
+        internal static bool ApplyTo(string path)
         {
             if (!(AssetImporter.GetAtPath(path) is AudioImporter imp)) return false;
             string lower = path.ToLowerInvariant();
