@@ -16,6 +16,8 @@ namespace Ronin7.Core
         public const string Riposte = "vfx.riposte";
         public const string Iaido = "vfx.iaido";
         public const string ChargedSlash = "vfx.charged_slash";
+        public const string ShieldBash = "vfx.shield_bash";
+        public const string WindWall = "vfx.wind_wall";
         public readonly string Id;
         public readonly Vector3 Point;
         public readonly Vector3 Direction;

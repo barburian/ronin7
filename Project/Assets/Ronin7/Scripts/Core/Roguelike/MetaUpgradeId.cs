@@ -21,6 +21,12 @@ namespace Ronin7.Core
         public const string PolearmShield = "polearm_shield"; // A15.1: Polearm.asset, P9-02c
         public const string Whip = "whip";                    // A15.1: WhipHandle.asset, P9-02d; A15.12 no Echo price
 
+        /// <summary>User 2026-12-21: the Whip is on hold until the rest of the game is done. While true it shows COMING SOON
+        /// and reads locked everywhere (dev builds too); its code, assets and any earned unlock stay. Settable for tests only.</summary>
+        public static bool WhipComingSoon { get; internal set; } = true;
+
+        public static bool ComingSoon(string id) => id == Whip && WhipComingSoon;
+
         /// <summary>A15.1 roster: the only loadouts a run can start with. Nodachi/Tanto left; owned ones stay readable.</summary>
         public static bool OnRoster(string id) =>
             id == Katana || id == TwinWakizashi || id == PolearmShield || id == Whip;

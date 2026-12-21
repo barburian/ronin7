@@ -24,7 +24,7 @@ namespace Ronin7.Core
 
         public const float PanelTimeScale = 0.15f;
         public const float BrowseTimeoutSeconds = 5f;
-        public const float GestureCapSeconds = 3f;
+        public const float GestureCapSeconds = 5f; // user 2026-12-21, was 3: holstering plus the gesture did not fit
         public const float RampSeconds = 0.2f;
         public const string HolsterPrompt = "HOLSTER YOUR BLADE";
         public const string ShieldPrompt = "DRAW YOUR SHIELD";
@@ -41,7 +41,7 @@ namespace Ronin7.Core
         public int HighlightIndex { get; private set; }
         public string PickedSkill { get; private set; }
 
-        /// <summary>Raised once when the 3 s gesture cap expires; the argument is the skill that fizzled.</summary>
+        /// <summary>Raised once when the gesture cap expires; the argument is the skill that fizzled.</summary>
         public event Action<string> Fizzled;
 
         public bool IsOpen => State != PanelState.Closed;
@@ -134,7 +134,6 @@ namespace Ronin7.Core
             switch (skillId)
             {
                 case SkillTable.KiaiPalm:
-                case SkillTable.ChainHook:
                 case SkillTable.ElementImbue: return HandNeed.EmptyOffHand;
                 case SkillTable.SpiritBlade: return HandNeed.SecondKatanaHolstered;
                 case SkillTable.ShieldBashWave: return HandNeed.ShieldHeld;

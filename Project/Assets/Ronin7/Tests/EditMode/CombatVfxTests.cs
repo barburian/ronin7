@@ -259,6 +259,26 @@ namespace Ronin7.Tests.EditMode
         }
 
         [Test]
+        public void EnergyWave_FliesForward_NeverStartsOnTheEyes_ThenHides()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Ronin7/Resources/VfxShell/EnergyWave.prefab");
+            Assert.IsNotNull(prefab, "Run Build Energy Wave.");
+            var parent = new GameObject("Waves").transform;
+            try
+            {
+                var w = new WaveFx(parent, prefab, WaveFx.Blue);
+                var t = parent.GetChild(0);
+                w.Play(Vector3.up, Vector3.forward, 1f, 1f, 1.3f, 6f, 0.4f, 0f, false);
+                Assert.AreEqual(WaveFx.StartAhead, t.position.z, 1e-4f);
+                Assert.IsTrue(w.Tick(0.2f));
+                Assert.AreEqual(3f, t.position.z, 1e-3f);
+                Assert.IsFalse(w.Tick(0.41f));
+                Assert.IsFalse(t.gameObject.activeSelf);
+            }
+            finally { Object.DestroyImmediate(parent.gameObject); }
+        }
+
+        [Test]
         public void ShellPrefabAndCrescent_AreBuilt()
         {
             var shell = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Ronin7/Resources/VfxShell/UnbrokenShell.prefab");

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Ronin7.Combat;
 using Ronin7.Core;
 using Ronin7.Enemies;
@@ -7,12 +8,15 @@ using UnityEngine.XR;
 namespace Ronin7.Player
 {
     /// <summary>P10-03b Kiai Palm (pure): the empty off hand shoved forward (relative to the head) at least
-    /// <see cref="MinSpeed"/> m/s releases a palm burst: <see cref="Posture"/> posture and a
-    /// <see cref="Shove"/> m shove to every enemy within <see cref="Radius"/> m of the hand. <see cref="Cooldown"/> s
+    /// <see cref="MinSpeed"/> m/s sends a wind wall <see cref="Range"/> m out in front of the player: every enemy
+    /// it reaches takes <see cref="Posture"/> posture and is pushed back <see cref="Shove"/> m, and while it is out every enemy bolt
+    /// coming at the player is deflected. <see cref="Cooldown"/> s
     /// (AbilityHaste scales it).</summary>
     public class KiaiLogic
     {
-        public const float MinSpeed = 4f, Radius = 2.5f, Posture = 25f, Shove = 0.4f, Cooldown = 8f;
+        public const float MinSpeed = 2f, Posture = 25f, Cooldown = 8f;
+        // User 2026-12-21: a force push. First guesses, tune on headset.
+        public const float Range = 6f, WallHalfWidth = 2f, WallSeconds = 0.5f, Shove = 3f, ShoveSeconds = 0.35f;
         public const float MinForwardDot = 0.5f; // first guess, tune on headset: cos of max angle off head-forward
 
         /// <summary>Hand velocity points forward (horizontal head forward) within <see cref="MinForwardDot"/>. Pure.</summary>
@@ -34,20 +38,14 @@ namespace Ronin7.Player
             return true;
         }
 
-        public static bool InRadius(Vector3 hand, Vector3 target) => (target - hand).sqrMagnitude <= Radius * Radius;
-
-        /// <summary>Horizontal push away from the hand, <see cref="Shove"/> m long.</summary>
-        public static Vector3 ShoveDelta(Vector3 hand, Vector3 target)
-        {
-            Vector3 d = target - hand;
-            d.y = 0f;
-            return d.sqrMagnitude > 1e-6f ? d.normalized * Shove : Vector3.zero;
-        }
+        /// <summary>The wall, now <paramref name="front"/> m out, has reached the target. Pure.</summary>
+        public static bool InWall(Vector3 origin, Vector3 dir, Vector3 target, float front) =>
+            ChargeLogic.InWave(origin, dir, target, front, WallHalfWidth);
     }
 
     /// <summary>
     /// P4-04 S6 Kiai Palm (Off-hand Art <see cref="ArtId.KiaiPalm"/>, forward shove, no trigger). Iterates <see cref="Health.Active"/>
-    /// once per fire (never per frame), adds posture via <see cref="PostureMeter.AddPosture"/>, shoves through
+    /// only while the wall is out (0.5 s), adds posture via <see cref="PostureMeter.AddPosture"/>, shoves through
     /// <see cref="Enemy.Displace"/> and staggers any enemy left near breaking (the break itself staggers).
     /// </summary>
     public class KiaiPalmController : MonoBehaviour
@@ -60,16 +58,21 @@ namespace Ronin7.Player
 
         private bool wasArmed, fired, handBusy, sideways;
         private float peak;
+        private readonly HashSet<Health> struck = new HashSet<Health>();
+        private Vector3 wallOrigin, wallDir;
+        private float wallStart = -1f; // < 0 = no wall out
+        private int deflected;
 
         private void OnEnable()
         {
             ArtSlots.RegisterCooldown(ArtId.KiaiPalm, () => logic.ReadyIn(Time.unscaledTime));
         }
-        private void OnDisable() { wasArmed = false; }
+        private void OnDisable() { wasArmed = false; wallStart = -1f; }
 
         private void Update()
         {
             float now = Time.unscaledTime;
+            if (wallStart >= 0f) TickWall(now); // outlives the cast, which disarms the skill
             if (ArtSlots.Armed != ArtId.KiaiPalm || ArtSlots.Blocked)
             {
                 if (wasArmed && !fired)
@@ -97,29 +100,46 @@ namespace Ronin7.Player
             if (!KiaiLogic.IsForward(v, head.forward)) { sideways = true; return; }
             if (!logic.TryFire(v.magnitude, now, SkillRig.CooldownScale(mods))) return;
             fired = true;
-            Fire(offHand);
+            Fire(head, now);
         }
 
-        private void Fire(Transform offHand)
+        private void Fire(Transform head, float now)
         {
-            Vector3 hand = offHand.position;
+            wallDir = Vector3.ProjectOnPlane(head.forward, Vector3.up).normalized;
+            wallOrigin = head.position + Vector3.down * 0.5f;
+            wallStart = now;
+            deflected = 0;
+            struck.Clear();
+            Haptics.Pulse(HandednessRig.OffHand(GameSettings.Active.LeftHanded), 1f, 0.15f);
+            EventBus.Publish(new SkillVfx(SkillVfx.WindWall, wallOrigin, wallDir));
+            EventBus.Publish(new AbilityActivated(ArtId.KiaiPalm));
+            TickWall(now);
+        }
+
+        /// <summary>Pushes each enemy once, when the wall reaches it, and turns back every bolt coming at the player.</summary>
+        private void TickWall(float now)
+        {
             GameObject source = transform.root.gameObject;
+            deflected += Projectile.ReflectIncoming(wallOrigin, source);
+            float t = (now - wallStart) / KiaiLogic.WallSeconds;
+            float front = KiaiLogic.Range * Mathf.Clamp01(t);
             var all = Health.Active;
             for (int i = all.Count - 1; i >= 0; i--) // backwards: a break can kill and unregister
             {
                 if (i >= all.Count) continue;
                 var h = all[i];
                 if (h == null || !h.IsAlive || h.transform.root == transform.root) continue;
-                if (!KiaiLogic.InRadius(hand, h.transform.position) || !h.TryGetComponent(out Enemy enemy)) continue;
-                enemy.Displace(KiaiLogic.ShoveDelta(hand, h.transform.position), 0f);
+                if (!KiaiLogic.InWall(wallOrigin, wallDir, h.transform.position, front) || !h.TryGetComponent(out Enemy enemy) || !struck.Add(h)) continue;
+                enemy.Displace(wallDir * KiaiLogic.Shove, KiaiLogic.ShoveSeconds, forced: true);
                 if (h.TryGetComponent(out PostureMeter meter))
                 {
                     meter.AddPosture(KiaiLogic.Posture, source);
                     if (h.IsAlive && meter.Fraction >= NearBreakFraction) enemy.ForceStagger();
                 }
             }
-            Haptics.Pulse(HandednessRig.OffHand(GameSettings.Active.LeftHanded), 1f, 0.15f);
-            EventBus.Publish(new AbilityActivated(ArtId.KiaiPalm));
+            if (t < 1f) return;
+            wallStart = -1f; // that was the last sweep, at full range
+            Debug.Log($"[Arts] {ArtId.KiaiPalm} pushed {struck.Count}, deflected {deflected}");
         }
     }
 }

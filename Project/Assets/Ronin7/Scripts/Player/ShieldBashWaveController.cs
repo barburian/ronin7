@@ -11,7 +11,7 @@ namespace Ronin7.Player
     public class ShieldBashLogic
     {
         // first guesses, tune on headset
-        public const float MinSpeed = 3.5f, Range = 3f, HalfAngleDeg = 45f, Cooldown = 10f;
+        public const float MinSpeed = 2.2f, Range = 3f, HalfAngleDeg = 45f, Cooldown = 10f;
 
         /// <summary>Hand velocity points forward of the head (same dot threshold as Kiai Palm).</summary>
         public static bool IsForward(Vector3 handVelocity, Vector3 headForward) => KiaiLogic.IsForward(handVelocity, headForward);
@@ -27,6 +27,17 @@ namespace Ronin7.Player
             if (r < 1e-3f) return true; // standing on the shield
             return r <= Range && Vector3.Angle(forward, d) <= HalfAngleDeg;
         }
+
+        /// <summary>The shield is raised between the player and the attacker: chest height or higher, held out, within
+        /// <see cref="GuardHalfAngleDeg"/> of the attacker's direction. Pure.</summary>
+        public static bool Covers(Vector3 head, Vector3 shield, Vector3 attacker)
+        {
+            if (shield.y < head.y - GuardDrop) return false;
+            Vector3 to = attacker - head, out_ = shield - head;
+            to.y = out_.y = 0f;
+            return out_.magnitude >= GuardReach && Vector3.Angle(out_, to) <= GuardHalfAngleDeg;
+        }
+        public const float GuardDrop = 0.7f, GuardReach = 0.15f, GuardHalfAngleDeg = 60f; // first guesses, tune on headset
 
         private SkillCooldown cooldown;
 
@@ -58,8 +69,28 @@ namespace Ronin7.Player
         private void OnEnable()
         {
             ArtSlots.RegisterCooldown(ArtId.ShieldBashWave, () => logic.ReadyIn(Time.unscaledTime));
+            IncomingGuard.RedShield = BlockRed;
         }
-        private void OnDisable() { wasArmed = false; }
+        private void OnDisable()
+        {
+            wasArmed = false;
+            if (IncomingGuard.RedShield != null && IncomingGuard.RedShield.Target == (object)this) IncomingGuard.RedShield = null;
+        }
+
+        /// <summary>A held shield raised toward the attacker stops a red strike. Always on, not part of the skill.</summary>
+        private bool BlockRed(GameObject attacker)
+        {
+            var rig = VRRig.Instance;
+            if (rig == null || rig.Head == null || attacker == null) return false;
+            if (gear == null) gear = rig.GetComponent<PolearmShieldGear>();
+            if (gear == null || gear.shield == null || !gear.shield.IsHeld) return false;
+            Vector3 at = gear.shield.transform.position;
+            if (!ShieldBashLogic.Covers(rig.Head.position, at, attacker.transform.position)) return false;
+            EventBus.Publish(new SwordDeflected(at, attacker)); // same sound + slow-mo as a normal parry
+            Haptics.Pulse(HandednessRig.OffHand(GameSettings.Active.LeftHanded), 1f, 0.2f);
+            Debug.Log("[Arts] shield blocked a red attack");
+            return true;
+        }
 
         private void Update()
         {
@@ -108,6 +139,8 @@ namespace Ronin7.Player
                 if (ShieldBashLogic.InCone(origin, forward, h.transform.position) && h.TryGetComponent(out Enemy enemy)) enemy.ForceStagger();
             }
             Haptics.Pulse(HandednessRig.OffHand(GameSettings.Active.LeftHanded), 1f, 0.2f);
+            forward.y = 0f;
+            EventBus.Publish(new SkillVfx(SkillVfx.ShieldBash, origin, forward.normalized));
             EventBus.Publish(new AbilityActivated(ArtId.ShieldBashWave));
         }
     }

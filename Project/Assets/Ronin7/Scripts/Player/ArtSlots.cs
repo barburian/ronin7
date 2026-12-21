@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Ronin7.Combat;
 using Ronin7.Core;
+using Ronin7.Enemies;
 using UnityEngine;
 
 namespace Ronin7.Player
@@ -70,5 +71,53 @@ namespace Ronin7.Player
         /// fixedDeltaTime, so it reads 1/timeScale too fast under slow-mo; 0 while paused.</summary>
         public static Vector3 RealVelocity(HandVelocityTracker t) =>
             t != null ? t.LinearVelocity * Mathf.Max(0f, Time.timeScale) : Vector3.zero;
+
+        /// <summary>Horizontal distance from <paramref name="from"/> to <paramref name="target"/>, or -1 when it is farther
+        /// than <paramref name="range"/> or more than <paramref name="halfAngleDeg"/> off <paramref name="forward"/>. Pure.</summary>
+        public static float FlatReach(Vector3 from, Vector3 forward, Vector3 target, float halfAngleDeg, float range)
+        {
+            Vector3 to = target - from;
+            to.y = forward.y = 0f;
+            return to.magnitude <= range && Vector3.Angle(forward, to) <= halfAngleDeg ? to.magnitude : -1f;
+        }
+
+        /// <summary>Closest living enemy inside the cone (180 = all around); null when there is none.</summary>
+        public static Enemy NearestEnemy(Vector3 from, Vector3 forward, float halfAngleDeg, float range)
+        {
+            Enemy best = null;
+            float bestDist = float.MaxValue;
+            var all = Health.Active;
+            for (int i = 0; i < all.Count; i++)
+            {
+                var h = all[i];
+                if (h == null || !h.IsAlive) continue;
+                float d = FlatReach(from, forward, h.transform.position, halfAngleDeg, range);
+                if (d < 0f || d >= bestDist || !h.TryGetComponent(out Enemy e)) continue;
+                best = e;
+                bestDist = d;
+            }
+            return best;
+        }
+    }
+
+    /// <summary>The fastest velocity seen in the last one to two <see cref="Bucket"/>s: a hand brakes while its grip opens,
+    /// so the release instant alone reads too slow. Pure.</summary>
+    internal struct PeakVelocity
+    {
+        public const float Bucket = 0.15f;
+        private Vector3 previous, current;
+        private float bucketStart;
+
+        public Vector3 Sample(Vector3 v, float now)
+        {
+            if (now - bucketStart > Bucket)
+            {
+                previous = now - bucketStart > 2f * Bucket ? Vector3.zero : current;
+                current = Vector3.zero;
+                bucketStart = now;
+            }
+            if (v.sqrMagnitude > current.sqrMagnitude) current = v;
+            return current.sqrMagnitude > previous.sqrMagnitude ? current : previous;
+        }
     }
 }

@@ -44,6 +44,8 @@ namespace Ronin7.Enemies
         private float arenaHalfExtent; // 0 = unbounded (set via Configure(def, halfExtent))
         private Vector3 displaceVel;
         private float displaceLeft;
+        private bool displaceForced; // a player skill's pull or push: runs on through a stagger, and the enemy can't walk against it
+        private Vector3 displaceEnd;
         private int chainDone;
         private float chainDeadline = float.NegativeInfinity;
         private const float ChainGrace = 0.5f; // s after Recover begins in which the next chain hit may start
@@ -329,7 +331,7 @@ namespace Ronin7.Enemies
         {
             Vector3 prev = hoverVel;
             hoverVel = MovementSmoothing.StepVelocity(hoverVel, hoverWant, definition.acceleration, definition.deceleration, dt);
-            if (hoverVel.sqrMagnitude > 1e-6f) Displace(hoverVel * dt, 0f); // arena-clamped, ground-latched
+            if (hoverVel.sqrMagnitude > 1e-6f && displaceLeft <= 0f) Displace(hoverVel * dt, 0f); // arena-clamped, ground-latched; an instant step would cancel a running slide (Chain Hook pull)
             float lateral = dt > 0f ? Vector3.Dot((hoverVel - prev) / dt, transform.right) : 0f;
             hoverBank = MovementSmoothing.StepEase(hoverBank, MovementSmoothing.BankTarget(lateral), MovementSmoothing.BankEase, dt);
             PoseHover(hoverBank, MovementSmoothing.HoverBob(Time.time, bobPhase));
@@ -343,7 +345,7 @@ namespace Ronin7.Enemies
             float dt = Time.deltaTime;
             chaseSpeed = MovementSmoothing.StepSpeed(chaseSpeed, 0f, definition.acceleration,
                 definition.deceleration * MovementSmoothing.BossBrakeScale, dt);
-            Displace(transform.forward * (chaseSpeed * dt), 0f);
+            if (displaceLeft <= 0f) Displace(transform.forward * (chaseSpeed * dt), 0f); // never cancels a running slide
         }
 
         protected override void OnIdleTick()
@@ -359,10 +361,10 @@ namespace Ronin7.Enemies
             TickWeakMarks();
             if (hovering && state != State.Dead) HoverTick(Time.deltaTime);
             if (displaceLeft <= 0f) return;
-            if (state == State.Dead || state == State.Stagger) { displaceLeft = 0f; return; } // a deflected lunge stops
+            if (state == State.Dead || (state == State.Stagger && !displaceForced)) { displaceLeft = 0f; return; } // a deflected lunge stops
             float dt = Mathf.Min(Time.deltaTime, displaceLeft);
             displaceLeft -= dt;
-            Vector3 pos = transform.position + displaceVel * dt;
+            Vector3 pos = displaceForced ? displaceEnd - displaceVel * displaceLeft : transform.position + displaceVel * dt;
             pos.y = groundY;
             transform.position = pos;
         }
@@ -537,7 +539,7 @@ namespace Ronin7.Enemies
         /// <summary>P3-04: slide the body by <paramref name="delta"/> (flattened) over <paramref name="seconds"/>
         /// (0 = instant), on the spawn-height latch and clamped to the arena (halfExtent - 0.5 m).
         /// A stagger or death cancels a timed slide. Arena is assumed centred on the world origin (A5.3).</summary>
-        public void Displace(Vector3 delta, float seconds)
+        public void Displace(Vector3 delta, float seconds, bool forced = false)
         {
             delta.y = 0f;
             Vector3 start = transform.position;
@@ -547,6 +549,8 @@ namespace Ronin7.Enemies
             displaceVel = (end - start) / seconds;
             displaceVel.y = 0f;
             displaceLeft = seconds;
+            displaceForced = forced;
+            displaceEnd = end;
         }
 
         /// <summary>Pure: clamp x/z into +-(halfExtent - 0.5). halfExtent &lt;= 0 means unbounded.</summary>

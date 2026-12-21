@@ -56,6 +56,7 @@ namespace Ronin7.Core
         /// <summary>Locked-weapon requirement line: "300 ECHOES + 1 WIN", or the Whip challenge with the best score.</summary>
         public static string RequirementText(string id, int best)
         {
+            if (WeaponId.ComingSoon(id)) return "COMING SOON";
             if (id == WeaponId.Whip) return "WIN ON NORMAL+ WITH " + WhipMaxHits + " HITS MAX / " + BestHitsText(best);
             int cost = UpgradeCost(id, 1), wins = WinsRequired(id);
             string text = cost > 0 ? cost + " ECHOES" : "";
@@ -90,7 +91,7 @@ namespace Ronin7.Core
 
         /// <summary>P4-08: the katana is always unlocked; the rest need a P4-10 Shrine purchase.</summary>
         public static bool IsWeaponUnlocked(string weaponId) =>
-            weaponId == WeaponId.Katana || DevUnlockAllWeapons || (!string.IsNullOrEmpty(weaponId) && unlockedWeapons.Contains(weaponId));
+            weaponId == WeaponId.Katana || !WeaponId.ComingSoon(weaponId) && (DevUnlockAllWeapons || !string.IsNullOrEmpty(weaponId) && unlockedWeapons.Contains(weaponId));
 
         /// <summary>Marks a weapon unlocked in memory; the caller (P4-10 Shrine purchase) saves.</summary>
         public static void UnlockWeapon(string weaponId)

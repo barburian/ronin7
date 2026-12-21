@@ -331,7 +331,9 @@ namespace Ronin7.Core
             // Off-roster ids (Tanto) stay verbatim: ApplyLoadout / Effective already fall them back to the Katana.
             if (!string.IsNullOrEmpty(snapshot.loadoutId))
                 loadoutId = WeaponId.OnRoster(snapshot.loadoutId) && !MetaProgression.IsWeaponUnlocked(snapshot.loadoutId) ? WeaponId.Katana : snapshot.loadoutId;
-            ownedActives.AddRange(snapshot.ownedActives ?? new List<string>());
+            // Only this weapon's own: a Whip run resumed as the Katana must not keep the Whip's skills.
+            if (snapshot.ownedActives != null)
+                foreach (string id in snapshot.ownedActives) if (SkillTable.BelongsTo(loadoutId, id)) GrantActive(id);
             // P10-01b (A16 default b): a pre-P10 snapshot has only the old equipped Arts. Keep those that belong to this weapon
             // as owned actives (equipped ids are always owned in P10), drop the rest; the guaranteed pick then comes at the next offer.
             foreach (string art in new[] { snapshot.weaponArtId, snapshot.offhandArtId })

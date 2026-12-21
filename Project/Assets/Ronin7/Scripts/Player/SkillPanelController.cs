@@ -37,12 +37,13 @@ namespace Ronin7.Player
         private void OnFizzled(string id)
         {
             ArtSlots.Disarm();
-            Debug.Log($"[Arts] {id} fizzled: no gesture in 3 s");
+            Debug.Log($"[Arts] {id} fizzled: no gesture in {SkillPanelLogic.GestureCapSeconds} s");
         }
 
         private void OnCast(AbilityActivated e)
         {
             if (e.Id != ArtSlots.Armed) return;
+            Debug.Log($"[Arts] {e.Id} cast");
             ArtSlots.Disarm();
             Logic.NotifyGestureDone();
         }

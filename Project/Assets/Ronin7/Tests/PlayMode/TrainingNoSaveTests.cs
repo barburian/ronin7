@@ -61,7 +61,7 @@ namespace Ronin7.Tests.PlayMode
             yield return new WaitForSeconds(1.5f); // spawn telegraph (1.2 s)
             var enemy = spawner.GetComponentInChildren<Health>();
             Assert.IsNotNull(enemy);
-            enemy.ApplyDamage(new DamageInfo(100000f, enemy.transform.position, Vector3.down, null));
+            enemy.ApplyDamage(new DamageInfo(100000f, enemy.transform.position, Vector3.down, null, DamageType.Status)); // Status: a rolled Duelist guards other hits to 0
             yield return null;
 
             Assert.IsFalse(spawner.IsAlive);

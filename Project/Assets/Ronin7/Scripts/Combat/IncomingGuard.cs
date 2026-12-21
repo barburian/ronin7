@@ -11,11 +11,14 @@ namespace Ronin7.Combat
         /// <summary>(attacker, point) -> true if the hit was blocked. The owner clears it when its guard ends.</summary>
         public static Func<GameObject, Vector3, bool> Handler;
 
-        /// <summary>Unparryable strikes (Juggernaut slam, EW_Club) are never blocked.</summary>
+        /// <summary>(attacker) -> true if a raised shield stops a red (dodge-only) strike. Set by the shield's controller.</summary>
+        public static Func<GameObject, bool> RedShield;
+
+        /// <summary>Unparryable strikes (Juggernaut slam, EW_Club) get past every guard but a raised shield (user 2026-12-21).</summary>
         public static bool TryBlock(GameObject attacker, Vector3 point, bool unparryable) =>
-            !unparryable && Handler != null && Handler(attacker, point);
+            unparryable ? RedShield != null && RedShield(attacker) : Handler != null && Handler(attacker, point);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetOnDomainReload() => Handler = null;
+        private static void ResetOnDomainReload() { Handler = null; RedShield = null; }
     }
 }

@@ -35,6 +35,14 @@ namespace Ronin7.Core
             }
         }
 
+        /// <summary>The active requests as "Channel=scale" pairs, for a diagnostic log line.</summary>
+        public static string Describe()
+        {
+            var sb = new System.Text.StringBuilder();
+            foreach (var r in requests) sb.Append(r.Key).Append('=').Append(r.Value.ToString("0.00")).Append(' ');
+            return sb.ToString();
+        }
+
         /// <summary>
         /// Registers (or replaces — never stacks) <paramref name="channel"/>'s
         /// requested scale and immediately re-applies the composed result to <c>Time.*</c>.

@@ -443,6 +443,30 @@ namespace Ronin7.Tests.EditMode
             Assert.AreEqual(7.5f, 7f + vel.x * 0.35f, 1e-4f);
         }
 
+        [Test] public void ChainPull_SurvivesADronesOwnHover()
+        {
+            var e = Spawn<Enemy>(new Vector3(0f, 0f, 6f), halfExtent: 8f);
+            typeof(Enemy).GetField("hoverVel", Bf).SetValue(e, new Vector3(2f, 0f, 0f));
+            e.Displace(new Vector3(0f, 0f, -3f), 0.25f);
+            typeof(Enemy).GetMethod("HoverTick", Bf).Invoke(e, new object[] { 0.02f });
+            Assert.AreEqual(0.25f, (float)typeof(Enemy).GetField("displaceLeft", Bf).GetValue(e), 1e-5f);
+        }
+
+        [Test] public void SkillPush_RunsOnThroughAStagger_ALungeStops()
+        {
+            var left = typeof(Enemy).GetField("displaceLeft", Bf);
+            foreach (bool forced in new[] { true, false })
+            {
+                var e = Spawn<Enemy>(new Vector3(0f, 0f, 2f), halfExtent: 8f);
+                e.Displace(new Vector3(0f, 0f, 3f), 5f, forced);
+                e.ForceStagger();
+                e.transform.position = Vector3.zero; // walked against it
+                typeof(Enemy).GetMethod("Update", Bf).Invoke(e, null);
+                Assert.AreEqual(forced, (float)left.GetValue(e) > 0f);
+                Assert.AreEqual(forced, e.transform.position.z >= 2f, "a push wins over walking");
+            }
+        }
+
         [Test] public void Clamp_LeapLanding_KeepsArcHeight()
         {
             var e = Spawn<LeaperEnemy>(new Vector3(7f, 0f, 0f), halfExtent: 8f);

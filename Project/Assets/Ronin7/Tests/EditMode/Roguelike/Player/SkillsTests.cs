@@ -248,14 +248,34 @@ namespace Ronin7.Tests.EditMode
         [Test]
         public void Throw_SlowRelease_Resheathes()
         {
-            Assert.IsFalse(ThrowLogic.ShouldThrow(3.9f));
+            Assert.IsFalse(ThrowLogic.ShouldThrow(2.4f));
         }
 
         [Test]
         public void Throw_FastRelease_Throws()
         {
-            Assert.IsTrue(ThrowLogic.ShouldThrow(4f));
-            Assert.AreEqual(9f, ThrowLogic.ThrowVelocity(new Vector3(6f, 0f, 0f)).magnitude, 1e-4f);
+            Assert.IsTrue(ThrowLogic.ShouldThrow(2.5f));
+            Assert.AreEqual(15f, ThrowLogic.ThrowVelocity(new Vector3(10f, 0f, 0f), Vector3.forward).magnitude, 1e-4f);
+            Assert.AreEqual(ThrowLogic.MinThrowSpeed, ThrowLogic.ThrowVelocity(new Vector3(3f, 0f, 0f), Vector3.forward).x, 1e-4f);
+        }
+
+        [Test]
+        public void Throw_DownwardSwing_FliesLevel()
+        {
+            Vector3 v = ThrowLogic.ThrowVelocity(new Vector3(0.2f, -5f, 0.1f), new Vector3(0f, -0.3f, 1f));
+            Assert.AreEqual(0f, v.y, 1e-4f);
+            Assert.Greater(v.z, 13f, "straight down goes where the player looks");
+        }
+
+        [Test]
+        public void Throw_HandBrakingAtRelease_StillReadsTheSwing()
+        {
+            var p = new PeakVelocity();
+            p.Sample(new Vector3(0f, 0f, 3.1f), 1f); // top speed early in the swing...
+            for (float t = 1.02f; t < 1.25f; t += 0.02f) p.Sample(new Vector3(0f, 0f, 3f), t); // ...then a long steady one
+            Assert.GreaterOrEqual(p.Sample(new Vector3(0f, 0f, 0.1f), 1.36f).z, 3f, "braked 0.12 s before letting go");
+            for (float t = 1.38f; t < 1.7f; t += 0.02f) p.Sample(new Vector3(0f, 0f, 0.1f), t);
+            Assert.AreEqual(0.1f, p.Sample(new Vector3(0f, 0f, 0.1f), 1.7f).z, 1e-4f, "an old swing is forgotten");
         }
 
         [Test]
@@ -272,15 +292,23 @@ namespace Ronin7.Tests.EditMode
         [Test]
         public void Kiai_BelowSpeed_No()
         {
-            Assert.IsFalse(new KiaiLogic().TryFire(3.9f, 0f, 1f));
+            Assert.IsFalse(new KiaiLogic().TryFire(1.9f, 0f, 1f));
         }
 
         [Test]
-        public void Kiai_RadiusOnly()
+        public void Kiai_Wall_ReachesOnlyWhatIsInFront()
         {
-            Assert.IsTrue(KiaiLogic.InRadius(Vector3.zero, new Vector3(2.5f, 0f, 0f)));
-            Assert.IsFalse(KiaiLogic.InRadius(Vector3.zero, new Vector3(2.6f, 0f, 0f)));
-            Assert.AreEqual(0.4f, KiaiLogic.ShoveDelta(Vector3.zero, new Vector3(1f, 1f, 0f)).magnitude, 1e-5f);
+            Assert.IsTrue(KiaiLogic.InWall(Vector3.zero, Vector3.forward, new Vector3(2.2f, 0f, 5f), 5.1f));
+            Assert.IsFalse(KiaiLogic.InWall(Vector3.zero, Vector3.forward, new Vector3(2.4f, 0f, 5f), 5.1f), "beside it");
+            Assert.IsFalse(KiaiLogic.InWall(Vector3.zero, Vector3.forward, new Vector3(0f, 0f, 5f), 4.9f), "not there yet");
+            Assert.IsFalse(KiaiLogic.InWall(Vector3.zero, Vector3.forward, new Vector3(0f, 0f, -1f), 6f), "behind");
+        }
+
+        [Test]
+        public void Kiai_DeflectsOnlyBoltsComingAtThePlayer()
+        {
+            Assert.IsTrue(Ronin7.Enemies.Projectile.IsIncoming(new Vector3(0f, 3f, 9f), new Vector3(0.1f, 0.6f, -1f), Vector3.zero), "a lob still counts");
+            Assert.IsFalse(Ronin7.Enemies.Projectile.IsIncoming(new Vector3(0f, 1f, 9f), Vector3.forward, Vector3.zero), "flying away");
         }
 
         [Test]
@@ -306,18 +334,47 @@ namespace Ronin7.Tests.EditMode
         public void Chain_YankSlow_No()
         {
             Vector3 hand = new Vector3(0f, 1.2f, 0.6f), head = new Vector3(0f, 1.6f, 0f);
-            Assert.IsFalse(ChainLogic.IsYank(new Vector3(0f, 0f, -2f), hand, head, Vector3.forward));
-            Assert.IsTrue(ChainLogic.IsYank(new Vector3(0f, 0f, -3f), hand, head, Vector3.forward));
+            Assert.IsFalse(ChainLogic.IsYank(new Vector3(0f, 0f, -1.4f), hand, head, Vector3.forward));
+            Assert.IsTrue(ChainLogic.IsYank(new Vector3(0f, 0f, -1.6f), hand, head, Vector3.forward));
             Assert.IsFalse(ChainLogic.IsYank(new Vector3(3f, 0f, 0f), hand, head, Vector3.forward), "sideways is not a yank");
+            Assert.IsTrue(ChainLogic.IsYank(new Vector3(0.6f, -1f, -1.2f), hand, head, Vector3.forward), "back and down to the hip");
         }
 
         [Test]
-        public void Chain_PullClampedToStandoff()
+        public void Chain_NeedsTheHandHeldOut()
         {
-            Assert.AreEqual(3f, ChainLogic.PullDelta(Vector3.zero, new Vector3(0f, 0f, 7f)).magnitude, 1e-4f);
-            Vector3 near = ChainLogic.PullDelta(Vector3.zero, new Vector3(0f, 0f, 2.5f));
-            Assert.AreEqual(1.5f, near.magnitude, 1e-4f, "stops at 1 m");
-            Assert.AreEqual(Vector3.zero, ChainLogic.PullDelta(Vector3.zero, new Vector3(0f, 0f, 0.8f)));
+            Vector3 head = new Vector3(0f, 1.6f, 0f);
+            Assert.IsTrue(ChainLogic.HeldOut(head, new Vector3(0f, 1.1f, 0.5f)));
+            Assert.IsFalse(ChainLogic.HeldOut(head, new Vector3(0f, 0.9f, 0.1f)), "hanging at the side");
+        }
+
+        [Test]
+        public void FlatReach_ConeAndRange_HeightIgnored()
+        {
+            Vector3 f = Vector3.forward;
+            Assert.AreEqual(6f, SkillRig.FlatReach(new Vector3(0f, 1.6f, 0f), f, new Vector3(0f, 0f, 6f), 50f, 20f), 1e-4f);
+            Assert.AreEqual(-1f, SkillRig.FlatReach(Vector3.zero, f, new Vector3(5f, 0f, 1f), 50f, 20f), "off the cone");
+            Assert.AreEqual(-1f, SkillRig.FlatReach(Vector3.zero, f, new Vector3(0f, 0f, 21f), 50f, 20f), "too far");
+            Assert.AreEqual(500f, SkillRig.FlatReach(Vector3.zero, f, new Vector3(0f, 0f, -500f), 180f, float.MaxValue), 1e-2f, "chain hook: anywhere");
+        }
+
+        [Test]
+        public void Charge_Wave_HitsWhatItHasReached()
+        {
+            Vector3 o = new Vector3(0f, 1.2f, 0f), f = Vector3.forward;
+            Assert.IsTrue(ChargeLogic.InWave(o, f, new Vector3(1.2f, 0f, 3f), 3.1f), "at the edge, height ignored");
+            Assert.IsFalse(ChargeLogic.InWave(o, f, new Vector3(1.4f, 0f, 3f), 3.1f), "beside it");
+            Assert.IsFalse(ChargeLogic.InWave(o, f, new Vector3(0f, 0f, 3f), 2.9f), "not there yet");
+            Assert.IsFalse(ChargeLogic.InWave(o, f, new Vector3(0f, 0f, -1f), 6f), "behind");
+        }
+
+        [Test]
+        public void Chain_Pull_LandsInFrontOfThePlayer()
+        {
+            Vector3 side = new Vector3(12f, 0f, 5f), behind = new Vector3(0f, 0f, -7f);
+            Assert.AreEqual(0f, Vector3.Distance(new Vector3(0f, 0f, ChainLogic.Standoff), side + ChainLogic.PullDelta(Vector3.zero, Vector3.forward, side)), 1e-4f);
+            Assert.AreEqual(0f, Vector3.Distance(new Vector3(0f, 0f, -ChainLogic.Standoff), behind + ChainLogic.PullDelta(Vector3.zero, Vector3.forward, behind)), 1e-4f, "never through the player");
+            Assert.AreEqual(Vector3.zero, ChainLogic.PullDelta(Vector3.zero, Vector3.forward, new Vector3(0f, 0f, 0.8f)));
         }
 
         // ---- S8 Element Imbue ----

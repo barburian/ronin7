@@ -42,7 +42,6 @@ namespace Ronin7.Audio.Vfx
         private static readonly Color32 OverdriveMagenta = new Color32(255, 50, 180, 255);
         private static readonly Color32 SpawnViolet = new Color32(170, 90, 255, 255);
         private const float RingSize = 0.5f;      // parry ring <= 0.5 m
-        private const float KiaiRingSize = 2.2f;
         private static readonly Color32 WeaknessTint = new Color32(255, 200, 60, 255);  // gold
 
         // Sword sparks scale with swing speed (m/s) between these.
@@ -54,9 +53,10 @@ namespace Ronin7.Audio.Vfx
         private VfxPool pool;
         private Material dissolveMat;
         private ParticleSystem spark, blood, deflect, hitFlash, death, bolt;
-        private ParticleSystem streak, wisp, ring, shard, embers, glyph, crescent; // P5-03
+        private ParticleSystem streak, wisp, ring, shard, embers, glyph; // P5-03
         private Afterimage afterimage;
         private UnbrokenShell shell;
+        private WaveFx slashWave, bashWave, windWall;
         private ImpactDecals decals;
         private static readonly Color32 BoonCommon = new Color32(184, 192, 204, 255);
         private static readonly Color32 BoonRare = new Color32(63, 169, 255, 255);
@@ -94,10 +94,13 @@ namespace Ronin7.Audio.Vfx
             shard = Load("PostureShard");
             embers = Load("SpawnEmbers");
             glyph = Load("GlyphPuff");
-            crescent = Load("SlashCrescent");
             afterimage = new Afterimage(transform, Resources.Load<Material>("Vfx/MirrorGhost"));
             var shellPrefab = Resources.Load<GameObject>("VfxShell/UnbrokenShell");
             if (shellPrefab != null) shell = new UnbrokenShell(transform, shellPrefab);
+            var wavePrefab = Resources.Load<GameObject>("VfxShell/EnergyWave");
+            if (wavePrefab != null) { slashWave = new WaveFx(transform, wavePrefab, WaveFx.Blue); bashWave = new WaveFx(transform, wavePrefab, WaveFx.Blue); }
+            var windPrefab = Resources.Load<GameObject>("VfxShell/WindWall");
+            if (windPrefab != null) windWall = new WaveFx(transform, windPrefab, WaveFx.Wind);
             if (streak != null) decals = new ImpactDecals(transform, streak.GetComponent<ParticleSystemRenderer>().sharedMaterial);
         }
 
@@ -157,6 +160,9 @@ namespace Ronin7.Audio.Vfx
             float now = Time.unscaledTime;
             if (afterimage != null && afterimage.Visible) afterimage.Tick(now);
             if (shell != null && shell.Visible) shell.Tick(now);
+            slashWave?.Tick(now);
+            bashWave?.Tick(now);
+            windWall?.Tick(now);
             if (decals != null && decals.Live > 0) decals.Tick(now);
         }
 
@@ -242,8 +248,6 @@ namespace Ronin7.Audio.Vfx
                     HandledCount++; Emit(glyph, feet + Vector3.up * 0.9f, 12); afterimage?.Show(Time.unscaledTime); break;
                 case AbilityId.Unbroken: HandledCount++; shell?.Play(cam.transform, Time.unscaledTime); break;
                 case AbilityId.Overdrive: HandledCount++; Emit(ring, feet + Vector3.up * 0.05f, 1, OverdriveMagenta, 1.2f); break;
-                case Ronin7.Player.ArtId.ShieldBashWave: // P10-04b: reuses the Kiai ring
-                case Ronin7.Player.ArtId.KiaiPalm: HandledCount++; Emit(ring, feet + Vector3.up * 0.05f, 1, null, KiaiRingSize); break;
             }
         }
 
@@ -271,9 +275,17 @@ namespace Ronin7.Audio.Vfx
             {
                 case SkillVfx.Riposte: Emit(streak, e.Point, 8, RedTint, 0.045f); break;            // red edge glint
                 case SkillVfx.Iaido: Emit(streak, e.Point, 6, WhiteTint, 0.07f); break;             // white flash line
-                case SkillVfx.ChargedSlash:                                                         // crescent travelling the slash range
-                    if (pool != null && e.Direction.sqrMagnitude > 1e-4f)
-                        pool.Play(crescent, e.Point, 1, null, null, e.Direction.normalized * (ChargeLogic.Range / 0.3f));
+                case SkillVfx.ChargedSlash: // same width, range and time as the damage front (ChargedSlashController)
+                    slashWave?.Play(e.Point, e.Direction, ChargeLogic.WaveHalfWidth, ChargeLogic.WaveHalfWidth, 1.3f,
+                        ChargeLogic.Range, ChargeLogic.WaveSeconds, Time.unscaledTime, GameSettings.Active.ReduceFlashes);
+                    break;
+                case SkillVfx.WindWall: // same width, range and time as the push (KiaiPalmController); floor to head height
+                    windWall?.Play(e.Point, e.Direction, KiaiLogic.WallHalfWidth * 0.5f, KiaiLogic.WallHalfWidth, 2.1f,
+                        KiaiLogic.Range, KiaiLogic.WallSeconds, Time.unscaledTime, GameSettings.Active.ReduceFlashes);
+                    break;
+                case SkillVfx.ShieldBash: // widens with the stagger cone
+                    bashWave?.Play(e.Point, e.Direction, 0.35f, ShieldBashLogic.Range * Mathf.Sin(ShieldBashLogic.HalfAngleDeg * Mathf.Deg2Rad), 1.1f,
+                        ShieldBashLogic.Range, 0.35f, Time.unscaledTime, GameSettings.Active.ReduceFlashes);
                     break;
             }
         }

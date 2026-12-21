@@ -29,7 +29,7 @@ namespace Ronin7.Core
                 case SkillTable.BladeThrow: return "Let go mid-swing, squeeze to recall";
                 case SkillTable.KiaiPalm: return "Shove your empty palm forward";
                 case SkillTable.SpiritBlade: return "Tap the hilt of your holstered katana";
-                case SkillTable.ChainHook: return "Point at an enemy, then yank back";
+                case SkillTable.ChainHook: return "Hold your other hand out, then yank back";
                 case SkillTable.ShieldBashWave: return "Punch the shield forward";
                 case SkillTable.ElementImbue: return "Sweep your palm along the handle";
                 case SkillTable.RapidLash: return "Snap the whip twice, fast";

@@ -697,7 +697,7 @@ namespace Ronin7.Enemies
         {
             // i-frames (Phase Step): no damage lands, so no PlayerHit (haptics, parry-streak reset).
             if (target == null || !target.IsAlive || target.IsInvulnerable) return;
-            // P10-04a Spirit Blade: a guard eats one parryable strike (no damage, no PlayerHit).
+            // P10-04a Spirit Blade: a guard eats one parryable strike; a raised shield stops the red ones (no damage, no PlayerHit).
             if (IncomingGuard.TryBlock(gameObject, target.transform.position, DodgeEyes.IsDodge(strike))) return;
             Vector3 dir = (target.transform.position - transform.position).normalized;
             float hpBefore = target.Current;

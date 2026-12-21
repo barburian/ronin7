@@ -107,13 +107,13 @@ namespace Ronin7.Tests.EditMode
         }
 
         [Test]
-        public void Pick_GestureCapAt3s_FizzlesThenRamps()
+        public void Pick_GestureCap_FizzlesThenRamps()
         {
             string fizzled = null;
             p.Fizzled += id => fizzled = id;
             p.Toggle(Two);
             p.Pick();
-            p.Tick(2.9f);
+            p.Tick(4.9f);
             Assert.IsNull(fizzled);
             p.Tick(0.2f);
             Assert.AreEqual(SkillTable.ChargedSlash, fizzled);
@@ -137,7 +137,7 @@ namespace Ronin7.Tests.EditMode
             Assert.AreEqual(HandNeed.WeaponOnly, SkillPanelLogic.HandNeedOf(SkillTable.ChargedSlash));
             Assert.AreEqual(HandNeed.WeaponOnly, SkillPanelLogic.HandNeedOf(SkillTable.RapidLash));
             Assert.AreEqual(HandNeed.EmptyOffHand, SkillPanelLogic.HandNeedOf(SkillTable.KiaiPalm));
-            Assert.AreEqual(HandNeed.EmptyOffHand, SkillPanelLogic.HandNeedOf(SkillTable.ChainHook));
+            Assert.AreEqual(HandNeed.WeaponOnly, SkillPanelLogic.HandNeedOf(SkillTable.ChainHook));
             Assert.AreEqual(HandNeed.SecondKatanaHolstered, SkillPanelLogic.HandNeedOf(SkillTable.SpiritBlade));
             Assert.AreEqual(HandNeed.ShieldHeld, SkillPanelLogic.HandNeedOf(SkillTable.ShieldBashWave));
         }

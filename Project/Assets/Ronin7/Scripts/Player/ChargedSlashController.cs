@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Ronin7.Combat;
 using Ronin7.Core;
 using UnityEngine;
@@ -10,9 +11,11 @@ namespace Ronin7.Player
     /// All thresholds are first guesses: tune on headset.</summary>
     public class ChargeLogic
     {
-        public const float OverheadSeconds = 0.5f, MinDownSwingSpeed = 4f, DownswingWindow = 0.6f, Cooldown = 6f;
+        public const float OverheadSeconds = 0.4f, MinDownSwingSpeed = 4f, DownswingWindow = 0.6f, Cooldown = 6f;
         public const float OverheadMargin = 0.1f; // tip this far above the head counts as overhead
-        public const float DamageFraction = 0.6f, Radius = 0.4f, Range = 6f;
+        public const float DamageFraction = 0.6f, Range = 6f;
+        /// <summary>The wave: half its width (m), the flight time over <see cref="Range"/>, and a body's width added at its edges.</summary>
+        public const float WaveHalfWidth = 1f, WaveSeconds = 0.4f, BodyRadius = 0.3f;
 
         public enum Result { None, Fired, LeftOverheadEarly, WindowExpired }
 
@@ -75,6 +78,18 @@ namespace Ronin7.Player
             return Result.None;
         }
 
+        /// <summary>Horizontal: has the wave, now <paramref name="front"/> m out along <paramref name="dir"/>, passed over the target? Pure.</summary>
+        public static bool InWave(Vector3 origin, Vector3 dir, Vector3 target, float front, float halfWidth = WaveHalfWidth)
+        {
+            dir.y = 0f;
+            Vector3 d = target - origin;
+            d.y = 0f;
+            if (dir.sqrMagnitude < 1e-6f) return false;
+            float along = Vector3.Dot(d, dir.normalized);
+            if (along < -BodyRadius || along > front) return false;
+            return (d - dir.normalized * along).magnitude <= halfWidth + BodyRadius;
+        }
+
         /// <summary>Cast direction: where the player looks, laid into the swing plane (blade axis x velocity).</summary>
         public static Vector3 SlashDirection(Vector3 headForward, Vector3 bladeAxis, Vector3 bladeVelocity)
         {
@@ -86,20 +101,21 @@ namespace Ronin7.Player
 
     /// <summary>
     /// P4-04 S4 / P10-03a Charged Slash (Weapon Art <see cref="ArtId.ChargedSlash"/>). While armed with the sword in the
-    /// main hand: blade overhead 0.5 s (haptic ramp), then a fast downswing fires one <c>SphereCastNonAlloc</c> (r 0.4, 6 m)
-    /// dealing 60% of the swing's damage to each enemy along it. No trigger.
+    /// main hand: blade overhead 0.4 s (haptic ramp), then a fast downswing sends a wave (2 m wide, 6 m, 0.4 s)
+    /// dealing 60% of the swing's damage to each enemy as it reaches them. No trigger.
     /// </summary>
     public class ChargedSlashController : MonoBehaviour
     {
-        private const int MaxHits = 8;
         private const float RampPulseInterval = 0.05f;
 
         private readonly ChargeLogic logic = new ChargeLogic();
-        private static readonly RaycastHit[] hits = new RaycastHit[MaxHits];
-        private readonly Health[] struck = new Health[MaxHits];
+        private readonly HashSet<Health> struck = new HashSet<Health>();
+        private Vector3 waveOrigin, waveDir, waveBladeVelocity;
+        private float waveStart = -1f, waveDamage, waveSpeed; // waveStart < 0 = no wave out
         private PlayerCombatModifiers mods;
         private KatanaHolster holster;
         private BladeDamager blade;
+        private Grabbable boundSword; // the holster sword blade was read from (a loadout swap changes it)
         private float nextPulse;
         private bool cooldownLogged;
 
@@ -108,11 +124,12 @@ namespace Ronin7.Player
             ArtSlots.RegisterCooldown(ArtId.ChargedSlash, () => logic.ReadyIn(Time.unscaledTime));
         }
 
-        private void OnDisable() { logic.Reset(); }
+        private void OnDisable() { logic.Reset(); waveStart = -1f; }
 
         private void Update()
         {
             float now = Time.unscaledTime;
+            if (waveStart >= 0f) TickWave(now); // outlives the cast, which disarms the skill
             if (ArtSlots.Armed != ArtId.ChargedSlash) { logic.Reset(); cooldownLogged = false; return; }
             if (!Resolve() || ArtSlots.Blocked || !SwordInMainHand())
             {
@@ -161,8 +178,11 @@ namespace Ronin7.Player
         {
             if (mods == null) mods = GetComponentInParent<PlayerCombatModifiers>();
             if (holster == null) holster = GetComponentInParent<KatanaHolster>();
-            if (blade == null && holster != null && holster.Sword != null)
-                blade = holster.Sword.GetComponentInChildren<BladeDamager>(true);
+            if (holster != null && holster.Sword != null && (blade == null || boundSword != holster.Sword))
+            {
+                boundSword = holster.Sword;
+                blade = boundSword.GetComponentInChildren<BladeDamager>(true);
+            }
             return blade != null && VRRig.Instance != null;
         }
 
@@ -171,30 +191,39 @@ namespace Ronin7.Player
             blade.WorldEndpoints(out Vector3 bladeBase, out Vector3 tip);
             Transform head = VRRig.Instance != null && VRRig.Instance.Head != null ? VRRig.Instance.Head : transform;
             Vector3 dir = ChargeLogic.SlashDirection(head.forward, tip - bladeBase, blade.Velocity);
-            float dmg = ChargeLogic.DamageFraction * blade.SwingDamageNow();
+            dir.y = 0f; // the wave runs level at chest height, whatever the swing's pitch
+            if (dir.sqrMagnitude < 1e-4f) dir = Vector3.ProjectOnPlane(head.up, Vector3.up); // looking straight down
+            waveDir = dir.normalized;
+            waveOrigin = head.position + Vector3.down * 0.4f;
+            waveDamage = ChargeLogic.DamageFraction * blade.SwingDamageNow();
+            waveSpeed = blade.Speed;
+            waveBladeVelocity = blade.Velocity;
+            waveStart = Time.unscaledTime;
+            struck.Clear();
             Haptics.Pulse(HandednessRig.MainHand(GameSettings.Active.LeftHanded), 1f, 0.15f);
-            EventBus.Publish(new SkillVfx(SkillVfx.ChargedSlash, tip, dir));
+            EventBus.Publish(new SkillVfx(SkillVfx.ChargedSlash, waveOrigin, waveDir));
             EventBus.Publish(new AbilityActivated(ArtId.ChargedSlash)); // like every other Art: the panel cast flow listens
-            if (dmg <= 0f) return;
-
-            int n = Physics.SphereCastNonAlloc(tip, ChargeLogic.Radius, dir, hits, ChargeLogic.Range, ~0, QueryTriggerInteraction.Collide);
-            int count = 0;
-            for (int i = 0; i < n; i++)
-            {
-                var h = hits[i].collider.GetComponentInParent<Health>();
-                if (h == null || !h.IsAlive || h.transform.root == transform.root || Contains(count, h)) continue;
-                struck[count++] = h;
-                Vector3 point = hits[i].distance > 0f ? hits[i].point : h.transform.position;
-                h.ApplyDamage(new DamageInfo(dmg, point, dir, transform.root.gameObject, DamageType.Melee, blade.Speed));
-                EventBus.Publish(new SwordImpact(point, blade.Speed, h.gameObject, blade.Velocity));
-            }
-            System.Array.Clear(struck, 0, count);
         }
 
-        private bool Contains(int count, Health h)
+        /// <summary>Hits each living enemy once, when the wave front passes over it.</summary>
+        private void TickWave(float now)
         {
-            for (int i = 0; i < count; i++) if (struck[i] == h) return true;
-            return false;
+            float t = (now - waveStart) / ChargeLogic.WaveSeconds;
+            if (t >= 1f) waveStart = -1f; // this is the last sweep, at full range
+            if (waveDamage <= 0f) return;
+            float front = ChargeLogic.Range * Mathf.Clamp01(t);
+            var all = Health.Active;
+            for (int i = all.Count - 1; i >= 0; i--) // backwards: a hit can kill and unregister
+            {
+                if (i >= all.Count) continue;
+                var h = all[i];
+                if (h == null || !h.IsAlive || h.transform.root == transform.root) continue;
+                Vector3 at = h.transform.position;
+                if (!ChargeLogic.InWave(waveOrigin, waveDir, at, front) || !struck.Add(h)) continue;
+                Vector3 point = new Vector3(at.x, waveOrigin.y, at.z);
+                h.ApplyDamage(new DamageInfo(waveDamage, point, waveDir, transform.root.gameObject, DamageType.Melee, waveSpeed));
+                EventBus.Publish(new SwordImpact(point, waveSpeed, h.gameObject, waveBladeVelocity));
+            }
         }
     }
 }

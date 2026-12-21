@@ -6,17 +6,23 @@ using UnityEngine.XR;
 
 namespace Ronin7.Player
 {
-    /// <summary>P4-04 S7 Chain Hook (pure): aim the left hand at an enemy within <see cref="AimRange"/> m, then
-    /// yank the hand toward the body at least <see cref="MinYankSpeed"/> m/s to pull the ENEMY up to
-    /// <see cref="PullDistance"/> m toward the player over <see cref="PullSeconds"/> s, never closer than
-    /// <see cref="Standoff"/> m. The player is never moved.</summary>
+    /// <summary>P4-04 S7 Chain Hook (pure): hold the off hand out: the chain pins the nearest enemy at any
+    /// range (one in front of the player first). Yank the hand back at least <see cref="MinYankSpeed"/> m/s to land the ENEMY
+    /// <see cref="Standoff"/> m in front of the player. The player is never moved.</summary>
     public static class ChainLogic
     {
-        public const float AimRange = 8f, AimRadius = 0.2f, MinYankSpeed = 2.5f;
-        public const float AimHoldSeconds = 0.3f; // aim must rest on one enemy this long (first guess, tune on headset)
-        public const float PullDistance = 3f, PullSeconds = 0.25f, Standoff = 1f;
+        public const float MinReach = 0.2f, MinYankSpeed = 1.5f, MinYankDot = 0.4f; // dot: within ~66 deg of straight back
+        public const float AimHoldSeconds = 0.3f; // hand held out this long (first guess, tune on headset)
+        public const float PullSpeed = 25f, MinPullSeconds = 0.25f, Standoff = 1.2f;
 
-        /// <summary>Speed of the hand toward the body (horizontal) is at least <see cref="MinYankSpeed"/>.
+        /// <summary>The hand is held out from the head, horizontally.</summary>
+        public static bool HeldOut(Vector3 head, Vector3 hand)
+        {
+            hand.y = head.y;
+            return Vector3.Distance(head, hand) >= MinReach;
+        }
+
+        /// <summary>The hand moves at least <see cref="MinYankSpeed"/> m/s, roughly toward the body (a pull down to the hip counts).
         /// <paramref name="bodyForward"/> stands in when the hand is right at the body.</summary>
         public static bool IsYank(Vector3 handVelocity, Vector3 hand, Vector3 body, Vector3 bodyForward)
         {
@@ -24,25 +30,27 @@ namespace Ronin7.Player
             toBody.y = 0f;
             if (toBody.sqrMagnitude < 0.01f) { toBody = -bodyForward; toBody.y = 0f; }
             if (toBody.sqrMagnitude < 1e-6f) return false;
-            return Vector3.Dot(handVelocity, toBody.normalized) >= MinYankSpeed;
+            return handVelocity.magnitude >= MinYankSpeed && Vector3.Dot(handVelocity.normalized, toBody.normalized) >= MinYankDot;
         }
 
-        /// <summary>Horizontal pull for the enemy at <paramref name="enemy"/> toward <paramref name="player"/>.</summary>
-        public static Vector3 PullDelta(Vector3 player, Vector3 enemy)
+        /// <summary>Horizontal pull landing the enemy <see cref="Standoff"/> m in front of the player. One behind the player
+        /// stops on its own side, so it never flies through the player's face; one already that close stays put.</summary>
+        public static Vector3 PullDelta(Vector3 player, Vector3 forward, Vector3 enemy)
         {
-            Vector3 d = player - enemy;
-            d.y = 0f;
-            float dist = d.magnitude;
-            if (dist < 1e-4f) return Vector3.zero;
-            return d / dist * Mathf.Min(PullDistance, Mathf.Max(0f, dist - Standoff));
+            Vector3 to = enemy - player;
+            to.y = forward.y = 0f;
+            if (to.magnitude <= Standoff) return Vector3.zero;
+            Vector3 side = Vector3.Dot(to, forward) > 0f ? forward : to;
+            return side.normalized * Standoff - to;
         }
+
+        public static float PullTime(Vector3 delta) => Mathf.Max(MinPullSeconds, delta.magnitude / PullSpeed);
     }
 
     /// <summary>
-    /// P4-04 S7 Chain Hook (Off-hand Art <see cref="ArtId.ChainHook"/>). While armed with an empty off hand, a sphere cast (r 0.2, 8 m)
-    /// along the hand held on one enemy for 0.3 s latches it and shows a 2-point <see cref="LineRenderer"/> (builder
-    /// wires it with the shared additive VFX material; no line is drawn when it is unset). A yank pulls the enemy via <see cref="Enemy.Displace"/>, then staggers it when the slide ends
-    /// (a stagger cancels a timed slide). No trigger (P10-03b).
+    /// P4-04 S7 Chain Hook (Off-hand Art <see cref="ArtId.ChainHook"/>). While armed, holding the off hand out (empty or with the shield)
+    /// for 0.3 s latches the nearest enemy and shows a 2-point <see cref="LineRenderer"/> (builder
+    /// wires it with the shared additive VFX material; no line is drawn when it is unset). A yank pulls the enemy via <see cref="Enemy.Displace"/>, and staggers it. No trigger (P10-03b).
     /// </summary>
     public class ChainHookController : MonoBehaviour
     {
@@ -50,16 +58,13 @@ namespace Ronin7.Player
         [Tooltip("Not in the roadmap table: stops a stagger-lock by spamming the chain. Tune on device.")]
         [SerializeField] private float cooldownSeconds = 5f;
 
-        private static readonly RaycastHit[] hits = new RaycastHit[8];
         private PlayerCombatModifiers mods;
         private HandVelocityTracker leftVelocity;
-        private Enemy latched, pulling;
-        private float staggerAt = -1f;
+        private Enemy latched;
         private SkillCooldown cooldown;
 
-        private bool wasArmed, fired, handBusy, onCooldown;
-        private float peakYank, aimSince;
-        private Enemy aimTarget;
+        private bool wasArmed, fired, onCooldown;
+        private float peakYank, outSince = -1f; // outSince < 0 = hand not held out
 
         private void OnEnable()
         {
@@ -69,82 +74,65 @@ namespace Ronin7.Player
         private void OnDisable()
         {
             Drop();
-            pulling = null;
             wasArmed = false;
         }
 
-        private Enemy FindTarget(Transform hand)
+        // ponytail: no line-of-sight test, rooms are open; add a raycast if it latches through pillars.
+        private static Enemy FindTarget(Transform head)
         {
-            int n = Physics.SphereCastNonAlloc(hand.position, ChainLogic.AimRadius, hand.forward, hits, ChainLogic.AimRange,
-                ~0, QueryTriggerInteraction.Ignore);
-            Enemy best = null;
-            float bestDist = float.MaxValue;
-            for (int i = 0; i < n; i++)
-            {
-                var e = hits[i].collider.GetComponentInParent<Enemy>();
-                if (e == null || hits[i].distance >= bestDist) continue;
-                var h = e.GetComponent<Health>();
-                if (h == null || !h.IsAlive) continue;
-                best = e;
-                bestDist = hits[i].distance;
-            }
-            return best;
+            Vector3 fwd = Vector3.ProjectOnPlane(head.forward, Vector3.up);
+            Enemy ahead = SkillRig.NearestEnemy(head.position, fwd, 90f, float.MaxValue);
+            return ahead != null ? ahead : SkillRig.NearestEnemy(head.position, fwd, 180f, float.MaxValue);
         }
 
         private void Update()
         {
             float now = Time.unscaledTime;
-            if (pulling != null && staggerAt >= 0f && now >= staggerAt)
-            {
-                if (pulling.TryGetComponent(out Health ph) && ph.IsAlive) pulling.ForceStagger();
-                pulling = null;
-                staggerAt = -1f;
-            }
             if (ArtSlots.Armed != ArtId.ChainHook || ArtSlots.Blocked)
             {
                 if (wasArmed && !fired)
-                    Debug.Log($"[Arts] {ArtId.ChainHook} failed: " + (handBusy ? "off hand not empty"
-                        : onCooldown ? $"on cooldown {cooldown.ReadyIn(now):0.0}s"
-                        : latched == null ? $"no target held in aim ({ChainLogic.AimHoldSeconds}s on one enemy needed)"
-                        : $"yank too weak (peak {peakYank:0.0} of {ChainLogic.MinYankSpeed} m/s toward body)"));
+                    Debug.Log($"[Arts] {ArtId.ChainHook} failed: " + (onCooldown ? $"on cooldown {cooldown.ReadyIn(now):0.0}s"
+                        : latched == null ? $"never latched (hand not held out {ChainLogic.AimHoldSeconds}s, or no enemy alive)"
+                        : peakYank < ChainLogic.MinYankSpeed ? $"yank too slow (peak {peakYank:0.0} of {ChainLogic.MinYankSpeed} m/s)"
+                        : $"yank not toward the body (peak {peakYank:0.0} m/s)"));
                 wasArmed = false;
                 Drop();
                 return;
             }
-            if (!wasArmed) { wasArmed = true; fired = false; handBusy = onCooldown = false; peakYank = 0f; aimTarget = null; }
+            if (!wasArmed) { wasArmed = true; fired = false; onCooldown = false; peakYank = 0f; outSince = -1f; }
             if (fired) return;
             var rig = VRRig.Instance;
             if (rig == null) return;
             Transform hand = HandednessRig.OffHand(rig, GameSettings.Active.LeftHanded);
             if (hand == null) return;
-            var grabber = hand.GetComponent<Grabber>();
-            if (grabber != null && grabber.Held != null) { handBusy = true; Drop(); return; }
             if (!cooldown.IsReady(now)) { onCooldown = true; return; }
+            Transform head = rig.Head != null ? rig.Head : transform;
             if (latched == null)
             {
-                Enemy e = FindTarget(hand);
-                if (e != aimTarget) { aimTarget = e; aimSince = now; }
-                if (e == null || now - aimSince < ChainLogic.AimHoldSeconds) return;
-                latched = e;
+                if (!ChainLogic.HeldOut(head.position, hand.position)) { outSince = -1f; return; }
+                if (outSince < 0f) outSince = now;
+                if (now - outSince < ChainLogic.AimHoldSeconds) return;
+                latched = FindTarget(head);
+                if (latched == null) return;
                 if (chainLine != null) chainLine.enabled = true;
                 Haptics.Pulse(HandednessRig.OffHand(GameSettings.Active.LeftHanded), 0.4f, 0.05f);
             }
             var health = latched.GetComponent<Health>();
-            if (health == null || !health.IsAlive) { Drop(); aimTarget = null; return; }
+            if (health == null || !health.IsAlive) { Drop(); return; }
             Vector3 target = latched.transform.position + Vector3.up;
             if (chainLine != null) { chainLine.SetPosition(0, hand.position); chainLine.SetPosition(1, target); }
 
             if (leftVelocity == null || leftVelocity.transform != hand) leftVelocity = hand.GetComponent<HandVelocityTracker>();
-            Transform head = rig.Head != null ? rig.Head : transform;
             Vector3 v = SkillRig.RealVelocity(leftVelocity);
             peakYank = Mathf.Max(peakYank, v.magnitude);
             if (!ChainLogic.IsYank(v, hand.position, head.position, head.forward)) return;
 
-            latched.Displace(ChainLogic.PullDelta(head.position, latched.transform.position), ChainLogic.PullSeconds);
-            pulling = latched;
-            staggerAt = now + ChainLogic.PullSeconds;
+            Vector3 pull = ChainLogic.PullDelta(head.position, Vector3.ProjectOnPlane(head.forward, Vector3.up), latched.transform.position);
+            float seconds = ChainLogic.PullTime(pull);
+            latched.Displace(pull, seconds, forced: true);
+            latched.ForceStagger();
             if (mods == null) mods = GetComponentInParent<PlayerCombatModifiers>();
-            cooldown.Start(staggerAt, cooldownSeconds * SkillRig.CooldownScale(mods)); // A16.5: cooldown starts when the pull ends
+            cooldown.Start(now + seconds, cooldownSeconds * SkillRig.CooldownScale(mods)); // A16.5: cooldown starts when the pull ends
             fired = true;
             Haptics.Pulse(HandednessRig.OffHand(GameSettings.Active.LeftHanded), 1f, 0.12f);
             EventBus.Publish(new AbilityActivated(ArtId.ChainHook));

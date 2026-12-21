@@ -193,6 +193,7 @@ namespace Ronin7.Editor.Art
             EnsureEffectMaterials();
             foreach (var spec in Specs) BuildOne(spec, MaterialFor(spec.texture, mat));
             BuildShell();
+            BuildWave();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             Debug.Log($"[VfxPrefabBuilder] Built {Specs.Length} combat VFX prefab(s) into {VfxResourceFolder}.");
@@ -228,6 +229,124 @@ namespace Ronin7.Editor.Art
             r.receiveShadows = false;
             PrefabUtility.SaveAsPrefabAsset(go, ShellFolder + "/UnbrokenShell.prefab");
             Object.DestroyImmediate(go);
+        }
+
+        /// <summary>The Charged Slash / Shield Bash energy wave and the Kiai Palm wind wall (runtime: <c>WaveFx</c>): mesh, additive material, prefab.
+        /// Its own menu item, so adding it does not rewrite the other effect prefabs.</summary>
+        [MenuItem("Tools/Space Samurai/Art/Build Energy Wave", priority = 6)]
+        public static void BuildWave()
+        {
+            EditorUtil.EnsureFolder(ShellFolder);
+            EditorUtil.EnsureFolder("Assets/Ronin7/Art/Meshes");
+            BuildWavePrefab("EnergyWave", MakeWave(32, 24));
+            BuildWavePrefab("WindWall", MakeWindWall(40, 48));
+            AssetDatabase.SaveAssets();
+        }
+
+        private static void BuildWavePrefab(string name, Mesh built)
+        {
+            string meshPath = $"Assets/Ronin7/Art/Meshes/{name}.asset";
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);
+            if (mesh == null) { mesh = built; AssetDatabase.CreateAsset(mesh, meshPath); }
+            else { EditorUtility.CopySerialized(built, mesh); Object.DestroyImmediate(built); } // re-run after a shape tweak
+
+            string matPath = MatFolder + "/Vfx_EnergyWave.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            if (mat == null)
+            {
+                mat = new Material(EnsureAdditiveMaterial()); // same shader variant as the particles
+                mat.SetTexture("_BaseMap", null); // the shape is in the vertex colours
+                mat.SetFloat("_Cull", (float)CullMode.Off); // seen from behind, as it flies away
+                AssetDatabase.CreateAsset(mat, matPath);
+            }
+
+            var go = new GameObject(name);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = mat;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            PrefabUtility.SaveAsPrefabAsset(go, ShellFolder + $"/{name}.prefab");
+            Object.DestroyImmediate(go);
+        }
+
+        /// <summary>Three nested crescent sheets (a bright front, two fainter wakes behind it) in one mesh: x -1..1, y -0.5..0.5,
+        /// bulging toward +Z, tapering to points at the sides. A near-white core line and a crisp rim over a faint blue body.</summary>
+        private static Mesh MakeWave(int cols, int rows)
+        {
+            var v = new System.Collections.Generic.List<Vector3>();
+            var c = new System.Collections.Generic.List<Color>();
+            var t = new System.Collections.Generic.List<int>();
+            for (int sheet = 0; sheet < 3; sheet++)
+            {
+                int start = v.Count;
+                float size = 1f - 0.12f * sheet, gain = 1f - 0.35f * sheet;
+                for (int i = 0; i <= cols; i++)
+                {
+                    float x = i / (float)cols * 2f - 1f, taper = Mathf.Sqrt(Mathf.Max(0f, 1f - x * x));
+                    for (int j = 0; j <= rows; j++)
+                    {
+                        float y = j / (float)rows * 2f - 1f;
+                        v.Add(new Vector3(x * size, y * 0.5f * taper * size, (taper - 1f) * 0.6f - 0.18f * sheet));
+                        float core = Mathf.Exp(-y * y * 90f), edge = Mathf.Abs(y) - 0.9f, rim = Mathf.Exp(-edge * edge * 250f);
+                        c.Add(new Color(0.05f + 0.95f * core, 0.25f + 0.75f * core + 0.2f * rim, 1f,
+                            j == 0 || j == rows ? 0f : gain * taper * Mathf.Min(1f, 0.16f + core + 0.7f * rim)));
+                    }
+                }
+                for (int i = 0; i < cols; i++)
+                    for (int j = 0; j < rows; j++)
+                    {
+                        int a = start + i * (rows + 1) + j, b = a + rows + 1;
+                        t.AddRange(new[] { a, a + 1, b, b, a + 1, b + 1 });
+                    }
+            }
+            var m = new Mesh { name = "EnergyWave" };
+            m.SetVertices(v);
+            m.SetColors(c);
+            m.SetTriangles(t, 0);
+            m.RecalculateNormals();
+            m.RecalculateBounds();
+            return m;
+        }
+
+        /// <summary>Wind: two tall bulging sheets of broken horizontal streaks (x -1..1, y -0.5..0.5). Every second row is
+        /// clear, so each streak is a soft line; its gaps, length and waviness come from a fixed seed.</summary>
+        private static Mesh MakeWindWall(int cols, int rows)
+        {
+            var rng = new System.Random(7);
+            float Rand(float lo, float hi) => Mathf.Lerp(lo, hi, (float)rng.NextDouble());
+            var v = new System.Collections.Generic.List<Vector3>();
+            var c = new System.Collections.Generic.List<Color>();
+            var t = new System.Collections.Generic.List<int>();
+            for (int sheet = 0; sheet < 2; sheet++)
+            {
+                int start = v.Count;
+                for (int j = 0; j <= rows; j++)
+                {
+                    float y = j / (float)rows - 0.5f, freq = Rand(1.5f, 4f), phase = Rand(0f, 6.28f), gain = Rand(0.35f, 1f), depth = Rand(-0.08f, 0.08f);
+                    for (int i = 0; i <= cols; i++)
+                    {
+                        float x = i / (float)cols * 2f - 1f, bulge = Mathf.Sqrt(Mathf.Max(0f, 1f - x * x));
+                        v.Add(new Vector3(x, y + 0.02f * Mathf.Sin(x * 4f + sheet * 2f), (bulge - 1f) * 0.5f - 0.3f * sheet + depth));
+                        float streak = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(x * freq * 3f + phase)), 1.5f);
+                        float a = j % 2 == 0 ? 0.03f : gain * (0.12f + streak);
+                        c.Add(new Color(1f, 1f, 1f, j == 0 || j == rows ? 0f : a * bulge * (1f - 0.4f * sheet)));
+                    }
+                }
+                for (int j = 0; j < rows; j++)
+                    for (int i = 0; i < cols; i++)
+                    {
+                        int a = start + j * (cols + 1) + i, b = a + cols + 1;
+                        t.AddRange(new[] { a, b, a + 1, a + 1, b, b + 1 });
+                    }
+            }
+            var m = new Mesh { name = "WindWall" };
+            m.SetVertices(v);
+            m.SetColors(c);
+            m.SetTriangles(t, 0);
+            m.RecalculateNormals();
+            m.RecalculateBounds();
+            return m;
         }
 
         private static Mesh MakeHemisphere(int rings, int segs)

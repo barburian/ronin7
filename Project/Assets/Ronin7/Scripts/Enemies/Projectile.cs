@@ -44,6 +44,31 @@ namespace Ronin7.Enemies
         public const float ReflectMinSpeed = 2.5f;
         internal bool Reflected => reflected;
 
+        private static readonly System.Collections.Generic.List<Projectile> flying = new System.Collections.Generic.List<Projectile>();
+
+        /// <summary>Kiai Palm: deflects every enemy bolt in flight that is closing on <paramref name="player"/>. Returns how many.</summary>
+        public static int ReflectIncoming(Vector3 at, GameObject player)
+        {
+            int n = 0;
+            foreach (var p in flying)
+            {
+                if (p.reflected || p.owner == player || !IsIncoming(p.transform.position, p.transform.forward, at)) continue;
+                p.Reflect(player);
+                n++;
+            }
+            return n;
+        }
+
+        /// <summary>Pure: heading toward <paramref name="target"/>, height ignored (lobbed bolts count too).</summary>
+        public static bool IsIncoming(Vector3 pos, Vector3 dir, Vector3 target)
+        {
+            Vector3 to = target - pos;
+            return to.x * dir.x + to.z * dir.z > 0f;
+        }
+
+        private void OnEnable() => flying.Add(this);
+        private void OnDisable() => flying.Remove(this);
+
         /// <summary>
         /// True while this bolt sits idle in its <see cref="ProjectilePool"/>'s available queue. The
         /// pool flips it (true on enqueue, false on launch) and reads it as an O(1) guard so a
