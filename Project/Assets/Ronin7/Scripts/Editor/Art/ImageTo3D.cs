@@ -51,6 +51,27 @@ namespace Ronin7.Editor.Art
             Await(handle, imagePath);
         }
 
+        /// <summary>Free price check for one step (a GenerationCommands name): logs "[IMG3D] quote ..." in credits, generates nothing.</summary>
+        public static async void Quote(string command, string modelId, string targetPath = null, string imagePath = null, string prompt = "")
+        {
+            var asm = AppDomain.CurrentDomain.GetAssemblies().First(a => a.GetName().Name == "Unity.AI.Generators.Tools");
+            var api = asm.GetType(Ns + "AssetGenerators", true);
+            var type = api.GetNestedType("QuoteParameters");
+            var p = Activator.CreateInstance(type);
+            type.GetField("Command").SetValue(p, Enum.Parse(asm.GetType(Ns + "GenerationCommands", true), command));
+            type.GetField("ModelId").SetValue(p, modelId);
+            type.GetField("Prompt").SetValue(p, prompt);
+            type.GetField("TargetAssetPath").SetValue(p, targetPath);
+            if (imagePath != null)
+                type.GetField("ReferenceImageInstanceId").SetValue(p, (long)EntityId.ToULong(AssetDatabase.LoadAssetAtPath<Texture2D>(imagePath).GetEntityId()));
+            try
+            {
+                long? cost = await (Task<long?>)api.GetMethod("QuoteAsync", new[] { type, typeof(System.Threading.CancellationToken) }).Invoke(null, new[] { p, default(System.Threading.CancellationToken) });
+                Debug.Log($"[IMG3D] quote {command} {modelId}: {(cost.HasValue ? cost + " credits" : "unavailable")}");
+            }
+            catch (Exception e) { Debug.LogError($"[IMG3D] quote {command} {modelId} failed: {e.Message}"); }
+        }
+
         static async void Await(object handle, string imagePath)
         {
             // DownloadTask, not GenerationTask: the latter finishes while the prefab is still the placeholder cube.

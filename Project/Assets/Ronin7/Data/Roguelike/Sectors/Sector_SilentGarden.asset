@@ -13,4 +13,15 @@ MonoBehaviour:
   m_Name: Sector_SilentGarden
   m_EditorClassIdentifier: Ronin7.World::Ronin7.World.SectorDefinition
   id: 2
-  boss: {fileID: 11400000, guid: 63e1c56627983474d8abf57958804ce7, type: 2}
+  boss: {fileID: 11400000, guid: 827814da30a066f4887a89086b4bf1c1, type: 2}
+  roster:
+  - definition: {fileID: 11400000, guid: d95ef8451026c84418f9f717b8827ab3, type: 2}
+    minDepth: -1
+  - definition: {fileID: 11400000, guid: 0ae2fa7f8ea7fe64e87fa166b9d9ea17, type: 2}
+    minDepth: 0
+  - definition: {fileID: 11400000, guid: 432e493355a99a743a9403db57479944, type: 2}
+    minDepth: -1
+  - definition: {fileID: 11400000, guid: 554be3509f634854b8a3ffdf01ba28fb, type: 2}
+    minDepth: 0
+  - definition: {fileID: 11400000, guid: e31f81c8375cec74baf172479e155a74, type: 2}
+    minDepth: -1

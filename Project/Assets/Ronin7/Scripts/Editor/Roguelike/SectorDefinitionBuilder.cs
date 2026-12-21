@@ -12,12 +12,13 @@ namespace Ronin7.EditorTools
     {
         private const string Data = "Assets/Ronin7/Data/Roguelike";
 
-        // A18.5: until P13-03 each sector keeps the boss it has today.
-        private static readonly (SectorId id, string boss)[] Specs =
+        // A18.5 / A18.8. Roster entries are RL_ names; "Name:0" lowers that type's minDepth for this sector so any sector can come
+        // first (2+ regulars and 1+ elite at depth 0). Other types keep the table's minDepth and unlock with depth.
+        private static readonly (SectorId id, string boss, string[] roster)[] Specs =
         {
-            (SectorId.Rust, "RL_Warden"),
-            (SectorId.Program, "RL_VaneWraith"),
-            (SectorId.SilentGarden, "RL_Maelgorn"),
+            (SectorId.Rust, "RL_Kerrax", new[] { "AshScavenger", "CoilGanger", "Juggernaut", "HumanoidAutomaton:0" }),
+            (SectorId.Program, "RL_Edition", new[] { "ProgramGrunt:0", "DominionTrooper", "HunterDrone", "ScanDrone", "RedactionConstruct:0" }),
+            (SectorId.SilentGarden, "RL_Warden", new[] { "AshScavenger", "Leaper:0", "Duelist", "GraveGuardian:0", "DreamGhost" }),
         };
 
         [MenuItem("Tools/Space Samurai/Roguelike/Build Sector Definitions (additive)")]
@@ -35,6 +36,7 @@ namespace Ronin7.EditorTools
                 sheet.id = Specs[i].id;
                 sheet.boss = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(Data + "/Enemies/" + Specs[i].boss + ".asset");
                 if (sheet.boss == null) Debug.LogError("[SectorDefinitionBuilder] Missing boss definition " + Specs[i].boss);
+                sheet.roster = Roster(Specs[i].roster);
                 EditorUtility.SetDirty(sheet);
                 sheets[i] = sheet;
             }
@@ -43,6 +45,19 @@ namespace Ronin7.EditorTools
             foreach (var s in sheets) AssetDatabase.SaveAssetIfDirty(s);
             AssetDatabase.SaveAssetIfDirty(table);
             Debug.Log("[SectorDefinitionBuilder] " + sheets.Length + " sector sheet(s) in the spawn table.");
+        }
+
+        private static SectorDefinition.RosterEntry[] Roster(string[] specs)
+        {
+            var list = new SectorDefinition.RosterEntry[specs.Length];
+            for (int i = 0; i < specs.Length; i++)
+            {
+                string[] parts = specs[i].Split(':');
+                var def = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(Data + "/Enemies/RL_" + parts[0] + ".asset");
+                if (def == null) Debug.LogError("[SectorDefinitionBuilder] Missing roster definition RL_" + parts[0]);
+                list[i] = new SectorDefinition.RosterEntry { definition = def, minDepth = parts.Length > 1 ? int.Parse(parts[1]) : -1 };
+            }
+            return list;
         }
     }
 }

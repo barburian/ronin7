@@ -13,4 +13,13 @@ MonoBehaviour:
   m_Name: Sector_Rust
   m_EditorClassIdentifier: Ronin7.World::Ronin7.World.SectorDefinition
   id: 0
-  boss: {fileID: 11400000, guid: 827814da30a066f4887a89086b4bf1c1, type: 2}
+  boss: {fileID: 11400000, guid: b957e7f670bec0942b4689551ca40e0e, type: 2}
+  roster:
+  - definition: {fileID: 11400000, guid: d95ef8451026c84418f9f717b8827ab3, type: 2}
+    minDepth: -1
+  - definition: {fileID: 11400000, guid: 1c2202d68a9bf454d867f38b46404b0e, type: 2}
+    minDepth: -1
+  - definition: {fileID: 11400000, guid: 83ae86dfcdd28a840b350a0b6bf990f3, type: 2}
+    minDepth: -1
+  - definition: {fileID: 11400000, guid: 996265719b7be5b459ded9e1e0337acb, type: 2}
+    minDepth: 0

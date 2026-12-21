@@ -28,15 +28,14 @@ namespace Ronin7.Tests.EditMode
         }
 
         [Test]
-        public void EveryBoss_HasIntro_AndAtLeastOnePhaseLine_MaelgornTwo()
+        public void EveryBoss_HasIntro_AndExactlyOnePhaseLine()
         {
             for (int s = 0; s < 3; s++)
             {
                 Assert.IsFalse(string.IsNullOrWhiteSpace(KesslerRunLines.BossIntro(s).Text), "intro " + s);
                 Assert.IsNotNull(KesslerRunLines.BossPhase(s, 1), "phase 1 of sector " + s);
             }
-            Assert.IsNotNull(KesslerRunLines.BossPhase(2, 2));
-            Assert.IsNull(KesslerRunLines.BossPhase(0, 2));
+            for (int s = 0; s < 3; s++) Assert.IsNull(KesslerRunLines.BossPhase(s, 2), "two-phase bosses: no third line");
             Assert.IsNull(KesslerRunLines.BossPhase(1, 0));
             Assert.IsNull(KesslerRunLines.BossPhase(5, 1));
         }

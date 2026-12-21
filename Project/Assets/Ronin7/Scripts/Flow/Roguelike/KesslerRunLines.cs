@@ -79,23 +79,20 @@ namespace Ronin7.Flow
 
         private static readonly string[] OutcomeKeys = { "first", "rust", "program", "garden", "won", "wonheat" };
 
-        // Boss lines by sector 0..2 (Warden, Vane / Wraith-6, Maelgorn). Phase 1 = second phase, 2 = third.
-        private static readonly string[] BossSpeaker = { "Warden", "Vane", "Maelgorn" };
+        // Boss lines by SectorId 0..2 (A18.5: Rust = Kerrax, Program = the Ronin Edition, Silent Garden = the Warden).
+        // Phase 1 = second phase. Clip names key on the speaker, so an old sector-numbered clip can never play the wrong line.
+        private static readonly string[] BossSpeaker = { "Kerrax", "Edition", "Warden" };
         private static readonly string[] BossIntroText =
         {
-            "I keep the gate, operative. Nobody crosses the Rustfang without my leave.",
-            "Operative detected. Designation Ronin. Return to the Program, or be erased.",
-            "You are a weapon I allowed to wander, Ronin-7. War is a harvest, and you are late to it.",
+            "Everything on Drovis has a price, operative, and yours is overdue. Come and settle it.",
+            "Same blade. Same face. The asset stays on the network.",
+            "The gate holds, operative. The Garden keeps what it grows, and it will keep you.",
         };
         private static readonly string[][] BossPhaseText =
         {
-            new[] { "The gate does not break, and neither do I. Come, feel the weight of it." },
-            new[] { "Erasure incomplete. Switching to pursuit." },
-            new[]
-            {
-                "Mercy is a tax I have never paid. Let me collect it from you.",
-                "Ten syndicates, a thousand wars, and you think one blade ends it? Then end it, Soren.",
-            },
+            new[] { "You bruise my pride, not my business. The Coil does not bleed out. It collects." },
+            new[] { "You hesitate where I do not. They printed me without the mercy." },
+            new[] { "Roots do not break, and neither do I. Come, feel the weight of it." },
         };
 
         public static RunVoiceLine[] Variants(KesslerOutcome o)
@@ -110,14 +107,14 @@ namespace Ronin7.Flow
         public static RunVoiceLine BossIntro(int sector)
         {
             int s = Mathf.Clamp(sector, 0, 2);
-            return new RunVoiceLine(BossSpeaker[s], BossIntroText[s], $"runvoice_boss{s}_intro");
+            return new RunVoiceLine(BossSpeaker[s], BossIntroText[s], $"runvoice_boss_{BossSpeaker[s].ToLowerInvariant()}_intro");
         }
 
         /// <summary>Line for the boss entering its <paramref name="phase"/>-th phase (BossPhaseChanged.Phase: 1 = second phase). Null if it has none.</summary>
         public static RunVoiceLine? BossPhase(int sector, int phase)
         {
             if ((uint)sector > 2 || phase < 1 || phase > BossPhaseText[sector].Length) return null;
-            return new RunVoiceLine(BossSpeaker[sector], BossPhaseText[sector][phase - 1], $"runvoice_boss{sector}_phase{phase}");
+            return new RunVoiceLine(BossSpeaker[sector], BossPhaseText[sector][phase - 1], $"runvoice_boss_{BossSpeaker[sector].ToLowerInvariant()}_phase{phase}");
         }
 
         /// <summary>Every line in the bank, for the VO manifest export and tests.</summary>

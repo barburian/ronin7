@@ -73,6 +73,15 @@ the dedicated Unity skill over `script-execute`-everything:
 - **Orphan assets:** `Project/Docs/Phase0-Orphan-Report.md` lists `Data/*.asset` and voice clips left
   unreferenced after the campaign purge; ~288 material variants are regenerable via
   `Editor/Art/ArtGenerationMenu`. Reversible cleanup only — **do not auto-delete.**
+- **New character bodies: arms must be free (arm-tearing rule, 2026-12-21).** Image→3D welds whatever touches, and a welded
+  arm drags the coat or leg along on every attack. No rig, weight or pose fix repairs it. For every new or regenerated body:
+  1. **Image:** arms held out about 45 degrees, clear background visible between each arm/hand and the body, down to the hips.
+     Nothing may bridge the gap: no holster or pouch at the hand, no coat, cape or sleeve touching the arm, hands empty.
+     Look at the image and fix it BEFORE paying for the 3D step.
+  2. **Mesh:** look at front, side and back. If an arm is joined to the torso, coat or leg, reject it; don't rig it.
+  3. **Attack test before wiring it into the game:** rig it, run the real attack in play mode (live AI, not a posed preview) and
+     look at windup, strike and any charge, front and side. Any sheet or panel stretching from the arm = rejected.
+  4. A body that fails is never shipped with toned-down poses as the fix. Tell the user, with the picture.
 - **MeshColliders:** none in the shipped scenes (all primitive colliders). Reject any import that
   introduces one (e.g. FBX "Generate Colliders").
 - **Batch test runs** used to leave a corrupted fixed timestep in `ProjectSettings/TimeManager.asset`;

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Text;
+using Ronin7.Core;
 using Ronin7.Enemies;
 using Ronin7.World;
 using UnityEditor;
@@ -68,16 +69,20 @@ namespace Ronin7.EditorTools
             new TrashSpec { PrefabName = "Dream_Ghost_Manifestation", DefinitionName = "Ch11GhostManifestation", RlName = "DreamGhost", Weight = 6,  MinDepth = 8, EliteOnly = true },
         };
 
-        // Appendix A's boss table — the 3 sector-capping bosses (spares Kerrax/Samurai-4/Sever_Ninja-2
-        // are not wired here; nothing in the contract calls for them).
+        // Appendix A's boss table. Sector = the SectorId the boss caps (A18.4/A18.5, P13-03): Kerrax Rust, the Edition Program,
+        // the Warden Silent Garden; Vane (The Tide, 7) and Maelgorn (Obsidian Throne, 8) sit in no built sector until 13C.
         private static readonly BossSpec[] BossSpecs =
         {
-            new BossSpec { PrefabName = "The-Warden",    DefinitionName = "Ch8Warden", RlName = "Warden",          Sector = 0,
-                           Phases = new[] { "Warden_P2" }, AddRl = "ScanDrone", AddCount = 2 },      // P2 at 50%: 2 Linchpin Scan-Drones
-            new BossSpec { PrefabName = "Vane_Wraith-6",  DefinitionName = "Ch9Vane", RlName = "VaneWraith",            Sector = 1,
+            new BossSpec { PrefabName = "The-Warden",    DefinitionName = "Ch8Warden", RlName = "Warden",          Sector = (int)SectorId.SilentGarden,
+                           Phases = new[] { "Warden_P2" }, AddRl = "AshScavenger", AddCount = 2 },   // P2 at 50%: 2 Scavengers (a Silent Garden roster type)
+            new BossSpec { PrefabName = "Vane_Wraith-6",  DefinitionName = "Ch9Vane", RlName = "VaneWraith",            Sector = 7,
                            Phases = new[] { "VaneWraith_P2" } },                                     // P2 blinks behind the player
-            new BossSpec { PrefabName = "Maelgorn",       DefinitionName = "Ch16MaelgornPhase1", RlName = "Maelgorn", Sector = 2,
+            new BossSpec { PrefabName = "Maelgorn",       DefinitionName = "Ch16MaelgornPhase1", RlName = "Maelgorn", Sector = 8,
                            Phases = new[] { "Maelgorn_P2", "Maelgorn_P3" }, AddRl = "AshScavenger", AddCount = 2 }, // P2 + 2 Scavengers
+            new BossSpec { PrefabName = "Kerrax",         DefinitionName = "Ch4Kerrax", RlName = "Kerrax",             Sector = (int)SectorId.Rust,
+                           Phases = new[] { "Kerrax_P2" }, AddRl = "CoilGanger", AddCount = 2 },     // charger; P2 enrages and calls 2 Coil Gangers
+            new BossSpec { PrefabName = "Ronin-7_Edition_Clone", DefinitionName = "Ch12Edition", RlName = "Edition", Sector = (int)SectorId.Program,
+                           Phases = new[] { "Edition_P2" } },                                        // guarding duelist; P2 strikes twice
         };
 
         // P3-04: per-phase boss definitions, wired by BossSpec.Phases (P3-07). Their maxHealth is only a
@@ -88,7 +93,20 @@ namespace Ronin7.EditorTools
             ("Ch9Vane", "VaneWraith_P2"),
             ("Ch16MaelgornPhase2", "Maelgorn_P2"),
             ("Ch16MaelgornPhase3", "Maelgorn_P3"),
+            ("Ch4Kerrax", "Kerrax_P2"),
+            ("Ch12Edition", "Edition_P2"),
         };
+
+        /// <summary>A18.2: one base damage for every boss and phase (RunScaling.BossDamageMultiplier then scales it by position),
+        /// so none out-damages another when it comes first.</summary>
+        internal const float BossBaseDamage = 20f;
+
+        private static bool IsBoss(string rlName)
+        {
+            foreach (var b in BossSpecs) if (b.RlName == rlName) return true;
+            foreach (var p in PhaseSpecs) if (p.rlName == rlName) return true;
+            return false;
+        }
 
         [MenuItem("Tools/Space Samurai/Roguelike/Build Spawn Table + Room Library")]
         public static void BuildSpawnTableAndRoomLibrary()
@@ -119,7 +137,7 @@ namespace Ronin7.EditorTools
         {
             switch (rlName.Split('_')[0])
             {
-                case "Warden": case "VaneWraith": case "Maelgorn": return 0.35f; // bosses
+                case "Warden": case "VaneWraith": case "Maelgorn": case "Kerrax": case "Edition": return 0.35f; // bosses
                 case "HumanoidAutomaton": case "IronWarden":
                 case "GraveGuardian": case "RedactionConstruct": return 0.5f;    // heavies
                 default: return 0.6f;                                            // trash
@@ -129,7 +147,7 @@ namespace Ronin7.EditorTools
         internal static System.Action<EnemyDefinition> Overrides(string rlName)
         {
             var inner = OverridesCore(rlName);
-            return d => { inner(d); d.postureMaxFraction = PostureFraction(rlName); MovementAndPose(d, rlName); d.naturalWeapon = IsNatural(rlName); };
+            return d => { inner(d); if (IsBoss(rlName)) d.damage = BossBaseDamage; d.postureMaxFraction = PostureFraction(rlName); MovementAndPose(d, rlName); d.naturalWeapon = IsNatural(rlName); };
         }
 
         internal static bool IsNaturalPrefab(string prefabName)
@@ -170,6 +188,8 @@ namespace Ronin7.EditorTools
                     break;
                 case "Warden":
                 case "Maelgorn":
+                case "Kerrax":
+                case "Edition":
                     d.poseTwistDegrees = 35f; d.poseLeanDegrees = 15f;
                     goto case "VaneWraith";
                 case "VaneWraith": // bosses: heavier turn and speed ramp
@@ -205,7 +225,7 @@ namespace Ronin7.EditorTools
                     return d => { d.maxHealth = 180f; d.weakness = WeaknessKind.PostureOnly; d.postureBreakBonusFraction = 0.25f; };
                 case "DreamGhost": // Teleporter (BUG-08 stub source)
                     return d => { d.maxHealth = 90f; d.damage = 12f; d.moveSpeed = 1.4f; d.attackCooldown = 1.0f; Weak(d, WeaknessKind.Blink, 0.15f, 1.75f); };
-                // Bosses. BUG-11: super-armor keeps their windups when hit.
+                // Bosses. BUG-11: super-armor keeps their windups when hit. Base damage is BossBaseDamage for all (see Overrides).
                 case "Warden":
                     return d => { d.maxHealth = 450f; d.superArmor = true; d.telegraphTime = 1f; d.weakness = WeaknessKind.Backstab; };
                 case "Warden_P2": // P3-07 adds 2 Scan-Drones at the swap
@@ -215,12 +235,22 @@ namespace Ronin7.EditorTools
                 case "VaneWraith_P2": // BlinkEnemy: blinks only under the Blink weakness; behind the player
                     return d => { d.maxHealth = 650f; d.superArmor = true; Weak(d, WeaknessKind.Blink, 0.15f, 1.75f); d.blinkBehind = true; };
                 case "Maelgorn":
-                    // P1-10: base 24 so 1.3x (31.2) out-damages sector-1 VaneWraith (24 x 1.1 = 26.4).
-                    return d => { d.maxHealth = 300f; d.superArmor = true; d.damage = 24f; d.weakness = WeaknessKind.HeavyBreak; };
+                    return d => { d.maxHealth = 300f; d.superArmor = true; d.weakness = WeaknessKind.HeavyBreak; };
                 case "Maelgorn_P2":
-                    return d => { d.maxHealth = 300f; d.superArmor = true; d.damage = 24f; d.weakness = WeaknessKind.CounterHit; d.resistMultiplier = 0f; };
+                    return d => { d.maxHealth = 300f; d.superArmor = true; d.weakness = WeaknessKind.CounterHit; d.resistMultiplier = 0f; };
                 case "Maelgorn_P3":
-                    return d => { d.maxHealth = 300f; d.superArmor = true; d.damage = 24f; d.chainHits = 2; d.weakness = WeaknessKind.ParryGate; };
+                    return d => { d.maxHealth = 300f; d.superArmor = true; d.chainHits = 2; d.weakness = WeaknessKind.ParryGate; };
+                // P13-03. Full arm swing on both (arms-out bodies, P13-03c).
+                // Kerrax is a ChargerEnemy: the crouch is the telegraph (red = dodge sideways), the recovery after the lunge is the opening.
+                case "Kerrax":
+                    return d => { d.maxHealth = 300f; d.superArmor = true; d.telegraphTime = 1f; Weak(d, WeaknessKind.Recovery, 0.3f, 2.5f); };
+                case "Kerrax_P2": // enraged: shorter crouch, shorter pause, faster
+                    return d => { d.maxHealth = 300f; d.superArmor = true; d.telegraphTime = 0.75f; d.attackCooldown = 0.7f; d.moveSpeed = 1.3f; Weak(d, WeaknessKind.Recovery, 0.3f, 2.5f); };
+                // The Edition is a DuelistEnemy: it guards between swings and ripostes, so parry it or punish the recovery.
+                case "Edition":
+                    return d => { d.maxHealth = 300f; d.superArmor = true; d.telegraphTime = 0.65f; d.moveSpeed = 1.5f; Weak(d, WeaknessKind.Recovery, 0.3f, 2.5f); };
+                case "Edition_P2": // the same blade twice: a two-strike chain only a parry opens
+                    return d => { d.maxHealth = 300f; d.superArmor = true; d.telegraphTime = 0.55f; d.moveSpeed = 1.5f; d.chainHits = 2; Weak(d, WeaknessKind.ParryGate, 0.1f, 2f); };
                 default:
                     return d => { };
             }
@@ -254,6 +284,66 @@ namespace Ronin7.EditorTools
                 EditorUtility.SetDirty(clone);
             }
             clone.name = cloneName;
+        }
+
+        /// <summary>One spawn-table boss entry from its spec; null (logged) when the prefab or definition is missing.
+        /// <paramref name="trashIndexOf"/> maps a trash RL name to its trash[] index (-1 = absent).</summary>
+        private static EnemySpawnTable.BossEntry BossEntryFor(BossSpec spec, System.Func<string, int> trashIndexOf, StringBuilder report)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(EnemyPrefabFolder + "/" + spec.PrefabName + ".prefab");
+            var def = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(RoguelikeEnemyFolder + "/RL_" + spec.RlName + ".asset");
+            if (prefab == null || def == null)
+            {
+                Debug.LogError($"[RoguelikeDataBuilder] Boss entry '{spec.PrefabName}' (sector {spec.Sector}) skipped — " +
+                    (prefab == null ? "baked prefab missing (run Bake Enemy Prefabs first). " : "") +
+                    (def == null ? $"EnemyDefinition 'RL_{spec.RlName}' missing." : ""));
+                return null;
+            }
+            var phases = new List<EnemyDefinition>();
+            foreach (string rl in spec.Phases ?? new string[0])
+            {
+                var phase = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(RoguelikeEnemyFolder + "/RL_" + rl + ".asset");
+                if (phase != null) phases.Add(phase);
+                else Debug.LogError($"[RoguelikeDataBuilder] Boss '{spec.PrefabName}' phase 'RL_{rl}' missing — skipped.");
+            }
+            int addEntry = spec.AddRl != null ? trashIndexOf(spec.AddRl) : -1;
+            if (spec.AddRl != null && addEntry < 0)
+                Debug.LogError($"[RoguelikeDataBuilder] Boss '{spec.PrefabName}' adds '{spec.AddRl}' not in the trash table — no adds.");
+            report.Append("Boss sector ").Append(spec.Sector).Append(": ").Append(spec.PrefabName)
+                  .Append(" -> RL_").Append(spec.RlName).Append(" phases=").Append(phases.Count + 1)
+                  .Append(addEntry >= 0 ? $" adds={spec.AddCount}x{spec.AddRl}" : "").Append('\n');
+            return new EnemySpawnTable.BossEntry
+            {
+                prefab = prefab, definition = def, sector = spec.Sector,
+                mainHand = spec.PrefabName == EnemyPrefabBaker.ClawedBoss ? EnemyWeaponBuilder.Load("Claws") : null,
+                phases = phases.ToArray(), addEntry = addEntry, addCount = addEntry >= 0 ? spec.AddCount : 0,
+            };
+        }
+
+        /// <summary>P13-03 (additive, idempotent): the Kerrax and Ronin Edition bodies, the boss definitions (every boss now shares
+        /// <see cref="BossBaseDamage"/>) and the table's boss entries. Existing entries are updated in place and the two new ones
+        /// appended, so no boss or trash index moves. Never runs the full spawn-table build.</summary>
+        [MenuItem("Tools/Space Samurai/Roguelike/Patch Sector Bosses (additive)")]
+        public static void PatchSectorBosses()
+        {
+            EnemyPrefabBaker.BakeSectorBosses();
+            EditorUtil.EnsureFolder(RoguelikeEnemyFolder);
+            foreach (var spec in BossSpecs) EnsureClone(spec.DefinitionName, "RL_" + spec.RlName, Overrides(spec.RlName)); // boss clones only: trash definitions stay as shipped
+            foreach (var (source, rlName) in PhaseSpecs) EnsureClone(source, "RL_" + rlName, Overrides(rlName));
+            var table = AssetDatabase.LoadAssetAtPath<EnemySpawnTable>(SpawnTablePath);
+            var report = new StringBuilder();
+            var bosses = new List<EnemySpawnTable.BossEntry>(table.bosses);
+            foreach (var spec in BossSpecs)
+            {
+                var entry = BossEntryFor(spec, rl => System.Array.FindIndex(table.trash, t => t.definition != null && t.definition.name == "RL_" + rl), report);
+                if (entry == null) continue;
+                int at = bosses.FindIndex(b => b.definition == entry.definition);
+                if (at >= 0) bosses[at] = entry; else bosses.Add(entry);
+            }
+            table.bosses = bosses.ToArray();
+            EditorUtility.SetDirty(table);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[RoguelikeDataBuilder] Sector bosses patched.\n" + report);
         }
 
         private static void BuildSpawnTable()
@@ -292,34 +382,8 @@ namespace Ronin7.EditorTools
             var bosses = new List<EnemySpawnTable.BossEntry>();
             foreach (var spec in BossSpecs)
             {
-                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(EnemyPrefabFolder + "/" + spec.PrefabName + ".prefab");
-                var def = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(RoguelikeEnemyFolder + "/RL_" + spec.RlName + ".asset");
-                if (prefab == null || def == null)
-                {
-                    Debug.LogError($"[RoguelikeDataBuilder] Boss entry '{spec.PrefabName}' (sector {spec.Sector}) skipped — " +
-                        (prefab == null ? "baked prefab missing (run Bake Enemy Prefabs first). " : "") +
-                        (def == null ? $"EnemyDefinition 'RL_{spec.RlName}' missing." : ""));
-                    continue;
-                }
-                var phases = new List<EnemyDefinition>();
-                foreach (string rl in spec.Phases ?? new string[0])
-                {
-                    var phase = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(RoguelikeEnemyFolder + "/RL_" + rl + ".asset");
-                    if (phase != null) phases.Add(phase);
-                    else Debug.LogError($"[RoguelikeDataBuilder] Boss '{spec.PrefabName}' phase 'RL_{rl}' missing — skipped.");
-                }
-                int addEntry = spec.AddRl != null && trashIndex.TryGetValue(spec.AddRl, out int ai) ? ai : -1;
-                if (spec.AddRl != null && addEntry < 0)
-                    Debug.LogError($"[RoguelikeDataBuilder] Boss '{spec.PrefabName}' adds '{spec.AddRl}' not in the trash table — no adds.");
-                bosses.Add(new EnemySpawnTable.BossEntry
-                {
-                    prefab = prefab, definition = def, sector = spec.Sector,
-                    mainHand = spec.PrefabName == EnemyPrefabBaker.ClawedBoss ? EnemyWeaponBuilder.Load("Claws") : null,
-                    phases = phases.ToArray(), addEntry = addEntry, addCount = addEntry >= 0 ? spec.AddCount : 0,
-                });
-                report.Append("Boss sector ").Append(spec.Sector).Append(": ").Append(spec.PrefabName)
-                      .Append(" -> RL_").Append(spec.RlName).Append(" phases=").Append(phases.Count + 1)
-                      .Append(addEntry >= 0 ? $" adds={spec.AddCount}x{spec.AddRl}" : "").Append('\n');
+                var entry = BossEntryFor(spec, rl => trashIndex.TryGetValue(rl, out int i) ? i : -1, report);
+                if (entry != null) bosses.Add(entry);
             }
 
             var table = AssetDatabase.LoadAssetAtPath<EnemySpawnTable>(SpawnTablePath);

@@ -32,6 +32,10 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             new object[] { "Maelgorn", 300f, WeaknessKind.HeavyBreak },
             new object[] { "Maelgorn_P2", 300f, WeaknessKind.CounterHit },
             new object[] { "Maelgorn_P3", 300f, WeaknessKind.ParryGate },
+            new object[] { "Kerrax", 300f, WeaknessKind.Recovery },
+            new object[] { "Kerrax_P2", 300f, WeaknessKind.Recovery },
+            new object[] { "Edition", 300f, WeaknessKind.Recovery },
+            new object[] { "Edition_P2", 300f, WeaknessKind.ParryGate },
         };
 
         private static EnemyDefinition L(string n) => AssetDatabase.LoadAssetAtPath<EnemyDefinition>(Folder + n + ".asset");
@@ -84,7 +88,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
         public void EveryRlArchetype_ExceptSwarmer_HasWeakness()
         {
             var guids = AssetDatabase.FindAssets("t:EnemyDefinition", new[] { "Assets/Ronin7/Data/Roguelike/Enemies" });
-            Assert.AreEqual(22, guids.Length); // P8-06: + Duelist, Juggernaut, Leaper, BannerCommander
+            Assert.AreEqual(26, guids.Length); // P8-06: + Duelist, Juggernaut, Leaper, BannerCommander; P13-03: + Kerrax, Edition (+ P2 each)
             foreach (var guid in guids)
             {
                 var d = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(AssetDatabase.GUIDToAssetPath(guid));
@@ -138,12 +142,17 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             string[] Names(EnemySpawnTable.BossEntry b) => System.Array.ConvertAll(b.phases, p => p.name);
             string AddName(EnemySpawnTable.BossEntry b) => table.trash[b.addEntry].definition.name;
 
-            CollectionAssert.AreEqual(new[] { "RL_Warden_P2" }, Names(B(0)));
-            Assert.AreEqual("RL_ScanDrone", AddName(B(0))); Assert.AreEqual(2, B(0).addCount);
-            CollectionAssert.AreEqual(new[] { "RL_VaneWraith_P2" }, Names(B(1)));
-            Assert.AreEqual(-1, B(1).addEntry);
-            CollectionAssert.AreEqual(new[] { "RL_Maelgorn_P2", "RL_Maelgorn_P3" }, Names(B(2)));
+            // P13-03: boss.sector = the SectorId it caps (Vane = The Tide 7, Maelgorn = Obsidian Throne 8: in no built sector yet).
+            CollectionAssert.AreEqual(new[] { "RL_Warden_P2" }, Names(B(2)));
             Assert.AreEqual("RL_AshScavenger", AddName(B(2))); Assert.AreEqual(2, B(2).addCount);
+            CollectionAssert.AreEqual(new[] { "RL_VaneWraith_P2" }, Names(B(7)));
+            Assert.AreEqual(-1, B(7).addEntry);
+            CollectionAssert.AreEqual(new[] { "RL_Maelgorn_P2", "RL_Maelgorn_P3" }, Names(B(8)));
+            Assert.AreEqual("RL_AshScavenger", AddName(B(8))); Assert.AreEqual(2, B(8).addCount);
+            CollectionAssert.AreEqual(new[] { "RL_Kerrax_P2" }, Names(B(0)));
+            Assert.AreEqual("RL_CoilGanger", AddName(B(0))); Assert.AreEqual(2, B(0).addCount);
+            CollectionAssert.AreEqual(new[] { "RL_Edition_P2" }, Names(B(1)));
+            Assert.AreEqual(-1, B(1).addEntry);
 
             var vane = L("VaneWraith");
             Assert.AreEqual(0.6f, vane.telegraphTime); Assert.AreEqual(1f, vane.telegraphMaxTime);

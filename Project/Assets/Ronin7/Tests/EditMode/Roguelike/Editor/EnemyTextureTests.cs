@@ -10,17 +10,26 @@ namespace Ronin7.Tests.EditMode
     public class EnemyTextureTests
     {
         private const string MatFolder = "Assets/Ronin7/Prefabs/Roguelike/Enemies/Materials";
+        private static readonly string[] AlbedoOnly = { "Kerrax", "Ronin-7_Edition_Clone" };
 
         [Test]
         public void EveryEnemyMaterial_UsesExtractedCompressedTextures()
         {
             var paths = AssetDatabase.FindAssets("t:Material", new[] { MatFolder })
                 .Select(AssetDatabase.GUIDToAssetPath).Where(p => p.EndsWith("_Enemy.mat")).ToArray();
-            Assert.AreEqual(18, paths.Length, "expected the 18 RL_ enemy materials"); // P8-06: + Duelist, Juggernaut, Leaper, BannerCommander
+            Assert.AreEqual(20, paths.Length, "expected the 20 RL_ enemy materials"); // P8-06: + Duelist, Juggernaut, Leaper, BannerCommander
             foreach (var p in paths)
             {
                 var mat = AssetDatabase.LoadAssetAtPath<Material>(p);
                 string n = mat.name.Replace("_Enemy", "");
+                if (AlbedoOnly.Contains(n)) // P13-03c arms-out bodies: URP Lit source with only a base map
+                {
+                    Assert.AreEqual(0f, mat.GetFloat("_MRGltf"), p + " _MRGltf");
+                    Assert.IsNull(mat.GetTexture("_BumpMap"), p + " _BumpMap");
+                    Assert.IsNull(mat.GetTexture("_MetallicGlossMap"), p + " _MetallicGlossMap");
+                    Check(mat, "_BaseMap", n, "Albedo", p, true, false);
+                    continue;
+                }
                 Assert.AreEqual(1f, mat.GetFloat("_MRGltf"), p + " _MRGltf");
                 Check(mat, "_BaseMap", n, "Albedo", p, true, false);
                 Check(mat, "_MetallicGlossMap", n, "MR", p, false, false);

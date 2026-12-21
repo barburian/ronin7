@@ -1,6 +1,8 @@
 using System;
 using NUnit.Framework;
 using Ronin7.Core;
+using Ronin7.Enemies;
+using Ronin7.EditorTools;
 using Ronin7.World;
 using UnityEditor;
 using UnityEngine;
@@ -33,6 +35,97 @@ namespace Ronin7.Tests.EditMode
                     Assert.AreEqual(1, spawn.Count);
                     Assert.AreSame(sheet.boss, table.bosses[spawn[0].EntryIndex].definition, id + " boss at position " + position);
                 }
+            }
+        }
+        private static EnemySpawnTable Table() => AssetDatabase.LoadAssetAtPath<EnemySpawnTable>("Assets/Ronin7/Data/Roguelike/EnemySpawnTable.asset");
+
+        [Test]
+        public void EverySector_RosterHasTwoRegularsAndAnEliteAtDepthZero()
+        {
+            var table = Table();
+            foreach (SectorId id in Enum.GetValues(typeof(SectorId)))
+            {
+                SectorDefinition sheet = table.SectorFor(id);
+                Assert.IsNotEmpty(sheet.roster, id + " roster");
+                int regulars = 0, elites = 0;
+                foreach (var r in sheet.roster)
+                {
+                    var entry = Array.Find(table.trash, t => t.definition == r.definition);
+                    Assert.IsNotNull(entry, id + ": " + (r.definition != null ? r.definition.name : "null") + " is not a trash entry");
+                    if ((sheet.RosterMinDepth(r.definition, entry.minDepth) ?? 99) > 0) continue;
+                    if (entry.eliteOnly) elites++; else regulars++;
+                }
+                Assert.GreaterOrEqual(regulars, 2, id + " regulars at depth 0");
+                Assert.GreaterOrEqual(elites, 1, id + " elites at depth 0");
+            }
+        }
+
+        [Test]
+        public void Compose_OnlySpawnsRosterMembers_AtEveryDepthAndKind()
+        {
+            var table = Table();
+            foreach (SectorId id in Enum.GetValues(typeof(SectorId)))
+            {
+                SectorDefinition sheet = table.SectorFor(id);
+                int spawned = 0;
+                for (uint seed = 1; seed <= 4; seed++)
+                    for (int depth = 0; depth <= 14; depth++)
+                        foreach (RoomKind kind in new[] { RoomKind.Combat, RoomKind.Elite, RoomKind.DoubleElite })
+                        {
+                            var rng = new RunRng(seed);
+                            foreach (var req in WaveComposer.Compose(table, new RunNode(depth, depth / 5, 0, kind), 11f, Vector3.zero, ref rng, tutorial: seed == 1, swarmRanks: 2, sector: sheet))
+                            {
+                                Assert.IsNotNull(sheet.RosterMinDepth(table.trash[req.EntryIndex].definition, 0), id + " spawned " + table.trash[req.EntryIndex].definition.name + " off its roster");
+                                spawned++;
+                            }
+                        }
+                Assert.Greater(spawned, 0, id.ToString());
+            }
+        }
+
+        [Test]
+        public void BossAdds_AreOnTheirSectorsRoster()
+        {
+            var table = Table();
+            foreach (SectorId id in Enum.GetValues(typeof(SectorId)))
+            {
+                SectorDefinition sheet = table.SectorFor(id);
+                var boss = Array.Find(table.bosses, b => b.definition == sheet.boss);
+                Assert.IsNotNull(boss, id + " boss entry");
+                Assert.Greater(boss.phases.Length, 0, id + " boss needs a second phase");
+                if (boss.addEntry >= 0)
+                    Assert.IsNotNull(sheet.RosterMinDepth(table.trash[boss.addEntry].definition, 0), id + " boss adds a type outside its roster");
+            }
+        }
+
+        [Test]
+        public void EveryBoss_AtEveryPosition_HasTargetHealthAndTheSameBaseDamage()
+        {
+            var table = Table();
+            float[] target = { 450f, 650f, 900f };
+            foreach (var boss in table.bosses)
+            {
+                var defs = new System.Collections.Generic.List<EnemyDefinition> { boss.definition };
+                defs.AddRange(boss.phases);
+                for (int position = 0; position < 3; position++)
+                {
+                    var weights = defs.ConvertAll(d => d.maxHealth).ToArray();
+                    float sum = 0f;
+                    foreach (float h in RunArenaController.PhaseHealths(RunScaling.BossTargetHealth(position), weights)) sum += h;
+                    Assert.AreEqual(target[position], sum, 0.01f, boss.definition.name + " at position " + position);
+                }
+                foreach (var d in defs) Assert.AreEqual(RoguelikeDataBuilder.BossBaseDamage, d.damage, d.name + " base damage");
+            }
+        }
+
+        [Test]
+        public void VaneAndMaelgorn_StayInTheTable_ButInNoBuiltSector()
+        {
+            var table = Table();
+            foreach (string name in new[] { "RL_VaneWraith", "RL_Maelgorn" })
+            {
+                Assert.IsTrue(Array.Exists(table.bosses, b => b.definition.name == name), name + " in table");
+                foreach (SectorId id in Enum.GetValues(typeof(SectorId))) Assert.AreNotEqual(name, table.SectorFor(id).boss.name);
             }
         }
     }

@@ -130,7 +130,7 @@ namespace Ronin7.World
         }
 
         /// <summary>What to spawn for one node. Eligible trash entries are those with
-        /// <c>minDepth &lt;= node.Depth</c>, and <c>eliteOnly</c> entries only when the node is
+        /// <c>minDepth &lt;= node.Depth</c> and on <paramref name="sector"/>'s roster (A18.8; no sheet or no roster = the whole table), and <c>eliteOnly</c> entries only when the node is
         /// Elite/Boss. Forge/Treasure/Shop/Event emit an empty list. Boss nodes emit exactly one
         /// <see cref="SpawnRequest"/> (<c>IsBoss = true</c>) picked from <c>bosses[]</c> matching
         /// <paramref name="sector"/>'s boss (or <c>node.Sector</c> when there is no sheet), falling back to the last boss entry if none match.</summary>
@@ -154,7 +154,7 @@ namespace Ronin7.World
             }
 
             if (node.Kind.Base() == RoomKind.Elite) // P8-03b: DoubleElite = the same room with 2 distinct leads
-                return ComposeElite(table, node, arenaHalfExtent, playerSpawn, ref rng, node.Kind == RoomKind.DoubleElite ? 2 : 1);
+                return ComposeElite(table, node, arenaHalfExtent, playerSpawn, ref rng, node.Kind == RoomKind.DoubleElite ? 2 : 1, sector);
 
             // P2-08: first run, start node = exactly 2 Scavengers (falls back to any eligible trash if the table has none).
             bool firstRoom = tutorial && node.Kind == RoomKind.Combat && node.Depth == 0;
@@ -163,7 +163,7 @@ namespace Ronin7.World
             int count = firstRoom ? 2 : Mathf.Max(1, RunScaling.EnemyCount(node.Depth, node.Kind, ref rng) + Mathf.Max(0, swarmRanks) + countDelta); // R13: Easy -1 / Hard +1, never an empty Combat room
             if (count <= 0) return result;
 
-            List<int> eligible = EligibleTrashIndices(table.trash, node);
+            List<int> eligible = EligibleTrashIndices(table.trash, node, sector);
             if (firstRoom)
             {
                 var scavengers = eligible.FindAll(i => IsScavenger(table.trash[i]));
@@ -195,10 +195,10 @@ namespace Ronin7.World
         /// P8-03b: <paramref name="leads"/> elites, each a DIFFERENT entry (next eliteOnly pick, else the strongest
         /// remaining eligible), all ahead of the escorts so they share the first wave. leads = 1 draws RNG as before.</summary>
         private static List<SpawnRequest> ComposeElite(
-            EnemySpawnTable table, RunNode node, float arenaHalfExtent, Vector3 playerSpawn, ref RunRng rng, int leads)
+            EnemySpawnTable table, RunNode node, float arenaHalfExtent, Vector3 playerSpawn, ref RunRng rng, int leads, SectorDefinition sector)
         {
             var result = new List<SpawnRequest>();
-            List<int> eligible = EligibleTrashIndices(table.trash, node);
+            List<int> eligible = EligibleTrashIndices(table.trash, node, sector);
             if (eligible.Count == 0) return result;
 
             var eliteOnly = new List<int>();
@@ -263,7 +263,7 @@ namespace Ronin7.World
         /// (nothing usable to spawn) and entries with <c>weight &lt;= 0</c> — previously a zero-weight
         /// entry was spawned exclusively whenever it was the only eligible one, the exact opposite of
         /// what setting weight 0 means.</summary>
-        private static List<int> EligibleTrashIndices(EnemySpawnTable.Entry[] trash, RunNode node)
+        private static List<int> EligibleTrashIndices(EnemySpawnTable.Entry[] trash, RunNode node, SectorDefinition sector)
         {
             var eligible = new List<int>();
             if (trash == null) return eligible;
@@ -275,7 +275,8 @@ namespace Ronin7.World
                 if (entry == null) continue;
                 if (entry.prefab == null || entry.definition == null) continue;
                 if (entry.weight <= 0) continue;
-                if (entry.minDepth > node.Depth) continue;
+                int? minDepth = sector != null ? sector.RosterMinDepth(entry.definition, entry.minDepth) : entry.minDepth; // A18.8
+                if (minDepth == null || minDepth > node.Depth) continue;
                 if (entry.eliteOnly && !eliteAllowed) continue;
                 eligible.Add(i);
             }

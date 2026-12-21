@@ -119,13 +119,15 @@ namespace Ronin7.EditorTools
             "Dream_Ghost_Manifestation",
         };
 
-        // The 3 sector-boss Named prefabs (Appendix A) — spare/alternate bosses (Kerrax, Samurai-4,
-        // Sever_Ninja-2) are not baked; they're not referenced by the shipped EnemySpawnTable.
+        // The sector-boss Named prefabs (Appendix A; P13-03 adds Kerrax and the Ronin Edition). Samurai-4 and
+        // Sever_Ninja-2 are not baked as bosses.
         private static readonly string[] BossNames =
         {
             "The-Warden",
             "Vane_Wraith-6",
             "Maelgorn",
+            "Kerrax",
+            "Ronin-7_Edition_Clone",
         };
 
         [MenuItem("Tools/Space Samurai/Roguelike/Bake Enemy Prefabs")]
@@ -378,6 +380,41 @@ namespace Ronin7.EditorTools
             EditorUtility.SetDirty(table);
             AssetDatabase.SaveAssets();
             Debug.Log("[EnemyPrefabBaker] Archetype bodies baked\n" + report);
+        }
+
+        /// <summary>P13-03 (additive, idempotent): bakes ONLY the Kerrax and Ronin Edition bodies (same <see cref="BakeOne"/> path as every boss),
+        /// then swaps in their archetype component: Kerrax charges (<see cref="ChargerEnemy"/>), the Edition guards and ripostes
+        /// (<see cref="DuelistEnemy"/>). Touches no other prefab.</summary>
+        internal static void BakeSectorBosses()
+        {
+            var report = new StringBuilder();
+            BakeOne(BossSourceFolder, "Kerrax", report);
+            BakeOne(BossSourceFolder, "Ronin-7_Edition_Clone", report);
+            PatchOne("Kerrax", typeof(ChargerEnemy), false);
+            PatchOne("Ronin-7_Edition_Clone", typeof(DuelistEnemy), false);
+            SeatKatana("Kerrax");
+            SeatKatana("Ronin-7_Edition_Clone");
+            AssetDatabase.SaveAssets();
+            Debug.Log("[EnemyPrefabBaker] Sector bosses baked\n" + report);
+        }
+
+        /// <summary>P13-03b: the baked placeholder katana sits at the shoulder bone, so it reads as a slab floating at the chest. Move it to the
+        /// fitted main-hand socket (the hand end of the arm, body-aligned at rest) so it follows the arm. Only for the two sector bosses.</summary>
+        private static void SeatKatana(string name)
+        {
+            string path = OutputFolder + "/" + name + ".prefab";
+            var root = PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                FitSockets(root);
+                var arm = SettingsPanelBuilder.FindChildByName(root.transform, NpcWalkAnimator.ArmRBoneName);
+                var sword = arm.Find("Sword");
+                var socket = arm.Find(EnemyWeaponDefinition.MainSocket);
+                if (sword == null || socket == null) { Debug.LogError($"[EnemyPrefabBaker] {name}: no Sword or main socket to seat the katana."); return; }
+                sword.SetLocalPositionAndRotation(socket.localPosition, socket.localRotation);
+                PrefabUtility.SaveAsPrefabAsset(root, path);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
         }
 
         /// <summary>P8-06 archetype kits on the spawn table (idempotent). The Juggernaut's club is sculpted into its mesh, so its kit is the
@@ -906,9 +943,18 @@ namespace Ronin7.EditorTools
         {
             string dir = folder + "/" + name + "_Tex";
             EditorUtil.EnsureFolder(dir);
-            var albedo = ExtractOne(src, "baseColorTexture", dir + "/Albedo.png", true, false);
-            var mr = ExtractOne(src, "metallicRoughnessTexture", dir + "/MR.png", false, false);
-            var normal = ExtractOne(src, "normalTexture", dir + "/Normal.png", false, true);
+            // Arms-out AI bodies (P13-03c) come as URP Lit with only _BaseMap: take that, and clear the old glTF normal/MR so they do not stay on the new UVs.
+            bool gltf = src.HasProperty("baseColorTexture");
+            var albedo = ExtractOne(src, gltf ? "baseColorTexture" : "_BaseMap", dir + "/Albedo.png", true, false);
+            var mr = gltf ? ExtractOne(src, "metallicRoughnessTexture", dir + "/MR.png", false, false) : null;
+            var normal = gltf ? ExtractOne(src, "normalTexture", dir + "/Normal.png", false, true) : null;
+            if (!gltf)
+            {
+                mat.SetTexture("_BumpMap", null);
+                mat.SetTexture("_MetallicGlossMap", null);
+                mat.SetFloat("_MRGltf", 0f);
+                mat.SetFloat("_Metallic", 0f);
+            }
             if (albedo != null) mat.SetTexture("_BaseMap", albedo);
             if (normal != null) mat.SetTexture("_BumpMap", normal);
             if (mr != null)

@@ -28,9 +28,8 @@ MonoBehaviour:
   poseTwistDegrees: 35
   poseLeanDegrees: 15
   poseWholeBody: 0
-  damage: 24
-  healthAddedPerGalaxy: 0
-  damageAddedPerGalaxy: 0
+  damage: 20
+  naturalWeapon: 0
   superArmor: 1
   postureGainMultiplier: 1
   weakness: 8
@@ -41,6 +40,10 @@ MonoBehaviour:
   postureBreakBonusFraction: 0
   chainHits: 1
   blinkBehind: 0
+  hyperArmourWindup: 0
+  groundSlamRadius: 0
   postureMaxFraction: 0.35
   vampiric: 0
   eliteRim: {r: 0, g: 0, b: 0, a: 1}
+  isElite: 0
+  isBoss: 0
