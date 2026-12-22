@@ -403,6 +403,81 @@ namespace Ronin7.Editor.Art
             Build(NinefoldMines);
         }
 
+        /// <summary>The P13-12 kits' shared piece table: the standard names, sizes and colliders around a biome's own floor,
+        /// wall, pillar and hero.</summary>
+        private static KitPiece[] StandardPieces(Action<KitMesh, int> floor, Action<KitMesh, bool> wall, Action<KitMesh> pillar, KitPiece hero) => new[]
+        {
+            new KitPiece { Name = "Floor_A", Size = new Vector3(2, 0.1f, 2), MaxTris = 300, Build = m => floor(m, 0) },
+            new KitPiece { Name = "Floor_B", Size = new Vector3(2, 0.1f, 2), MaxTris = 300, Build = m => floor(m, 1) },
+            new KitPiece { Name = "Floor_C", Size = new Vector3(2, 0.1f, 2), MaxTris = 300, Build = m => floor(m, 2) },
+            new KitPiece { Name = "Wall_Straight", Size = new Vector3(4, 4.5f, 0.5f), MaxTris = 700, Occluder = true, Build = m => wall(m, false) },
+            new KitPiece { Name = "Wall_Corner", Size = new Vector3(4, 4.5f, 4), MaxTris = 1400, Occluder = true,
+                Colliders = new[] { B(-2, 0, -2, 2, 4.5f, -1.5f), B(-2, 0, -2, -1.5f, 4.5f, 2) },
+                Build = m => Corner(m, k => wall(k, false)) },
+            new KitPiece { Name = "Wall_Door", Size = new Vector3(4, 4.5f, 0.5f), MaxTris = 700, Occluder = true,
+                Colliders = new[] { B(-2, 0, -0.25f, -1, 4.5f, 0.25f), B(1, 0, -0.25f, 2, 4.5f, 0.25f), B(-1, 3, -0.25f, 1, 4.5f, 0.25f) },
+                Build = m => wall(m, true) },
+            new KitPiece { Name = "Pillar", Size = new Vector3(0.9f, 4.5f, 0.9f), MaxTris = 500, Occluder = true, Build = pillar },
+            new KitPiece { Name = "RoofRing_Segment", Size = new Vector3(4, 0.15f, 1.5f), MaxTris = 400, Build = RoofSegment },
+            new KitPiece { Name = "LightBar", Size = new Vector3(1.5f, 0.06f, 0.11f), MaxTris = 100, Mount = new Vector3(0, 0, 0.2f), Build = LightBar },
+            new KitPiece { Name = "HoloGlyph", Size = new Vector3(1, 1.5f, 0.04f), MaxTris = 100, Build = HoloGlyph },
+            hero,
+        };
+
+        /// <summary>CyberNeon colour variant (same shader as the cyan strips), created on first run.</summary>
+        private static void NeonVariant(string path, Color baseColor, Color emission)
+        {
+            if (AssetDatabase.LoadAssetAtPath<Material>(path) == null) AssetDatabase.CopyAsset(NeonMat, path);
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            mat.SetColor("_BaseColor", baseColor);
+            mat.SetColor("_EmissionColor", emission);
+            mat.SetColor("_FresnelColor", emission * 0.5f);
+            EditorUtility.SetDirty(mat);
+        }
+
+        private const string VelorumRoot = "Assets/Ronin7/Art/Biomes/Velorum";
+        private const string MagentaNeonMat = "Assets/Ronin7/Art/Materials/Mat_CyberNeon_VelorumMagenta.mat";
+
+        /// <summary>Velorum (P13-12, A18.4 gold/magenta auction house): dark marble floor with gold inlay, plum lacquer panels
+        /// in gold frames, magenta neon and inlay lines (the trim's only emission, <see cref="MagentaMask"/>). Credit-free base
+        /// maps. Hero = golden auction scales placeholder. The sky is dark, so the sun and warm fixtures carry the room.</summary>
+        public static readonly BiomeKit Velorum = new BiomeKit
+        {
+            Name = "Velorum",
+            Root = VelorumRoot,
+            SlotMaterials = new[]
+            {
+                VelorumRoot + "/Materials/Velorum_MarbleFloor.mat",
+                VelorumRoot + "/Materials/Velorum_GiltPanel.mat",
+                MagentaNeonMat,
+                VelorumRoot + "/Materials/Velorum_Decals.mat",
+            },
+            MaskedEmission = true,
+            TrimMask = MagentaMask,
+            EmissionTint = Color.white * 2f,
+            DecalColor = new Color(1f, 0.65f, 0.2f) * 1.3f,
+            DecalBase = new Color(1f, 0.75f, 0.35f, 1f),
+            DecalAtlas = DecalAtlasPng,
+            Smoothness = 0.5f, Metallic = 0.2f,
+            Light = new Color(1f, 0.72f, 0.42f), Sun = new Color(1f, 0.9f, 0.78f), SunIntensity = 1f,
+            Pieces = StandardPieces((m, i) => { if (i == 0) FloorPlain(m); else if (i == 1) FloorInset(m); else FloorQuads(m); },
+                VelorumWall, VelorumPillar,
+                // HERO: golden scales placeholder until an image->3D Raw/.../selected.glb exists (same prefab path).
+                new KitPiece { Name = "Hero_AuctionScales", Size = new Vector3(3, 3, 3), MaxTris = 700, HeroDiameter = 3f,
+                    SourceModel = VelorumRoot + "/Raw/Velorum_Hero_AuctionScales_AI_Assets/selected.glb", Build = ScalesPlaceholder }),
+        };
+
+        [MenuItem("Tools/Space Samurai/Art/Build Biome Kit/Velorum", priority = 20)]
+        public static void BuildVelorum()
+        {
+            EditorUtil.EnsureFolder(VelorumRoot + "/Materials");
+            EditorUtil.EnsureFolder(VelorumRoot + "/Textures");
+            ProceduralLitMat(Velorum.SlotMaterials[(int)KitSlot.Floor], VelorumRoot + "/Textures/Velorum_MarbleFloor.png", VelorumFloorPng());
+            ProceduralLitMat(Velorum.SlotMaterials[(int)KitSlot.Trim], VelorumRoot + "/Textures/Velorum_GiltPanel.png", VelorumTrimPng());
+            NeonVariant(MagentaNeonMat, new Color(0.08f, 0.01f, 0.05f), new Color(2.2f, 0.15f, 0.8f));
+            Build(Velorum);
+        }
+
         [MenuItem("Tools/Space Samurai/Art/Build Biome Kit/Garden", priority = 20)]
         public static void BuildGarden()
         {
@@ -1170,6 +1245,123 @@ namespace Ronin7.Editor.Art
             float mottle = 0.12f * Mathf.Sin(x * 0.05f + 2f * Mathf.Sin(y * 0.03f)) * Mathf.Sin(y * 0.045f + x * 0.01f);
             float g = (0.82f + mottle + 0.12f * Hash(x / 2, y / 2)) * streak;
             return new Color32((byte)(70 * g), (byte)(66 * g), (byte)(78 * g), 255);
+        });
+
+        // ---------------- Velorum pieces + procedural base maps ----------------
+
+        /// <summary>Wall box that leaves the 2 x 3 m door opening free (door = false: a plain box).</summary>
+        private static void WallBox(KitMesh m, bool door, Vector3 a, Vector3 b, KitSlot s, Vector2 off = default)
+        {
+            if (!door || a.y >= 3f || a.x >= 1 || b.x <= -1) { m.Box(a, b, s, RackTile, off); return; }
+            if (a.x < -1) m.Box(a, V(-1, b.y, b.z), s, RackTile, off);
+            if (b.x > 1) m.Box(V(1, a.y, a.z), b, s, RackTile, off);
+            if (b.y > 3f) m.Box(V(Mathf.Max(a.x, -1), 3f, a.z), V(Mathf.Min(b.x, 1), b.y, b.z), s, RackTile, off);
+        }
+
+        private static readonly Vector2 SwatchTile = new Vector2(1000, 1000); // every UV lands on the base map's corner texel
+
+        /// <summary>4 x 4.5 m auction-house wall, z in [-0.25, 0.25], face +Z: gold plinth, posts, dado rail and cornice (the gilt
+        /// bands of the base map line up with them), raised plum panels with a gold + magenta lozenge.</summary>
+        private static void VelorumWall(KitMesh m, bool door)
+        {
+            const float Z0 = -0.25f, ZB = -0.05f;
+            var t = KitSlot.Trim;
+            WallBox(m, door, V(-2, 0, Z0), V(2, 4.5f, ZB), t);
+            WallBox(m, door, V(-2, 0, ZB), V(2, 0.3f, 0.2f), t);
+            WallBox(m, door, V(-2, 1.1f, ZB), V(2, 1.2f, 0.1f), t);
+            m.Box(V(-2, 4.1f, ZB), V(2, 4.5f, 0.25f), t, RackTile);
+            m.Box(V(-2, 4.02f, ZB), V(2, 4.07f, 0.16f), KitSlot.Neon, RackTile);
+            foreach (var (a, b) in new[] { (-2f, -1.85f), (-0.075f, 0.075f), (1.85f, 2f) })
+                WallBox(m, door, V(a, 0.3f, ZB), V(b, 4.02f, 0.18f), t);
+            foreach (float x in new[] { -0.96f, 0.96f }) WallBox(m, door, V(x - 0.72f, 1.42f, ZB), V(x + 0.72f, 3.7f, 0.03f), t);
+            if (door)
+            {
+                foreach (float x in new[] { -1.12f, 1f }) m.Box(V(x, 0, ZB), V(x + 0.12f, 3.12f, 0.2f), t, SwatchTile);
+                m.Box(V(-1, 3, ZB), V(1, 3.12f, 0.2f), t, SwatchTile);
+                m.Box(V(-1, 3.14f, ZB), V(1, 3.18f, 0.1f), KitSlot.Neon, RackTile);
+            }
+            foreach (float x in door ? new[] { -1.45f, 1.45f } : new[] { -0.96f, 0.96f })
+            {
+                float r = door ? 0.18f : 0.34f;
+                var xf = m.Xf;
+                m.Xf = xf * Matrix4x4.TRS(V(x, 2.5f, 0), Quaternion.Euler(0, 0, 45), Vector3.one);
+                m.Box(V(-r, -r, 0), V(r, r, 0.08f), t, SwatchTile);
+                m.Box(V(-r * 0.4f, -r * 0.4f, 0.08f), V(r * 0.4f, r * 0.4f, 0.12f), KitSlot.Neon, RackTile);
+                m.Xf = xf;
+            }
+        }
+
+        /// <summary>Gold column with a magenta collar at the foot and head.</summary>
+        private static void VelorumPillar(KitMesh m)
+        {
+            const float Gold = 1000f;
+            m.Prism(Chamfered(0.45f, 0.12f), 0, 0.35f, KitSlot.Trim, Gold);
+            m.Prism(Chamfered(0.36f, 0.1f), 0.35f, 0.42f, KitSlot.Neon, 2);
+            m.Prism(Chamfered(0.3f, 0.12f), 0.42f, 4.05f, KitSlot.Floor, 2);
+            m.Prism(Chamfered(0.36f, 0.1f), 4.05f, 4.12f, KitSlot.Neon, 2);
+            m.Prism(Chamfered(0.45f, 0.12f), 4.12f, 4.5f, KitSlot.Trim, Gold);
+            foreach (float y in new[] { 1.4f, 3f }) m.Prism(Chamfered(0.34f, 0.13f), y, y + 0.12f, KitSlot.Trim, Gold);
+        }
+
+        /// <summary>3 m golden scales on a round dais (one material, as a hero must): the left pan holds coin stacks and hangs lower.</summary>
+        private static void ScalesPlaceholder(KitMesh m)
+        {
+            const float Gold = 1000f;
+            var t = KitSlot.Trim;
+            m.Prism(Chamfered(1.5f, 0.45f), 0, 0.2f, t, Gold);
+            m.Prism(Chamfered(1.2f, 0.36f), 0.2f, 0.4f, t, Gold);
+            m.Prism(Chamfered(0.4f, 0.12f), 0.4f, 0.6f, t, Gold);
+            m.Prism(Chamfered(0.12f, 0.04f), 0.6f, 2.8f, t, Gold);
+            m.Prism(Chamfered(0.2f, 0.08f), 2.8f, 3f, t, Gold);
+            m.Xf = Matrix4x4.TRS(V(0, 2.6f, 0), Quaternion.Euler(0, 0, 6), Vector3.one);
+            m.Box(V(-1.2f, -0.06f, -0.06f), V(1.2f, 0.06f, 0.06f), t, SwatchTile);
+            foreach (var (x, y, coins) in new[] { (-1f, 1.05f, 4), (1f, 1.3f, 0) })
+            {
+                m.Xf = Matrix4x4.Translate(V(x, y, 0));
+                m.Prism(Chamfered(0.45f, 0.15f), 0, 0.08f, t, Gold);
+                float top = 2.6f + x * 0.105f - y;
+                foreach (var (dx, dz) in new[] { (-0.38f, 0f), (0.38f, 0f), (0f, -0.38f), (0f, 0.38f) }) // chains lean in to the beam
+                {
+                    var foot = V(dx, 0.08f, dz); var dir = V(0, top, 0) - foot;
+                    m.Xf = Matrix4x4.TRS(V(x, y, 0) + foot, Quaternion.FromToRotation(Vector3.up, dir), Vector3.one);
+                    m.Box(V(-0.015f, 0, -0.015f), V(0.015f, dir.magnitude, 0.015f), t, SwatchTile);
+                }
+                for (int i = 0; i < coins; i++)
+                {
+                    m.Xf = Matrix4x4.Translate(V(x + 0.16f * ((i & 1) * 2 - 1), y, 0.16f * ((i & 2) - 1)));
+                    m.Prism(Chamfered(0.12f, 0.04f), 0.08f, 0.2f + 0.07f * i, t, Gold);
+                }
+            }
+            m.Xf = Matrix4x4.identity;
+        }
+
+        /// <summary>Velorum trim emission mask: only the saturated magenta inlay lines glow.</summary>
+        public static Color MagentaMask(Color c) => c.r > 0.85f && c.b > 0.5f && c.g < 0.35f ? new Color(c.r, c.g, c.b, 1) : Color.black;
+
+        /// <summary>512² = one 2 m floor tile: dark warm marble with pale broken veins, thin gold inlay on a 1 m grid with a
+        /// small gold lozenge at each crossing. Not emissive.</summary>
+        public static byte[] VelorumFloorPng() => Png(512, (x, y) =>
+        {
+            int gx = Mathf.Min(x % 256, 256 - x % 256), gy = Mathf.Min(y % 256, 256 - y % 256);
+            float n = 0.9f + 0.1f * Hash(x, y);
+            if (gx < 3 || gy < 3 || gx + gy < 30) return new Color32((byte)(200 * n), (byte)(150 * n), (byte)(62 * n), 255);
+            float vein = Mathf.Abs(Mathf.Sin(x * 0.019f + 2.1f * Mathf.Sin(y * 0.013f + 1f)) - 0.7f * Mathf.Sin(y * 0.031f + x * 0.007f));
+            if (vein < 0.03f && Hash(x / 40, y / 40) > 0.35f) return new Color32((byte)(128 * n), (byte)(108 * n), (byte)(118 * n), 255);
+            float g = n * (0.85f + 0.15f * Mathf.Sin(x * 0.009f + 2f * Mathf.Sin(y * 0.012f)));
+            return new Color32((byte)(72 * g), (byte)(58 * g), (byte)(70 * g), 255);
+        });
+
+        /// <summary>512² = one 2 x 4.5 m wall tile: gilt bands where <see cref="VelorumWall"/> puts its plinth, posts, dado and
+        /// cornice (the corner texel is gold too: the swatch), plum lacquer with a faint lozenge damask, two magenta inlay lines.</summary>
+        public static byte[] VelorumTrimPng() => Png(512, (x, y) =>
+        {
+            float u = x / 512f, v = y / 512f * 4.5f, n = 0.92f + 0.08f * Hash(x, y);
+            if (u < 0.08f || u > 0.92f || v < 0.31f || v > 4.08f || (v > 1.09f && v < 1.21f))
+                return new Color32((byte)(222 * n), (byte)(168 * n), (byte)(72 * n), 255);
+            if (u > 0.12f && u < 0.88f && (Mathf.Abs(v - 1.31f) < 0.014f || Mathf.Abs(v - 3.86f) < 0.014f)) return new Color32(255, 80, 150, 255);
+            bool damask = (x + y) % 64 < 3 || (x - y + 512) % 64 < 3;
+            float g = n * (damask ? 1.45f : 1f);
+            return new Color32((byte)(104 * g), (byte)(34 * g), (byte)(76 * g), 255);
         });
 
         private static byte[] Png(int size, Func<int, int, Color32> px)

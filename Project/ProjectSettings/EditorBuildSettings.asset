@@ -122,6 +122,24 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Ronin7/Scenes/Rooms/NinefoldMines/Room_NinefoldMines_03_11m.unity
     guid: 8e8b1026cce7e3f4d9775e06cdc5faff
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/Velorum/Room_Velorum_01_8m.unity
+    guid: bf3d300c00894ad47966aa8cfb7a07b7
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/Velorum/Room_Velorum_01_11m.unity
+    guid: 6f7e7a060def09a46b5b2ff561e0623c
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/Velorum/Room_Velorum_02_8m.unity
+    guid: f4764b9d39ab27c4c8cbdba3f1e349f8
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/Velorum/Room_Velorum_02_11m.unity
+    guid: 0114a9df6e3155143a6bd62c6c0b23bd
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/Velorum/Room_Velorum_03_8m.unity
+    guid: 0664b1631a6fd3b40b9542a6abd8bd22
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/Velorum/Room_Velorum_03_11m.unity
+    guid: 6cd2b7dfc06d29b488013de7ca6957d5
   m_configObjects:
     Unity.XR.Oculus.Settings: {fileID: 11400000, guid: 9b706728c01987b43bdf3acac015b69a, type: 2}
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}

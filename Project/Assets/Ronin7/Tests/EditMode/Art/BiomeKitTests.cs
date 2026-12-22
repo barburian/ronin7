@@ -16,11 +16,12 @@ namespace Ronin7.Tests.EditMode.Art
     /// </summary>
     public class BiomeKitTests
     {
-        private static readonly string[] Kits = { "Program", "Rust", "Garden", "IronDojo", "BoneCanyon", "NinefoldMines" };
+        private static readonly string[] Kits = { "Program", "Rust", "Garden", "IronDojo", "BoneCanyon", "NinefoldMines", "Velorum" };
         private static BiomeKit Kit(string name) =>
             name == "Rust" ? BiomeKitBuilder.Rust : name == "Garden" ? BiomeKitBuilder.Garden
             : name == "IronDojo" ? BiomeKitBuilder.IronDojo : name == "BoneCanyon" ? BiomeKitBuilder.BoneCanyon
             : name == "NinefoldMines" ? BiomeKitBuilder.NinefoldMines
+            : name == "Velorum" ? BiomeKitBuilder.Velorum
             : BiomeKitBuilder.Program;
 
         private static IEnumerable<(KitPiece piece, GameObject prefab)> Prefabs(BiomeKit kit)
@@ -163,6 +164,15 @@ namespace Ronin7.Tests.EditMode.Art
             Assert.AreEqual(0f, LitShare(BiomeKitBuilder.NinefoldFloorPng(), BiomeKitBuilder.CrystalMask));
             Assert.That(LitShare(BiomeKitBuilder.NinefoldTrimPng(), BiomeKitBuilder.CrystalMask), Is.InRange(0.005f, 0.06f));
             Assert.AreEqual(0f, LitShare(BiomeKitBuilder.NinefoldTrimPng()));
+        }
+
+        /// <summary>P13-12 Velorum base maps: only the magenta inlay lines glow; the marble floor and the gold never do.</summary>
+        [Test]
+        public void Velorum_ProceduralBaseMaps_OnlyMagentaInlayGlows()
+        {
+            Assert.AreEqual(0f, LitShare(BiomeKitBuilder.VelorumFloorPng(), BiomeKitBuilder.MagentaMask));
+            Assert.That(LitShare(BiomeKitBuilder.VelorumTrimPng(), BiomeKitBuilder.MagentaMask), Is.InRange(0.005f, 0.06f));
+            Assert.AreEqual(0f, LitShare(BiomeKitBuilder.VelorumTrimPng()));
         }
 
         private static float LitShare(byte[] png, System.Func<Color, Color> mask = null)
