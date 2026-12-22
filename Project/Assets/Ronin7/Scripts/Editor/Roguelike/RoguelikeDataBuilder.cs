@@ -48,6 +48,7 @@ namespace Ronin7.EditorTools
             public string[] Phases;  // P3-07: RL names of the later phases, in order
             public string AddRl;     // P3-07: trash RL name called at the first phase change (null = none)
             public int AddCount;
+            public string MainHand;  // P13-09: held kit composed onto the fitted socket at spawn (null = baked kit)
         }
 
         // Appendix A's exact prefab -> definition -> minDepth mapping. Weight favors the lighter/
@@ -83,6 +84,9 @@ namespace Ronin7.EditorTools
                            Phases = new[] { "Kerrax_P2" }, AddRl = "CoilGanger", AddCount = 2 },     // charger; P2 enrages and calls 2 Coil Gangers
             new BossSpec { PrefabName = "Ronin-7_Edition_Clone", DefinitionName = "Ch12Edition", RlName = "Edition", Sector = (int)SectorId.Program,
                            Phases = new[] { "Edition_P2" } },                                        // guarding duelist; P2 strikes twice
+            // P13-09 (13B): arms-out bodies baked like the regulars (sockets fitted), so the sword is a held kit.
+            new BossSpec { PrefabName = "Kaelen",         DefinitionName = "Ch6Kaelen", RlName = "Kaelen",            Sector = (int)SectorId.IronDojo,
+                           Phases = new[] { "Kaelen_P2" }, AddRl = "StanceMonk", AddCount = 2, MainHand = "Sword" }, // stance guard; P2 two-strike chains + 2 Stance Monks
         };
 
         // P3-04: per-phase boss definitions, wired by BossSpec.Phases (P3-07). Their maxHealth is only a
@@ -95,6 +99,7 @@ namespace Ronin7.EditorTools
             ("Ch16MaelgornPhase3", "Maelgorn_P3"),
             ("Ch4Kerrax", "Kerrax_P2"),
             ("Ch12Edition", "Edition_P2"),
+            ("Ch6Kaelen", "Kaelen_P2"),
         };
 
         /// <summary>A18.2: one base damage for every boss and phase (RunScaling.BossDamageMultiplier then scales it by position),
@@ -137,7 +142,7 @@ namespace Ronin7.EditorTools
         {
             switch (rlName.Split('_')[0])
             {
-                case "Warden": case "VaneWraith": case "Maelgorn": case "Kerrax": case "Edition": return 0.35f; // bosses
+                case "Warden": case "VaneWraith": case "Maelgorn": case "Kerrax": case "Edition": case "Kaelen": return 0.35f; // bosses
                 case "HumanoidAutomaton": case "IronWarden":
                 case "GraveGuardian": case "RedactionConstruct": return 0.5f;    // heavies
                 default: return 0.6f;                                            // trash
@@ -190,6 +195,7 @@ namespace Ronin7.EditorTools
                 case "Maelgorn":
                 case "Kerrax":
                 case "Edition":
+                case "Kaelen":
                     d.poseTwistDegrees = 35f; d.poseLeanDegrees = 15f;
                     goto case "VaneWraith";
                 case "VaneWraith": // bosses: heavier turn and speed ramp
@@ -251,6 +257,11 @@ namespace Ronin7.EditorTools
                     return d => { d.maxHealth = 300f; d.superArmor = true; d.telegraphTime = 0.65f; d.moveSpeed = 1.5f; Weak(d, WeaknessKind.Recovery, 0.3f, 2.5f); };
                 case "Edition_P2": // the same blade twice: a two-strike chain only a parry opens
                     return d => { d.maxHealth = 300f; d.superArmor = true; d.telegraphTime = 0.55f; d.moveSpeed = 1.5f; d.chainHits = 2; Weak(d, WeaknessKind.ParryGate, 0.1f, 2f); };
+                // P13-09. Kaelen is a StanceMonk: guards high or low between swings (hit the open half); punish the recovery.
+                case "Kaelen":
+                    return d => { d.maxHealth = 300f; d.superArmor = true; d.telegraphTime = 0.8f; d.moveSpeed = 1.5f; Weak(d, WeaknessKind.Recovery, 0.3f, 2.5f); };
+                case "Kaelen_P2": // the master's flurry: same guard, two strikes per swing, quicker tell; 2 Stance Monks join
+                    return d => { d.maxHealth = 300f; d.superArmor = true; d.telegraphTime = 0.65f; d.moveSpeed = 1.5f; d.chainHits = 2; Weak(d, WeaknessKind.Recovery, 0.3f, 2.5f); };
                 default:
                     return d => { };
             }
@@ -315,7 +326,8 @@ namespace Ronin7.EditorTools
             return new EnemySpawnTable.BossEntry
             {
                 prefab = prefab, definition = def, sector = spec.Sector,
-                mainHand = spec.PrefabName == EnemyPrefabBaker.ClawedBoss ? EnemyWeaponBuilder.Load("Claws") : null,
+                mainHand = spec.MainHand != null ? EnemyWeaponBuilder.Load(spec.MainHand)
+                         : spec.PrefabName == EnemyPrefabBaker.ClawedBoss ? EnemyWeaponBuilder.Load("Claws") : null,
                 phases = phases.ToArray(), addEntry = addEntry, addCount = addEntry >= 0 ? spec.AddCount : 0,
             };
         }
@@ -344,6 +356,28 @@ namespace Ronin7.EditorTools
             EditorUtility.SetDirty(table);
             AssetDatabase.SaveAssets();
             Debug.Log("[RoguelikeDataBuilder] Sector bosses patched.\n" + report);
+        }
+
+        /// <summary>P13-09 (additive, idempotent): ONE 13B boss by RL name: bakes its arms-out body, clones its definition and phases,
+        /// and updates or appends its boss entry. No other definition, prefab or entry is touched (indices never move).</summary>
+        public static void PatchSector13BBoss(string rlName)
+        {
+            var spec = System.Array.Find(BossSpecs, b => b.RlName == rlName);
+            if (spec.RlName == null) { Debug.LogError("[RoguelikeDataBuilder] No boss spec " + rlName); return; }
+            EnemyPrefabBaker.BakeSector13BBoss(spec.PrefabName);
+            EnsureClone(spec.DefinitionName, "RL_" + spec.RlName, Overrides(spec.RlName));
+            foreach (string phase in spec.Phases) EnsureClone(System.Array.Find(PhaseSpecs, p => p.rlName == phase).source, "RL_" + phase, Overrides(phase));
+            var table = AssetDatabase.LoadAssetAtPath<EnemySpawnTable>(SpawnTablePath);
+            var report = new StringBuilder();
+            var entry = BossEntryFor(spec, rl => System.Array.FindIndex(table.trash, t => t.definition != null && t.definition.name == "RL_" + rl), report);
+            if (entry == null) return;
+            var bosses = new List<EnemySpawnTable.BossEntry>(table.bosses);
+            int at = bosses.FindIndex(b => b.definition == entry.definition);
+            if (at >= 0) bosses[at] = entry; else bosses.Add(entry);
+            table.bosses = bosses.ToArray();
+            EditorUtility.SetDirty(table);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[RoguelikeDataBuilder] 13B boss patched.\n" + report);
         }
 
         private static void BuildSpawnTable()

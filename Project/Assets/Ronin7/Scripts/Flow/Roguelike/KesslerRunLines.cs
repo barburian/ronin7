@@ -103,20 +103,23 @@ namespace Ronin7.Flow
 
         private static readonly string[] OutcomeKeys = { "first", "rust", "program", "garden", "won", "wonheat", "irondojo", "bonecanyon", "ninefold" };
 
-        // Boss lines by SectorId 0..2 (A18.5: Rust = Kerrax, Program = the Ronin Edition, Silent Garden = the Warden).
+        // Boss lines by SectorId (A18.5: Rust = Kerrax, Program = the Ronin Edition, Silent Garden = the Warden; P13-09: Iron Dojo = Kaelen).
+        // Text only until P14 voices them: RunVoice shows the line when no clip exists.
         // Phase 1 = second phase. Clip names key on the speaker, so an old sector-numbered clip can never play the wrong line.
-        private static readonly string[] BossSpeaker = { "Kerrax", "Edition", "Warden" };
+        private static readonly string[] BossSpeaker = { "Kerrax", "Edition", "Warden", "Kaelen" };
         private static readonly string[] BossIntroText =
         {
             "Everything on Drovis has a price, operative, and yours is overdue. Come and settle it.",
             "Same blade. Same face. The asset stays on the network.",
             "The gate holds, operative. The Garden keeps what it grows, and it will keep you.",
+            "Bow when you enter my dojo. High guard, low guard. Show me which one you can break.",
         };
         private static readonly string[][] BossPhaseText =
         {
             new[] { "You bruise my pride, not my business. The Coil does not bleed out. It collects." },
             new[] { "You hesitate where I do not. They printed me without the mercy." },
             new[] { "Roots do not break, and neither do I. Come, feel the weight of it." },
+            new[] { "Enough forms. Students, to me. The lesson is speed." },
         };
 
         public static RunVoiceLine[] Variants(KesslerOutcome o)
@@ -130,14 +133,14 @@ namespace Ronin7.Flow
 
         public static RunVoiceLine BossIntro(int sector)
         {
-            int s = Mathf.Clamp(sector, 0, 2);
+            int s = Mathf.Clamp(sector, 0, BossSpeaker.Length - 1);
             return new RunVoiceLine(BossSpeaker[s], BossIntroText[s], $"runvoice_boss_{BossSpeaker[s].ToLowerInvariant()}_intro");
         }
 
         /// <summary>Line for the boss entering its <paramref name="phase"/>-th phase (BossPhaseChanged.Phase: 1 = second phase). Null if it has none.</summary>
         public static RunVoiceLine? BossPhase(int sector, int phase)
         {
-            if ((uint)sector > 2 || phase < 1 || phase > BossPhaseText[sector].Length) return null;
+            if ((uint)sector >= BossSpeaker.Length || phase < 1 || phase > BossPhaseText[sector].Length) return null;
             return new RunVoiceLine(BossSpeaker[sector], BossPhaseText[sector][phase - 1], $"runvoice_boss_{BossSpeaker[sector].ToLowerInvariant()}_phase{phase}");
         }
 
@@ -146,7 +149,7 @@ namespace Ronin7.Flow
         {
             foreach (KesslerOutcome o in System.Enum.GetValues(typeof(KesslerOutcome)))
                 foreach (var l in Variants(o)) yield return l;
-            for (int s = 0; s < 3; s++)
+            for (int s = 0; s < BossSpeaker.Length; s++)
             {
                 yield return BossIntro(s);
                 for (int p = 1; BossPhase(s, p) is RunVoiceLine l; p++) yield return l;

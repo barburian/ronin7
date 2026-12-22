@@ -429,6 +429,22 @@ namespace Ronin7.EditorTools
             Debug.Log("[EnemyPrefabBaker] 13B regulars baked\n" + report);
         }
 
+        // P13-09: 13B boss prefab name -> (ArmsOut rigged source, archetype). Baked like the regulars (fitted sockets, held kit).
+        private static readonly (string body, string source, System.Type type)[] Sector13BBosses =
+        {
+            ("Kaelen", "Kaelen_Rigged", typeof(StanceMonk)),
+        };
+
+        /// <summary>P13-09 (additive, idempotent): bakes ONLY this 13B boss body into its own new prefab and swaps in its archetype.</summary>
+        internal static void BakeSector13BBoss(string body)
+        {
+            var b = System.Array.Find(Sector13BBosses, x => x.body == body);
+            var report = new StringBuilder();
+            BakeOne(ArmsOutFolder, b.source, report, outName: b.body);
+            PatchOne(b.body, b.type, false);
+            Debug.Log("[EnemyPrefabBaker] 13B boss baked\n" + report);
+        }
+
         /// <summary>P13-03 (additive, idempotent): bakes ONLY the Kerrax and Ronin Edition bodies (same <see cref="BakeOne"/> path as every boss),
         /// then swaps in their archetype component: Kerrax charges (<see cref="ChargerEnemy"/>), the Edition guards and ripostes
         /// (<see cref="DuelistEnemy"/>). Touches no other prefab.</summary>

@@ -31,7 +31,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
                 finally { Object.DestroyImmediate(rebuilt); }
                 checkedCount++;
             }
-            Assert.AreEqual(22, checkedCount); // 14 + 4 boss phases (P3-04) + Kerrax and Edition, 2 phases each
+            Assert.AreEqual(24, checkedCount); // P13-09: + Kaelen (2 phases); 14 + 4 boss phases (P3-04) + Kerrax and Edition, 2 phases each
         }
     }
 }

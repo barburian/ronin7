@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Sector_IronDojo
   m_EditorClassIdentifier: Ronin7.World::Ronin7.World.SectorDefinition
   id: 3
-  boss: {fileID: 0}
+  boss: {fileID: 11400000, guid: fba1dd75388c05d4895b4653e1fa58ab, type: 2}
   roster:
   - definition: {fileID: 11400000, guid: 837bf577277cbf04881ef1a0f437ee33, type: 2}
     minDepth: 0

@@ -19,8 +19,8 @@ namespace Ronin7.EditorTools
             (SectorId.Rust, "RL_Kerrax", new[] { "AshScavenger", "CoilGanger", "Juggernaut", "HumanoidAutomaton:0" }),
             (SectorId.Program, "RL_Edition", new[] { "ProgramGrunt:0", "DominionTrooper", "HunterDrone", "ScanDrone", "RedactionConstruct:0" }),
             (SectorId.SilentGarden, "RL_Warden", new[] { "AshScavenger", "Leaper:0", "Duelist", "GraveGuardian:0", "DreamGhost" }),
-            // P13-09: 13B rosters; their bosses (Kaelen, Aldric, Sever) are not built yet, so the boss stays empty until then.
-            (SectorId.IronDojo, null, new[] { "StanceMonk:0", "ProgramGrunt:0", "Duelist", "BannerCommander", "IronWarden:0" }),
+            // P13-09: 13B rosters; a boss slot stays empty until that boss is built.
+            (SectorId.IronDojo, "RL_Kaelen", new[] { "StanceMonk:0", "ProgramGrunt:0", "Duelist", "BannerCommander", "IronWarden:0" }),
             (SectorId.BoneCanyon, null, new[] { "BoneCaller", "AshScavenger:0", "Leaper:0", "GraveGuardian:0", "DreamGhost" }),
             (SectorId.NinefoldMines, null, new[] { "Sapper:0", "AshScavenger:0", "DominionTrooper", "Juggernaut", "HumanoidAutomaton:0" }),
         };

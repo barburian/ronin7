@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using Ronin7.Core;
 using Ronin7.Enemies;
 using Ronin7.World;
 using UnityEditor;
@@ -36,6 +37,8 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             new object[] { "Kerrax_P2", 300f, WeaknessKind.Recovery },
             new object[] { "Edition", 300f, WeaknessKind.Recovery },
             new object[] { "Edition_P2", 300f, WeaknessKind.ParryGate },
+            new object[] { "Kaelen", 300f, WeaknessKind.Recovery },
+            new object[] { "Kaelen_P2", 300f, WeaknessKind.Recovery },
         };
 
         private static EnemyDefinition L(string n) => AssetDatabase.LoadAssetAtPath<EnemyDefinition>(Folder + n + ".asset");
@@ -88,7 +91,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
         public void EveryRlArchetype_ExceptSwarmer_HasWeakness()
         {
             var guids = AssetDatabase.FindAssets("t:EnemyDefinition", new[] { "Assets/Ronin7/Data/Roguelike/Enemies" });
-            Assert.AreEqual(29, guids.Length); // P8-06: + Duelist, Juggernaut, Leaper, BannerCommander; P13-03: + Kerrax, Edition (+ P2 each); P13-09: + StanceMonk, BoneCaller, Sapper
+            Assert.AreEqual(31, guids.Length); // P13-09 bosses: + Kaelen (+P2); P8-06: + Duelist, Juggernaut, Leaper, BannerCommander; P13-03: + Kerrax, Edition (+ P2 each); P13-09: + StanceMonk, BoneCaller, Sapper
             foreach (var guid in guids)
             {
                 var d = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(AssetDatabase.GUIDToAssetPath(guid));
@@ -153,6 +156,19 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             Assert.AreEqual("RL_CoilGanger", AddName(B(0))); Assert.AreEqual(2, B(0).addCount);
             CollectionAssert.AreEqual(new[] { "RL_Edition_P2" }, Names(B(1)));
             Assert.AreEqual(-1, B(1).addEntry);
+            // P13-09 13B bosses: arms-out bodies with a held Sword, archetype component, and their sector sheet points at them.
+            void Boss13B(SectorId id, string rl, string add, System.Type type)
+            {
+                var b = B((int)id);
+                Assert.IsNotNull(b, rl);
+                CollectionAssert.AreEqual(new[] { "RL_" + rl + "_P2" }, Names(b));
+                Assert.AreEqual("RL_" + add, AddName(b)); Assert.AreEqual(2, b.addCount);
+                Assert.AreEqual("EW_Sword", b.mainHand.name);
+                Assert.AreEqual(type, b.prefab.GetComponent<Enemy>().GetType());
+                Assert.AreSame(b.definition, System.Array.Find(table.sectors, s => s.id == id).boss);
+            }
+            Boss13B(SectorId.IronDojo, "Kaelen", "StanceMonk", typeof(StanceMonk));
+            Assert.AreEqual(2, L("Kaelen_P2").chainHits);
 
             var vane = L("VaneWraith");
             Assert.AreEqual(0.6f, vane.telegraphTime); Assert.AreEqual(1f, vane.telegraphMaxTime);
