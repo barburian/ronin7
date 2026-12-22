@@ -87,6 +87,8 @@ namespace Ronin7.EditorTools
             // P13-09 (13B): arms-out bodies baked like the regulars (sockets fitted), so the sword is a held kit.
             new BossSpec { PrefabName = "Kaelen",         DefinitionName = "Ch6Kaelen", RlName = "Kaelen",            Sector = (int)SectorId.IronDojo,
                            Phases = new[] { "Kaelen_P2" }, AddRl = "StanceMonk", AddCount = 2, MainHand = "Sword" }, // stance guard; P2 two-strike chains + 2 Stance Monks
+            new BossSpec { PrefabName = "Aldric",         DefinitionName = "Ch11Aldric", RlName = "Aldric",           Sector = (int)SectorId.BoneCanyon,
+                           Phases = new[] { "Aldric_P2" }, AddRl = "AshScavenger", AddCount = 2, MainHand = "Sword" }, // bone caller; P2 faster swings + 2 Ash Scavengers he can raise
         };
 
         // P3-04: per-phase boss definitions, wired by BossSpec.Phases (P3-07). Their maxHealth is only a
@@ -100,6 +102,7 @@ namespace Ronin7.EditorTools
             ("Ch4Kerrax", "Kerrax_P2"),
             ("Ch12Edition", "Edition_P2"),
             ("Ch6Kaelen", "Kaelen_P2"),
+            ("Ch11Aldric", "Aldric_P2"),
         };
 
         /// <summary>A18.2: one base damage for every boss and phase (RunScaling.BossDamageMultiplier then scales it by position),
@@ -142,7 +145,7 @@ namespace Ronin7.EditorTools
         {
             switch (rlName.Split('_')[0])
             {
-                case "Warden": case "VaneWraith": case "Maelgorn": case "Kerrax": case "Edition": case "Kaelen": return 0.35f; // bosses
+                case "Warden": case "VaneWraith": case "Maelgorn": case "Kerrax": case "Edition": case "Kaelen": case "Aldric": return 0.35f; // bosses
                 case "HumanoidAutomaton": case "IronWarden":
                 case "GraveGuardian": case "RedactionConstruct": return 0.5f;    // heavies
                 default: return 0.6f;                                            // trash
@@ -196,6 +199,7 @@ namespace Ronin7.EditorTools
                 case "Kerrax":
                 case "Edition":
                 case "Kaelen":
+                case "Aldric":
                     d.poseTwistDegrees = 35f; d.poseLeanDegrees = 15f;
                     goto case "VaneWraith";
                 case "VaneWraith": // bosses: heavier turn and speed ramp
@@ -262,6 +266,11 @@ namespace Ronin7.EditorTools
                     return d => { d.maxHealth = 300f; d.superArmor = true; d.telegraphTime = 0.8f; d.moveSpeed = 1.5f; Weak(d, WeaknessKind.Recovery, 0.3f, 2.5f); };
                 case "Kaelen_P2": // the master's flurry: same guard, two strikes per swing, quicker tell; 2 Stance Monks join
                     return d => { d.maxHealth = 300f; d.superArmor = true; d.telegraphTime = 0.65f; d.moveSpeed = 1.5f; d.chainHits = 2; Weak(d, WeaknessKind.Recovery, 0.3f, 2.5f); };
+                // P13-09. Aldric is a BoneCaller with a sword: he revives a fallen add at half health (the arms-up channel is the opening); punish the recovery.
+                case "Aldric":
+                    return d => { d.maxHealth = 300f; d.superArmor = true; d.telegraphTime = 1.1f; d.moveSpeed = 1.1f; Weak(d, WeaknessKind.Recovery, 0.3f, 2.5f); };
+                case "Aldric_P2": // the knight presses: shorter pause between swings; 2 Ash Scavengers join for him to raise
+                    return d => { d.maxHealth = 300f; d.superArmor = true; d.telegraphTime = 1.1f; d.moveSpeed = 1.1f; d.attackCooldown = 0.8f; Weak(d, WeaknessKind.Recovery, 0.3f, 2.5f); };
                 default:
                     return d => { };
             }

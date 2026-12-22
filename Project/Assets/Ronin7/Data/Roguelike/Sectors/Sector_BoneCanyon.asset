@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Sector_BoneCanyon
   m_EditorClassIdentifier: Ronin7.World::Ronin7.World.SectorDefinition
   id: 4
-  boss: {fileID: 0}
+  boss: {fileID: 11400000, guid: b28ca0647f455994eb30b8a9f4e78b98, type: 2}
   roster:
   - definition: {fileID: 11400000, guid: 50b4f6bf0b03ad943843dbd415d4b134, type: 2}
     minDepth: -1

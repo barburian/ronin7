@@ -10,14 +10,14 @@ namespace Ronin7.Tests.EditMode
     public class EnemyTextureTests
     {
         private const string MatFolder = "Assets/Ronin7/Prefabs/Roguelike/Enemies/Materials";
-        private static readonly string[] AlbedoOnly = { "Kerrax", "Ronin-7_Edition_Clone", "Stance_Monk_Rigged", "Bone_Caller_Rigged", "Sapper_Rigged", "Kaelen_Rigged" }; // P13-09: the ArmsOut bodies too
+        private static readonly string[] AlbedoOnly = { "Kerrax", "Ronin-7_Edition_Clone", "Stance_Monk_Rigged", "Bone_Caller_Rigged", "Sapper_Rigged", "Kaelen_Rigged", "Aldric_Rigged" }; // P13-09: the ArmsOut bodies too
 
         [Test]
         public void EveryEnemyMaterial_UsesExtractedCompressedTextures()
         {
             var paths = AssetDatabase.FindAssets("t:Material", new[] { MatFolder })
                 .Select(AssetDatabase.GUIDToAssetPath).Where(p => p.EndsWith("_Enemy.mat")).ToArray();
-            Assert.AreEqual(24, paths.Length, "expected the 24 RL_ enemy materials"); // P8-06: + Duelist, Juggernaut, Leaper, BannerCommander; P13-09: + StanceMonk, BoneCaller, Sapper, Kaelen
+            Assert.AreEqual(25, paths.Length, "expected the 25 RL_ enemy materials"); // P8-06: + Duelist, Juggernaut, Leaper, BannerCommander; P13-09: + StanceMonk, BoneCaller, Sapper, Kaelen, Aldric
             foreach (var p in paths)
             {
                 var mat = AssetDatabase.LoadAssetAtPath<Material>(p);

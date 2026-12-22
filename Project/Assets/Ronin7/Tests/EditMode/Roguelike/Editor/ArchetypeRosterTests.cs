@@ -39,6 +39,8 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             new object[] { "Edition_P2", 300f, WeaknessKind.ParryGate },
             new object[] { "Kaelen", 300f, WeaknessKind.Recovery },
             new object[] { "Kaelen_P2", 300f, WeaknessKind.Recovery },
+            new object[] { "Aldric", 300f, WeaknessKind.Recovery },
+            new object[] { "Aldric_P2", 300f, WeaknessKind.Recovery },
         };
 
         private static EnemyDefinition L(string n) => AssetDatabase.LoadAssetAtPath<EnemyDefinition>(Folder + n + ".asset");
@@ -91,7 +93,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
         public void EveryRlArchetype_ExceptSwarmer_HasWeakness()
         {
             var guids = AssetDatabase.FindAssets("t:EnemyDefinition", new[] { "Assets/Ronin7/Data/Roguelike/Enemies" });
-            Assert.AreEqual(31, guids.Length); // P13-09 bosses: + Kaelen (+P2); P8-06: + Duelist, Juggernaut, Leaper, BannerCommander; P13-03: + Kerrax, Edition (+ P2 each); P13-09: + StanceMonk, BoneCaller, Sapper
+            Assert.AreEqual(33, guids.Length); // P13-09 bosses: + Kaelen, Aldric (+P2 each); P8-06: + Duelist, Juggernaut, Leaper, BannerCommander; P13-03: + Kerrax, Edition (+ P2 each); P13-09: + StanceMonk, BoneCaller, Sapper
             foreach (var guid in guids)
             {
                 var d = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(AssetDatabase.GUIDToAssetPath(guid));
@@ -169,6 +171,8 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             }
             Boss13B(SectorId.IronDojo, "Kaelen", "StanceMonk", typeof(StanceMonk));
             Assert.AreEqual(2, L("Kaelen_P2").chainHits);
+            Boss13B(SectorId.BoneCanyon, "Aldric", "AshScavenger", typeof(BoneCaller));
+            Assert.AreEqual(0.8f, L("Aldric_P2").attackCooldown);
 
             var vane = L("VaneWraith");
             Assert.AreEqual(0.6f, vane.telegraphTime); Assert.AreEqual(1f, vane.telegraphMaxTime);

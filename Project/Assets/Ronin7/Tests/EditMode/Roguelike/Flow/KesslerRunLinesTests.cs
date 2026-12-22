@@ -30,7 +30,7 @@ namespace Ronin7.Tests.EditMode
         [Test]
         public void EveryBoss_HasIntro_AndExactlyOnePhaseLine()
         {
-            const int bosses = 4; // P13-09: + Kaelen (Iron Dojo)
+            const int bosses = 5; // P13-09: + Kaelen (Iron Dojo), Aldric (Bone Canyon)
             for (int s = 0; s < bosses; s++)
             {
                 Assert.IsFalse(string.IsNullOrWhiteSpace(KesslerRunLines.BossIntro(s).Text), "intro " + s);
@@ -40,6 +40,7 @@ namespace Ronin7.Tests.EditMode
             Assert.IsNull(KesslerRunLines.BossPhase(1, 0));
             Assert.IsNull(KesslerRunLines.BossPhase(bosses, 1));
             Assert.AreEqual("Kaelen", KesslerRunLines.BossIntro((int)SectorId.IronDojo).Speaker);
+            Assert.AreEqual("Aldric", KesslerRunLines.BossIntro((int)SectorId.BoneCanyon).Speaker);
         }
 
         [Test]

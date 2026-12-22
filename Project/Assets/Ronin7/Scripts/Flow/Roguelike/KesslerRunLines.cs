@@ -103,16 +103,17 @@ namespace Ronin7.Flow
 
         private static readonly string[] OutcomeKeys = { "first", "rust", "program", "garden", "won", "wonheat", "irondojo", "bonecanyon", "ninefold" };
 
-        // Boss lines by SectorId (A18.5: Rust = Kerrax, Program = the Ronin Edition, Silent Garden = the Warden; P13-09: Iron Dojo = Kaelen).
+        // Boss lines by SectorId (A18.5: Rust = Kerrax, Program = the Ronin Edition, Silent Garden = the Warden; P13-09: Iron Dojo = Kaelen, Bone Canyon = Aldric).
         // Text only until P14 voices them: RunVoice shows the line when no clip exists.
         // Phase 1 = second phase. Clip names key on the speaker, so an old sector-numbered clip can never play the wrong line.
-        private static readonly string[] BossSpeaker = { "Kerrax", "Edition", "Warden", "Kaelen" };
+        private static readonly string[] BossSpeaker = { "Kerrax", "Edition", "Warden", "Kaelen", "Aldric" };
         private static readonly string[] BossIntroText =
         {
             "Everything on Drovis has a price, operative, and yours is overdue. Come and settle it.",
             "Same blade. Same face. The asset stays on the network.",
             "The gate holds, operative. The Garden keeps what it grows, and it will keep you.",
             "Bow when you enter my dojo. High guard, low guard. Show me which one you can break.",
+            "The canyon remembers every knight who fell here. I call them back, operative. Every one.",
         };
         private static readonly string[][] BossPhaseText =
         {
@@ -120,6 +121,7 @@ namespace Ronin7.Flow
             new[] { "You hesitate where I do not. They printed me without the mercy." },
             new[] { "Roots do not break, and neither do I. Come, feel the weight of it." },
             new[] { "Enough forms. Students, to me. The lesson is speed." },
+            new[] { "Rise, brothers. The oath outlives the flesh. Stand with me once more." },
         };
 
         public static RunVoiceLine[] Variants(KesslerOutcome o)
