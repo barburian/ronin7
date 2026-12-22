@@ -98,3 +98,27 @@ MonoBehaviour:
     - Room_NinefoldMines_03_11m
     skybox: {fileID: 2100000, guid: 1ba90b84d613d5d49a5c194ef44a6cd0, type: 2}
     vista: {fileID: 1927254662523630462, guid: bd06fd437473c5c4385b4d01ed60cb53, type: 3}
+  - id: velorum
+    floorColor: {r: 0.2, g: 0.15, b: 0.1, a: 1}
+    ceilColor: {r: 0.09, g: 0.05, b: 0.08, a: 1}
+    accentColor: {r: 1, g: 0.78, b: 0.25, a: 1}
+    propPrefabs: []
+    roomScenes: []
+    skybox: {fileID: 2100000, guid: 98a6e0d584e958c4c89bce523bd7bb69, type: 2}
+    vista: {fileID: 1927254662523630462, guid: bd06fd437473c5c4385b4d01ed60cb53, type: 3}
+  - id: tide
+    floorColor: {r: 0.08, g: 0.13, b: 0.2, a: 1}
+    ceilColor: {r: 0.03, g: 0.06, b: 0.1, a: 1}
+    accentColor: {r: 0.2, g: 0.4, b: 1, a: 1}
+    propPrefabs: []
+    roomScenes: []
+    skybox: {fileID: 2100000, guid: 0e4de47239413084baf43151539e5393, type: 2}
+    vista: {fileID: 1927254662523630462, guid: bd06fd437473c5c4385b4d01ed60cb53, type: 3}
+  - id: obsidianthrone
+    floorColor: {r: 0.12, g: 0.07, b: 0.08, a: 1}
+    ceilColor: {r: 0.06, g: 0.03, b: 0.04, a: 1}
+    accentColor: {r: 0.75, g: 0.05, b: 0.18, a: 1}
+    propPrefabs: []
+    roomScenes: []
+    skybox: {fileID: 2100000, guid: 95a41013c82657c4ebc535ca46c7f4f1, type: 2}
+    vista: {fileID: 1927254662523630462, guid: bd06fd437473c5c4385b4d01ed60cb53, type: 3}

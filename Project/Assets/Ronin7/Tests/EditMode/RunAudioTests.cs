@@ -149,7 +149,7 @@ namespace Ronin7.Tests.EditMode
         public void MusicSlots_CoverEverySector()
         {
             Assert.AreEqual(ProceduralMusicSynth.SectorCount * 3, System.Enum.GetValues(typeof(MusicSlot)).Length);
-            Assert.AreEqual(System.Enum.GetValues(typeof(SectorId)).Length, ProceduralMusicSynth.SectorCount);
+            Assert.AreEqual(SectorDraw.Count, ProceduralMusicSynth.SectorCount); // every drawable sector
         }
 
         [Test]

@@ -69,6 +69,9 @@ namespace Ronin7.Tests.EditMode
             Assert.AreEqual("THE IRON DOJO", SectorText.Name(SectorId.IronDojo));
             Assert.AreEqual("THE BONE CANYON", SectorText.Name(SectorId.BoneCanyon));
             Assert.AreEqual("THE NINEFOLD MINES", SectorText.Name(SectorId.NinefoldMines));
+            Assert.AreEqual("VELORUM", SectorText.Name(SectorId.Velorum));
+            Assert.AreEqual("THE TIDE", SectorText.Name(SectorId.Tide));
+            Assert.AreEqual("THE OBSIDIAN THRONE", SectorText.Name(SectorId.ObsidianThrone));
             Assert.AreEqual(new Color(0.55f, 0.90f, 0.55f), SectorText.Color(SectorId.SilentGarden));
             var colours = System.Enum.GetValues(typeof(SectorId)).Cast<SectorId>().Select(SectorText.Color).ToArray();
             Assert.AreEqual(colours.Length, colours.Distinct().Count(), "every sector has its own colour");

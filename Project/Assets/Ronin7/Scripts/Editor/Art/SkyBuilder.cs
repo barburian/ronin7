@@ -30,6 +30,9 @@ namespace Ronin7.Editor.Art
             ("irondojo", "IronDojo", 0.6f, 0f),
             ("bonecanyon", "BoneCanyon", 0.55f, 0f), // 0.35 rendered the upper sky near-black in-room (render check 2026-12-22)
             ("ninefold", "NinefoldMines", 0.6f, 0f),
+            ("velorum", "Velorum", 1f, 0f), // dark source image
+            ("tide", "Tide", 0.7f, 0f),
+            ("obsidianthrone", "ObsidianThrone", 0.9f, 0f), // dark source image
             (null, "BootNebula", 0.8f, 0f),
         };
 

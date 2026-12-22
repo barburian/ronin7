@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Ronin7.Flow
 {
-    public enum KesslerOutcome { FirstRun, DiedRust, DiedProgram, DiedGarden, Won, WonHeat, DiedIronDojo, DiedBoneCanyon, DiedNinefold } // append-only
+    public enum KesslerOutcome { FirstRun, DiedRust, DiedProgram, DiedGarden, Won, WonHeat, DiedIronDojo, DiedBoneCanyon, DiedNinefold, DiedVelorum, DiedTide, DiedObsidianThrone } // append-only
 
     /// <summary>One spoken line. <see cref="Clip"/> is the Resources/RunVoice clip name (see RunVoiceManifest).</summary>
     public readonly struct RunVoiceLine
@@ -99,9 +99,33 @@ namespace Ronin7.Flow
                 "Sever's sappers rig the walls before you walk in. Watch the crystals, not the shadows.",
                 "Nine shafts, nine ways to die. You found one. Let's not find the other eight.",
             },
+            // DiedVelorum
+            new[]
+            {
+                "Velorum sells everything, Cipher. Tonight it sold you. Go back and haggle with a blade.",
+                "Gold lights, soft music, and a price on your head. Never trust a city that smiles.",
+                "The Broker had odds on you before you landed. Make somebody lose a fortune next time.",
+                "Collectors don't fight for honour, they fight for a cut. Give them one.",
+            },
+            // DiedTide
+            new[]
+            {
+                "The Tide always comes back, Cipher. So do you. Let's see who gets tired first.",
+                "Water carries a charge down there. Mind where you stand, not just who you hit.",
+                "Divers don't come at you head on. Watch the wet floor. Watch it twice.",
+                "Vane knows those depths better than anyone living. You only have to know them once.",
+            },
+            // DiedObsidianThrone
+            new[]
+            {
+                "The Obsidian Throne has watched better swords than yours melt. Prove it wrong.",
+                "Black glass, red cracks. If the floor starts glowing, you should already be somewhere else.",
+                "Maelgorn's knights are glass, Cipher. Sharp, pretty, and they break. Hit them like you mean it.",
+                "You got within sight of that chair. Nobody sits down who hasn't been knocked down first.",
+            },
         };
 
-        private static readonly string[] OutcomeKeys = { "first", "rust", "program", "garden", "won", "wonheat", "irondojo", "bonecanyon", "ninefold" };
+        private static readonly string[] OutcomeKeys = { "first", "rust", "program", "garden", "won", "wonheat", "irondojo", "bonecanyon", "ninefold", "velorum", "tide", "obsidianthrone" };
 
         // Boss lines by SectorId (A18.5: Rust = Kerrax, Program = the Ronin Edition, Silent Garden = the Warden; P13-09: Iron Dojo = Kaelen, Bone Canyon = Aldric, Ninefold Mines = Sever).
         // Text only until P14 voices them: RunVoice shows the line when no clip exists.

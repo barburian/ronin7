@@ -12,7 +12,7 @@ namespace Ronin7.Tests.EditMode
     /// <summary>P13-01: every sector a run can draw is fully wired in the shipped assets.</summary>
     public class SectorDefinitionTests
     {
-        private static readonly string[] BiomeIds = { "rust", "program", "garden", "irondojo", "bonecanyon", "ninefold" }; // by SectorId
+        private static readonly string[] BiomeIds = { "rust", "program", "garden", "irondojo", "bonecanyon", "ninefold", "velorum", "tide", "obsidianthrone" }; // by SectorId
 
         /// <summary>The drawable sectors need a boss, rooms and a sky; 13C ids wait for P13-14.</summary>
         private static SectorId[] Drawable()
@@ -52,7 +52,7 @@ namespace Ronin7.Tests.EditMode
         public void EverySector_RosterHasTwoRegularsAndAnEliteAtDepthZero()
         {
             var table = Table();
-            foreach (SectorId id in Enum.GetValues(typeof(SectorId))) // P13-09: the 13B rosters too, before they join the draw
+            foreach (SectorId id in Drawable()) // 13C rosters land in P13-13
             {
                 SectorDefinition sheet = table.SectorFor(id);
                 Assert.IsNotEmpty(sheet.roster, id + " roster");

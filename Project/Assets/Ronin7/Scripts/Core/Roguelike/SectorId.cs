@@ -6,13 +6,13 @@ namespace Ronin7.Core
     /// <summary>A18.3: WHICH sector (biome, boss, music, name), as opposed to <see cref="RunNode.Sector"/>, which is the
     /// position in the run (0..2) and drives difficulty. Saved in RunSnapshot, so APPEND-ONLY. Only the first
     /// <see cref="SectorDraw.Count"/> values can be drawn into a run. The value is also the biome's index in ArenaRoomLibrary.</summary>
-    public enum SectorId { Rust, Program, SilentGarden, IronDojo, BoneCanyon, NinefoldMines }
+    public enum SectorId { Rust, Program, SilentGarden, IronDojo, BoneCanyon, NinefoldMines, Velorum, Tide, ObsidianThrone }
 
     /// <summary>A18.9: the seeded sector draw. Pure, on its own RNG streams, so the map goldens never move and quitting
     /// cannot reroll an offer.</summary>
     public static class SectorDraw
     {
-        public const int Count = 6;
+        public const int Count = 6; // shortcut: 13C sectors stay out of the draw until their fights land; raise to 9 at P13-14
         private const int Stream = 0x5EC702; // far above any node id
 
         /// <summary>The run's first sector.</summary>
