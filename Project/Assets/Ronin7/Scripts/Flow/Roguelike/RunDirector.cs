@@ -1089,6 +1089,9 @@ namespace Ronin7.Flow
         /// <summary>HP after MEND 25%: a quarter of max HP, clamped to max.</summary>
         internal static float MendResult(float current, float max) => Mathf.Min(max, current + 0.25f * max);
 
+        /// <summary>Shop MEND would raise the HUD's whole HP (same ceil rounding as <see cref="ForgeMendLabel"/>). Pure.</summary>
+        internal static bool ShopMendUseful(float current, float max) => Mathf.CeilToInt(MendResult(current, max)) > Mathf.CeilToInt(current);
+
         private void OpenShop(RunNode node)
         {
             var rng = RunRng.ForNode(RunState.Seed, node.Index);
@@ -1122,7 +1125,11 @@ namespace Ronin7.Flow
                 choicePanel.SetOption(i, BoonOfferPanel.FormatChoiceTitle(b), BoonOfferPanel.RarityColor(b.rarity), b.description,
                     shopSold[i] ? "SOLD" : RunHudPanel.ShardGlyph + " " + price, !shopSold[i] && shards >= price);
             }
-            choicePanel.SetFooter(0, mendSold ? "MEND · SOLD" : "MEND 25% · " + RunHudPanel.ShardGlyph + " " + MendPrice, true, !mendSold && shards >= MendPrice);
+            // BUG-30 for the shop too: at full HP MEND would take 40 Shards and heal nothing, so it says so and is disabled.
+            var health = VRRig.Instance != null ? VRRig.Instance.GetComponent<Health>() : null;
+            bool useful = health != null && ShopMendUseful(health.Current, health.Max);
+            choicePanel.SetFooter(0, mendSold ? "MEND · SOLD" : !useful ? "MEND · " + ForgeHpFull : "MEND 25% · " + RunHudPanel.ShardGlyph + " " + MendPrice,
+                true, !mendSold && useful && shards >= MendPrice);
         }
 
         private void BuyShopBoon(int index)
@@ -1136,14 +1143,11 @@ namespace Ronin7.Flow
 
         private void BuyMend()
         {
-            if (mendSold || !RunState.TrySpendShards(MendPrice)) return;
-            mendSold = true;
             var health = VRRig.Instance != null ? VRRig.Instance.GetComponent<Health>() : null;
-            if (health != null)
-            {
-                health.SetCurrent(MendResult(health.Current, health.Max));
-                RunState.NotePlayerHealth(health.Current);
-            }
+            if (mendSold || health == null || !ShopMendUseful(health.Current, health.Max) || !RunState.TrySpendShards(MendPrice)) return;
+            mendSold = true;
+            health.SetCurrent(MendResult(health.Current, health.Max));
+            RunState.NotePlayerHealth(health.Current);
             RefreshShop();
         }
 

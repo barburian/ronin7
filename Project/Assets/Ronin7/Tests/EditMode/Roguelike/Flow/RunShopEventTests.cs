@@ -169,5 +169,14 @@ namespace Ronin7.Tests.EditMode
             Assert.AreEqual(160f, BoonOfferPanel.ColumnX(1, 2));
             Assert.AreEqual(-320f, BoonOfferPanel.ColumnX(0, 3));
         }
+
+        [Test]
+        public void ShopMend_UselessAtFullHp_SoNotSold()
+        {
+            Assert.IsFalse(RunDirector.ShopMendUseful(100f, 100f), "full HP: 40 Shards for nothing");
+            Assert.IsFalse(RunDirector.ShopMendUseful(99.5f, 100f), "the HUD already shows 100");
+            Assert.IsTrue(RunDirector.ShopMendUseful(40f, 100f));
+            Assert.IsTrue(RunDirector.ShopMendUseful(99f, 100f), "+1 HP still counts");
+        }
     }
 }
