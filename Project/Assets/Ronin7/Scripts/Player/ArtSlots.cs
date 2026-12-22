@@ -92,7 +92,7 @@ namespace Ronin7.Player
                 var h = all[i];
                 if (h == null || !h.IsAlive) continue;
                 float d = FlatReach(from, forward, h.transform.position, halfAngleDeg, range);
-                if (d < 0f || d >= bestDist || !h.TryGetComponent(out Enemy e)) continue;
+                if (d < 0f || d >= bestDist || !h.TryGetComponent(out Enemy e) || e.Submerged) continue;
                 best = e;
                 bestDist = d;
             }

@@ -95,7 +95,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
         public void EveryRlArchetype_ExceptSwarmer_HasWeakness()
         {
             var guids = AssetDatabase.FindAssets("t:EnemyDefinition", new[] { "Assets/Ronin7/Data/Roguelike/Enemies" });
-            Assert.AreEqual(36, guids.Length); // P13-13: + Collector; P13-09 bosses: + Kaelen, Aldric, Sever (+P2 each); P8-06: + Duelist, Juggernaut, Leaper, BannerCommander; P13-03: + Kerrax, Edition (+ P2 each); P13-09: + StanceMonk, BoneCaller, Sapper
+            Assert.AreEqual(37, guids.Length); // P13-13: + Collector, Diver; P13-09 bosses: + Kaelen, Aldric, Sever (+P2 each); P8-06: + Duelist, Juggernaut, Leaper, BannerCommander; P13-03: + Kerrax, Edition (+ P2 each); P13-09: + StanceMonk, BoneCaller, Sapper
             foreach (var guid in guids)
             {
                 var d = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(AssetDatabase.GUIDToAssetPath(guid));

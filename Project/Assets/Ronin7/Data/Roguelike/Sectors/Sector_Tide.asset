@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7e2ff78f0d7d3c40a2f2282f63bff6a, type: 3}
+  m_Name: Sector_Tide
+  m_EditorClassIdentifier: Ronin7.World::Ronin7.World.SectorDefinition
+  id: 7
+  boss: {fileID: 0}
+  roster:
+  - definition: {fileID: 11400000, guid: a971648bd17bfb3408ba649155470853, type: 2}
+    minDepth: 0
+  - definition: {fileID: 11400000, guid: 1c2202d68a9bf454d867f38b46404b0e, type: 2}
+    minDepth: 0
+  - definition: {fileID: 11400000, guid: 0ae2fa7f8ea7fe64e87fa166b9d9ea17, type: 2}
+    minDepth: -1
+  - definition: {fileID: 11400000, guid: 46c1f15eed43be04ba056adbccd29d97, type: 2}
+    minDepth: -1
+  - definition: {fileID: 11400000, guid: 554be3509f634854b8a3ffdf01ba28fb, type: 2}
+    minDepth: 0

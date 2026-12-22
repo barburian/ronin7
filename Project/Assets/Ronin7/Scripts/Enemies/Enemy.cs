@@ -326,7 +326,9 @@ namespace Ronin7.Enemies
         private bool IsBoss => nextPhases != null;
 
         /// <summary>A15.9: the Whip lasso cannot grab this. Later boss phases are unflagged clones, so the phase list counts too.</summary>
-        public bool IsEliteOrBoss => IsBoss || (definition != null && (definition.isElite || definition.isBoss));
+        public bool IsEliteOrBoss => Submerged || IsBoss || (definition != null && (definition.isElite || definition.isBoss));
+        /// <summary>P13-13 Diver: under the floor, so no aimed skill (lasso, homing, hook, spirit blade) may pick it.</summary>
+        public virtual bool Submerged => false;
         /// <summary>A15.9: the spawn-height latch the lasso lands the body back on.</summary>
         public float GroundY => groundY;
 

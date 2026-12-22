@@ -442,6 +442,38 @@ namespace Ronin7.EditorTools
             d.postureMaxFraction = 0.5f; d.materialClass = MaterialClass.Organic;
         }), "Baton", 6, 2, 2);
 
+        internal const string DiverBody = "Diver";
+
+        // Its fingers are spread, so the fitted socket sits at their tips: pull the hilt into the palm (arm-local; BakeOne refits first).
+        private static readonly Vector3 DiverGrip = new Vector3(-0.024f, 0.022f, 0f);
+
+        /// <summary>P13-13 (additive, idempotent): the Diver only.</summary>
+        public static void BakeDiver() => BakeSector13CRegular(DiverBody, typeof(DiverEnemy), RlDef("Diver", d =>
+        {
+            d.maxHealth = 60f; d.moveSpeed = 1.8f; d.acceleration = 6f; d.deceleration = 8f; d.turnRateDegrees = 300f;
+            d.attackRange = 1.8f; d.telegraphTime = 0.9f; d.activeTime = 0.6f; d.recoverTime = 1f;
+            d.staggerTime = 1.2f; d.attackCooldown = 1.2f; d.damage = 14f;
+            d.weakness = WeaknessKind.Blink; d.exploitMultiplier = 2f; // open for 1 s as it surfaces
+            d.postureMaxFraction = 0.5f; d.materialClass = MaterialClass.Organic;
+        }), "Sword", 6, 2, 2);
+
+        /// <summary>Diver's floor ring: 1 m radius at scale 1, flat on the floor, shared additive material, hidden until it dives.</summary>
+        private static LineRenderer EnsureRipple(GameObject root)
+        {
+            var lr = EnsureLine(root, "Ripple", 0.07f);
+            float s = Mathf.Max(root.transform.localScale.x, 1e-4f);
+            lr.transform.localPosition = Vector3.up * (0.03f / s);
+            lr.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            lr.useWorldSpace = false;
+            lr.loop = true;
+            const int n = 32;
+            var pts = new Vector3[n];
+            for (int i = 0; i < n; i++) pts[i] = new Vector3(Mathf.Cos(i * 2f * Mathf.PI / n), Mathf.Sin(i * 2f * Mathf.PI / n), 0f) / s;
+            lr.positionCount = n;
+            lr.SetPositions(pts);
+            return lr;
+        }
+
         private static void BakeSector13CRegular(string body, System.Type type, EnemyDefinition def, string weapon, int weight, int minDepth, int maxPerRoom)
         {
             var report = new StringBuilder();
@@ -756,6 +788,8 @@ namespace Ronin7.EditorTools
                 if (type == typeof(ChargerEnemy)) SettingsPanelBuilder.SetRef(eso, "streak", EnsureLine(root, "ChargeStreak", 0.12f));
                 else if (type == typeof(SupportDrone)) SettingsPanelBuilder.SetRef(eso, "beam", EnsureLine(root, "BuffBeam", 0.05f));
                 else if (type == typeof(BlinkEnemy)) SettingsPanelBuilder.SetRef(eso, "glyph", EnsureGlyph(root));
+                else if (type == typeof(DiverEnemy)) SettingsPanelBuilder.SetRef(eso, "ripple", EnsureRipple(root));
+                if (name == DiverBody) SettingsPanelBuilder.FindChildByName(root.transform, EnemyWeaponDefinition.MainSocket).localPosition += DiverGrip;
                 eso.ApplyModifiedPropertiesWithoutUndo();
                 if (hover) BakeHover(root);
                 PrefabUtility.SaveAsPrefabAsset(root, path);
