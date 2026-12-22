@@ -77,7 +77,7 @@ namespace Ronin7.Enemies
         /// <summary>A18.7 scan beam: every enemy attacks faster until this Time.time (set and cleared by SectorHazards).</summary>
         public static float HasteUntil;
         /// <summary>A18.7 bounty light: its time ran out, so this enemy attacks at the scan-beam haste until it dies.</summary>
-        public bool Enraged;
+        [System.NonSerialized] public bool Enraged;
         private bool Hasted => Enraged || Time.time < HasteUntil;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
