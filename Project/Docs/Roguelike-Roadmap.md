@@ -1703,8 +1703,8 @@ Rulings: **Amendment 18** (P13-00, user 2026-12-21). Phase 12 is skipped for now
 
 ### 13C — Velorum, The Tide, Obsidian Throne (v0.16.0)
 Last because Vane and Maelgorn need the arm-tearing mesh work that is on hold.
-- [ ] **P13-11 Credit request to the user first:** as P13-07, plus the Vane and Maelgorn meshes if the user takes that job off hold.
-- [ ] **P13-12 Biomes:** as P13-08.
+- [x] **P13-11 Credit request to the user first:** as P13-07, plus the Vane and Maelgorn meshes if the user takes that job off hold. *Done 2026-12-22: 13C bodies, concepts and skies (b5a90a44), Vane and Maelgorn bodies included (910f756f). They get wired into fights in P13-13.*
+- [x] **P13-12 Biomes:** as P13-08. *Done 2026-12-22: groundwork 3454546a, Velorum 04b77de2, The Tide 409aa907, Obsidian Throne cc514967, music trio x3 4dd8df81. EditMode 2133/0/0. Quest tier (8 m room, layout 03): 72-74 draws north, 103-106 south, 33-34 SetPass, luma 0.21-0.26, magenta 0; 11 m rooms 146-148 draws, 32-34 SetPass (13B's two checked: 129-160). Hero props are code-built placeholders; music not yet heard by a person; `SectorDraw.Count` stays 6 until P13-14.*
 - [ ] **P13-13 Fights:** Collector, Diver, Glass Knight; the Broker, with Vane and Maelgorn returning; bounty light, charged tide, molten cracks.
 - [ ] **P13-14 Exit 13C:** as P13-06, with all 9 sectors in the draw.
 
