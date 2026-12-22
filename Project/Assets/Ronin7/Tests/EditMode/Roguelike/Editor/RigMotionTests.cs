@@ -116,21 +116,30 @@ namespace Ronin7.Tests.EditMode
             const float dt = 1f / 72f;
             float telegraph = 0.75f, active = (float)type.GetProperty("StrikeActive", F).GetValue(enemy), worst = 0f;
             type.GetField("telegraph", F).SetValue(enemy, telegraph);
-            for (float t = 0f; t <= telegraph + active * Contact; t += dt)
+            string at = "";
+            for (float clock = 0f; clock < 10f; clock += 0.5f) // idle sway starts at a random time
             {
                 motion.Restore();
-                bool windup = t < telegraph;
-                state.SetValue(enemy, System.Enum.Parse(state.FieldType, windup ? "Windup" : "Active"));
-                type.GetField("timer", F).SetValue(enemy, windup ? t : t - telegraph);
-                float share = windup ? MeleeAttacker.WindupPoseProgress(t, telegraph) : MeleeAttacker.StrikePoseProgress(t - telegraph, active);
-                pose.Invoke(enemy, new object[] { windup ? rest : Euler("WindEuler"), windup ? Euler("WindEuler") : Euler("StrikeEuler"), share });
-                body.Invoke(enemy, new object[] { windup ? 0f : 1f, windup ? 1f : -0.6f, share });
-                Vector3 gameTip = tip.position, gameMid = (tip.position + edge.position) * 0.5f;
-                motion.Tick(dt);
-                if (t < telegraph * 0.75f) continue; // Enemy.IsInParryWindow
-                worst = Mathf.Max(worst, (tip.position - gameTip).magnitude, ((tip.position + edge.position) * 0.5f - gameMid).magnitude);
+                typeof(RigMotion).GetMethod("ResetMotion", F).Invoke(motion, null);
+                typeof(RigMotion).GetField("clock", F).SetValue(motion, clock);
+                for (float t = 0f; t <= telegraph + active * Contact; t += dt)
+                {
+                    motion.Restore();
+                    bool windup = t < telegraph;
+                    state.SetValue(enemy, System.Enum.Parse(state.FieldType, windup ? "Windup" : "Active"));
+                    type.GetField("timer", F).SetValue(enemy, windup ? t : t - telegraph);
+                    float share = windup ? MeleeAttacker.WindupPoseProgress(t, telegraph) : MeleeAttacker.StrikePoseProgress(t - telegraph, active);
+                    pose.Invoke(enemy, new object[] { windup ? rest : Euler("WindEuler"), windup ? Euler("WindEuler") : Euler("StrikeEuler"), share });
+                    body.Invoke(enemy, new object[] { windup ? 0f : 1f, windup ? 1f : -0.6f, share });
+                    Vector3 gameTip = tip.position, gameMid = (tip.position + edge.position) * 0.5f;
+                    motion.Tick(dt);
+                    if (t < telegraph * 0.75f) continue; // Enemy.IsInParryWindow
+                    float off = Mathf.Max((tip.position - gameTip).magnitude, ((tip.position + edge.position) * 0.5f - gameMid).magnitude);
+                    if (off > worst) { worst = off; at = $"clock {clock} phase {enemy.Phase} {enemy.PhaseProgress:F2}"; }
+                }
             }
-            Assert.Less(worst, 0.1f);
+            Debug.Log($"[RigMotionTests] {direction}: drawn blade at most {worst:F3} m off, {at}");
+            Assert.Less(worst, 0.1f, at);
         }
 
         [Test]

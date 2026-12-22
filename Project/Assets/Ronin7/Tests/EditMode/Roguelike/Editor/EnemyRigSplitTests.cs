@@ -70,8 +70,8 @@ namespace Ronin7.Tests.EditMode
                         Turn(EnemyRigSplitter.ShinR, 70f);
                         Turn(EnemyRigSplitter.Hips, 0f, -25f * side);
                         Turn("Rig_Body", 8f, 25f * side);
-                        Turn(EnemyRigSplitter.Neck, 0f, 10f * side);
-                        Turn(EnemyRigSplitter.Head, 0f, 45f * side);
+                        Turn(EnemyRigSplitter.Neck, 0f, 12f * side); // RigMotion looks up to 60 degrees aside, split 0.2 neck, 0.8 head
+                        Turn(EnemyRigSplitter.Head, 0f, 48f * side);
                         Assert.AreEqual(0, ArmTearingTests.Torn(smr.sharedMesh.triangles, rest, ArmTearingTests.Skin(smr)), $"{name}: stretched edges, arm {arm}, side {side}");
                     }
             }

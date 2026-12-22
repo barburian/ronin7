@@ -30,7 +30,7 @@ namespace Ronin7.World
         private const float CoilDegrees = 4f;  // blade creep past the game's full draw
         // While the blade can be parried: a smaller creep, and how far (m) the hand and shoulder may be from the game's. Hand + creep
         // stay under 0.1 m at the tip, so the player parries what they see; the shoulder limit keeps the arm long enough for it.
-        private const float HeldCoilDegrees = 1f, HeldSlack = 0.06f, HeldShoulder = 0.07f, HeldElbow = 25f;
+        private const float HeldCoilDegrees = 1f, HeldSlack = 0.06f, HeldShoulder = 0.065f, HeldElbow = 25f;
 
         private enum B { Root, Hips, Body, LegL, LegR, ShinL, ShinR, FootL, FootR, ArmL, ArmR, ForeL, ForeR, Neck, Head, Jaw, Count }
         private static readonly string[] Names = { NpcWalkAnimator.RootBoneName, "Rig_Hips", NpcWalkAnimator.BodyBoneName,
@@ -326,6 +326,7 @@ namespace Ronin7.World
             need = Mathf.Min(need, 0.14f / scale);
             drop = need > drop ? need : Mathf.Lerp(drop, need, Rate(12f, dt));
             offset.y -= drop * alive;
+            offset = Vector3.Lerp(offset, Vector3.ClampMagnitude(offset, HeldShoulder / scale), hold * alive); // the pelvis alone must not use up the arm's reach
             root.localPosition = gameRootPos + offset;
             for (int i = 0; i < 2; i++) SolveLeg(i, scale);
 
@@ -353,8 +354,8 @@ namespace Ronin7.World
             look.x += 24f * stagger;
             head = Vector3.Lerp(head, look, Rate(13f, dt));
             Vector3 h = (head + new Vector3(hitHead.x, 0f, hitHead.y) * 1.2f) * k;
-            Set(B.Neck, Quaternion.Euler(h * 0.25f)); // more pulls the collar straps off the chest
-            Set(B.Head, Quaternion.Euler(h * 0.75f));
+            Set(B.Neck, Quaternion.Euler(h * 0.2f)); // more pulls the collar straps off the chest
+            Set(B.Head, Quaternion.Euler(h * 0.8f));
             Set(B.Jaw, Quaternion.AngleAxis(jaw, Vector3.right));
         }
 
