@@ -67,6 +67,8 @@ namespace Ronin7.Editor.Art
             // Closed helmets and armoured arms: no face or flex shapes.
             ["Collector"] = new Body { mesh = "Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Collector_Skinned.asset",
                 armCut = 0.11f, elbow = 0.42f, knee = 0.283f, ankle = 0.063f, legFull = 0.38f, legNone = 0.5f, waist = 0.57f, neck = 0.815f, neckBand = 0.025f, head = 0.84f, headBand = 0.025f, chinTilt = 15f, neckHalfWidth = 0.058f },
+            ["Glass_Knight"] = new Body { mesh = "Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Glass_Knight_Skinned.asset",
+                armCut = 0.11f, elbow = 0.43f, knee = 0.283f, ankle = 0.06f, legFull = 0.38f, legNone = 0.5f, waist = 0.59f, neck = 0.825f, neckBand = 0.03f, head = 0.84f, headBand = 0.045f, chinTilt = 15f, neckHalfWidth = 0.1f },
         };
 
         /// <summary>Splits the baked enemy prefab in place. Repeatable: it always starts from the source mesh.</summary>
