@@ -104,8 +104,8 @@ namespace Ronin7.Audio
         [SerializeField] private AudioClip lowHealthLoop;
         [SerializeField] private AudioClip menuAmbience;
 
-        [Header("P6-01 run music, indexed by MusicSlot (9 loops: sector x explore/combat/boss)")]
-        [SerializeField] private AudioClip[] runMusic = new AudioClip[9];
+        [Header("P6-01 run music, indexed by MusicSlot (18 loops: sector x explore/combat/boss)")]
+        [SerializeField] private AudioClip[] runMusic = new AudioClip[18];
 
         [Header("P6-01 mixer (Audio/Ronin7.mixer; exposed params MasterVol/MusicVol/SfxVol/AmbienceVol/UiVol)")]
         [SerializeField] private AudioMixer mixer;
@@ -372,7 +372,7 @@ namespace Ronin7.Audio
         /// <summary>As above, with combat aggro choosing the sector's combat loop on non-boss nodes.</summary>
         public static MusicSlot MusicFor(RoomKind kind, int sector, bool aggro)
         {
-            const int SectorCount = 3;
+            const int SectorCount = ProceduralMusicSynth.SectorCount;
             int index = ((sector % SectorCount) + SectorCount) % SectorCount;
             int offset = kind == RoomKind.Boss ? 2 : (aggro ? 1 : 0);
             return (MusicSlot)(index * 3 + offset);
@@ -535,15 +535,17 @@ namespace Ronin7.Audio
 
         /// <summary>Pure sector -> ambience clip mapping (0 = rust, 1 = program, 2 = garden, matching
         /// ArenaRoomLibrary's biome order); wraps like ArenaRoomLibrary.ForSector so an out-of-range
-        /// sector never throws. A7.10-style test seam.</summary>
+        /// sector never throws. A7.10-style test seam.
+        /// shortcut: the 13B sectors reuse the closest existing bed (Iron Dojo = rust hum, Bone Canyon = garden wind,
+        /// Ninefold Mines = program dread drone); give them their own AmbienceTheme beds if they ever need one.</summary>
         internal static AudioClip SectorAmbience(int sector, AudioClip rust, AudioClip program, AudioClip garden)
         {
-            const int SectorCount = 3;
+            const int SectorCount = ProceduralMusicSynth.SectorCount;
             int index = ((sector % SectorCount) + SectorCount) % SectorCount;
             return index switch
             {
-                0 => rust,
-                1 => program,
+                0 or 3 => rust,
+                1 or 5 => program,
                 _ => garden,
             };
         }

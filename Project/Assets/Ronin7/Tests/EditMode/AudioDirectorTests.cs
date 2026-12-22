@@ -47,15 +47,25 @@ namespace Ronin7.Tests.EditMode
         [Test]
         public void SectorAmbience_WrapsLikeArenaRoomLibrary_ForSector()
         {
-            // RunMapGenerator.SectorCount is 3; a sector value outside 0..2 should never be reachable
-            // in practice, but ArenaRoomLibrary.ForSector wraps rather than throwing — this mirrors that
-            // so the two never disagree about which biome a given sector index means.
+            // Six SectorIds / library biomes (P13-08); ArenaRoomLibrary.ForSector wraps rather than throwing,
+            // and this mirrors it so the two never disagree about which biome a given sector index means.
             var rust = NewClip("rust");
             var program = NewClip("program");
             var garden = NewClip("garden");
-            Assert.AreSame(rust, AudioDirector.SectorAmbience(3, rust, program, garden));
-            Assert.AreSame(program, AudioDirector.SectorAmbience(4, rust, program, garden));
-            Assert.AreSame(rust, AudioDirector.SectorAmbience(-3, rust, program, garden));
+            Assert.AreSame(rust, AudioDirector.SectorAmbience(6, rust, program, garden));
+            Assert.AreSame(program, AudioDirector.SectorAmbience(7, rust, program, garden));
+            Assert.AreSame(rust, AudioDirector.SectorAmbience(-6, rust, program, garden));
+        }
+
+        [Test]
+        public void SectorAmbience_13BSectors_ReuseTheClosestBed()
+        {
+            var rust = NewClip("rust");
+            var program = NewClip("program");
+            var garden = NewClip("garden");
+            Assert.AreSame(rust, AudioDirector.SectorAmbience(3, rust, program, garden));    // Iron Dojo: interior hum
+            Assert.AreSame(garden, AudioDirector.SectorAmbience(4, rust, program, garden));  // Bone Canyon: wind
+            Assert.AreSame(program, AudioDirector.SectorAmbience(5, rust, program, garden)); // Ninefold Mines: dread drone
         }
 
         [Test]

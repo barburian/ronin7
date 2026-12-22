@@ -26,7 +26,8 @@ namespace Ronin7.Editor
         private const string RunVoiceFolder = "Assets/Ronin7/Resources/RunVoice";
         private const string BootScenePath = "Assets/Ronin7/Scenes/Phase6_Boot.unity";
 
-        private static readonly string[] SectorNames = { "Rust", "Program", "Garden" };
+        private static readonly string[] SectorNames = { "Rust", "Program", "Garden", "IronDojo", "BoneCanyon", "Ninefold" };
+        private const int FirstNewSector = 3; // P13-08: 13B sectors start here; the first three are shipped and never re-baked by the 13B menu
         private static readonly string[] IntensityNames = { "Explore", "Combat", "Boss" };
 
         /// <summary>Cue -> (asset path, AudioDirector field). The first four overwrite the old noise placeholders in
@@ -59,14 +60,14 @@ namespace Ronin7.Editor
         {
             EditorUtil.EnsureFolder(MusicFolder);
             EditorUtil.EnsureFolder(CueFolder);
-            for (int s = 0; s < 3; s++)
+            for (int s = 0; s < SectorNames.Length; s++)
                 for (int i = 0; i < 3; i++)
                     ProceduralAudioClipBuilder.CreateOrUpdateClip(MusicPath(s, i),
                         ProceduralMusicSynth.GenerateTrack(s, (MusicIntensity)i), ProceduralMusicSynth.MusicRate);
             foreach (var c in Cues)
                 ProceduralAudioClipBuilder.CreateOrUpdateClip(c.path, ProceduralMusicSynth.GenerateCue(c.cue), ProceduralMusicSynth.CueRate);
             ApplyImportSettings();
-            Debug.Log("[RunAudioBuilder] Generated 9 music loops and " + Cues.Length + " cues, import settings applied.");
+            Debug.Log("[RunAudioBuilder] Generated " + SectorNames.Length * 3 + " music loops and " + Cues.Length + " cues, import settings applied.");
         }
 
         // ------------------------------------------------------------------ mixer
@@ -134,8 +135,8 @@ namespace Ronin7.Editor
             var music = so.FindProperty("runMusic");
             if (music != null)
             {
-                music.arraySize = 9;
-                for (int s = 0; s < 3; s++)
+                music.arraySize = SectorNames.Length * 3;
+                for (int s = 0; s < SectorNames.Length; s++)
                     for (int i = 0; i < 3; i++)
                     {
                         music.GetArrayElementAtIndex(s * 3 + i).objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>(MusicPath(s, i));
@@ -191,6 +192,43 @@ namespace Ronin7.Editor
                 EditorSceneManager.MarkSceneDirty(scene);
                 EditorSceneManager.SaveScene(scene);
                 Debug.Log("[RunAudioBuilder] Wired " + n + " references onto the Phase6_Boot AudioDirector and saved the scene.");
+            }
+            if (opened) EditorSceneManager.CloseScene(scene, true);
+        }
+
+        /// <summary>P13-08 additive path: bakes only the 13B sector loops (existing clips untouched), then on the Phase6_Boot
+        /// AudioDirector grows runMusic and sets only the new slots, leaving every other reference as it is.</summary>
+        [MenuItem("Tools/Space Samurai/Audio/P13-08 Generate + Wire 13B Sector Music")]
+        public static void GenerateAndWireNewSectorMusic()
+        {
+            EditorUtil.EnsureFolder(MusicFolder);
+            for (int s = FirstNewSector; s < SectorNames.Length; s++)
+                for (int i = 0; i < 3; i++)
+                {
+                    ProceduralAudioClipBuilder.CreateOrUpdateClip(MusicPath(s, i),
+                        ProceduralMusicSynth.GenerateTrack(s, (MusicIntensity)i), ProceduralMusicSynth.MusicRate);
+                    ApplyTo(MusicPath(s, i));
+                }
+            var open = SceneManager.GetSceneByPath(BootScenePath);
+            bool opened = !open.isLoaded;
+            var scene = opened ? EditorSceneManager.OpenScene(BootScenePath, OpenSceneMode.Additive) : open;
+            AudioDirector director = null;
+            foreach (var root in scene.GetRootGameObjects())
+                if ((director = root.GetComponentInChildren<AudioDirector>(true)) != null) break;
+            if (director == null) Debug.LogError("[RunAudioBuilder] No AudioDirector in Phase6_Boot.");
+            else
+            {
+                var so = new SerializedObject(director);
+                var music = so.FindProperty("runMusic");
+                if (music.arraySize < SectorNames.Length * 3) music.arraySize = SectorNames.Length * 3;
+                for (int s = FirstNewSector; s < SectorNames.Length; s++)
+                    for (int i = 0; i < 3; i++)
+                        music.GetArrayElementAtIndex(s * 3 + i).objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>(MusicPath(s, i));
+                so.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(director);
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+                Debug.Log("[RunAudioBuilder] Baked + wired " + (SectorNames.Length - FirstNewSector) * 3 + " 13B music loops onto Phase6_Boot.");
             }
             if (opened) EditorSceneManager.CloseScene(scene, true);
         }

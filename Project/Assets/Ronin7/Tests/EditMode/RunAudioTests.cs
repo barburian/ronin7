@@ -20,8 +20,17 @@ namespace Ronin7.Tests.EditMode
         [TestCase(RoomKind.Boss, 1, false, MusicSlot.ProgramBoss)]
         [TestCase(RoomKind.Combat, 2, true, MusicSlot.GardenCombat)]
         [TestCase(RoomKind.Boss, 2, true, MusicSlot.GardenBoss)]
-        [TestCase(RoomKind.Boss, 3, false, MusicSlot.RustBoss)]   // sectors wrap
-        [TestCase(RoomKind.Combat, -1, false, MusicSlot.GardenExplore)]
+        [TestCase(RoomKind.Combat, 3, false, MusicSlot.IronDojoExplore)] // P13-08: 13B sectors have their own slots
+        [TestCase(RoomKind.Elite, 3, true, MusicSlot.IronDojoCombat)]
+        [TestCase(RoomKind.Boss, 3, false, MusicSlot.IronDojoBoss)]
+        [TestCase(RoomKind.Combat, 4, false, MusicSlot.BoneCanyonExplore)]
+        [TestCase(RoomKind.Combat, 4, true, MusicSlot.BoneCanyonCombat)]
+        [TestCase(RoomKind.Boss, 4, true, MusicSlot.BoneCanyonBoss)]
+        [TestCase(RoomKind.Combat, 5, false, MusicSlot.NinefoldExplore)]
+        [TestCase(RoomKind.Combat, 5, true, MusicSlot.NinefoldCombat)]
+        [TestCase(RoomKind.Boss, 5, false, MusicSlot.NinefoldBoss)]
+        [TestCase(RoomKind.Boss, 6, false, MusicSlot.RustBoss)]   // sectors wrap over all six
+        [TestCase(RoomKind.Combat, -1, false, MusicSlot.NinefoldExplore)]
         public void MusicFor_PicksSlot(RoomKind kind, int sector, bool aggro, MusicSlot expected) =>
             Assert.AreEqual(expected, AudioDirector.MusicFor(kind, sector, aggro));
 
@@ -108,7 +117,7 @@ namespace Ronin7.Tests.EditMode
 
         // ---- the synthesized music is a real, repeating, in-range loop ----
         [Test]
-        public void Tracks_AreLoopLengthTonalAndBounded([Values(0, 1, 2)] int sector,
+        public void Tracks_AreLoopLengthTonalAndBounded([Values(0, 1, 2, 3, 4, 5)] int sector,
             [Values(MusicIntensity.Explore, MusicIntensity.Combat, MusicIntensity.Boss)] MusicIntensity inten)
         {
             var b = ProceduralMusicSynth.GenerateTrack(sector, inten);
@@ -132,8 +141,15 @@ namespace Ronin7.Tests.EditMode
         [Test]
         public void ExploreAndCombatShareALoopLength_SoTheyCrossfadeInSync()
         {
-            for (int s = 0; s < 3; s++)
+            for (int s = 0; s < ProceduralMusicSynth.SectorCount; s++)
                 Assert.AreEqual(ProceduralMusicSynth.LoopSeconds(s, MusicIntensity.Explore), ProceduralMusicSynth.LoopSeconds(s, MusicIntensity.Combat));
+        }
+
+        [Test]
+        public void MusicSlots_CoverEverySector()
+        {
+            Assert.AreEqual(ProceduralMusicSynth.SectorCount * 3, System.Enum.GetValues(typeof(MusicSlot)).Length);
+            Assert.AreEqual(System.Enum.GetValues(typeof(SectorId)).Length, ProceduralMusicSynth.SectorCount);
         }
 
         [Test]

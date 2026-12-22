@@ -12,6 +12,8 @@ namespace Ronin7.Audio
     /// added with modulo wrap, so a tail that runs past the end lands on the start and the loop is seamless by
     /// construction (no crossfade, no click). Tonal and rhythmic on purpose, not noise.
     /// Sector 0 Rust: industrial, metallic. 1 Program: cold digital pulse. 2 Garden: organic, airy.
+    /// 13B: 3 Iron Dojo: taiko + koto, In scale. 4 Bone Canyon: dry drones, frame drum, bone rattles. 5 Ninefold Mines:
+    /// dark pad, FM crystal chimes, pick strikes.
     /// </summary>
     public static class ProceduralMusicSynth
     {
@@ -22,17 +24,25 @@ namespace Ronin7.Audio
         private enum Wave { Sine, Saw, Square, Tri }
 
         // ---- per-sector tuning: bpm (explore/combat, boss), key root (MIDI), chord roots (semitones, 2 bars each) ----
-        private static readonly float[] BpmNormal = { 100f, 120f, 80f };
-        private static readonly float[] BpmBoss = { 110f, 128f, 88f };
-        private static readonly int[] KeyMidi = { 38, 45, 50 };
-        private static readonly int[][] Roots = { new[] { 0, 1, 0, -2 }, new[] { 0, 8, 3, 10 }, new[] { 0, 7, 9, 5 } };
+        private static readonly float[] BpmNormal = { 100f, 120f, 80f, 96f, 80f, 90f };
+        private static readonly float[] BpmBoss = { 110f, 128f, 88f, 104f, 88f, 100f };
+        private static readonly int[] KeyMidi = { 38, 45, 50, 40, 33, 37 };
+        private static readonly int[][] Roots =
+        {
+            new[] { 0, 1, 0, -2 }, new[] { 0, 8, 3, 10 }, new[] { 0, 7, 9, 5 },
+            new[] { 0, 1, 5, -4 }, new[] { 0, 3, 1, -2 }, new[] { 0, -4, 3, -2 },
+        };
         private static readonly int[] Minor = { 0, 3, 7, 10 }, Major = { 0, 4, 7, 11 };
         private static readonly int[] PentaMinor = { 0, 3, 5, 7, 10 }, PentaMajor = { 0, 2, 4, 7, 9 };
+        private static readonly int[] InScale = { 0, 1, 5, 7, 8 }, BoneScale = { 0, 1, 5, 7, 10 }, Hirajoshi = { 0, 2, 3, 7, 8 };
+
+        /// <summary>Sectors with their own loops (= <see cref="MusicSlot"/> count / 3, = SectorId count).</summary>
+        public const int SectorCount = 6;
 
         public static float LoopSeconds(int sector, MusicIntensity i) =>
             Bars * 4 * 60f / (i == MusicIntensity.Boss ? BpmBoss[Wrap(sector)] : BpmNormal[Wrap(sector)]);
 
-        private static int Wrap(int sector) => ((sector % 3) + 3) % 3;
+        private static int Wrap(int sector) => ((sector % SectorCount) + SectorCount) % SectorCount;
         private static float Hz(float midi) => 440f * Mathf.Pow(2f, (midi - 69f) / 12f);
 
         public static float[] GenerateTrack(int sector, MusicIntensity inten)
@@ -54,9 +64,15 @@ namespace Ronin7.Audio
                 var chord = major ? Major : Minor;
                 float t0 = bi * bar;
                 bool firstBar = bi % 2 == 0;
-                if (sector == 0) RustBar(b, rng, t0, bar, beat, six, root, chord, inten, firstBar);
-                else if (sector == 1) ProgramBar(b, rng, t0, bar, beat, six, root, chord, inten, firstBar);
-                else GardenBar(b, rng, t0, bar, beat, six, root, chord, inten, firstBar, bi);
+                switch (sector)
+                {
+                    case 0: RustBar(b, rng, t0, bar, beat, six, root, chord, inten, firstBar); break;
+                    case 1: ProgramBar(b, rng, t0, bar, beat, six, root, chord, inten, firstBar); break;
+                    case 2: GardenBar(b, rng, t0, bar, beat, six, root, chord, inten, firstBar, bi); break;
+                    case 3: DojoBar(b, t0, beat, six, root, inten, firstBar, bi); break;
+                    case 4: CanyonBar(b, t0, bar, beat, six, root, inten, firstBar, bi); break;
+                    default: MinesBar(b, rng, t0, bar, six, root, inten, firstBar, bi); break;
+                }
             }
             return Finish(b, boss ? 0.9f : 0.8f);
         }
@@ -152,6 +168,109 @@ namespace Ronin7.Audio
                 // sparse vibrato "flute" lead in explore
                 if (!combat && first && s == 4)
                     Note(b, MusicRate, t, beat * 2.5f, Hz(root + 36 + penta[(bi / 2 + 2) % 5]), 0.1f, Wave.Sine, 0.12f, 0.6f, 0f, 0.0015f, 0.45f);
+            }
+        }
+
+        // ---------------------------------------------------------------- Iron Dojo: taiko + koto, In scale
+        private static void DojoBar(float[] b, float t0, float beat, float six, int root, MusicIntensity k, bool first, int bi)
+        {
+            bool combat = k != MusicIntensity.Explore, boss = k == MusicIntensity.Boss;
+            float bar = beat * 4f;
+            if (first) // low sine drone on root + fifth; boss adds a driven saw an octave up
+            {
+                Note(b, MusicRate, t0, bar * 2f - 0.1f, Hz(root + 12), 0.14f, Wave.Sine, 0.6f, 0.8f, 0f, 0.002f);
+                Note(b, MusicRate, t0, bar * 2f - 0.1f, Hz(root + 19), 0.08f, Wave.Sine, 0.8f, 0.8f);
+                if (boss) Note(b, MusicRate, t0, bar * 2f - 0.1f, Hz(root + 24), 0.06f, Wave.Saw, 0.5f, 0.6f, 2f, 0.004f, 0f, 0.06f);
+            }
+            for (int s = 0; s < 16; s++)
+            {
+                float t = t0 + s * six;
+                // taiko "don": one big hit per bar in explore, a syncopated pattern in combat, every beat added in boss
+                bool don = s == 0 || (combat && (s == 3 || s == 6 || s == 8 || s == 12 || (bi % 2 == 1 && s == 14))) || (boss && (s % 4 == 0 || s == 15));
+                if (don) Kick(b, MusicRate, t, s == 0 ? (combat ? 0.9f : 0.55f) : 0.65f, 46f, 105f);
+                // "ka": rim click on the drum's edge
+                if (combat ? (s == 2 || s == 5 || s == 11) : (first && s == 8)) Click(b, t, 1350f, combat ? 0.22f : 0.14f);
+                // koto: plucked In-scale line, sparse in explore, eighths in combat, octave lift in the boss's second half
+                int pick = (s * 2 + bi % 8) % 5;
+                if (combat ? s % 2 == 0 && s % 8 != 6 : (first ? s == 0 || s == 3 || s == 6 : s == 8))
+                    Pluck(b, MusicRate, t, Hz(root + 24 + InScale[pick] + (boss && s >= 8 ? 12 : 0)), combat ? 0.17f : 0.15f, beat * 1.4f);
+                // shakuhachi-ish breathy lead in explore
+                if (!combat && first && s == 8)
+                    Note(b, MusicRate, t, beat * 3f, Hz(root + 36 + InScale[(bi / 2 + 3) % 5]), 0.09f, Wave.Sine, 0.25f, 0.7f, 0f, 0.003f, 0.35f);
+                if (boss && s == 0) // stacked-fifth horn hit
+                    for (int i = 0; i < 2; i++) Note(b, MusicRate, t, beat * 1.2f, Hz(root + 12 + i * 7), 0.12f, Wave.Saw, 0.03f, 0.3f, 1.5f, 0.003f, 0f, 0.25f);
+            }
+        }
+
+        // ---------------------------------------------------------------- Bone Canyon: dry, sparse, low drones + bone rattles
+        private static void CanyonBar(float[] b, float t0, float bar, float beat, float six, int root, MusicIntensity k, bool first, int bi)
+        {
+            bool combat = k != MusicIntensity.Explore, boss = k == MusicIntensity.Boss;
+            if (first) // dark filtered saw drone + sub sine; boss adds a tritone
+            {
+                Note(b, MusicRate, t0, bar * 2f - 0.1f, Hz(root + 12), 0.2f, Wave.Saw, 1.0f, 1.0f, 0f, 0.003f, 0f, 0.03f);
+                Note(b, MusicRate, t0, bar * 2f - 0.1f, Hz(root), 0.24f, Wave.Sine, 0.8f, 1.0f);
+                if (boss) Note(b, MusicRate, t0, bar * 2f - 0.1f, Hz(root + 18), 0.06f, Wave.Tri, 1.0f, 1.0f, 0f, 0f, 0f, 0.1f);
+            }
+            for (int s = 0; s < 16; s++)
+            {
+                float t = t0 + s * six;
+                // frame drum
+                if (s == 0 || (combat && (s == 7 || s == 10)) || (boss && (s % 4 == 0 || s == 14)))
+                    Kick(b, MusicRate, t, s == 0 ? (combat ? 0.75f : 0.45f) : 0.6f, 44f, 92f);
+                // bone rattles: a few woody clicks in quick succession
+                if (combat ? (s == 4 || s == 12 || (boss && s % 4 == 2)) : (first && s == 12))
+                    for (int c = 0; c < (combat ? 3 : 4); c++)
+                        Click(b, t + c * 0.03f, 700f + ((s + c * 5 + bi % 8) % 4) * 140f, (combat ? 0.2f : 0.16f) * (1f - c * 0.18f));
+                // dry twang in combat, a lone filtered whine in explore
+                if (combat && (s == 0 || s == 6 || (boss && s == 11)))
+                    Pluck(b, MusicRate, t, Hz(root + 12 + BoneScale[(s + bi % 8) % 5]), 0.2f, beat * 1.0f);
+                if (!combat && !first && s == 4)
+                    Note(b, MusicRate, t, beat * 2f, Hz(root + 24 + BoneScale[(bi / 2 + 1) % 5]), 0.11f, Wave.Tri, 0.2f, 0.6f, 0f, 0f, 0.2f, 0.15f);
+            }
+        }
+
+        // ---------------------------------------------------------------- Ninefold Mines: dark, metallic, crystalline chimes
+        private static void MinesBar(float[] b, System.Random r, float t0, float bar, float six, int root, MusicIntensity k, bool first, int bi)
+        {
+            bool combat = k != MusicIntensity.Explore, boss = k == MusicIntensity.Boss;
+            if (first) // dark filtered square pad (root + minor third) over a sub
+            {
+                Note(b, MusicRate, t0, bar * 2f - 0.1f, Hz(root + 12), 0.08f, Wave.Square, 0.8f, 1.0f, 0f, 0.003f, 0f, 0.04f);
+                Note(b, MusicRate, t0, bar * 2f - 0.1f, Hz(root + 15), 0.06f, Wave.Square, 0.9f, 1.0f, 0f, -0.003f, 0f, 0.04f);
+                Note(b, MusicRate, t0, bar * 2f - 0.1f, Hz(root), 0.22f, Wave.Sine, 0.5f, 1.0f);
+            }
+            for (int s = 0; s < 16; s++)
+            {
+                float t = t0 + s * six;
+                bool onBeat = s % 4 == 0, eighth = s % 2 == 0;
+                if (combat && onBeat) Kick(b, MusicRate, t, boss ? 0.85f : 0.72f, 40f, 120f);
+                if (boss && s == 10) Kick(b, MusicRate, t, 0.7f, 40f, 120f);
+                if (boss && (s == 4 || s == 12)) Snare(b, MusicRate, t, r, 0.3f);
+                if (combat && eighth) Hat(b, MusicRate, t, r, 0.07f, false);
+                // FM crystal chimes on the Hirajoshi scale
+                int pick = (s + bi % 8) % 5;
+                if (combat ? s % 4 == 2 : (first ? s == 0 || s == 6 || s == 10 : s == 4))
+                    Bell(b, MusicRate, t, Hz(root + 36 + Hirajoshi[pick]), combat ? 0.09f : 0.11f, combat ? 1.2f : 2.0f);
+                if (boss && s % 8 == 0) Bell(b, MusicRate, t, Hz(root + 48 + 6), 0.06f, 1.0f); // high tritone shimmer
+                // pick strikes on rock
+                if (combat ? (s == 6 || s == 14) : (!first && s == 8))
+                    AddBuffer(b, t, ProceduralAudioSynth.GenerateMetalStrike(MusicRate, 0.4f, 31 + s, Hz(root + 31), 0f, 9f), combat ? 0.26f : 0.18f);
+                // filtered square bass pulse in combat
+                if (combat && eighth)
+                    Note(b, MusicRate, t, six * 1.5f, Hz(root + 12 + (s % 8 == 6 ? 7 : 0)), boss ? 0.34f : 0.28f, Wave.Square, 0.004f, 0.06f, boss ? 2f : 0f, 0f, 0f, 0.15f);
+            }
+        }
+
+        /// <summary>Woodblock / rim click: two inharmonic sine partials with a very fast decay.</summary>
+        private static void Click(float[] b, float t0, float hz, float amp)
+        {
+            int s0 = Mathf.RoundToInt(t0 * MusicRate), len = (int)(0.05f * MusicRate);
+            for (int i = 0; i < len; i++)
+            {
+                float t = i / (float)MusicRate;
+                float v = Mathf.Sin(2f * Mathf.PI * hz * t) + 0.5f * Mathf.Sin(2f * Mathf.PI * hz * 2.76f * t);
+                Add(b, s0 + i, v * Mathf.Exp(-t * 90f) * Mathf.Min(1f, t / 0.0008f) * amp);
             }
         }
 

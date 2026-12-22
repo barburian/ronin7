@@ -2,12 +2,15 @@ using UnityEngine;
 
 namespace Ronin7.Audio
 {
-    /// <summary>P6-01: the nine run-music loops, index = sector * 3 + (0 explore, 1 combat, 2 boss).</summary>
+    /// <summary>P6-01: the run-music loops, index = sector * 3 + (0 explore, 1 combat, 2 boss). Append-only (P13-08 added 13B).</summary>
     public enum MusicSlot
     {
         RustExplore, RustCombat, RustBoss,
         ProgramExplore, ProgramCombat, ProgramBoss,
         GardenExplore, GardenCombat, GardenBoss,
+        IronDojoExplore, IronDojoCombat, IronDojoBoss,
+        BoneCanyonExplore, BoneCanyonCombat, BoneCanyonBoss,
+        NinefoldExplore, NinefoldCombat, NinefoldBoss,
     }
 
     /// <summary>

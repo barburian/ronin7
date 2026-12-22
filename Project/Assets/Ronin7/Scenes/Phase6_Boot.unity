@@ -327,6 +327,15 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 6bd451fb45ea02c459dccb3d218aebeb, type: 3}
   - {fileID: 8300000, guid: 4ea84a0ef02f4f34c83493ece5b0f268, type: 3}
   - {fileID: 8300000, guid: 61391c20fc741224daf341a40ae3d954, type: 3}
+  - {fileID: 8300000, guid: a74a713dd53cb744c871f21a0349b0d1, type: 3}
+  - {fileID: 8300000, guid: 016a7245fc364f340b45303cd8b9bcd3, type: 3}
+  - {fileID: 8300000, guid: 4a0af28a687f1a14882c1b429fef141e, type: 3}
+  - {fileID: 8300000, guid: aa05de09537fa3e40972b0673979c0d6, type: 3}
+  - {fileID: 8300000, guid: 036a97dccfa977a438a53f24451c746d, type: 3}
+  - {fileID: 8300000, guid: 36a7f757d474a83499e52b3387604abf, type: 3}
+  - {fileID: 8300000, guid: 8c7840d5490db3d4783aa6563905a569, type: 3}
+  - {fileID: 8300000, guid: 08d069cbb6dc7494093afae0af1b900d, type: 3}
+  - {fileID: 8300000, guid: 9dd3eadd385b9fa49b6ef7a06b00e546, type: 3}
   mixer: {fileID: 24100000, guid: f740314a17b42f14a998dbe428b1d342, type: 2}
   musicGroup: {fileID: 4368769421596270470, guid: f740314a17b42f14a998dbe428b1d342, type: 2}
   sfxGroup: {fileID: -6471146693026103081, guid: f740314a17b42f14a998dbe428b1d342, type: 2}
