@@ -16,12 +16,13 @@ namespace Ronin7.Tests.EditMode.Art
     /// </summary>
     public class BiomeKitTests
     {
-        private static readonly string[] Kits = { "Program", "Rust", "Garden", "IronDojo", "BoneCanyon", "NinefoldMines", "Velorum" };
+        private static readonly string[] Kits = { "Program", "Rust", "Garden", "IronDojo", "BoneCanyon", "NinefoldMines", "Velorum", "Tide" };
         private static BiomeKit Kit(string name) =>
             name == "Rust" ? BiomeKitBuilder.Rust : name == "Garden" ? BiomeKitBuilder.Garden
             : name == "IronDojo" ? BiomeKitBuilder.IronDojo : name == "BoneCanyon" ? BiomeKitBuilder.BoneCanyon
             : name == "NinefoldMines" ? BiomeKitBuilder.NinefoldMines
             : name == "Velorum" ? BiomeKitBuilder.Velorum
+            : name == "Tide" ? BiomeKitBuilder.Tide
             : BiomeKitBuilder.Program;
 
         private static IEnumerable<(KitPiece piece, GameObject prefab)> Prefabs(BiomeKit kit)
@@ -173,6 +174,15 @@ namespace Ronin7.Tests.EditMode.Art
             Assert.AreEqual(0f, LitShare(BiomeKitBuilder.VelorumFloorPng(), BiomeKitBuilder.MagentaMask));
             Assert.That(LitShare(BiomeKitBuilder.VelorumTrimPng(), BiomeKitBuilder.MagentaMask), Is.InRange(0.005f, 0.06f));
             Assert.AreEqual(0f, LitShare(BiomeKitBuilder.VelorumTrimPng()));
+        }
+
+        /// <summary>P13-12 The Tide base maps: only the porthole glass glows; the deck floor never does.</summary>
+        [Test]
+        public void Tide_ProceduralBaseMaps_OnlyPortholesGlow()
+        {
+            Assert.AreEqual(0f, LitShare(BiomeKitBuilder.TideFloorPng(), BiomeKitBuilder.PortholeMask));
+            Assert.That(LitShare(BiomeKitBuilder.TideTrimPng(), BiomeKitBuilder.PortholeMask), Is.InRange(0.005f, 0.06f));
+            Assert.AreEqual(0f, LitShare(BiomeKitBuilder.TideTrimPng()));
         }
 
         private static float LitShare(byte[] png, System.Func<Color, Color> mask = null)

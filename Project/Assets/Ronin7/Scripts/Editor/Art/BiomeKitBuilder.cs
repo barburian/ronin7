@@ -478,6 +478,48 @@ namespace Ronin7.Editor.Art
             Build(Velorum);
         }
 
+        private const string TideRoot = "Assets/Ronin7/Art/Biomes/Tide";
+        private const string BlueNeonMat = "Assets/Ronin7/Art/Materials/Mat_CyberNeon_TideBlue.mat";
+
+        /// <summary>The Tide (P13-12, A18.4 deep blue): wet deck-plate floor, riveted hull walls with glowing portholes (the
+        /// trim's only emission, <see cref="PortholeMask"/>), blue neon. Credit-free base maps. Hero = diving-bell placeholder.</summary>
+        public static readonly BiomeKit Tide = new BiomeKit
+        {
+            Name = "Tide",
+            Root = TideRoot,
+            SlotMaterials = new[]
+            {
+                TideRoot + "/Materials/Tide_DeckFloor.mat",
+                TideRoot + "/Materials/Tide_HullPlate.mat",
+                BlueNeonMat,
+                TideRoot + "/Materials/Tide_Decals.mat",
+            },
+            MaskedEmission = true,
+            TrimMask = PortholeMask,
+            EmissionTint = Color.white * 1.2f,
+            DecalColor = new Color(0.25f, 0.5f, 1f) * 1.3f,
+            DecalBase = new Color(0.4f, 0.75f, 1f, 1f),
+            DecalAtlas = DecalAtlasPng,
+            Smoothness = 0.65f, Metallic = 0.3f,
+            Light = new Color(0.4f, 0.72f, 1f), Sun = new Color(0.72f, 0.86f, 1f), SunIntensity = 0.9f,
+            Pieces = StandardPieces((m, i) => { if (i == 0) FloorPlain(m); else if (i == 1) FloorInset(m); else FloorQuads(m); },
+                HullWall, HullPillar,
+                // HERO: diving-bell placeholder until an image->3D Raw/.../selected.glb exists (same prefab path).
+                new KitPiece { Name = "Hero_DivingBell", Size = new Vector3(2.6f, 3.2f, 2.6f), MaxTris = 900, HeroDiameter = 3.2f,
+                    SourceModel = TideRoot + "/Raw/Tide_Hero_DivingBell_AI_Assets/selected.glb", Build = DivingBellPlaceholder }),
+        };
+
+        [MenuItem("Tools/Space Samurai/Art/Build Biome Kit/The Tide", priority = 20)]
+        public static void BuildTide()
+        {
+            EditorUtil.EnsureFolder(TideRoot + "/Materials");
+            EditorUtil.EnsureFolder(TideRoot + "/Textures");
+            ProceduralLitMat(Tide.SlotMaterials[(int)KitSlot.Floor], TideRoot + "/Textures/Tide_DeckFloor.png", TideFloorPng());
+            ProceduralLitMat(Tide.SlotMaterials[(int)KitSlot.Trim], TideRoot + "/Textures/Tide_HullPlate.png", TideTrimPng());
+            NeonVariant(BlueNeonMat, new Color(0.01f, 0.03f, 0.08f), new Color(0.08f, 0.3f, 2.2f));
+            Build(Tide);
+        }
+
         [MenuItem("Tools/Space Samurai/Art/Build Biome Kit/Garden", priority = 20)]
         public static void BuildGarden()
         {
@@ -1362,6 +1404,127 @@ namespace Ronin7.Editor.Art
             bool damask = (x + y) % 64 < 3 || (x - y + 512) % 64 < 3;
             float g = n * (damask ? 1.45f : 1f);
             return new Color32((byte)(104 * g), (byte)(34 * g), (byte)(76 * g), 255);
+        });
+
+        // ---------------- The Tide pieces + procedural base maps ----------------
+
+        /// <summary>4 x 4.5 m ship-hull wall, z in [-0.25, 0.25], face +Z: riveted plate, footing, curved-in frames (two steps),
+        /// two stringers, two pipes, a steel ring round each glowing porthole of the base map.</summary>
+        private static void HullWall(KitMesh m, bool door)
+        {
+            const float Z0 = -0.25f, ZB = -0.05f;
+            var t = KitSlot.Trim;
+            if (door) // shift the base map so each side panel gets its porthole at x = -1.5 / 1.5, clear of the opening
+            {
+                m.Box(V(-2, 0, Z0), V(-1.02f, 4.5f, ZB), t, RackTile, new Vector2(0.25f, 0));
+                m.Box(V(1.02f, 0, Z0), V(2, 4.5f, ZB), t, RackTile, new Vector2(-0.25f, 0));
+                m.Box(V(-1.02f, 3, Z0), V(1.02f, 4.5f, ZB), t, RackTile);
+            }
+            else m.Box(V(-2, 0, Z0), V(2, 4.5f, ZB), t, RackTile);
+            WallBox(m, door, V(-2, 0, ZB), V(2, 0.4f, 0.18f), t, HullPlain);
+            m.Box(V(-2, 4.1f, ZB), V(2, 4.5f, 0.25f), t, RackTile, HullPlain);
+            WallBox(m, door, V(-2, 0.46f, ZB), V(2, 0.5f, 0.1f), KitSlot.Neon);                    // waterline strip
+            foreach (var (a, b) in new[] { (-2f, -1.86f), (-0.07f, 0.07f), (1.86f, 2f) })          // frames, deeper at foot and head
+            {
+                WallBox(m, door, V(a, 0.5f, ZB), V(b, 4.1f, 0.1f), t, HullPlain);
+                WallBox(m, door, V(a, 0.5f, 0.1f), V(b, 0.9f, 0.18f), t, HullPlain);
+                m.Box(V(a, 3.5f, 0.1f), V(b, 4.1f, 0.2f), t, RackTile, HullPlain);
+            }
+            foreach (float y in new[] { 1.3f, 3.1f }) WallBox(m, door, V(-2, y, ZB), V(2, y + 0.1f, 0.04f), t, HullPlain);
+            Pipe(m, 3.65f, 0.12f, 0.08f, -2, 2);
+            Pipe(m, 3.88f, 0.14f, 0.05f, -2, 2);
+            if (door)
+            {
+                foreach (float x in new[] { -1.14f, 1f }) m.Box(V(x, 0, Z0), V(x + 0.14f, 3.14f, 0.2f), t, new Vector2(1000, 4.5f), new Vector2(0.15f, 0)); // one texel column, clear of the portholes
+                m.Box(V(-1, 3, ZB), V(1, 3.14f, 0.2f), t, RackTile, HullPlain);
+                m.Box(V(-1, 3.18f, ZB), V(1, 3.22f, 0.12f), KitSlot.Neon, RackTile);
+            }
+            var xf = m.Xf;
+            foreach (float x in door ? new[] { -1.5f, 1.5f } : new[] { -1f, 1f })
+                for (int i = 0; i < 8; i++) // octagonal ring round the porthole at (x, 2.2)
+                {
+                    m.Xf = xf * Matrix4x4.TRS(V(x, 2.2f, 0), Quaternion.Euler(0, 0, 45 * i), Vector3.one);
+                    m.Box(V(-0.21f, 0.4f, ZB), V(0.21f, 0.5f, 0.06f), t, RackTile, HullPlain);
+                }
+            m.Xf = xf;
+        }
+
+        private static readonly Vector2 HullPlain = new Vector2(0, 0.31f); // shifts proud boxes off the porthole rows' centre
+
+        /// <summary>Bulkhead column: chamfered steel shaft with collars and one blue strip per face.</summary>
+        private static void HullPillar(KitMesh m)
+        {
+            m.Prism(Chamfered(0.45f, 0.15f), 0, 0.4f, KitSlot.Floor, 2);
+            m.Prism(Chamfered(0.32f, 0.12f), 0.4f, 4.1f, KitSlot.Floor, 2);
+            m.Prism(Chamfered(0.45f, 0.15f), 4.1f, 4.5f, KitSlot.Floor, 2);
+            foreach (float y in new[] { 1.2f, 3.1f }) m.Prism(Chamfered(0.38f, 0.14f), y, y + 0.16f, KitSlot.Floor, 2);
+            for (int i = 0; i < 4; i++)
+            {
+                m.Xf = Matrix4x4.Rotate(Quaternion.Euler(0, 90 * i, 0));
+                m.Box(V(-0.04f, 1.5f, 0.32f), V(0.04f, 2.9f, 0.345f), KitSlot.Neon, RackTile);
+            }
+            m.Xf = Matrix4x4.identity;
+        }
+
+        /// <summary>3.2 m steel diving bell (one material, as a hero must): stepped dome on a flared skirt, four portholes whose
+        /// glass samples the base map's glow, lifting ring on top.</summary>
+        private static void DivingBellPlaceholder(KitMesh m)
+        {
+            var t = KitSlot.Trim;
+            foreach (var (h, y0, y1) in new[] { (1.3f, 0f, 0.25f), (1.1f, 0.25f, 0.5f), (1f, 0.5f, 2f), (0.88f, 2f, 2.3f), (0.66f, 2.3f, 2.55f), (0.36f, 2.55f, 2.7f) })
+                m.Prism(Chamfered(h, h * 0.55f), y0, y1, t, 1000);
+            m.Box(V(-0.22f, 2.7f, -0.05f), V(-0.12f, 3.1f, 0.05f), t, SwatchTile);
+            m.Box(V(0.12f, 2.7f, -0.05f), V(0.22f, 3.1f, 0.05f), t, SwatchTile);
+            m.Box(V(-0.22f, 3.1f, -0.05f), V(0.22f, 3.2f, 0.05f), t, SwatchTile);
+            for (int i = 0; i < 4; i++)
+            {
+                m.Xf = Matrix4x4.Rotate(Quaternion.Euler(0, 90 * i, 0));
+                m.Box(V(-0.36f, 1f, 1f), V(0.36f, 1.72f, 1.06f), t, SwatchTile);
+                m.Box(V(-0.26f, 1.1f, 1.06f), V(0.26f, 1.62f, 1.09f), t, SwatchTile, new Vector2(0.5f, 2.2f / 4.5f)); // glass = porthole centre texel
+            }
+            m.Xf = Matrix4x4.identity;
+        }
+
+        /// <summary>The Tide trim emission mask: only the bright blue porthole glass glows.</summary>
+        public static Color PortholeMask(Color c) => c.b > 0.9f && c.g > 0.4f && c.r < 0.6f ? new Color(c.r, c.g, c.b, 1) : Color.black;
+
+        /// <summary>512² = one 2 m floor tile: four 1 m dark blue steel deck plates with raised anti-slip dashes, rivets in the
+        /// corners and lighter wet patches. Not emissive.</summary>
+        public static byte[] TideFloorPng() => Png(512, (x, y) =>
+        {
+            int px = x % 256, py = y % 256;
+            if (px < 3 || py < 3) return new Color32(16, 22, 30, 255);
+            float n = 0.9f + 0.1f * Hash(x, y);
+            int rx = Mathf.Min(px, 256 - px) - 18, ry = Mathf.Min(py, 256 - py) - 18;
+            if (rx * rx + ry * ry < 30) return new Color32((byte)(130 * n), (byte)(150 * n), (byte)(168 * n), 255);
+            bool flip = ((px / 32) + (py / 32)) % 2 == 0;                 // tread: short dashes, alternating diagonals
+            int dx = px % 32 - 16, dy = (py % 32 - 16) * (flip ? 1 : -1);
+            bool tread = Mathf.Abs(dx - dy) < 4 && Mathf.Abs(dx + dy) < 18;
+            float wet = Mathf.Sin(x * 0.0123f + 1.7f * Mathf.Sin(y * 0.0123f)) + Mathf.Sin(y * 0.0245f + 1.1f * Mathf.Sin(x * 0.0123f));
+            float g = n * (tread ? 1.45f : 1f) * (wet > 0.9f ? 1.25f : 1f);
+            return new Color32((byte)(58 * g), (byte)(80 * g), (byte)(104 * g), 255);
+        });
+
+        /// <summary>512² = one 2 x 4.5 m wall tile: blue-grey hull plates with seams, rivet rows and faint salt streaks, one round
+        /// glowing porthole at (u 0.5, 2.2 m) that passes <see cref="PortholeMask"/>.</summary>
+        public static byte[] TideTrimPng() => Png(512, (x, y) =>
+        {
+            float mx = x / 256f, my = y / 512f * 4.5f, n = 0.92f + 0.08f * Hash(x, y);
+            float d = Mathf.Sqrt((mx - 1f) * (mx - 1f) + (my - 2.2f) * (my - 2.2f));
+            if (d < 0.34f)
+            {
+                float w = 0.8f + 0.2f * Mathf.Sin(my * 14f + 2f * Mathf.Sin(mx * 6f)); // caustic bands behind the glass
+                return new Color32((byte)(50 * w), (byte)(100 + 40 * w), 255, 255);
+            }
+            if (d < 0.42f) return new Color32(28, 40, 54, 255);
+            float sy = Mathf.Repeat(my, 1.125f), sx = Mathf.Repeat(mx + (Mathf.FloorToInt(my / 1.125f) % 2) * 0.5f, 1f);
+            bool swatch = x < 8 && y < 8; // plain plate at the corner texel (SwatchTile)
+            if (!swatch && (sy < 0.02f || sx < 0.012f)) return new Color32(24, 34, 46, 255);
+            float ry = Mathf.Min(sy, 1.125f - sy) - 0.07f, rx = Mathf.Repeat(mx, 0.125f) - 0.0625f;
+            if (rx * rx + ry * ry < 0.0003f) return new Color32((byte)(140 * n), (byte)(164 * n), (byte)(184 * n), 255);
+            float streak = Hash(x / 5, 3) > 0.86f ? 1.15f : 1f;
+            float g = n * streak * (0.9f + 0.1f * Mathf.Sin(mx * 3.1f + 2f * Mathf.Sin(my * 1.4f)));
+            return new Color32((byte)(62 * g), (byte)(90 * g), (byte)(120 * g), 255);
         });
 
         private static byte[] Png(int size, Func<int, int, Color32> px)

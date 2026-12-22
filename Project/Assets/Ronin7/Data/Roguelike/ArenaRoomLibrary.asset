@@ -117,7 +117,13 @@ MonoBehaviour:
     ceilColor: {r: 0.03, g: 0.06, b: 0.1, a: 1}
     accentColor: {r: 0.2, g: 0.4, b: 1, a: 1}
     propPrefabs: []
-    roomScenes: []
+    roomScenes:
+    - Room_Tide_01_8m
+    - Room_Tide_01_11m
+    - Room_Tide_02_8m
+    - Room_Tide_02_11m
+    - Room_Tide_03_8m
+    - Room_Tide_03_11m
     skybox: {fileID: 2100000, guid: 0e4de47239413084baf43151539e5393, type: 2}
     vista: {fileID: 1927254662523630462, guid: bd06fd437473c5c4385b4d01ed60cb53, type: 3}
   - id: obsidianthrone

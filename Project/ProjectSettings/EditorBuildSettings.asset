@@ -140,6 +140,24 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Ronin7/Scenes/Rooms/Velorum/Room_Velorum_03_11m.unity
     guid: 6cd2b7dfc06d29b488013de7ca6957d5
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/Tide/Room_Tide_01_8m.unity
+    guid: a5a57762a3b88744eba2b949f02a3185
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/Tide/Room_Tide_01_11m.unity
+    guid: 33436bab61008854db1471a0334c937c
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/Tide/Room_Tide_02_8m.unity
+    guid: 7fb3b106eef1e48418876985546ee61a
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/Tide/Room_Tide_02_11m.unity
+    guid: d6c0a7ea688533a4dad3a6bacf0f8924
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/Tide/Room_Tide_03_8m.unity
+    guid: 7a016cda24fb17a47899b4576b8e6a16
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/Tide/Room_Tide_03_11m.unity
+    guid: 1b73a03fb17d8a549a75071422263eb3
   m_configObjects:
     Unity.XR.Oculus.Settings: {fileID: 11400000, guid: 9b706728c01987b43bdf3acac015b69a, type: 2}
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
