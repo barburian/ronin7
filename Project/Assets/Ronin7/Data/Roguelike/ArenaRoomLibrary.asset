@@ -61,7 +61,13 @@ MonoBehaviour:
     ceilColor: {r: 0.08, g: 0.05, b: 0.05, a: 1}
     accentColor: {r: 0.9, g: 0.2, b: 0.2, a: 1}
     propPrefabs: []
-    roomScenes: []
+    roomScenes:
+    - Room_IronDojo_01_8m
+    - Room_IronDojo_01_11m
+    - Room_IronDojo_02_8m
+    - Room_IronDojo_02_11m
+    - Room_IronDojo_03_8m
+    - Room_IronDojo_03_11m
     skybox: {fileID: 2100000, guid: 8f02ed466af162047886cb1233324312, type: 2}
     vista: {fileID: 1927254662523630462, guid: bd06fd437473c5c4385b4d01ed60cb53, type: 3}
   - id: bonecanyon

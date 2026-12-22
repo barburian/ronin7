@@ -45,6 +45,9 @@ namespace Ronin7.Editor.Art
         /// floor mask leaves the floor non-emissive.</summary>
         public Func<Color, Color> TrimMask, FloorMask;
         public float Smoothness = 0.6f, Metallic = 0.5f;
+        /// <summary>RoomShellBuilder's default (Program-style) path: fixture / alcove light and sun. Defaults = Program's.</summary>
+        public Color Light = new Color(0.25f, 0.85f, 1f), Sun = new Color(0.7f, 0.8f, 1f);
+        public float SunIntensity = 0.6f;
         public KitPiece[] Pieces;
         public string MeshDir => Root + "/Meshes";
         public string PrefabDir => Root + "/Prefabs";
@@ -202,6 +205,71 @@ namespace Ronin7.Editor.Art
                     SourceModel = GardenRoot + "/Raw/Garden_Hero_BioTree_AI_Assets/selected.glb", Build = BioTreePlaceholder },
             },
         };
+
+        private const string IronDojoRoot = "Assets/Ronin7/Art/Biomes/IronDojo";
+        private const string RedNeonMat = "Assets/Ronin7/Art/Materials/Mat_CyberNeon_Red.mat";
+
+        /// <summary>Iron Dojo (P13-08, A18.4 red/white): lacquered plank floor, glowing shoji lattice walls, red neon.
+        /// Credit-free: both base maps are generated in code (<see cref="IronDojoFloorPng"/>, <see cref="IronDojoTrimPng"/>);
+        /// the shoji paper is the trim's emission (LampMask), the floor is not emissive. Hero = procedural torii placeholder.</summary>
+        public static readonly BiomeKit IronDojo = new BiomeKit
+        {
+            Name = "IronDojo",
+            Root = IronDojoRoot,
+            SlotMaterials = new[]
+            {
+                IronDojoRoot + "/Materials/IronDojo_PlankFloor.mat",
+                IronDojoRoot + "/Materials/IronDojo_ShojiTrim.mat",
+                RedNeonMat,
+                IronDojoRoot + "/Materials/IronDojo_Decals.mat",
+            },
+            MaskedEmission = true,
+            EmissionTint = new Color(1f, 0.8f, 0.6f) * 0.7f,
+            DecalColor = new Color(1f, 0.15f, 0.1f) * 1.5f,
+            DecalBase = new Color(1f, 0.3f, 0.25f, 1f),
+            DecalAtlas = DecalAtlasPng,
+            Smoothness = 0.45f, Metallic = 0.1f,
+            Light = new Color(1f, 0.5f, 0.35f), Sun = new Color(1f, 0.93f, 0.85f), SunIntensity = 0.6f,
+            Pieces = new[]
+            {
+                new KitPiece { Name = "Floor_A", Size = new Vector3(2, 0.1f, 2), MaxTris = 150, Build = m => FloorPlain(m) },
+                new KitPiece { Name = "Floor_B", Size = new Vector3(2, 0.1f, 2), MaxTris = 150, Build = m => FloorInset(m) },
+                new KitPiece { Name = "Floor_C", Size = new Vector3(2, 0.1f, 2), MaxTris = 150, Build = m => FloorQuads(m) },
+                new KitPiece { Name = "Wall_Straight", Size = new Vector3(4, 4.5f, 0.5f), MaxTris = 1200, Occluder = true,
+                    Build = m => LatticeWall(m, false) },
+                new KitPiece { Name = "Wall_Corner", Size = new Vector3(4, 4.5f, 4), MaxTris = 1200, Occluder = true,
+                    Colliders = new[] { B(-2, 0, -2, 2, 4.5f, -1.5f), B(-2, 0, -2, -1.5f, 4.5f, 2) },
+                    Build = m => Corner(m, k => LatticeWall(k, false)) },
+                new KitPiece { Name = "Wall_Door", Size = new Vector3(4, 4.5f, 0.5f), MaxTris = 1200, Occluder = true,
+                    Colliders = new[] { B(-2, 0, -0.25f, -1, 4.5f, 0.25f), B(1, 0, -0.25f, 2, 4.5f, 0.25f), B(-1, 3, -0.25f, 1, 4.5f, 0.25f) },
+                    Build = m => LatticeWall(m, true) },
+                new KitPiece { Name = "Pillar", Size = new Vector3(0.9f, 4.5f, 0.9f), MaxTris = 400, Occluder = true, Build = DojoPillar },
+                new KitPiece { Name = "RoofRing_Segment", Size = new Vector3(4, 0.15f, 1.5f), MaxTris = 400, Build = RoofSegment },
+                new KitPiece { Name = "LightBar", Size = new Vector3(1.5f, 0.06f, 0.11f), MaxTris = 100,
+                    Mount = new Vector3(0, 0, 0.2f), Build = LightBar },
+                new KitPiece { Name = "HoloGlyph", Size = new Vector3(1, 1.5f, 0.04f), MaxTris = 100, Build = HoloGlyph },
+                // HERO: a red-neon torii placeholder until an image->3D Raw/.../selected.glb exists (same prefab path).
+                new KitPiece { Name = "Hero_Torii", Size = new Vector3(3.3f, 3.5f, 0.5f), MaxTris = 400, HeroDiameter = 3.5f,
+                    SourceModel = IronDojoRoot + "/Raw/IronDojo_Hero_Torii_AI_Assets/selected.glb", Build = ToriiPlaceholder },
+            },
+        };
+
+        [MenuItem("Tools/Space Samurai/Art/Build Biome Kit/Iron Dojo", priority = 20)]
+        public static void BuildIronDojo()
+        {
+            EditorUtil.EnsureFolder(IronDojoRoot + "/Materials");
+            EditorUtil.EnsureFolder(IronDojoRoot + "/Textures");
+            ProceduralLitMat(IronDojo.SlotMaterials[(int)KitSlot.Floor], IronDojoRoot + "/Textures/IronDojo_PlankFloor.png", IronDojoFloorPng());
+            ProceduralLitMat(IronDojo.SlotMaterials[(int)KitSlot.Trim], IronDojoRoot + "/Textures/IronDojo_ShojiTrim.png", IronDojoTrimPng());
+            // Red neon: a CyberNeon variant (same shader as the cyan strips).
+            if (AssetDatabase.LoadAssetAtPath<Material>(RedNeonMat) == null) AssetDatabase.CopyAsset(NeonMat, RedNeonMat);
+            var red = AssetDatabase.LoadAssetAtPath<Material>(RedNeonMat);
+            red.SetColor("_BaseColor", new Color(0.07f, 0.01f, 0.01f));
+            red.SetColor("_EmissionColor", new Color(6f, 0.45f, 0.35f));
+            red.SetColor("_FresnelColor", new Color(3f, 0.35f, 0.25f));
+            EditorUtility.SetDirty(red);
+            Build(IronDojo);
+        }
 
         [MenuItem("Tools/Space Samurai/Art/Build Biome Kit/Garden", priority = 20)]
         public static void BuildGarden()
@@ -753,6 +821,97 @@ namespace Ronin7.Editor.Art
 
         // ---------------- assets ----------------
 
+        // ---------------- Iron Dojo pieces + procedural base maps ----------------
+
+        /// <summary>Program's chamfered pillar in lacquered wood (floor slot) with red neon strips.</summary>
+        private static void DojoPillar(KitMesh m)
+        {
+            m.Prism(Chamfered(0.45f, 0.12f), 0, 0.3f, KitSlot.Floor, 2);
+            m.Prism(Chamfered(0.4f, 0.1f), 0.3f, 4.2f, KitSlot.Floor, 2);
+            m.Prism(Chamfered(0.45f, 0.12f), 4.2f, 4.5f, KitSlot.Floor, 2);
+            for (int i = 0; i < 4; i++)
+            {
+                m.Xf = Matrix4x4.Rotate(Quaternion.Euler(0, 90 * i, 0));
+                m.Box(V(-0.06f, 0.8f, 0.4f), V(0.06f, 3.8f, 0.415f), KitSlot.Neon, RackTile);
+            }
+            m.Xf = Matrix4x4.identity;
+        }
+
+        /// <summary>3.3 x 3.5 m torii, all red neon (one material, as a hero must): posts, nuki tie beam, kasagi lintel.</summary>
+        private static void ToriiPlaceholder(KitMesh m)
+        {
+            var n = KitSlot.Neon;
+            foreach (float x in new[] { -1.2f, 1.2f })
+            {
+                m.Box(V(x - 0.22f, 0, -0.22f), V(x + 0.22f, 0.3f, 0.22f), n, RackTile);       // foot
+                m.Box(V(x - 0.14f, 0.3f, -0.14f), V(x + 0.14f, 3.2f, 0.14f), n, RackTile);    // post
+            }
+            m.Box(V(-1.5f, 2.55f, -0.1f), V(1.5f, 2.75f, 0.1f), n, RackTile);                 // nuki
+            m.Box(V(-0.1f, 2.75f, -0.08f), V(0.1f, 3.2f, 0.08f), n, RackTile);               // gakuzuka strut
+            m.Box(V(-1.55f, 3.2f, -0.2f), V(1.55f, 3.35f, 0.2f), n, RackTile);                // shimaki
+            m.Box(V(-1.65f, 3.35f, -0.25f), V(1.65f, 3.5f, 0.25f), n, RackTile);              // kasagi
+        }
+
+        private static byte[] Png(int size, Func<int, int, Color32> px)
+        {
+            var c = new Color32[size * size];
+            for (int y = 0; y < size; y++) for (int x = 0; x < size; x++) c[y * size + x] = px(x, y);
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            tex.SetPixels32(c);
+            var png = tex.EncodeToPNG();
+            UnityEngine.Object.DestroyImmediate(tex);
+            return png;
+        }
+
+        /// <summary>Deterministic per-pixel noise in [0, 1).</summary>
+        private static float Hash(int x, int y)
+        {
+            unchecked
+            {
+                uint h = (uint)(x * 73856093) ^ (uint)(y * 19349663);
+                h ^= h >> 13; h *= 0x5bd1e995; h ^= h >> 15;
+                return (h & 0xFFFF) / 65536f;
+            }
+        }
+
+        /// <summary>512² = one 2 m floor tile: 8 dark lacquered planks with grain, staggered end joints, dark seams.</summary>
+        public static byte[] IronDojoFloorPng() => Png(512, (x, y) =>
+        {
+            int row = y / 64;
+            int joint = (row * 197) % 256;
+            if (y % 64 < 2 || (x + joint) % 256 < 2) return new Color32(14, 8, 6, 255);
+            float g = 0.78f + 0.14f * Mathf.Sin(x * 0.045f + 3f * Mathf.Sin(y * 0.21f + row)) + 0.08f * Hash(x, y);
+            return new Color32((byte)(70 * g), (byte)(36 * g), (byte)(26 * g), 255);
+        });
+
+        /// <summary>512² = one 2 m shoji tile: dark lacquer frame + kumiko grid over warm paper (the paper passes
+        /// <see cref="LampMask"/>, so it is the trim's glow) and an iron kick band along the bottom.</summary>
+        public static byte[] IronDojoTrimPng() => Png(512, (x, y) =>
+        {
+            if (y < 40) { byte i = (byte)(34 + 8 * Hash(x, y)); return new Color32(i, i, (byte)(i + 4), 255); }
+            bool rail = x < 20 || x >= 492 || y < 60 || y >= 492;
+            bool bar = (x % 118) < 6 || ((y - 40) % 113) < 6;
+            if (rail || bar) { float g = 0.85f + 0.15f * Hash(x, y); return new Color32((byte)(52 * g), (byte)(16 * g), (byte)(12 * g), 255); }
+            float f = Hash(x / 2, y / 2);
+            return new Color32((byte)(250 + 5 * f), (byte)(228 + 10 * f), (byte)(192 + 12 * f), 255);
+        });
+
+        /// <summary>Writes a generated base map and points a URP/Lit material at it (created on first run).</summary>
+        private static void ProceduralLitMat(string matPath, string texPath, byte[] png)
+        {
+            File.WriteAllBytes(texPath, png);
+            AssetDatabase.ImportAsset(texPath);
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            if (mat == null)
+            {
+                mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                AssetDatabase.CreateAsset(mat, matPath);
+            }
+            mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(texPath));
+            mat.SetColor("_BaseColor", Color.white);
+            EditorUtility.SetDirty(mat);
+        }
+
         private static Mesh SaveMesh(string path, KitMesh km, out KitSlot[] slots)
         {
             var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
@@ -950,7 +1109,7 @@ namespace Ronin7.Editor.Art
         }
 
         /// <summary>Emission mask: keeps only the bright, saturated amber pixels (sodium lamp slits), black elsewhere.</summary>
-        private static Color LampMask(Color c)
+        public static Color LampMask(Color c)
         {
             float lum = 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b;
             // Lamp cores are near-white (255,254,228), their rims saturated amber; rust highlights stay below r 0.9 / lum 0.5.

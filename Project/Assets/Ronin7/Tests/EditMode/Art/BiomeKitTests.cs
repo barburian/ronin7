@@ -16,9 +16,10 @@ namespace Ronin7.Tests.EditMode.Art
     /// </summary>
     public class BiomeKitTests
     {
-        private static readonly string[] Kits = { "Program", "Rust", "Garden" };
+        private static readonly string[] Kits = { "Program", "Rust", "Garden", "IronDojo" };
         private static BiomeKit Kit(string name) =>
-            name == "Rust" ? BiomeKitBuilder.Rust : name == "Garden" ? BiomeKitBuilder.Garden : BiomeKitBuilder.Program;
+            name == "Rust" ? BiomeKitBuilder.Rust : name == "Garden" ? BiomeKitBuilder.Garden
+            : name == "IronDojo" ? BiomeKitBuilder.IronDojo : BiomeKitBuilder.Program;
 
         private static IEnumerable<(KitPiece piece, GameObject prefab)> Prefabs(BiomeKit kit)
         {
@@ -121,6 +122,36 @@ namespace Ronin7.Tests.EditMode.Art
                         Assert.IsTrue(above || outside, $"{kit} layout {layout} {half} m: hero collider {min}..{max} inside spawn square +/-{spawn}");
                     }
                 }
+        }
+
+        /// <summary>P13-08 Iron Dojo base maps are generated in code (no AI credits): the shoji paper passes the emission
+        /// mask (the wall glow), the plank floor never does.</summary>
+        [Test]
+        public void IronDojo_ProceduralBaseMaps_PaperGlowsFloorDoesNot()
+        {
+            float Lit(byte[] png)
+            {
+                var t = new Texture2D(2, 2);
+                Assert.IsTrue(t.LoadImage(png));
+                Assert.AreEqual(512, t.width);
+                var px = t.GetPixels();
+                int hit = 0;
+                foreach (var c in px) if (BiomeKitBuilder.LampMask(c).maxColorComponent > 0) hit++;
+                Object.DestroyImmediate(t);
+                return hit / (float)px.Length;
+            }
+            Assert.AreEqual(0f, Lit(BiomeKitBuilder.IronDojoFloorPng()));
+            Assert.That(Lit(BiomeKitBuilder.IronDojoTrimPng()), Is.InRange(0.4f, 0.85f));
+        }
+
+        /// <summary>The kit light fields replaced RoomShellBuilder's hard-coded Program values; Program must keep them.</summary>
+        [Test]
+        public void ProgramKit_ShellLightDefaultsUnchanged()
+        {
+            var k = BiomeKitBuilder.Program;
+            Assert.AreEqual(new Color(0.25f, 0.85f, 1f), k.Light);
+            Assert.AreEqual(new Color(0.7f, 0.8f, 1f), k.Sun);
+            Assert.AreEqual(0.6f, k.SunIntensity);
         }
     }
 }

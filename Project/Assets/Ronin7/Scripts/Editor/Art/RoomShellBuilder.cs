@@ -23,7 +23,6 @@ namespace Ronin7.Editor.Art
         public const int LayoutCount = 3;
         private const float WallH = 4.5f, WallT = 0.5f, KitWallW = 4f, BarY = 3.6f;
         private const float LightmapScale = 0.6f;
-        private static readonly Color Cyan = new Color(0.25f, 0.85f, 1f);
         private static readonly Color Sodium = new Color(1f, 0.6f, 0.22f);
 
         public static string Dir(BiomeKit kit) => $"Assets/Ronin7/Scenes/Rooms/{kit.Name}";
@@ -38,6 +37,9 @@ namespace Ronin7.Editor.Art
 
         [MenuItem("Tools/Space Samurai/Art/Build Room Shells/Garden", priority = 21)]
         public static void BuildGardenMenu() => BuildAll(BiomeKitBuilder.Garden, "garden");
+
+        [MenuItem("Tools/Space Samurai/Art/Build Room Shells/Iron Dojo", priority = 21)]
+        public static void BuildIronDojoMenu() => BuildAll(BiomeKitBuilder.IronDojo, "irondojo");
 
         private const float AlcoveDepth = 4f;
         public static int Segments(int half) => Mathf.CeilToInt(2f * half / KitWallW);
@@ -138,7 +140,7 @@ namespace Ronin7.Editor.Art
                     Vector3 pos = SidePoint(s, h + WallT / 2, t, 0);
                     if (alcove == (s, i))
                     {
-                        BuildAlcove(shell, lights, probes, s, h, t, w, garden ? GardenGreen : rust ? Sodium : Cyan);
+                        BuildAlcove(shell, lights, probes, s, h, t, w, garden ? GardenGreen : rust ? Sodium : kit.Light);
                         continue;
                     }
                     Place(door ? "Wall_Door" : "Wall_Straight", shell, pos, SideYaw(s), w / KitWallW);
@@ -175,7 +177,7 @@ namespace Ronin7.Editor.Art
                 go.transform.SetParent(lights, false);
                 go.transform.position = mount.position;
                 var l = go.AddComponent<Light>();
-                l.type = LightType.Point; l.color = garden ? GardenGreen : rust ? Sodium : Cyan; l.range = 7f; l.intensity = 3f;
+                l.type = LightType.Point; l.color = garden ? GardenGreen : rust ? Sodium : kit.Light; l.range = 7f; l.intensity = 3f;
                 l.lightmapBakeType = LightmapBakeType.Baked; l.shadows = LightShadows.Soft;
             }
             var sun = new GameObject("Sun");
@@ -184,8 +186,8 @@ namespace Ronin7.Editor.Art
             var sl = sun.AddComponent<Light>();
             // Garden: soft cool-white daylight through the open dome ribs.
             sl.type = LightType.Directional;
-            sl.color = garden ? new Color(0.85f, 0.92f, 1f) : rust ? new Color(1f, 0.62f, 0.38f) : new Color(0.7f, 0.8f, 1f);
-            sl.intensity = garden ? 0.7f : rust ? 0.5f : 0.6f;
+            sl.color = garden ? new Color(0.85f, 0.92f, 1f) : rust ? new Color(1f, 0.62f, 0.38f) : kit.Sun;
+            sl.intensity = garden ? 0.7f : rust ? 0.5f : kit.SunIntensity;
             sl.lightmapBakeType = LightmapBakeType.Baked; sl.shadows = LightShadows.Soft;
 
             // HoloGlyphs (animated later, P5 "layer 4"), 0.1 m proud of the wall face at eye height.
