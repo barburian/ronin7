@@ -264,7 +264,11 @@ namespace Ronin7.World
                 Health hp = targets[i];
                 if (hp == null || !hp.IsAlive || !hp.TryGetComponent(out CharacterController _)) continue;
                 Enemy.HasteUntil = Time.time + Rules.HasteSeconds;
-                if (!caught) TintBeam(true);
+                if (!caught)
+                {
+                    TintBeam(true);
+                    EventBus.Publish(new HazardCaught(hp.transform.position)); // once per sweep: haptic tick
+                }
                 return;
             }
         }

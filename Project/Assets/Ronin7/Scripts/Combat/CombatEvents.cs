@@ -163,4 +163,12 @@ namespace Ronin7.Combat
         public readonly int Phase;
         public BossPhaseChanged(GameObject boss, int phase) { Boss = boss; Phase = phase; }
     }
+
+    /// <summary>A sector hazard caught the player without hurting them (Program scan beam: enemies hasten for a few
+    /// seconds). Published once per sweep, for feedback only.</summary>
+    public readonly struct HazardCaught
+    {
+        public readonly Vector3 Point;
+        public HazardCaught(Vector3 point) { Point = point; }
+    }
 }

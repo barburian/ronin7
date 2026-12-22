@@ -102,6 +102,24 @@ namespace Ronin7.Tests.EditMode
         }
 
         [Test]
+        public void ScanBeam_CatchPublishesHazardCaughtOncePerSweep()
+        {
+            SectorHazards h = Spawn(SectorId.Program);
+            Body<CharacterController>("Player");
+            int caught = 0;
+            System.Action<HazardCaught> count = _ => caught++;
+            EventBus.Subscribe(count);
+            try
+            {
+                var head = new Vector3(-Half * 0.5f, 1.6f, 0f);
+                for (float t = Rules.BeamStartDelay; t < Rules.BeamStartDelay + Rules.BeamWarn + 5f; t += 0.05f)
+                    h.Tick(t, head, targets);
+                Assert.AreEqual(1, caught, "one alert per sweep, not one per frame inside the beam");
+            }
+            finally { EventBus.Unsubscribe(count); }
+        }
+
+        [Test]
         public void ScanBeam_MissesTheOtherHalf()
         {
             SectorHazards h = Spawn(SectorId.Program);

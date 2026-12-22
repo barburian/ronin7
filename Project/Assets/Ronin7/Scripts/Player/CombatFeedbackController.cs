@@ -46,6 +46,7 @@ namespace Ronin7.Player
             EventBus.Subscribe<WeaknessExploited>(OnWeaknessExploited);
             EventBus.Subscribe<GuardChipped>(OnGuardChipped);
             EventBus.Subscribe<EntityDamaged>(OnEntityDamaged);
+            EventBus.Subscribe<HazardCaught>(OnHazardCaught);
         }
 
         private void OnDisable()
@@ -61,6 +62,7 @@ namespace Ronin7.Player
             EventBus.Unsubscribe<WeaknessExploited>(OnWeaknessExploited);
             EventBus.Unsubscribe<GuardChipped>(OnGuardChipped);
             EventBus.Unsubscribe<EntityDamaged>(OnEntityDamaged);
+            EventBus.Unsubscribe<HazardCaught>(OnHazardCaught);
             RestoreTime();
         }
 
@@ -110,6 +112,9 @@ namespace Ronin7.Player
             if (vignette == null) vignette = Ronin7.Player.VignetteRig.Ensure(head.GetComponent<Camera>());
             if (vignette != null && !GameSettings.Active.ReduceFlashes) vignette.Flash(hitFlashColor, hitFlashStrength, hitFlashSeconds);
         }
+
+        // Scan beam caught the player: a short alert tick, like the posture near-break warning. No damage, so softer than a hit.
+        private void OnHazardCaught(HazardCaught e) => PulseBoth(0.4f, 0.06f);
 
         // Softer than PlayerHit's 0.6/0.18 and no vignette: reads as "the room hurt you", not "an enemy hit you".
         private void OnEntityDamaged(EntityDamaged e)
