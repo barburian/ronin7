@@ -79,7 +79,7 @@ namespace Ronin7.EditorTools
             new BossSpec { PrefabName = "Vane",           DefinitionName = "Ch9Vane", RlName = "VaneWraith",        Sector = (int)SectorId.Tide,
                            Phases = new[] { "VaneWraith_P2" }, MainHand = "Sword" },                                     // P2 blinks behind the player
             new BossSpec { PrefabName = EnemyPrefabBaker.MaelgornBody, DefinitionName = "Ch16MaelgornPhase1", RlName = "Maelgorn", Sector = (int)SectorId.ObsidianThrone,
-                           Phases = new[] { "Maelgorn_P2", "Maelgorn_P3" }, AddRl = "AshScavenger", AddCount = 2, MainHand = "Sword" }, // P2 + 2 Scavengers
+                           Phases = new[] { "Maelgorn_P2", "Maelgorn_P3" }, AddRl = "GlassKnight", AddCount = 2, MainHand = "Sword" }, // P2 + 2 Glass Knights (his roster)
             new BossSpec { PrefabName = "Kerrax",         DefinitionName = "Ch4Kerrax", RlName = "Kerrax",             Sector = (int)SectorId.Rust,
                            Phases = new[] { "Kerrax_P2" }, AddRl = "CoilGanger", AddCount = 2 },     // charger; P2 enrages and calls 2 Coil Gangers
             new BossSpec { PrefabName = "Ronin-7_Edition_Clone", DefinitionName = "Ch12Edition", RlName = "Edition", Sector = (int)SectorId.Program,

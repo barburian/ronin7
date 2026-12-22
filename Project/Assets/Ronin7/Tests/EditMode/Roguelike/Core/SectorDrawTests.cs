@@ -47,17 +47,17 @@ namespace Ronin7.Tests.EditMode
         }
 
         [Test]
-        public void Draw_YieldsTheSix13ABSectors_NeverThe13COnes()
+        public void Draw_YieldsAllNineSectors_NeverAVisitedOne()
         {
-            Assert.AreEqual(6, SectorDraw.Count);
+            Assert.AreEqual(System.Enum.GetValues(typeof(SectorId)).Length, SectorDraw.Count);
             var offered = new System.Collections.Generic.HashSet<SectorId>();
             for (uint seed = 1; seed <= 300; seed++)
             {
                 offered.Add(SectorDraw.Start(seed));
                 foreach (var visited in new[] { new SectorId[0], new[] { SectorId.Rust }, new[] { SectorId.IronDojo, SectorId.SilentGarden } })
-                    foreach (SectorId s in SectorDraw.Offers(seed, visited)) { Assert.Less((int)s, 6, seed + " offered " + s); Assert.IsFalse(System.Array.IndexOf(visited, s) >= 0, seed + " re-offered " + s); offered.Add(s); }
+                    foreach (SectorId s in SectorDraw.Offers(seed, visited)) { Assert.IsFalse(System.Array.IndexOf(visited, s) >= 0, seed + " re-offered " + s); offered.Add(s); }
             }
-            Assert.AreEqual(6, offered.Count);
+            Assert.AreEqual(9, offered.Count);
         }
 
         [Test]
@@ -101,6 +101,30 @@ namespace Ronin7.Tests.EditMode
             Assert.IsTrue(RunState.Restore(snapshot));
             Assert.AreEqual(second, RunState.CurrentSector);
             CollectionAssert.AreEqual(new[] { (int)first, (int)second }, RunState.ToSnapshot().sectorOrder);
+        }
+
+        /// <summary>A run saved while only the first six sectors were drawn: raising the count changes what its seed draws, not where it is.</summary>
+        [Test]
+        public void SixSectorSave_ResumesInItsOwnSectors()
+        {
+            int moved = 0;
+            for (uint seed = 1; seed <= 30; seed++)
+            {
+                RunState.Begin(seed);
+                WalkToBoss();
+                Assert.IsTrue(RunState.Advance(RunState.NextChoices[0]));
+                var snapshot = RunState.ToSnapshot();
+                var old = new System.Collections.Generic.List<int> { (int)seed % 6, (int)(seed + 1) % 6 };
+                if ((int)SectorDraw.Start(seed) != old[0]) moved++;
+                snapshot.sectorOrder = old;
+                Assert.IsTrue(RunState.Restore(JsonUtility.FromJson<RunSnapshot>(JsonUtility.ToJson(snapshot))));
+                Assert.AreEqual((SectorId)old[1], RunState.CurrentSector);
+                CollectionAssert.AreEqual(old, RunState.ToSnapshot().sectorOrder);
+                WalkToBoss();
+                Assert.AreEqual(2, RunState.SectorOffers.Length);
+                foreach (int s in old) CollectionAssert.DoesNotContain(RunState.SectorOffers, (SectorId)s);
+            }
+            Assert.Greater(moved, 0, "some seeds start elsewhere now");
         }
 
         [Test]

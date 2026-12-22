@@ -14,7 +14,7 @@ namespace Ronin7.Tests.EditMode
     {
         private static readonly string[] BiomeIds = { "rust", "program", "garden", "irondojo", "bonecanyon", "ninefold", "velorum", "tide", "obsidianthrone" }; // by SectorId
 
-        /// <summary>The drawable sectors need a boss, rooms and a sky; 13C ids wait for P13-14.</summary>
+        /// <summary>Every drawable sector needs a boss, rooms and a sky.</summary>
         private static SectorId[] Drawable()
         {
             var ids = new SectorId[SectorDraw.Count];
@@ -128,13 +128,13 @@ namespace Ronin7.Tests.EditMode
         }
 
         [Test]
-        public void VaneAndMaelgorn_AreBosses_ButInNoDrawnSector()
+        public void VaneAndMaelgorn_CapTheirOwnSector_AndNoOther()
         {
             var table = Table();
-            foreach (string name in new[] { "RL_VaneWraith", "RL_Maelgorn" })
+            foreach (var (name, home) in new[] { ("RL_VaneWraith", SectorId.Tide), ("RL_Maelgorn", SectorId.ObsidianThrone) })
             {
                 Assert.IsTrue(Array.Exists(table.bosses, b => b.definition.name == name), name + " in table");
-                foreach (SectorId id in Drawable()) Assert.AreNotEqual(name, table.SectorFor(id).boss.name);
+                foreach (SectorId id in Drawable()) Assert.AreEqual(id == home, table.SectorFor(id).boss.name == name, id.ToString());
             }
         }
     }
