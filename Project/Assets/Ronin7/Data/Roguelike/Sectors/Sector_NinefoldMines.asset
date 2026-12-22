@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Sector_NinefoldMines
   m_EditorClassIdentifier: Ronin7.World::Ronin7.World.SectorDefinition
   id: 5
-  boss: {fileID: 0}
+  boss: {fileID: 11400000, guid: f7a83710daaadba49922da6082dd9325, type: 2}
   roster:
   - definition: {fileID: 11400000, guid: a9c26b3ed78134a4f9bbfe71a8084a1d, type: 2}
     minDepth: 0

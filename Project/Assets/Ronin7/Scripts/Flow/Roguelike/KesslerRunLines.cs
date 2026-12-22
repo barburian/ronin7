@@ -103,10 +103,10 @@ namespace Ronin7.Flow
 
         private static readonly string[] OutcomeKeys = { "first", "rust", "program", "garden", "won", "wonheat", "irondojo", "bonecanyon", "ninefold" };
 
-        // Boss lines by SectorId (A18.5: Rust = Kerrax, Program = the Ronin Edition, Silent Garden = the Warden; P13-09: Iron Dojo = Kaelen, Bone Canyon = Aldric).
+        // Boss lines by SectorId (A18.5: Rust = Kerrax, Program = the Ronin Edition, Silent Garden = the Warden; P13-09: Iron Dojo = Kaelen, Bone Canyon = Aldric, Ninefold Mines = Sever).
         // Text only until P14 voices them: RunVoice shows the line when no clip exists.
         // Phase 1 = second phase. Clip names key on the speaker, so an old sector-numbered clip can never play the wrong line.
-        private static readonly string[] BossSpeaker = { "Kerrax", "Edition", "Warden", "Kaelen", "Aldric" };
+        private static readonly string[] BossSpeaker = { "Kerrax", "Edition", "Warden", "Kaelen", "Aldric", "Sever" };
         private static readonly string[] BossIntroText =
         {
             "Everything on Drovis has a price, operative, and yours is overdue. Come and settle it.",
@@ -114,6 +114,7 @@ namespace Ronin7.Flow
             "The gate holds, operative. The Garden keeps what it grows, and it will keep you.",
             "Bow when you enter my dojo. High guard, low guard. Show me which one you can break.",
             "The canyon remembers every knight who fell here. I call them back, operative. Every one.",
+            "Nine shafts, one way out, and I am standing in it. Watch the blade, not the shadow.",
         };
         private static readonly string[][] BossPhaseText =
         {
@@ -122,6 +123,7 @@ namespace Ronin7.Flow
             new[] { "Roots do not break, and neither do I. Come, feel the weight of it." },
             new[] { "Enough forms. Students, to me. The lesson is speed." },
             new[] { "Rise, brothers. The oath outlives the flesh. Stand with me once more." },
+            new[] { "You read my feints. Now read the dark behind you." },
         };
 
         public static RunVoiceLine[] Variants(KesslerOutcome o)

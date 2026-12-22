@@ -89,6 +89,8 @@ namespace Ronin7.EditorTools
                            Phases = new[] { "Kaelen_P2" }, AddRl = "StanceMonk", AddCount = 2, MainHand = "Sword" }, // stance guard; P2 two-strike chains + 2 Stance Monks
             new BossSpec { PrefabName = "Aldric",         DefinitionName = "Ch11Aldric", RlName = "Aldric",           Sector = (int)SectorId.BoneCanyon,
                            Phases = new[] { "Aldric_P2" }, AddRl = "AshScavenger", AddCount = 2, MainHand = "Sword" }, // bone caller; P2 faster swings + 2 Ash Scavengers he can raise
+            new BossSpec { PrefabName = "Sever",          DefinitionName = "Ch10Sever", RlName = "Sever",             Sector = (int)SectorId.NinefoldMines,
+                           Phases = new[] { "Sever_P2" }, AddRl = "Sapper", AddCount = 2, MainHand = "Sword" }, // feinting blinker; P2 blinks behind + 2 Sappers
         };
 
         // P3-04: per-phase boss definitions, wired by BossSpec.Phases (P3-07). Their maxHealth is only a
@@ -103,6 +105,7 @@ namespace Ronin7.EditorTools
             ("Ch12Edition", "Edition_P2"),
             ("Ch6Kaelen", "Kaelen_P2"),
             ("Ch11Aldric", "Aldric_P2"),
+            ("Ch10Sever", "Sever_P2"),
         };
 
         /// <summary>A18.2: one base damage for every boss and phase (RunScaling.BossDamageMultiplier then scales it by position),
@@ -145,7 +148,7 @@ namespace Ronin7.EditorTools
         {
             switch (rlName.Split('_')[0])
             {
-                case "Warden": case "VaneWraith": case "Maelgorn": case "Kerrax": case "Edition": case "Kaelen": case "Aldric": return 0.35f; // bosses
+                case "Warden": case "VaneWraith": case "Maelgorn": case "Kerrax": case "Edition": case "Kaelen": case "Aldric": case "Sever": return 0.35f; // bosses
                 case "HumanoidAutomaton": case "IronWarden":
                 case "GraveGuardian": case "RedactionConstruct": return 0.5f;    // heavies
                 default: return 0.6f;                                            // trash
@@ -200,6 +203,7 @@ namespace Ronin7.EditorTools
                 case "Edition":
                 case "Kaelen":
                 case "Aldric":
+                case "Sever":
                     d.poseTwistDegrees = 35f; d.poseLeanDegrees = 15f;
                     goto case "VaneWraith";
                 case "VaneWraith": // bosses: heavier turn and speed ramp
@@ -271,6 +275,11 @@ namespace Ronin7.EditorTools
                     return d => { d.maxHealth = 300f; d.superArmor = true; d.telegraphTime = 1.1f; d.moveSpeed = 1.1f; Weak(d, WeaknessKind.Recovery, 0.3f, 2.5f); };
                 case "Aldric_P2": // the knight presses: shorter pause between swings; 2 Ash Scavengers join for him to raise
                     return d => { d.maxHealth = 300f; d.superArmor = true; d.telegraphTime = 1.1f; d.moveSpeed = 1.1f; d.attackCooldown = 0.8f; Weak(d, WeaknessKind.Recovery, 0.3f, 2.5f); };
+                // P13-09. Sever is a BlinkEnemy: phase 1 feints like the Vane Wraith (telegraph drawn 0.6-1.0 s, alternating weakness),
+                case "Sever":
+                    return d => { d.maxHealth = 300f; d.superArmor = true; d.weakness = WeaknessKind.Alternating; d.telegraphTime = 0.6f; d.telegraphMaxTime = 1f; };
+                case "Sever_P2": // phase 2 blinks behind the player under the Blink weakness; 2 Sappers join
+                    return d => { d.maxHealth = 300f; d.superArmor = true; Weak(d, WeaknessKind.Blink, 0.15f, 1.75f); d.blinkBehind = true; };
                 default:
                     return d => { };
             }

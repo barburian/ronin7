@@ -434,6 +434,7 @@ namespace Ronin7.EditorTools
         {
             ("Kaelen", "Kaelen_Rigged", typeof(StanceMonk)),
             ("Aldric", "Aldric_Rigged", typeof(BoneCaller)),
+            ("Sever", "Sever2_Rigged", typeof(BlinkEnemy)),
         };
 
         /// <summary>P13-09 (additive, idempotent): bakes ONLY this 13B boss body into its own new prefab and swaps in its archetype.</summary>

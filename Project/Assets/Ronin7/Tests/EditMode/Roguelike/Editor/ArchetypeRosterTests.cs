@@ -41,6 +41,8 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             new object[] { "Kaelen_P2", 300f, WeaknessKind.Recovery },
             new object[] { "Aldric", 300f, WeaknessKind.Recovery },
             new object[] { "Aldric_P2", 300f, WeaknessKind.Recovery },
+            new object[] { "Sever", 300f, WeaknessKind.Alternating },
+            new object[] { "Sever_P2", 300f, WeaknessKind.Blink },
         };
 
         private static EnemyDefinition L(string n) => AssetDatabase.LoadAssetAtPath<EnemyDefinition>(Folder + n + ".asset");
@@ -93,7 +95,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
         public void EveryRlArchetype_ExceptSwarmer_HasWeakness()
         {
             var guids = AssetDatabase.FindAssets("t:EnemyDefinition", new[] { "Assets/Ronin7/Data/Roguelike/Enemies" });
-            Assert.AreEqual(33, guids.Length); // P13-09 bosses: + Kaelen, Aldric (+P2 each); P8-06: + Duelist, Juggernaut, Leaper, BannerCommander; P13-03: + Kerrax, Edition (+ P2 each); P13-09: + StanceMonk, BoneCaller, Sapper
+            Assert.AreEqual(35, guids.Length); // P13-09 bosses: + Kaelen, Aldric, Sever (+P2 each); P8-06: + Duelist, Juggernaut, Leaper, BannerCommander; P13-03: + Kerrax, Edition (+ P2 each); P13-09: + StanceMonk, BoneCaller, Sapper
             foreach (var guid in guids)
             {
                 var d = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(AssetDatabase.GUIDToAssetPath(guid));
@@ -173,6 +175,8 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             Assert.AreEqual(2, L("Kaelen_P2").chainHits);
             Boss13B(SectorId.BoneCanyon, "Aldric", "AshScavenger", typeof(BoneCaller));
             Assert.AreEqual(0.8f, L("Aldric_P2").attackCooldown);
+            Boss13B(SectorId.NinefoldMines, "Sever", "Sapper", typeof(BlinkEnemy));
+            Assert.AreEqual(1f, L("Sever").telegraphMaxTime); Assert.IsTrue(L("Sever_P2").blinkBehind);
 
             var vane = L("VaneWraith");
             Assert.AreEqual(0.6f, vane.telegraphTime); Assert.AreEqual(1f, vane.telegraphMaxTime);

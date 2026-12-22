@@ -22,7 +22,7 @@ namespace Ronin7.EditorTools
             // P13-09: 13B rosters; a boss slot stays empty until that boss is built.
             (SectorId.IronDojo, "RL_Kaelen", new[] { "StanceMonk:0", "ProgramGrunt:0", "Duelist", "BannerCommander", "IronWarden:0" }),
             (SectorId.BoneCanyon, "RL_Aldric", new[] { "BoneCaller", "AshScavenger:0", "Leaper:0", "GraveGuardian:0", "DreamGhost" }),
-            (SectorId.NinefoldMines, null, new[] { "Sapper:0", "AshScavenger:0", "DominionTrooper", "Juggernaut", "HumanoidAutomaton:0" }),
+            (SectorId.NinefoldMines, "RL_Sever", new[] { "Sapper:0", "AshScavenger:0", "DominionTrooper", "Juggernaut", "HumanoidAutomaton:0" }),
         };
 
         [MenuItem("Tools/Space Samurai/Roguelike/Build Sector Definitions (additive)")]
