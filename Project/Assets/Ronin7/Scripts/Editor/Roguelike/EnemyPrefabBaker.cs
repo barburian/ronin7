@@ -374,7 +374,7 @@ namespace Ronin7.EditorTools
 
             var table = AssetDatabase.LoadAssetAtPath<EnemySpawnTable>(SpawnTablePath);
             UpsertEntry(table, DuelistBody, duelist, 8, 3, 2, null);
-            UpsertEntry(table, JuggernautBody, juggernaut, 5, 4, 1, null);
+            UpsertEntry(table, JuggernautBody, juggernaut, 0, 4, 1, null); // weight 0: retired (2026-12-22 playtest)
             UpsertEntry(table, LeaperBody, leaper, 6, 3, 2, null);
             UpsertEntry(table, BannerBody, banner, 4, 4, 1, null);
             ApplyArchetypeKits(table);

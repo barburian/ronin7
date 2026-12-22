@@ -98,15 +98,17 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
         }
 
         [Test]
-        public void Heavy_NotParryable()
+        public void Heavy_SlamIsDodgeOnly_SweepIsParryableAndMoreCommon()
         {
-            var axe = LoadOrFail("HeavyAxe");
-            foreach (var p in axe.patterns)
-                foreach (var s in p.strikes)
-                {
-                    Assert.IsTrue(s.unparryable, p.name);
-                    Assert.IsFalse(s.Parryable, p.name + ": a blade parry must not interrupt a DODGE strike");
-                }
+            foreach (var weapon in new[] { "HeavyAxe", "Club" })
+            {
+                var def = LoadOrFail(weapon);
+                var slam = def.patterns.Find(p => p.name == "Overhead slam");
+                var sweep = def.patterns.Find(p => p.name == "Side sweep");
+                foreach (var s in slam.strikes) Assert.IsFalse(s.Parryable, weapon + ": a blade parry must not interrupt a DODGE strike");
+                foreach (var s in sweep.strikes) Assert.IsTrue(s.Parryable, weapon + " sweep");
+                Assert.Greater(sweep.weight, slam.weight, weapon);
+            }
             Assert.IsTrue(Strike.Chop.Parryable, "old assets (unparryable=false) stay parryable");
         }
 

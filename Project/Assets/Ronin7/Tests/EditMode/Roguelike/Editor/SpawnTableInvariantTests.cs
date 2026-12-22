@@ -31,7 +31,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
         }
 
         [Test]
-        public void EveryTrashEntry_HasNonNullPrefabAndDefinitionAndPositiveWeight()
+        public void EveryTrashEntry_HasNonNullPrefabAndDefinition_AndPositiveWeightUnlessRetired()
         {
             var table = LoadTableOrSkip();
             foreach (var entry in table.trash)
@@ -39,7 +39,8 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
                 Assert.IsNotNull(entry, "EnemySpawnTable.trash contains a null entry.");
                 Assert.IsNotNull(entry.prefab, "A trash entry has a null prefab.");
                 Assert.IsNotNull(entry.definition, $"Trash entry '{entry.prefab.name}' has a null definition.");
-                Assert.Greater(entry.weight, 0, $"Trash entry '{entry.prefab.name}' has weight <= 0.");
+                if (System.Array.IndexOf(RetiredEnemyTests.Retired, entry.definition.name) >= 0) Assert.AreEqual(0, entry.weight, entry.definition.name + " is retired");
+                else Assert.Greater(entry.weight, 0, $"Trash entry '{entry.prefab.name}' has weight <= 0.");
             }
         }
 
@@ -320,7 +321,8 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             for (int i = 0; i < tally.Length; i++) report.Append(table.trash[i].prefab.name).Append(": ").Append(tally[i]).Append('\n');
             TestContext.WriteLine(report);
             for (int i = 0; i < tally.Length; i++)
-                Assert.Greater(tally[i], 0, $"'{table.trash[i].prefab.name}' never spawned.\n{report}");
+                if (table.trash[i].weight == 0) Assert.AreEqual(0, tally[i], $"retired '{table.trash[i].prefab.name}' spawned.");
+                else Assert.Greater(tally[i], 0, $"'{table.trash[i].prefab.name}' never spawned.\n{report}");
         }
 
         [Test]

@@ -21,7 +21,7 @@ MonoBehaviour:
   ranged: 0
   patterns:
   - name: Overhead slam
-    weight: 2
+    weight: 1
     strikes:
     - direction: 0
       windup: 1.6
@@ -33,7 +33,7 @@ MonoBehaviour:
       unparryable: 1
       aoeRadius: 0
   - name: Side sweep
-    weight: 1
+    weight: 2
     strikes:
     - direction: 2
       windup: 1.4
@@ -42,5 +42,5 @@ MonoBehaviour:
       boltSpeed: 0
       boltGravity: 0
       boltRadius: 0
-      unparryable: 1
+      unparryable: 0
       aoeRadius: 0

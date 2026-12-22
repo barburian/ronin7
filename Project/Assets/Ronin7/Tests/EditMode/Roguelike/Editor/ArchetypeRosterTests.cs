@@ -122,7 +122,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
                 Assert.IsFalse(e.eliteOnly, rl);
             }
             Check("AshScavenger", 18, 0, 0);
-            Check("CoilGanger", 12, 0, 0);
+            Check("CoilGanger", 0, 0, 0); // retired 2026-12-22
             Check("DominionTrooper", 12, 0, 0);
             Check("ProgramGrunt", 10, 2, 0);
             Check("HunterDrone", 10, 2, 0);
@@ -157,7 +157,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             CollectionAssert.AreEqual(new[] { "RL_Maelgorn_P2", "RL_Maelgorn_P3" }, Names(B(8)));
             Assert.AreEqual("RL_GlassKnight", AddName(B(8))); Assert.AreEqual(1, B(8).addCount);
             CollectionAssert.AreEqual(new[] { "RL_Kerrax_P2" }, Names(B(0)));
-            Assert.AreEqual("RL_CoilGanger", AddName(B(0))); Assert.AreEqual(2, B(0).addCount);
+            Assert.AreEqual("RL_AshScavenger", AddName(B(0))); Assert.AreEqual(2, B(0).addCount);
             CollectionAssert.AreEqual(new[] { "RL_Edition_P2" }, Names(B(1)));
             Assert.AreEqual(-1, B(1).addEntry);
             // P13-09 13B bosses: arms-out bodies with a held Sword, archetype component, and their sector sheet points at them.

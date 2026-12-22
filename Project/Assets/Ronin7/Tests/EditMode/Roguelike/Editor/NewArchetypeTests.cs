@@ -384,7 +384,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             {
                 var e = EntryFor(t, rl);
                 Assert.Greater(e.minDepth, 0, rl + " must not appear in the depth-0 tutorial room");
-                Assert.Greater(e.weight, 0, rl);
+                if (rl != "Juggernaut") Assert.Greater(e.weight, 0, rl); // retired 2026-12-22
                 Assert.IsFalse(e.eliteOnly, rl);
                 Assert.AreNotEqual(WeaknessKind.None, e.definition.weakness, rl);
             }

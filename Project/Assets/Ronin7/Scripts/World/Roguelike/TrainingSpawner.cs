@@ -38,14 +38,18 @@ namespace Ronin7.World
         /// <summary>Button entry point (UnityEvents need a void return).</summary>
         public void Spawn() => TrySpawn();
 
+        /// <summary>Pure: the entries Training can draw. Weight 0 = retired, as in <see cref="WaveComposer"/>.</summary>
+        internal static EnemySpawnTable.Entry[] Pool(EnemySpawnTable table) => table == null || table.trash == null
+            ? Array.Empty<EnemySpawnTable.Entry>()
+            : Array.FindAll(table.trash, e => e != null && e.prefab != null && e.weight > 0);
+
         [ContextMenu("TrySpawn")]
         public bool TrySpawn()
         {
-            int count = spawnTable != null && spawnTable.trash != null ? spawnTable.trash.Length : 0;
-            int index = TrainingSpawnLogic.Next(count, ref rng, last, IsAlive);
+            EnemySpawnTable.Entry[] pool = Pool(spawnTable);
+            int index = TrainingSpawnLogic.Next(pool.Length, ref rng, last, IsAlive);
             if (index < 0) return false;
-            EnemySpawnTable.Entry entry = spawnTable.trash[index];
-            if (entry == null || entry.prefab == null) return false;
+            EnemySpawnTable.Entry entry = pool[index];
             last = index;
 
             GameObject go = Instantiate(entry.prefab); // baked inactive: Awake waits for the SetActive after the telegraph

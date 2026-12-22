@@ -54,16 +54,16 @@ namespace Ronin7.EditorTools
         // Appendix A's exact prefab -> definition -> minDepth mapping. Weight favors the lighter/
         // earlier tiers so easy trash stays the common case at low depth while heavy/elite mobs stay
         // rare even once they become eligible (matches the suggested tier column: light > medium/fast
-        // > heavy > elite).
+        // > heavy > elite). Weight 0 = retired from every draw (2026-12-22 playtest); keep the entry: boss adds are trash[] indices.
         private static readonly TrashSpec[] TrashSpecs =
         {
             new TrashSpec { PrefabName = "Ash-World_Scavenger",       DefinitionName = "Ch7Scavenger", RlName = "AshScavenger",          Weight = 18, MinDepth = 0, EliteOnly = false },
-            new TrashSpec { PrefabName = "Coil_Syndicate_Ganger",     DefinitionName = "Ch9CoilRaider", RlName = "CoilGanger",         Weight = 12, MinDepth = 0, EliteOnly = false },
+            new TrashSpec { PrefabName = "Coil_Syndicate_Ganger",     DefinitionName = "Ch9CoilRaider", RlName = "CoilGanger",         Weight = 0, MinDepth = 0, EliteOnly = false },
             new TrashSpec { PrefabName = "Dominion_Trooper",          DefinitionName = "Ch10SyndicateGuard", RlName = "DominionTrooper",    Weight = 12, MinDepth = 0, EliteOnly = false },
             new TrashSpec { PrefabName = "Program_Operative_Grunt",   DefinitionName = "Bandit", RlName = "ProgramGrunt",                Weight = 10, MinDepth = 2, EliteOnly = false },
             new TrashSpec { PrefabName = "Hunter_Drone",              DefinitionName = "Ch11GhostManifestation", RlName = "HunterDrone", Weight = 10, MinDepth = 2, EliteOnly = false },
             new TrashSpec { PrefabName = "Dominion_Scan-Drone",       DefinitionName = "Ch13LabSecurity", RlName = "ScanDrone",       Weight = 6, MinDepth = 4, EliteOnly = false, MaxPerRoom = 1 },
-            new TrashSpec { PrefabName = "Humanoid_Automaton",        DefinitionName = "Ch10MineAutomaton", RlName = "HumanoidAutomaton",     Weight = 8,  MinDepth = 2, EliteOnly = true },
+            new TrashSpec { PrefabName = "Humanoid_Automaton",        DefinitionName = "Ch10MineAutomaton", RlName = "HumanoidAutomaton",     Weight = 0,  MinDepth = 2, EliteOnly = true },
             new TrashSpec { PrefabName = "Iron_Dojo_Warden-Cadre",    DefinitionName = "Ch6Caradoc", RlName = "IronWarden",            Weight = 8,  MinDepth = 2, EliteOnly = true },
             new TrashSpec { PrefabName = "Spectral_Grave-Guardian",   DefinitionName = "Ch8Buried", RlName = "GraveGuardian", Weight = 6,  MinDepth = 6, EliteOnly = true },
             new TrashSpec { PrefabName = "Redaction_Construct",       DefinitionName = "Ch13Redactor", RlName = "RedactionConstruct",          Weight = 6,  MinDepth = 7, EliteOnly = true },
@@ -81,7 +81,7 @@ namespace Ronin7.EditorTools
             new BossSpec { PrefabName = EnemyPrefabBaker.MaelgornBody, DefinitionName = "Ch16MaelgornPhase1", RlName = "Maelgorn", Sector = (int)SectorId.ObsidianThrone,
                            Phases = new[] { "Maelgorn_P2", "Maelgorn_P3" }, AddRl = "GlassKnight", AddCount = 1, MainHand = "Sword" }, // P2 + 1 Glass Knight (his roster)
             new BossSpec { PrefabName = "Kerrax",         DefinitionName = "Ch4Kerrax", RlName = "Kerrax",             Sector = (int)SectorId.Rust,
-                           Phases = new[] { "Kerrax_P2" }, AddRl = "CoilGanger", AddCount = 2 },     // charger; P2 enrages and calls 2 Coil Gangers
+                           Phases = new[] { "Kerrax_P2" }, AddRl = "AshScavenger", AddCount = 2 },   // charger; P2 enrages and calls 2 Ash Scavengers
             new BossSpec { PrefabName = "Ronin-7_Edition_Clone", DefinitionName = "Ch12Edition", RlName = "Edition", Sector = (int)SectorId.Program,
                            Phases = new[] { "Edition_P2" } },                                        // guarding duelist; P2 strikes twice
             // P13-09 (13B): arms-out bodies baked like the regulars (sockets fitted), so the sword is a held kit.

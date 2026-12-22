@@ -17,7 +17,7 @@ MonoBehaviour:
   roster:
   - definition: {fileID: 11400000, guid: a971648bd17bfb3408ba649155470853, type: 2}
     minDepth: 0
-  - definition: {fileID: 11400000, guid: 1c2202d68a9bf454d867f38b46404b0e, type: 2}
+  - definition: {fileID: 11400000, guid: d95ef8451026c84418f9f717b8827ab3, type: 2}
     minDepth: 0
   - definition: {fileID: 11400000, guid: 0ae2fa7f8ea7fe64e87fa166b9d9ea17, type: 2}
     minDepth: -1

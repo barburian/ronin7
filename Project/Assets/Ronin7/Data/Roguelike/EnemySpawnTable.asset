@@ -46,7 +46,7 @@ MonoBehaviour:
     meleeOnly: 0
   - prefab: {fileID: 4808927160386080507, guid: 720e15579e4df7e44aa9b16b5f180067, type: 3}
     definition: {fileID: 11400000, guid: 1c2202d68a9bf454d867f38b46404b0e, type: 2}
-    weight: 12
+    weight: 0
     minDepth: 0
     eliteOnly: 0
     maxPerRoom: 0
@@ -96,7 +96,7 @@ MonoBehaviour:
     meleeOnly: 0
   - prefab: {fileID: 3372851308560540462, guid: a6e85720dcf05014dba6ecac5433912a, type: 3}
     definition: {fileID: 11400000, guid: 996265719b7be5b459ded9e1e0337acb, type: 2}
-    weight: 8
+    weight: 0
     minDepth: 2
     eliteOnly: 1
     maxPerRoom: 0
@@ -156,7 +156,7 @@ MonoBehaviour:
     meleeOnly: 1
   - prefab: {fileID: 9021162015082219995, guid: 0adb8c813c717dd479d23ec743440361, type: 3}
     definition: {fileID: 11400000, guid: 83ae86dfcdd28a840b350a0b6bf990f3, type: 2}
-    weight: 5
+    weight: 0
     minDepth: 4
     eliteOnly: 0
     maxPerRoom: 1
@@ -276,7 +276,7 @@ MonoBehaviour:
     mainHand: {fileID: 0}
     phases:
     - {fileID: 11400000, guid: 0fb82ab16a255e44a94cabe022cc3cde, type: 2}
-    addEntry: 1
+    addEntry: 0
     addCount: 2
   - prefab: {fileID: 6061466016174437034, guid: 0ba0c4c780bc30d4394eccfc426274ce, type: 3}
     definition: {fileID: 11400000, guid: 31d4e044198982a4daa1f9926efc113e, type: 2}
