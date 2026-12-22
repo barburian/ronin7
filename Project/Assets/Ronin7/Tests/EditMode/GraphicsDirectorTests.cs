@@ -52,10 +52,22 @@ namespace Ronin7.Tests.EditMode
         [Test]
         public void OpaqueQueues_KeepTheRoomShellInOneRun()
         {
-            int shell = Shader.Find("Universal Render Pipeline/Lit").renderQueue;
-            Assert.Less(Shader.Find("Ronin7/GrittyCyber").renderQueue, shell);
-            Assert.Less(VrUiMaterials.SharedUnlit.renderQueue, shell);
-            Assert.Greater(Shader.Find("Ronin7/CyberNeon").renderQueue, shell);
+            string pipeline = Shader.globalRenderPipeline;
+            Shader.globalRenderPipeline = "UniversalPipeline"; // empty in batch mode until the first render: shaders then report their fallback's queue
+            try
+            {
+                int shell = Shader.Find("Universal Render Pipeline/Lit").renderQueue;
+                Assert.Less(Shader.Find("Ronin7/GrittyCyber").renderQueue, shell);
+                Assert.Less(VrUiMaterials.SharedUnlit.renderQueue, shell);
+                Assert.Greater(Shader.Find("Ronin7/CyberNeon").renderQueue, shell);
+                foreach (string part in new[] { "Brass", "Grip", "Steel" })
+                {
+                    var mat = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>($"Assets/Ronin7/Art/Materials/EnemyWeapons/EnemyWeapon_{part}.mat");
+                    Assert.Less(mat.renderQueue, shell, part);
+                    Assert.Less(mat.GetFloat("_QueueOffset"), 0f, part + ": URP resets the queue to 2000 + offset on import");
+                }
+            }
+            finally { Shader.globalRenderPipeline = pipeline; }
         }
 
         [TestCase(GraphicsDirector.DeviceTier.PCVR, true)]
