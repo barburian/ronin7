@@ -95,7 +95,7 @@ Shader "Ronin7/EnemyDissolve"
 
                 half4 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, IN.uv) * _BaseColor;
                 Light l = GetMainLight();
-                half3 nrm = normalize(IN.normalWS);
+                half3 nrm = SafeNormalize(IN.normalWS); // see GrittyCyber: NaN in half on Quest
                 half3 lit = albedo.rgb * (l.color * saturate(dot(nrm, l.direction)) + SampleSH(nrm));
                 return half4(lit + _EdgeColor.rgb * edge * step(0.001, _Dissolve), 1);
             }

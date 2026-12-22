@@ -138,7 +138,7 @@ Shader "Ronin7/GrittyCyber"
                 float sgn = IN.tangentWS.w;
                 float3 bitangentWS = sgn * cross(IN.normalWS, IN.tangentWS.xyz);
                 half3x3 tbn = half3x3(IN.tangentWS.xyz, bitangentWS, IN.normalWS);
-                half3 normalWS = normalize(mul(normalTS, tbn));
+                half3 normalWS = SafeNormalize(mul(normalTS, tbn)); // opposed vertex normals can cancel to 0: NaN in half on Quest
 
                 // Animated neon edge: scrolling mask OR fresnel rim, optionally pulsed.
                 float2 flowUV = IN.uv + float2(_Time.y * _EdgeSpeed, 0.0);
@@ -269,7 +269,7 @@ Shader "Ronin7/GrittyCyber"
                 float sgn = IN.tangentWS.w;
                 float3 bitangentWS = sgn * cross(IN.normalWS, IN.tangentWS.xyz);
                 half3x3 tbn = half3x3(IN.tangentWS.xyz, bitangentWS, IN.normalWS);
-                half3 normalWS = normalize(mul(normalTS, tbn));
+                half3 normalWS = SafeNormalize(mul(normalTS, tbn)); // opposed vertex normals can cancel to 0: NaN in half on Quest
                 return half4(NormalizeNormalPerPixel(normalWS), 0.0);
             }
             ENDHLSL
