@@ -1697,7 +1697,8 @@ Rulings: **Amendment 18** (P13-00, user 2026-12-21). Phase 12 is skipped for now
 - [ ] **P13-08 Biomes:** per biome a kit (`BiomeKitBuilder`), 6 baked shells (`RoomShellBuilder`), sky (`SkyBuilder`), music trio, Kessler lines as text.
 - [ ] **P13-09 Fights:** Stance Monk, Bone Caller, Sapper; Kaelen, Aldric, Sever; cold and braziers, restless bones, explosive crystals.
   - [x] Regulars (Stance Monk, Bone Caller, Sapper): baked + rostered (54818a74), live-checked in play mode 2026-12-22 (grip, chase/attack, Caller raise on the floor, Sapper lob reaches the head at 6.5 m, a batted-back bomb one-shots it). Raised-body room clear covered by `RaisedEnemy_HoldsTheClearUntilKilledAgain_ClearsOnce`.
-  - [ ] Bosses (Kaelen, Aldric, Sever) and room mechanics (cold and braziers, restless bones, explosive crystals).
+  - [x] Room mechanics (cold and braziers, restless bones, explosive crystals): 9bb082b4, 651cd9aa, 142953f6. Render-checked 2026-12-22 at both tiers, forced state, enemies in room (Quest SetPass 33-38, draws 69-82, magenta 0, luma 0.18-0.50; PNGs in `Backups/13b-mechanics/`): frost disc reads on the dark plank floor, bone marks + ribs read on sandstone, yellow crystals and the white-hot primed one + orange blast ring read on the violet Mines. No tuning needed.
+  - [ ] Bosses (Kaelen, Aldric, Sever).
 - [ ] **P13-10 Exit 13B:** as P13-06.
 
 ### 13C — Velorum, The Tide, Obsidian Throne (v0.16.0)
