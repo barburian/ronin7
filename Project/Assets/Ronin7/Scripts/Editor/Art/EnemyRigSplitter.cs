@@ -192,6 +192,7 @@ namespace Ronin7.Editor.Art
             AssetDatabase.SaveAssetIfDirty(mesh);
             smr.sharedMesh = mesh;
             smr.bones = bones.ToArray();
+            root.AddComponent<RigMotion>();
         }
 
         /// <summary>Back to the 6-bone rig and its source mesh (no-op on a body that was never split).</summary>
@@ -201,6 +202,7 @@ namespace Ronin7.Editor.Art
             Transform[] bones = smr.bones;
             Transform Bone(string n) => bones.FirstOrDefault(t => t.name == n);
             if (Bone(Hips) == null) return;
+            Object.DestroyImmediate(root.GetComponent<RigMotion>());
             foreach (var (arm, forearm) in new[] { (NpcWalkAnimator.ArmLBoneName, ForearmL), (NpcWalkAnimator.ArmRBoneName, ForearmR) })
                 foreach (Transform held in Bone(forearm).Cast<Transform>().ToArray()) held.SetParent(Bone(arm), true);
             Bone(NpcWalkAnimator.JawBoneName).SetParent(Bone(NpcWalkAnimator.BodyBoneName), true);

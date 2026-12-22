@@ -112,7 +112,7 @@ namespace Ronin7.Enemies
         // P1-15 attack poses. Full draw-back lands at FullDrawFraction x telegraph, ahead of the parry
         // window (0.75 x telegraph); the strike covers its arc in the first StrikeFraction of Active.
         private const float FullDrawFraction = 0.7f;
-        private const float StrikeFraction = 0.35f;
+        internal const float StrikeFraction = 0.35f;
         private const float StrikeLunge = 0.6f; // torso follow-through past rest, as a fraction of the draw-back
         private const string RigArmRName = "Rig_ArmR"; // NpcWalkAnimator.ArmRBoneName
         private const string TorsoBoneName = "Rig_Body"; // NpcWalkAnimator.BodyBoneName (World is not referenced here)
@@ -343,6 +343,26 @@ namespace Ronin7.Enemies
         /// <summary>BUG-44: current weapon-arm swing (deg about the parent's X; negative = raised forward). 0 at rest.</summary>
         public float ArmPoseAngle { get; private set; }
 
+        // ---- P13-16: read-only view for RigMotion, the visual layer on split rigs ----
+        internal enum PosePhase { None, Windup, Strike, Recover, Flinch, Stagger, Dead }
+        internal PosePhase Phase => state switch
+        {
+            State.Windup => PosePhase.Windup, State.Active => PosePhase.Strike, State.Recover => PosePhase.Recover,
+            State.Stagger => flinching ? PosePhase.Flinch : PosePhase.Stagger, State.Dead => PosePhase.Dead, _ => PosePhase.None,
+        };
+        /// <summary>0..1 through <see cref="Phase"/> (0 in None and Dead).</summary>
+        internal float PhaseProgress => state switch
+        {
+            State.Windup => Mathf.Clamp01(timer / telegraph), State.Active => Mathf.Clamp01(timer / StrikeActive),
+            State.Recover => Mathf.Clamp01(timer / StrikeRecover), State.Stagger => Mathf.Clamp01(timer / staggerLen), _ => 0f,
+        };
+        internal StrikeDirection PoseDirection => strike.direction;
+        internal float TorsoTwist => PoseTwistDegrees * bodyDraw;
+        internal Transform PoseTip => SwingTrackPoint;
+        /// <summary>Puts the bones back in the game pose. Called before every game read of them (Update, FixedUpdate), so the
+        /// parry capsule, swing speed and muzzle never see the visual layer. Null on bodies without one.</summary>
+        internal System.Action RestoreGamePose;
+
         /// <summary>State to land in once Recover completes.</summary>
         protected virtual State StateAfterRecover => State.Idle;
 
@@ -428,6 +448,7 @@ namespace Ronin7.Enemies
 
         protected virtual void Update()
         {
+            RestoreGamePose?.Invoke();
             // Hit flash 1 -> 0 over FlashTime; ticks before the Dead return so a killing blow still fades.
             if (flashTimer > 0f)
             {
@@ -546,7 +567,9 @@ namespace Ronin7.Enemies
         protected Transform TorsoOrRoot => torso != null ? torso : transform;
 
         // After all pose/animator writes, so the edge tracks the real blade tip. Only runs the work while visible.
-        protected virtual void LateUpdate()
+        protected virtual void LateUpdate() => DrawEdge();
+
+        internal void DrawEdge()
         {
             if (bladeEdge == null || !bladeEdge.enabled) return;
             Transform tip = SwingTrackPoint;
@@ -558,6 +581,7 @@ namespace Ronin7.Enemies
 
         protected virtual void FixedUpdate()
         {
+            RestoreGamePose?.Invoke();
             if (state == State.Dead) return;
             UpdateSwingSpeed();
             if (deflectedThisSwing || strikeResolved) return;

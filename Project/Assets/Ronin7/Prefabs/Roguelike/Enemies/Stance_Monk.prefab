@@ -239,6 +239,7 @@ GameObject:
   - component: {fileID: 7284715607363014194}
   - component: {fileID: 7313118690503094644}
   - component: {fileID: 8258643250322879608}
+  - component: {fileID: 967331327958207298}
   m_Layer: 0
   m_Name: Stance_Monk
   m_TagString: Untagged
@@ -373,6 +374,21 @@ CapsuleCollider:
   m_Height: 1
   m_Direction: 1
   m_Center: {x: 0, y: 0.5, z: 0}
+--- !u!114 &967331327958207298
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2956909916317847191}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36e0ee08a5adbb94a8f0fccbebbb7e2c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ronin7.World::Ronin7.World.RigMotion
+  stepLength: 0.55
+  stanceWidth: 0.85
+  bodyMotion: 1
 --- !u!1 &4046349466542934168
 GameObject:
   m_ObjectHideFlags: 0

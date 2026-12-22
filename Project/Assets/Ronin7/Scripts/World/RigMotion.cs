@@ -1,0 +1,446 @@
+using System;
+using Ronin7.Combat;
+using Ronin7.Core;
+using Ronin7.Enemies;
+using UnityEngine;
+
+namespace Ronin7.World
+{
+    /// <summary>
+    /// P13-16: the body motion of an enemy with a split rig (EnemyRigSplitter adds it): stepping feet with leg IK, pelvis
+    /// and chest weight, elbows, head tracking, hit reactions, face and muscles. It is a layer on top of what MeleeAttacker and
+    /// NpcWalkAnimator posed, applied last and only for the picture: <see cref="MeleeAttacker.RestoreGamePose"/> takes it off
+    /// again before the game reads a bone. While the blade can hit or be parried the arm is re-aimed so the drawn blade
+    /// stays on the game's blade. Without the split bones it switches itself off.
+    /// </summary>
+    [DefaultExecutionOrder(100)] // after NpcWalkAnimator and MeleeAttacker
+    public class RigMotion : MonoBehaviour
+    {
+        [Tooltip("Metres per step at walking speed.")]
+        [SerializeField] private float stepLength = 0.55f;
+        [Tooltip("Foot spread as a share of the rest pose.")]
+        [SerializeField] private float stanceWidth = 0.85f;
+        [Tooltip("Scales chest, hip, arm and head motion. Lower for heavy or stiff bodies.")]
+        [SerializeField] private float bodyMotion = 1f;
+
+        private const float FootSnap = 0.9f;   // m; farther behind than this the body was teleported
+        private const float FaceRange = 12f;   // m; no face or muscle writes beyond it
+        private const float HitSpring = 17f, HitDamping = 13f; // rad/s, 1/s: one clear rebound
+
+        private const float CoilDegrees = 4f;  // blade creep past the game's full draw
+
+        private enum B { Root, Hips, Body, LegL, LegR, ShinL, ShinR, FootL, FootR, ArmL, ArmR, ForeL, ForeR, Neck, Head, Jaw, Count }
+        private static readonly string[] Names = { NpcWalkAnimator.RootBoneName, "Rig_Hips", NpcWalkAnimator.BodyBoneName,
+            NpcWalkAnimator.LegLBoneName, NpcWalkAnimator.LegRBoneName, "Rig_ShinL", "Rig_ShinR", "Rig_FootL", "Rig_FootR",
+            NpcWalkAnimator.ArmLBoneName, NpcWalkAnimator.ArmRBoneName, "Rig_ForearmL", "Rig_ForearmR", "Rig_Neck", "Rig_Head", NpcWalkAnimator.JawBoneName };
+        private static readonly string[] ShapeNames = { "BrowDown", "BrowUp", "Snarl", "Squint", "FlexL", "FlexR" };
+
+        private struct Foot
+        {
+            public Vector3 pos, from; // sole point under the ankle, world
+            public float yaw, fromYaw, t; // t: 0..1 through a step, 1 = planted
+            public bool Stepping => t < 1f;
+        }
+
+        private readonly Transform[] bones = new Transform[(int)B.Count];
+        private readonly Quaternion[] gameRot = new Quaternion[(int)B.Count];
+        private Vector3 gameRootPos;
+        private bool applied;
+
+        private MeleeAttacker melee;
+        private Health health;
+        private SkinnedMeshRenderer skin;
+        private readonly int[] shapeIndex = new int[6];
+        private readonly float[] shape = new float[6], shapeWant = new float[6], shapeSet = new float[6];
+
+        private readonly Foot[] feet = new Foot[2];
+        private readonly Vector3[] footRest = new Vector3[2]; // ankle rest from the body's floor point, in rig units
+        private bool feetReady;
+        private Vector3 lastPos, velocity;
+        private float lastYaw, yawRate, clock, drop;
+
+        // Smoothed channels, degrees or metres.
+        private Vector3 pelvis, chest, hips, armL, armR, head;
+        private float elbowL, elbowR, jaw, aim, gait, moving, stagger, alive = 1f, stanceL, stanceR;
+        private Vector2 hit, hitSpeed, hitHead; // x pitch, y roll
+        private float pain, elbowAtStrike;
+        private MeleeAttacker.PosePhase phase;
+        private Vector3 tipBefore, drawAxis, followAxis; // rig-root space
+
+        internal Vector3 FootPosition(int i) => feet[i].pos;
+        internal bool FootPlanted(int i) => !feet[i].Stepping;
+        internal Transform Bone(string name) => bones[Array.IndexOf(Names, name)];
+
+        private void Awake() => Bind();
+
+        internal void Bind()
+        {
+            melee = GetComponent<MeleeAttacker>();
+            health = GetComponent<Health>();
+            var walk = GetComponent<NpcWalkAnimator>();
+            for (int i = 0; i < bones.Length; i++) bones[i] = NpcWalkAnimator.FindDeep(transform, Names[i]);
+            if (melee == null || walk == null || Array.IndexOf(bones, null) >= 0) { enabled = false; return; }
+            walk.GaitOwned = true;
+            foreach (var s in GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (skin == null || s.name == "Visual_Skinned") skin = s;
+            for (int i = 0; i < ShapeNames.Length; i++) shapeIndex[i] = skin != null ? skin.sharedMesh.GetBlendShapeIndex(ShapeNames[i]) : -1;
+            for (int i = 0; i < 2; i++) footRest[i] = Quaternion.Inverse(transform.rotation) * (bones[(int)B.FootL + i].position - transform.position) / bones[0].lossyScale.y;
+            clock = UnityEngine.Random.value * 10f; // a group must not breathe in step
+            melee.RestoreGamePose = Restore;
+        }
+
+        private void OnEnable() { feetReady = false; if (health != null) health.Damaged += OnDamaged; }
+        private void OnDisable() { Restore(); if (health != null) health.Damaged -= OnDamaged; }
+
+        private void LateUpdate()
+        {
+            if (skin != null && !skin.isVisible) return; // off screen the bones simply stay in the game pose
+            Tick(Time.deltaTime);
+        }
+
+        private void OnDamaged(DamageInfo info)
+        {
+            if (info.Type == DamageType.Status) return;
+            Vector3 push = transform.InverseTransformDirection(info.Direction);
+            push.y = 0f;
+            push = push.sqrMagnitude < 1e-4f ? Vector3.back : push.normalized;
+            hitSpeed += new Vector2(push.z, -push.x) * 420f; // peaks near 14 degrees
+            pain = 1f;
+        }
+
+        /// <summary>Back to the pose the game logic wrote.</summary>
+        internal void Restore()
+        {
+            if (!applied) return;
+            applied = false;
+            bones[0].localPosition = gameRootPos;
+            for (int i = 1; i < bones.Length; i++) bones[i].localRotation = gameRot[i];
+        }
+
+        internal void Tick(float dt)
+        {
+            Restore();
+            gameRootPos = bones[0].localPosition;
+            for (int i = 1; i < bones.Length; i++) gameRot[i] = bones[i].localRotation;
+            applied = true;
+
+            dt = Mathf.Min(dt, 0.05f);
+            clock += dt;
+            float scale = bones[0].lossyScale.y;
+            Vector3 gameTip = melee.PoseTip.position;
+            Vector3 shoulder = bones[(int)B.ArmR].position;
+            Track(dt);
+            Drive(dt, bones[0].InverseTransformDirection(gameTip - shoulder).normalized);
+            StepFeet(dt, scale);
+            Write(dt, scale, gameTip);
+            Face(dt);
+            melee.DrawEdge();
+        }
+
+        private static float Rate(float perSecond, float dt) => 1f - Mathf.Exp(-perSecond * dt);
+
+        private void Track(float dt)
+        {
+            Vector3 pos = transform.position;
+            float yaw = transform.eulerAngles.y;
+            if (!feetReady) { lastPos = pos; lastYaw = yaw; velocity = Vector3.zero; yawRate = 0f; }
+            if (dt <= 0f) return;
+            Vector3 v = (pos - lastPos) / dt;
+            v.y = 0f;
+            if (v.sqrMagnitude > 144f) v = Vector3.zero; // a teleport is not a sprint
+            velocity = Vector3.Lerp(velocity, v, Rate(14f, dt));
+            yawRate = Mathf.Lerp(yawRate, Mathf.DeltaAngle(lastYaw, yaw) / dt, Rate(8f, dt));
+            lastPos = pos;
+            lastYaw = yaw;
+        }
+
+        /// <summary>Turns the attack phase, speed and hits into the smoothed channels.</summary>
+        private void Drive(float dt, Vector3 tipDir)
+        {
+            var now = melee.Phase;
+            float p = melee.PhaseProgress, contact = MeleeAttacker.StrikeFraction;
+            if (now != phase)
+            {
+                if (now == MeleeAttacker.PosePhase.Strike) elbowAtStrike = elbowR;
+                if (now == MeleeAttacker.PosePhase.Windup) drawAxis = followAxis = Vector3.zero;
+                phase = now;
+            }
+            bool windup = now == MeleeAttacker.PosePhase.Windup, strike = now == MeleeAttacker.PosePhase.Strike;
+            bool recover = now == MeleeAttacker.PosePhase.Recover, dead = now == MeleeAttacker.PosePhase.Dead;
+            bool guard = now == MeleeAttacker.PosePhase.None && melee.IsPosingWeapon;
+            if (windup || strike)
+            {
+                // The way the game swings the blade right now; coil and follow-through carry on along it.
+                Vector3 axis = Vector3.Cross(tipBefore, tipDir);
+                if (axis.sqrMagnitude > 1e-5f) { if (windup) drawAxis = axis.normalized; else followAxis = axis.normalized; }
+            }
+            tipBefore = tipDir;
+
+            alive = Mathf.MoveTowards(alive, dead ? 0f : 1f, dt * 6f);
+            moving = Mathf.Lerp(moving, Mathf.Clamp01(velocity.magnitude / 0.8f), Rate(8f, dt));
+            stagger = Mathf.Lerp(stagger, now == MeleeAttacker.PosePhase.Stagger ? 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.6f, 1f, p)) : 0f, Rate(9f, dt));
+            pain = Mathf.MoveTowards(pain, 0f, dt * 2.5f);
+            hitSpeed += (-HitSpring * HitSpring * hit - HitDamping * hitSpeed) * dt;
+            hit += hitSpeed * dt;
+            hitHead = Vector2.Lerp(hitHead, hit, Rate(16f, dt));
+
+            Vector3 forward = Quaternion.Euler(0f, lastYaw, 0f) * Vector3.forward;
+            float ahead = Vector3.Dot(feet[0].pos - feet[1].pos, forward) / stepLength;
+            gait = Mathf.Lerp(gait, Mathf.Clamp(ahead, -1f, 1f) * moving, Rate(14f, dt));
+
+            // One signed coil drives hips and chest: + = right shoulder back. A right-to-left backhand coils the other way.
+            float side = melee.PoseDirection == StrikeDirection.Right ? -1f : melee.PoseDirection == StrikeDirection.Aim ? 0f : 1f;
+            float hipCoil = 0f, chestCoil = 0f, crouch = 0f, push = 0f, bend = 0f;
+            float elbowWant = 20f + 8f * moving, aimWant = guard ? 1f : 0f;
+            float stanceWantL = 0.1f, stanceWantR = -0.1f;
+            if (windup)
+            {
+                hipCoil = RigMotionCurves.HipCoil(p); chestCoil = RigMotionCurves.ChestCoil(p);
+                crouch = 0.05f * chestCoil; push = -0.07f * hipCoil; bend = -1f * chestCoil;
+                elbowWant = RigMotionCurves.ElbowCock(p); aimWant = 1f;
+                stanceWantR = -0.2f;
+            }
+            else if (strike)
+            {
+                hipCoil = Mathf.LerpUnclamped(0.5f, -0.8f, RigMotionCurves.Swing(p, contact * 0.7f, 0.1f));
+                chestCoil = Mathf.LerpUnclamped(1f, -0.9f, RigMotionCurves.Swing(p, contact, 0.3f));
+                float land = Mathf.Clamp01(p / contact);
+                crouch = 0.05f + 0.04f * land; push = Mathf.Lerp(-0.04f, 0.13f, land); bend = Mathf.LerpUnclamped(-1f, 13f, RigMotionCurves.Swing(p, contact, 0.35f));
+                elbowWant = 26f * RigMotionCurves.Follow(p, contact); aimWant = p < contact ? 1f : 0f;
+                stanceWantL = 0.3f; stanceWantR = -0.16f;
+            }
+            else if (recover)
+            {
+                float left = 1f - Mathf.SmoothStep(0f, 1f, p / 0.8f);
+                hipCoil = -0.8f * left; chestCoil = -0.9f * left; crouch = 0.09f * left; push = 0.13f * left; bend = 13f * left;
+                elbowWant = Mathf.Lerp(20f, 34f, left);
+                if (p < 0.35f) stanceWantL = 0.3f;
+            }
+            else if (guard) { crouch = 0.03f * (1f - moving); elbowWant = 38f; }
+            float m = bodyMotion;
+            float breath = Mathf.Sin(clock * 2.1f), shift = Mathf.Sin(clock * 0.8f) * (1f - moving) * (windup || strike ? 0f : 1f);
+            float sway = feet[0].Stepping ? 1f : feet[1].Stepping ? -1f : 0f; // weight over the planted foot
+            float speed = Vector3.Dot(velocity, forward);
+            float reel = Mathf.Sin(clock * 5f) * stagger;
+
+            Vector3 pelvisWant = new Vector3(0.025f * sway * moving + 0.03f * shift + 0.03f * reel,
+                -0.025f + 0.015f * moving - crouch - 0.08f * stagger + 0.004f * breath, push - 0.07f * stagger);
+            Vector3 hipsWant = new Vector3(bend * 0.4f, side * 22f * hipCoil + 9f * gait, 4f * sway * moving + 3f * shift);
+            // The game's own torso twist only knows one side, so the chest target is absolute and that part is taken off.
+            Vector3 chestWant = new Vector3(bend + 3f * Mathf.Clamp(speed, -1f, 2f) + 1.2f * breath + 13f * stagger,
+                side * 34f * chestCoil - 11f * gait + 6f * reel, -2.5f * sway * moving - 4f * shift - Mathf.Clamp(yawRate * 0.03f, -6f, 6f) + 6f * reel);
+            bool fast = strike || windup && p > 0.8f;
+            pelvis = Vector3.Lerp(pelvis, pelvisWant, Rate(fast ? 26f : 11f, dt));
+            hips = Vector3.Lerp(hips, hipsWant * m, Rate(fast ? 40f : 13f, dt));
+            chest = Vector3.Lerp(chest, chestWant * m, Rate(fast ? 30f : 10f, dt));
+
+            // Free arm: opposite the legs, out for balance in the coil, thrown back by the strike.
+            float coil = Mathf.Max(0f, chestCoil), thrown = Mathf.Max(0f, -chestCoil);
+            bool shield = melee.HasShield;
+            Vector3 armLWant = shield ? Vector3.zero : new Vector3(20f * gait - 38f * coil + 26f * thrown - 24f * stagger, 35f - 15f * coil, -10f * coil - 10f * thrown - 14f * stagger - 1.5f * breath);
+            armL = Vector3.Lerp(armL, armLWant * m, Rate(9f, dt));
+            elbowL = Mathf.Lerp(elbowL, shield ? 0f : 18f + 14f * moving * (0.5f - 0.5f * gait) + 34f * coil + 12f * thrown + 20f * stagger, Rate(9f, dt));
+            armR = Vector3.Lerp(armR, now == MeleeAttacker.PosePhase.None && !guard ? new Vector3(-20f * gait, 0f, 1.5f * breath) * m : Vector3.zero, Rate(9f, dt));
+            if (!(strike && p < contact)) elbowR = Mathf.Lerp(elbowR, elbowWant, Rate(windup ? 20f : 9f, dt)); // up to the hit AimBlade solves it
+            aim = strike && p < contact ? 1f : Mathf.MoveTowards(aim, aimWant, dt * 6f);
+            stanceL = stanceWantL * (1f - moving);
+            stanceR = stanceWantR * (1f - moving);
+        }
+
+        private void StepFeet(float dt, float scale)
+        {
+            Vector3 root = transform.position;
+            Quaternion facing = Quaternion.Euler(0f, lastYaw, 0f);
+            float speed = velocity.magnitude;
+            Vector3 dir = speed > 0.05f ? velocity / speed : Vector3.zero;
+            float stepTime = Mathf.Clamp(stepLength / Mathf.Max(speed, 0.01f), 0.17f, 0.32f);
+            float reach = speed * stepTime; // metres travelled in one step
+            int next = -1;
+            float worst = 0f;
+            for (int i = 0; i < 2; i++)
+            {
+                Vector3 home = root + facing * new Vector3(footRest[i].x * scale * stanceWidth, 0f, footRest[i].z * scale + (i == 0 ? stanceL : stanceR));
+                ref Foot f = ref feet[i];
+                f.pos.y = root.y;
+                if (!feetReady || (home - f.pos).sqrMagnitude > FootSnap * FootSnap) { f.pos = home; f.yaw = lastYaw; f.t = 1f; }
+                if (f.Stepping)
+                {
+                    f.t = Mathf.Min(1f, f.t + dt / stepTime);
+                    Vector3 land = home + dir * (reach * (1f - f.t) + reach * 0.6f);
+                    float s = Mathf.SmoothStep(0f, 1f, f.t);
+                    f.pos = Vector3.Lerp(f.from, land, s);
+                    f.yaw = Mathf.LerpAngle(f.fromYaw, lastYaw, s);
+                }
+                else
+                {
+                    Vector3 off = home - f.pos;
+                    float behind = reach > 0.1f ? Mathf.Max(Vector3.Dot(off, dir), off.magnitude - 0.6f * reach) : off.magnitude;
+                    float due = Mathf.Max(behind / Mathf.Max(0.09f, 0.55f * reach), Mathf.Abs(Mathf.DeltaAngle(f.yaw, lastYaw)) / 22f);
+                    if (due > 1f && due > worst) { worst = due; next = i; }
+                }
+            }
+            feetReady = true;
+            if (next < 0 || feet[1 - next].Stepping || dt <= 0f || alive < 1f) return;
+            feet[next].from = feet[next].pos;
+            feet[next].fromYaw = feet[next].yaw;
+            feet[next].t = 0f;
+        }
+
+        private void Write(float dt, float scale, Vector3 gameTip)
+        {
+            Transform root = bones[0];
+
+            // Legs first: how far must the pelvis sink so both feet reach?
+            Vector3 offset = pelvis * (alive / scale);
+            float need = 0f;
+            for (int i = 0; i < 2; i++)
+            {
+                Vector3 hipRest = bones[(int)B.LegL + i].localPosition + offset;
+                Vector3 to = root.InverseTransformPoint(Ankle(i, scale, out _)) - hipRest;
+                float leg = LegLength(i) * 0.995f;
+                need = Mathf.Max(need, -to.y - Mathf.Sqrt(Mathf.Max(0.01f, leg * leg - to.x * to.x - to.z * to.z)));
+            }
+            need = Mathf.Min(need, 0.14f / scale);
+            drop = need > drop ? need : Mathf.Lerp(drop, need, Rate(12f, dt));
+            offset.y -= drop * alive;
+            root.localPosition = gameRootPos + offset;
+            for (int i = 0; i < 2; i++) SolveLeg(i, scale);
+
+            float k = alive;
+            Set(B.Hips, Quaternion.Euler(hips * k));
+            Vector3 body = chest * k;
+            // Take the game's one-sided twist off so the chest can lead or lag it.
+            body.y -= melee.TorsoTwist * k;
+            Set(B.Body, Quaternion.Euler(body.x + hit.x * k, body.y, body.z + hit.y * k));
+            Set(B.ArmL, Quaternion.Euler(armL * k));
+            Set(B.ArmR, Quaternion.Euler(armR * k));
+            bones[(int)B.ForeL].localRotation = Quaternion.AngleAxis(-elbowL * k, Vector3.right) * gameRot[(int)B.ForeL];
+            bones[(int)B.ForeR].localRotation = Quaternion.AngleAxis(-elbowR * k, Vector3.right) * gameRot[(int)B.ForeR];
+            AimBlade(gameTip);
+
+            // Head: at the player, inside human limits, late on a hit.
+            Vector3 look = Vector3.zero;
+            if (melee.Target != null && phase != MeleeAttacker.PosePhase.Dead)
+            {
+                Vector3 to = bones[(int)B.Body].InverseTransformDirection(melee.Target.transform.position + Vector3.up * 1.55f - bones[(int)B.Head].position);
+                look = new Vector3(Mathf.Clamp(-Mathf.Atan2(to.y, new Vector2(to.x, to.z).magnitude) * Mathf.Rad2Deg, -25f, 25f),
+                    Mathf.Clamp(Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, -60f, 60f), 0f) * (1f - stagger);
+            }
+            look.x += 24f * stagger;
+            head = Vector3.Lerp(head, look, Rate(13f, dt));
+            Vector3 h = (head + new Vector3(hitHead.x, 0f, hitHead.y) * 1.2f) * k;
+            Set(B.Neck, Quaternion.Euler(h * 0.4f));
+            Set(B.Head, Quaternion.Euler(h * 0.6f));
+            Set(B.Jaw, Quaternion.AngleAxis(jaw, Vector3.right));
+        }
+
+        private void Set(B bone, Quaternion before) => bones[(int)bone].localRotation = before * gameRot[(int)bone];
+
+        /// <summary>Turns the shoulder until the drawn blade tip lies where the game's is, plus the coil before the strike and the
+        /// follow-through after the hit.</summary>
+        private void AimBlade(Vector3 gameTip)
+        {
+            float p = melee.PhaseProgress, contact = MeleeAttacker.StrikeFraction, weight = aim * alive;
+            Transform arm = bones[(int)B.ArmR], root = bones[0];
+            Vector3 want = gameTip - arm.position;
+            if (phase == MeleeAttacker.PosePhase.Windup && drawAxis != Vector3.zero)
+                want = Quaternion.AngleAxis(CoilDegrees * p * p, root.TransformDirection(drawAxis)) * want;
+            else if (phase == MeleeAttacker.PosePhase.Strike && p < contact && drawAxis != Vector3.zero)
+                want = Quaternion.AngleAxis(CoilDegrees * RigMotionCurves.ElbowHold(p, contact), root.TransformDirection(drawAxis)) * want;
+            if (phase == MeleeAttacker.PosePhase.Strike && p < contact)
+            {
+                // The chest and pelvis have brought the shoulder closer than in the game pose: keep just enough elbow for that,
+                // so the tip meets the game's tip when the hit lands and the reach stays what it was.
+                Transform fore = bones[(int)B.ForeR];
+                fore.localRotation = gameRot[(int)B.ForeR];
+                Vector3 mirror = new Vector3(1f, 1f, -1f); // the elbow bends about -X
+                float solved = RigMotionCurves.KneeFlex(Vector3.Scale(fore.localPosition, mirror),
+                    Vector3.Scale(arm.InverseTransformPoint(melee.PoseTip.position) - fore.localPosition, mirror), want.magnitude / arm.lossyScale.y);
+                elbowR = Mathf.Lerp(Mathf.Min(solved, 70f), elbowAtStrike, RigMotionCurves.ElbowHold(p, contact));
+                fore.localRotation = Quaternion.AngleAxis(-elbowR * alive, Vector3.right) * gameRot[(int)B.ForeR];
+            }
+            Vector3 have = melee.PoseTip.position - arm.position;
+            if (weight > 0f) arm.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(have, want), weight) * arm.rotation;
+
+            float follow = phase == MeleeAttacker.PosePhase.Strike ? RigMotionCurves.Follow(p, contact)
+                : phase == MeleeAttacker.PosePhase.Recover ? 1f - Mathf.SmoothStep(0f, 1f, p / 0.6f) : 0f;
+            if (follow > 0f && followAxis != Vector3.zero)
+                arm.rotation = Quaternion.AngleAxis(24f * bodyMotion * follow, root.TransformDirection(followAxis)) * arm.rotation;
+        }
+
+        private float LegLength(int i)
+        {
+            Vector3 t = bones[(int)B.ShinL + i].localPosition, s = bones[(int)B.FootL + i].localPosition;
+            return t.magnitude + s.magnitude;
+        }
+
+        /// <summary>World ankle for a foot: lifted through a step, heel up (rolling over the toe) when it trails.</summary>
+        private Vector3 Ankle(int i, float scale, out float pitch)
+        {
+            ref Foot f = ref feet[i];
+            Quaternion yaw = Quaternion.Euler(0f, f.yaw, 0f);
+            float height = footRest[i].y * scale, toe = height * 1.4f, lift = 0f;
+            float trail = Vector3.Dot(transform.position - f.pos, yaw * Vector3.forward);
+            float roll = Mathf.Clamp01(Mathf.InverseLerp(0.12f, 0.42f, trail)) * 38f * moving;
+            if (f.Stepping)
+            {
+                float s = Mathf.Sin(Mathf.PI * f.t);
+                lift = s * Mathf.Lerp(0.05f, 0.1f, moving);
+                roll = Mathf.Lerp(roll, -14f * moving, Mathf.SmoothStep(0f, 1f, f.t * 1.4f)) * (f.t > 0.8f ? (1f - f.t) * 5f : 1f);
+            }
+            pitch = roll;
+            Vector3 ankle = new Vector3(0f, height, 0f);
+            if (roll > 0f)
+            {
+                Vector3 pivot = new Vector3(0f, 0f, toe);
+                ankle = pivot + Quaternion.AngleAxis(roll, Vector3.right) * (ankle - pivot);
+            }
+            return f.pos + Vector3.up * lift + yaw * ankle;
+        }
+
+        private void SolveLeg(int i, float scale)
+        {
+            Transform root = bones[0], leg = bones[(int)B.LegL + i], shin = bones[(int)B.ShinL + i], foot = bones[(int)B.FootL + i];
+            Vector3 thighVec = shin.localPosition, shinVec = foot.localPosition;
+            Vector3 to = root.InverseTransformPoint(Ankle(i, scale, out float pitch)) - leg.localPosition;
+            float flex = RigMotionCurves.KneeFlex(thighVec, shinVec, to.magnitude);
+            Quaternion knee = Quaternion.AngleAxis(flex, Vector3.right);
+            Quaternion hip = Quaternion.FromToRotation(thighVec + knee * shinVec, to);
+            Quaternion sole = Quaternion.Inverse(root.rotation) * Quaternion.Euler(0f, feet[i].yaw, 0f) * Quaternion.AngleAxis(pitch, Vector3.right);
+            leg.localRotation = Quaternion.Slerp(gameRot[(int)B.LegL + i], hip * gameRot[(int)B.LegL + i], alive);
+            shin.localRotation = Quaternion.Slerp(gameRot[(int)B.ShinL + i], knee * gameRot[(int)B.ShinL + i], alive);
+            foot.localRotation = Quaternion.Slerp(gameRot[(int)B.FootL + i], Quaternion.Inverse(hip * knee) * sole * gameRot[(int)B.FootL + i], alive);
+        }
+
+        private void Face(float dt)
+        {
+            float p = melee.PhaseProgress;
+            float down = 0f, up = 0f, snarl = 0f, squint = 0f, flexL = 15f, flexR = 25f, jawWant = 0f;
+            switch (phase)
+            {
+                case MeleeAttacker.PosePhase.Windup:
+                    down = 55f + 45f * p; snarl = 90f * p * p; squint = 25f * p; flexR = 100f * Mathf.Clamp01(p * 1.6f); flexL = 60f * p; jawWant = 2f * p; break;
+                case MeleeAttacker.PosePhase.Strike:
+                    down = 100f; snarl = 100f; squint = 20f; flexR = 100f; flexL = 80f; jawWant = 8f; break;
+                case MeleeAttacker.PosePhase.Recover:
+                    down = 100f - 45f * p; snarl = 60f * (1f - p); squint = 15f * (1f - p); flexR = 60f; jawWant = 4f * (1f - p); break;
+                case MeleeAttacker.PosePhase.Dead: up = 30f; jawWant = 6f; flexR = 0f; flexL = 0f; break;
+                default:
+                    if (melee.IsAggro) down = 45f;
+                    if (melee.IsPosingWeapon) flexR = 60f;
+                    break;
+            }
+            down = Mathf.Lerp(down, 0f, stagger); up = Mathf.Lerp(up, 75f, stagger); jawWant = Mathf.Lerp(jawWant, 7f, stagger);
+            down = Mathf.Lerp(down, 35f, pain); squint = Mathf.Lerp(squint, 75f, pain); snarl = Mathf.Lerp(snarl, 85f, pain); jawWant = Mathf.Lerp(jawWant, 6f, pain);
+            jaw = Mathf.Lerp(jaw, jawWant, Rate(16f, dt));
+            if (skin == null || melee.Target != null && (melee.Target.transform.position - transform.position).sqrMagnitude > FaceRange * FaceRange) return;
+            shapeWant[0] = down; shapeWant[1] = up; shapeWant[2] = snarl; shapeWant[3] = squint; shapeWant[4] = flexL; shapeWant[5] = flexR;
+            for (int i = 0; i < shape.Length; i++)
+            {
+                shape[i] = Mathf.Lerp(shape[i], shapeWant[i], Rate(16f, dt));
+                if (shapeIndex[i] < 0 || Mathf.Abs(shape[i] - shapeSet[i]) < 1f) continue;
+                shapeSet[i] = shape[i];
+                skin.SetBlendShapeWeight(shapeIndex[i], shape[i]);
+            }
+        }
+    }
+}

@@ -51,6 +51,8 @@ namespace Ronin7.World
         private float smoothedSpeed;
         private float amplitude;
         internal float Phase => phase; // test seam (P2-11)
+        /// <summary>P13-16: a <see cref="RigMotion"/> on this body owns the gait; limbs stay at rest here.</summary>
+        internal bool GaitOwned { get; set; }
 
         // Right arm doubles as the enemy's weapon bone (MeleeAttacker.weapon); while the attacker is
         // posing it we must not overwrite it, then ease back to the walk swing instead of snapping.
@@ -152,7 +154,7 @@ namespace Ronin7.World
             }
 
             // P2-11: rigid hulls (drones) glide; swinging their auto-rigged "legs" would crease the hull.
-            float amp = melee != null && melee.RigidHull ? 0f : amplitude;
+            float amp = melee != null && melee.RigidHull || GaitOwned ? 0f : amplitude;
             float swing = Mathf.Sin(phase) * amp;
 
             legL.localRotation = legLRest * Quaternion.AngleAxis(swing * legSwingDegrees, Vector3.right);
@@ -160,7 +162,7 @@ namespace Ronin7.World
             if (armL != null)
             {
                 // P8-02c: a shield arm holds its guard; copying the swing tipped the shield ~60 deg back on windup.
-                float atk = melee != null && !melee.HasShield ? melee.ArmPoseAngle * leftArmAttackScale : 0f;
+                float atk = melee != null && !melee.HasShield && !GaitOwned ? melee.ArmPoseAngle * leftArmAttackScale : 0f;
                 armL.localRotation = Quaternion.AngleAxis(-swing * armSwingDegrees + atk, Vector3.right) * armLRest;
             }
             bool attacking = melee != null && melee.IsPosingWeapon;
@@ -178,7 +180,7 @@ namespace Ronin7.World
             }
         }
 
-        private static Transform FindDeep(Transform t, string name)
+        internal static Transform FindDeep(Transform t, string name)
         {
             if (t.name == name) return t;
             for (int i = 0; i < t.childCount; i++)

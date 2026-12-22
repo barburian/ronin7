@@ -1,0 +1,49 @@
+using UnityEngine;
+
+namespace Ronin7.World
+{
+    /// <summary>
+    /// P13-16: the pure timing and leg maths behind <see cref="RigMotion"/>. Progress values are shares of the attack phase the
+    /// game logic runs; nothing here can move a telegraph, a hit or a parry window.
+    /// </summary>
+    internal static class RigMotionCurves
+    {
+        internal const float ElbowCockDegrees = 42f;
+
+        private static float Smooth(float from, float to, float t) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(from, to, t));
+
+        /// <summary>Windup coil 0..1. The hips are ahead of the chest, and start to unwind just before the strike.</summary>
+        internal static float HipCoil(float windup) => 0.8f * Smooth(0f, 0.5f, windup) + 0.2f * windup - 0.5f * Smooth(0.86f, 1f, windup);
+        /// <summary>Never flat: the last part keeps tightening where the game pose is already fully drawn (0.7).</summary>
+        internal static float ChestCoil(float windup) => 0.7f * Smooth(0.05f, 0.7f, windup) + 0.3f * windup * windup;
+        internal static float ElbowCock(float windup) => ElbowCockDegrees * (0.75f * Smooth(0.12f, 0.75f, windup) + 0.25f * windup * windup);
+
+        /// <summary>1 (as cocked) to 0 (at the game's reach) over the strike; done before the hit lands at <paramref name="contact"/>.</summary>
+        internal static float ElbowHold(float strike, float contact) => 1f - Smooth(0.1f, 0.75f, strike / contact);
+
+        /// <summary>Strike swing 0..1 that keeps going past 1 after contact and settles back: the follow-through.</summary>
+        internal static float Swing(float strike, float lead, float overshoot)
+        {
+            float drive = Smooth(0f, lead, strike);
+            float after = Mathf.InverseLerp(lead, 1f, strike);
+            return drive + overshoot * Mathf.Sin(Mathf.PI * Mathf.Sqrt(after));
+        }
+
+        /// <summary>Blade follow-through 0..1 after contact; exactly 0 up to it.</summary>
+        internal static float Follow(float strike, float contact)
+        {
+            float u = Mathf.InverseLerp(contact, 1f, strike);
+            return 1f - (1f - u) * (1f - u);
+        }
+
+        /// <summary>Knee flex (degrees about +X) that puts the ankle <paramref name="distance"/> from the hip, for the rest
+        /// vectors hip-to-knee and knee-to-ankle. Out of reach gives the straightest or most bent leg.</summary>
+        internal static float KneeFlex(Vector3 thigh, Vector3 shin, float distance)
+        {
+            float p = thigh.y * shin.y + thigh.z * shin.z, q = thigh.z * shin.y - thigh.y * shin.z;
+            float want = (distance * distance - thigh.sqrMagnitude - shin.sqrMagnitude) * 0.5f - thigh.x * shin.x;
+            float flex = (Mathf.Atan2(q, p) + Mathf.Acos(Mathf.Clamp(want / Mathf.Sqrt(p * p + q * q), -1f, 1f))) * Mathf.Rad2Deg;
+            return Mathf.Clamp(flex, 0f, 130f);
+        }
+    }
+}
