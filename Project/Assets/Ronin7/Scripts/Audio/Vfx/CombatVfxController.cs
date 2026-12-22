@@ -94,6 +94,9 @@ namespace Ronin7.Audio.Vfx
             shard = Load("PostureShard");
             embers = Load("SpawnEmbers");
             glyph = Load("GlyphPuff");
+            // The first hit of a run used to build spark + blood + hit-flash rings in one frame (~5.7 ms measured on PC,
+            // several times that on Quest). Rings never shrink, so prewarming the common ones costs nothing later.
+            pool.Prewarm(spark); pool.Prewarm(blood); pool.Prewarm(hitFlash); pool.Prewarm(death); pool.Prewarm(embers);
             afterimage = new Afterimage(transform, Resources.Load<Material>("Vfx/MirrorGhost"));
             var shellPrefab = Resources.Load<GameObject>("VfxShell/UnbrokenShell");
             if (shellPrefab != null) shell = new UnbrokenShell(transform, shellPrefab);

@@ -18,6 +18,29 @@ namespace Ronin7.Tests.EditMode
         [TearDown] public void TearDown() => EventBus.Clear();
 
         [Test]
+        public void VfxPool_Prewarm_AllocatesOnce_PlayThenAddsNothing()
+        {
+            var parent = new GameObject("PoolParent").transform;
+            var prefab = new GameObject("Fx").AddComponent<ParticleSystem>();
+            try
+            {
+                var pool = new VfxPool(parent, 4);
+                pool.Prewarm(null);
+                Assert.AreEqual(0, pool.Instantiations);
+                pool.Prewarm(prefab);
+                pool.Prewarm(prefab);
+                Assert.AreEqual(4, pool.Instantiations, "one ring, built at prewarm");
+                pool.Play(prefab, Vector3.zero, 5);
+                Assert.AreEqual(4, pool.Instantiations, "the first Play mid-fight instantiates nothing");
+            }
+            finally
+            {
+                Object.DestroyImmediate(prefab.gameObject);
+                Object.DestroyImmediate(parent.gameObject);
+            }
+        }
+
+        [Test]
         public void VfxPool_ReusesInstances_DoesNotInstantiatePerCall()
         {
             var parent = new GameObject("PoolParent").transform;

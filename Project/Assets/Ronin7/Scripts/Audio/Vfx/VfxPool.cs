@@ -70,6 +70,9 @@ namespace Ronin7.Audio.Vfx
             ring.freeAtUnscaled[slot] = Time.unscaledTime + Mathf.Max(0.05f, life);
         }
 
+        /// <summary>Allocate <paramref name="prefab"/>'s ring now (at boot) instead of on its first Play mid-fight. Null is a no-op.</summary>
+        public void Prewarm(ParticleSystem prefab) { if (prefab != null) GetOrCreateRing(prefab); }
+
         /// <summary>The ring for <paramref name="prefab"/>, allocating its <see cref="capacity"/>
         /// instances on first use (the only time this pool Instantiates).</summary>
         private Ring GetOrCreateRing(ParticleSystem prefab)
