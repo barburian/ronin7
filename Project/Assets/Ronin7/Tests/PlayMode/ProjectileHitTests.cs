@@ -76,6 +76,26 @@ namespace Ronin7.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator Projectile_RecycleAll_ReturnsBoltsInFlight_NoLateHit()
+        {
+            CreatePool(out var pool);
+            yield return null;
+            CreateTarget(new Vector3(0f, 0f, 3f), 1f, out var health);
+
+            var bolt = pool.Fire(owner: null, worldPosition: Vector3.zero, worldRotation: Quaternion.identity,
+                speed: 2f, damage: 10f, lifetime: 4f, radius: 0.2f, color: Color.white, parent: null);
+            yield return null;
+            Assert.IsTrue(bolt.gameObject.activeSelf, "bolt in flight");
+
+            Assert.GreaterOrEqual(Projectile.RecycleAll(), 1);
+            Assert.IsFalse(bolt.gameObject.activeSelf);
+            Assert.IsTrue(bolt.IsPooled, "back in the pool, reusable");
+
+            yield return new WaitForSeconds(1.5f); // it would have reached the target by now
+            Assert.AreEqual(100f, health.Current, "no hit after the room cleared");
+        }
+
+        [UnityTest]
         public IEnumerator Projectile_ParentedToFrame_TravelsWithThatFrame()
         {
             // Contract: a bolt launched with a non-null parent lives in that frame, so when the

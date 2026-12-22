@@ -66,6 +66,15 @@ namespace Ronin7.Enemies
             return to.x * dir.x + to.z * dir.z > 0f;
         }
 
+        /// <summary>Room cleared: every bolt still in flight goes back to its pool, so a last shot can't land after the clear.
+        /// Backwards because Recycle disables the bolt and OnDisable removes it from the list. Returns how many.</summary>
+        public static int RecycleAll()
+        {
+            int n = flying.Count;
+            for (int i = flying.Count - 1; i >= 0; i--) flying[i].Recycle();
+            return n;
+        }
+
         private void OnEnable() => flying.Add(this);
         private void OnDisable() => flying.Remove(this);
 

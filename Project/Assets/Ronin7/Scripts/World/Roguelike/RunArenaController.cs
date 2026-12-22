@@ -894,6 +894,7 @@ namespace Ronin7.World
         {
             if (IsCleared) return;
             IsCleared = true;
+            Projectile.RecycleAll(); // a drone's last bolt (4 s life) must not hit the player after the clear
             Cleared?.Invoke();
             EventBus.Publish(new RoomCleared(currentNodeIndex));
         }
