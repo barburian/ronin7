@@ -79,6 +79,31 @@ namespace Ronin7.World
             return new Vector3(headXZ.x > 0f ? -bound : bound, 0f, headXZ.y > 0f ? -bound : bound);
         }
 
+        /// <summary>As above, but re-rolls (up to 8 tries) while the point is within <see cref="MinSeparation"/> of an enemy
+        /// still telegraphing in <paramref name="avoid"/>, so two spawns of one wave don't land on the same spot. The
+        /// first try is the plain call, so a room with nothing to avoid places exactly as before.</summary>
+        internal static Vector3 SafeSpawnPosition(Vector2 headXZ, Vector2 forwardXZ, float arenaHalfExtent, Vector3 fallback,
+            IReadOnlyList<Vector3> avoid, ref RunRng rng)
+        {
+            Vector3 p = default;
+            for (int attempt = 0; attempt < 8; attempt++)
+            {
+                p = SafeSpawnPosition(headXZ, forwardXZ, arenaHalfExtent, fallback, ref rng);
+                if (ClearOf(p, avoid)) return p;
+            }
+            return p; // crowded: overlapping beats stalling the wave
+        }
+
+        private static bool ClearOf(Vector3 p, IReadOnlyList<Vector3> avoid)
+        {
+            for (int i = 0; i < avoid.Count; i++)
+            {
+                float dx = p.x - avoid[i].x, dz = p.z - avoid[i].z;
+                if (dx * dx + dz * dz < MinSeparation * MinSeparation) return false;
+            }
+            return true;
+        }
+
         /// <summary>
         /// Places <paramref name="count"/> points inside the arena (a <paramref name="arenaHalfExtent"/>
         /// square centred on the origin), each at least <see cref="MinSeparation"/> apart and at least

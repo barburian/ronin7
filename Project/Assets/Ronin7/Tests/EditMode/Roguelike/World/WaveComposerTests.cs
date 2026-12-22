@@ -728,6 +728,28 @@ namespace Ronin7.Tests.EditMode.Roguelike.World
         }
 
         [Test]
+        public void SafeSpawn_KeepsClearOfTelegraphingSpawns()
+        {
+            var head = new Vector2(0f, 0f);
+            for (uint seed = 1; seed <= 50; seed++)
+            {
+                var first = new RunRng(seed);
+                Vector3 a = WaveComposer.SafeSpawnPosition(head, Vector2.up, 11f, new Vector3(9f, 0f, 9f), new List<Vector3>(), ref first);
+                var rng = new RunRng(seed); // same substream: the plain first try lands exactly on a
+                Vector3 b = WaveComposer.SafeSpawnPosition(head, Vector2.up, 11f, new Vector3(9f, 0f, 9f), new List<Vector3> { a }, ref rng);
+                Assert.GreaterOrEqual(Vector3.Distance(a, b), 1.5f - 1e-4f, "seed " + seed);
+            }
+        }
+
+        [Test]
+        public void SafeSpawn_NothingToAvoid_SameAsPlainCall()
+        {
+            var a = new RunRng(9); var b = new RunRng(9);
+            Assert.AreEqual(WaveComposer.SafeSpawnPosition(Vector2.zero, Vector2.up, 8f, Vector3.zero, ref a),
+                WaveComposer.SafeSpawnPosition(Vector2.zero, Vector2.up, 8f, Vector3.zero, new List<Vector3>(), ref b));
+        }
+
+        [Test]
         public void SafeSpawn_ArcFits_MatchesFrontArcExactly()
         {
             var a = new RunRng(11); var b = new RunRng(11);

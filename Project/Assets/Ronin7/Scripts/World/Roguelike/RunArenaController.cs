@@ -78,6 +78,7 @@ namespace Ronin7.World
         // together with the enemy AI and animation it gates, so a spawn never "lands" mid-freeze.
         private struct PendingSpawn { public QueuedEnemy Entry; public float StartTime; public int Disc; }
         private readonly List<PendingSpawn> pending = new();
+        private readonly List<Vector3> pendingSpots = new(4); // reused: telegraphing spots a new spawn keeps clear of
         private const float SpawnDelay = 1.2f;
         private const int DiscPoolSize = 4; // <= 3 telegraphs at once: a wave is <= 3 and the next waits on pending
         private Renderer[] discs;
@@ -564,7 +565,9 @@ namespace Ronin7.World
                 Transform t = entry.Health.transform;
                 RunRng rng = RunRng.ForNode(runSeed, currentNodeIndex * 31 + placedCount++);
                 GetHeadLocal(out Vector2 head, out Vector2 fwd);
-                t.localPosition = WaveComposer.SafeSpawnPosition(head, fwd, halfExtent, t.localPosition, ref rng);
+                pendingSpots.Clear();
+                foreach (PendingSpawn ps in pending) if (ps.Entry.Health != null) pendingSpots.Add(ps.Entry.Health.transform.localPosition);
+                t.localPosition = WaveComposer.SafeSpawnPosition(head, fwd, halfExtent, t.localPosition, pendingSpots, ref rng);
                 Vector3 local = SpawnFloorPoint(t.localPosition, halfExtent); // also covers the fallback pre-rolled point
                 t.localPosition = local;
                 t.localRotation = Quaternion.Euler(0f, WaveComposer.YawToward(new Vector2(local.x, local.z), head, t.localEulerAngles.y), 0f); // spawn facing the player
