@@ -7,7 +7,7 @@ using Rules = Ronin7.Core.SectorMechanicRules;
 
 namespace Ronin7.World
 {
-    /// <summary>The 13C mechanics (P13-13): bounty light. Same rules as the rest of the class.</summary>
+    /// <summary>The 13C mechanics (P13-13): bounty light, charged tide. Same rules as the rest of the class.</summary>
     public partial class SectorHazards
     {
         // bounty: one marker that follows the lit enemy
@@ -107,6 +107,84 @@ namespace Ronin7.World
         private void TintMarker(string material)
         {
             foreach (Renderer r in markerParts) r.sharedMaterial = Res(material);
+        }
+
+        // tide: one set of parts, moved to the half whose turn it is
+        private const int Arcs = 4;
+        private GameObject tide, tideStripes, tideWater;
+        private Transform[] arcs;
+        private VentPhase tidePhase;
+        private int shocksDone;
+
+        private void BuildTide()
+        {
+            tide = Group("Tide", transform);
+            tideStripes = Group("Stripes", tide.transform);
+            tideWater = Group("Water", tide.transform);
+            float w = halfExtent, l = halfExtent * 2f;
+            for (int s = -1; s <= 1; s += 2) // the border stays up through the flood: the edge of the safe half is always clear
+            {
+                Part(PrimitiveType.Cube, tide.transform, new Vector3(s * (w * 0.5f - 0.1f), 0.022f, 0f), new Vector3(0.2f, 0.01f, l), Res("TideWarn"));
+                Part(PrimitiveType.Cube, tide.transform, new Vector3(0f, 0.022f, s * (halfExtent - 0.4f)), new Vector3(w, 0.01f, 0.2f), Res("TideWarn"));
+            }
+            for (int i = 0; i < 6; i++)
+                Part(PrimitiveType.Cube, tideStripes.transform, new Vector3(0f, 0.02f, ((i + 0.5f) / 6f - 0.5f) * l), new Vector3(w * 0.8f, 0.01f, 0.25f), Res("TideWarn"))
+                    .transform.localRotation = Quaternion.Euler(0f, 20f, 0f);
+            Part(PrimitiveType.Cube, tideWater.transform, Vector3.up * 0.012f, new Vector3(w, 0.008f, l), Res("Tide")); // thin: telegraph rings stay visible over it
+            arcs = new Transform[Arcs];
+            for (int i = 0; i < Arcs; i++)
+                arcs[i] = Part(PrimitiveType.Cube, tideWater.transform, Vector3.zero, new Vector3(1.6f, 0.01f, 0.06f), Res("TideArc")).transform;
+            tide.SetActive(false);
+        }
+
+        private void TickTide(float t, Vector3 head, IReadOnlyList<Health> targets)
+        {
+            VentPhase phase = Rules.Tide(t, out int cycle, out int shock);
+            float side = (cycle & 1) == 0 ? -1f : 1f;
+            if (phase != tidePhase)
+            {
+                tidePhase = phase;
+                shocksDone = 0;
+                tide.transform.localPosition = new Vector3(side * halfExtent * 0.5f, 0f, 0f);
+                tide.SetActive(phase != VentPhase.Idle);
+                tideStripes.SetActive(phase == VentPhase.Warn);
+                tideWater.SetActive(phase == VentPhase.Burst);
+                if (phase == VentPhase.Burst) MoveArcs(0);
+            }
+            if (shock <= shocksDone) return;
+            shocksDone = shock; // a long frame costs one shock, never several
+            MoveArcs(shock);
+            for (int h = targets.Count - 1; h >= 0; h--) // backwards: ApplyDamage may disable a Health
+                if (h < targets.Count && Body(targets[h], head, out Vector3 at) && at.x * side > 0f) Damage(targets[h], Rules.TideDamage);
+        }
+
+        /// <summary>The arcs jump once per shock (1 Hz): a beat to read, not a strobe.</summary>
+        private void MoveArcs(int step)
+        {
+            for (int i = 0; i < Arcs; i++)
+            {
+                float a = step * 2.4f + i * 1.7f;
+                arcs[i].localPosition = new Vector3(Mathf.Sin(a) * halfExtent * 0.3f, 0.02f, ((i + 0.5f) / Arcs - 0.5f) * halfExtent * 1.8f);
+                arcs[i].localRotation = Quaternion.Euler(0f, a * 57f, 0f);
+            }
+        }
+
+        /// <summary>A living player or enemy, and where it stands (arena-local; the player by the head).</summary>
+        private bool Body(Health hp, Vector3 head, out Vector3 at)
+        {
+            at = head;
+            if (hp == null || !hp.IsAlive) return false;
+            if (hp.TryGetComponent(out CharacterController _)) return true;
+            if (!hp.TryGetComponent(out Enemy _)) return false;
+            at = transform.InverseTransformPoint(hp.transform.position);
+            return true;
+        }
+
+        private static GameObject Group(string name, Transform parent)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            return go;
         }
     }
 }

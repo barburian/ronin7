@@ -89,7 +89,8 @@ namespace Ronin7.World
             else if (kind == Kind.Cold) BuildCold(ref rng);
             else if (kind == Kind.Bones) BuildBones();
             else if (kind == Kind.Crystals) BuildCrystals(ref rng);
-            else BuildBounty(rng);
+            else if (kind == Kind.Bounty) BuildBounty(rng);
+            else BuildTide();
         }
 
         internal Vector3 Centre(int i) => centres[i];
@@ -265,7 +266,7 @@ namespace Ronin7.World
             ribs[pick].SetActive(false);
         }
 
-        private void OnEntityDied(EntityDied e)
+        internal void OnEntityDied(EntityDied e)
         {
             if (e.Entity != null && e.Entity.TryGetComponent(out CharacterController _)) { gameObject.SetActive(false); return; } // player dead: the hazards stop
             if (kind == Kind.Bones && e.Entity != null && e.Entity.TryGetComponent(out Enemy _)) OnEnemyDied(e.Entity.transform.position);
@@ -333,7 +334,8 @@ namespace Ronin7.World
             else if (kind == Kind.Cold) TickCold(t, head, targets);
             else if (kind == Kind.Bones) TickBones(t, head, targets);
             else if (kind == Kind.Crystals) TickCrystals(t, head, targets);
-            else TickBounty(t, targets);
+            else if (kind == Kind.Bounty) TickBounty(t, targets);
+            else TickTide(t, head, targets);
             lastT = t;
         }
 

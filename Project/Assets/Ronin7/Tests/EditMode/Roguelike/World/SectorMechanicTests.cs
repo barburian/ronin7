@@ -78,6 +78,64 @@ namespace Ronin7.Tests.EditMode
         }
 
         [Test]
+        public void Tide_WarnsFirst_AndTheSidesTakeTurns()
+        {
+            Assert.GreaterOrEqual(Rules.TideWarn, 2f);
+            Assert.AreEqual(VentPhase.Idle, Rules.Tide(Rules.TideStartDelay - 0.01f, out _, out _));
+            const float length = Rules.TideWarn + Rules.TideFlood + Rules.TideCalm;
+            for (int c = 0; c < 4; c++)
+            {
+                float start = Rules.TideStartDelay + c * length + 0.01f;
+                Assert.AreEqual(VentPhase.Warn, Rules.Tide(start, out int cycle, out int shock));
+                Assert.AreEqual(c, cycle);
+                Assert.AreEqual(0, shock);
+                Assert.AreEqual(VentPhase.Burst, Rules.Tide(start + Rules.TideWarn, out _, out shock));
+                Assert.AreEqual(0, shock, "a last beat to step out");
+                Assert.AreEqual(VentPhase.Burst, Rules.Tide(start + Rules.TideWarn + Rules.TideFlood - 0.02f, out _, out shock));
+                Assert.AreEqual(5, shock);
+                Assert.AreEqual(VentPhase.Idle, Rules.Tide(start + Rules.TideWarn + Rules.TideFlood, out _, out _));
+            }
+        }
+
+        [Test]
+        public void Tide_ShocksPlayerAndEnemies_OnTheWetHalfOnly()
+        {
+            SectorHazards h = Spawn(SectorId.Tide);
+            AssertAllMaterialsLoaded(h);
+            Health player = Body<CharacterController>("Player");
+            Health wet = Body<Enemy>("Wet"), dry = Body<Enemy>("Dry");
+            wet.transform.position = new Vector3(-2f, 0f, 1f);
+            dry.transform.position = new Vector3(2f, 0f, 1f);
+            var head = new Vector3(-1f, 1.6f, 0f); // the left half floods first
+            float flood = Rules.TideStartDelay + Rules.TideWarn;
+            float t = 0f;
+            for (; t < flood + Rules.TideFirstShock - 0.05f; t += 0.05f) h.Tick(t, head, targets);
+            Assert.AreEqual(100f, player.Current, "nothing before the first shock");
+            for (; t < flood + Rules.TideFlood + Rules.TideCalm; t += 0.05f) h.Tick(t, head, targets);
+            float one = 100f - 5 * Rules.TideDamage;
+            Assert.AreEqual(one, player.Current, "a whole flood is five shocks");
+            Assert.AreEqual(one, wet.Current);
+            Assert.AreEqual(100f, dry.Current);
+            for (; t < flood + Rules.TideWarn + 2 * Rules.TideFlood + Rules.TideCalm; t += 0.05f) h.Tick(t, head, targets);
+            Assert.AreEqual(one, player.Current, "the other half's turn");
+            Assert.AreEqual(one, dry.Current);
+        }
+
+        [Test]
+        public void PlayerDeath_StopsTheHazards_AnEnemyDeathDoesNot()
+        {
+            for (SectorId sector = SectorId.IronDojo; sector <= SectorId.ObsidianThrone; sector++)
+            {
+                if (Rules.For(sector) == SectorMechanic.None) continue;
+                SectorHazards h = Spawn(sector);
+                h.OnEntityDied(new EntityDied(Body<Enemy>("Enemy").gameObject));
+                Assert.IsTrue(h.gameObject.activeSelf, sector.ToString());
+                h.OnEntityDied(new EntityDied(Body<CharacterController>("Player").gameObject));
+                Assert.IsFalse(h.gameObject.activeSelf, sector.ToString());
+            }
+        }
+
+        [Test]
         public void Bounty_KilledInTime_PaysOnce_ThenTheNextIsLitAfterTheGap()
         {
             RunState.Begin(1u);

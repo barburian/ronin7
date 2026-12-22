@@ -1,6 +1,6 @@
 namespace Ronin7.Core
 {
-    public enum SectorMechanic { None, SteamVents, ScanBeam, Pollen, Cold, Bones, Crystals, Bounty }
+    public enum SectorMechanic { None, SteamVents, ScanBeam, Pollen, Cold, Bones, Crystals, Bounty, Tide }
 
     public enum VentPhase { Idle, Warn, Burst }
 
@@ -44,6 +44,11 @@ namespace Ronin7.Core
         public const int BountyShards = 8;
         public const float BountyStartDelay = 4f, BountySeconds = 15f, BountyGap = 6f;
 
+        // Charged tide: half the room (split at x = 0, so both halves reach the north doors) is marked for TideWarn s, floods
+        // for TideFlood s and shocks everyone in it every TideShock s, then dries for TideCalm s before the other half's turn.
+        public const float TideStartDelay = 4f, TideWarn = 2.5f, TideFlood = 5f, TideCalm = 2f;
+        public const float TideFirstShock = 0.5f, TideShock = 1f, TideDamage = 5f;
+
         public static SectorMechanic For(SectorId sector) => sector switch
         {
             SectorId.Rust => SectorMechanic.SteamVents,
@@ -53,6 +58,7 @@ namespace Ronin7.Core
             SectorId.BoneCanyon => SectorMechanic.Bones,
             SectorId.NinefoldMines => SectorMechanic.Crystals,
             SectorId.Velorum => SectorMechanic.Bounty,
+            SectorId.Tide => SectorMechanic.Tide,
             _ => SectorMechanic.None,
         };
 
@@ -72,6 +78,22 @@ namespace Ronin7.Core
             float p = local - cycle * length;
             // warn, burst, then idle: the first cue shows as soon as the start delay ends
             return p < VentWarn ? VentPhase.Warn : p < VentWarn + VentBurst ? VentPhase.Burst : VentPhase.Idle;
+        }
+
+        /// <summary>Phase of the tide at <paramref name="t"/> s into the room (Burst = flooded). Even cycles take the left
+        /// half, odd ones the right. <paramref name="shock"/> counts the shocks of this flood so far.</summary>
+        public static VentPhase Tide(float t, out int cycle, out int shock)
+        {
+            const float length = TideWarn + TideFlood + TideCalm;
+            cycle = shock = 0;
+            t -= TideStartDelay;
+            if (t < 0f) return VentPhase.Idle;
+            cycle = (int)(t / length);
+            t -= cycle * length;
+            VentPhase phase = Fuse(t, TideWarn, TideFlood);
+            float wet = t - TideWarn - TideFirstShock;
+            if (phase == VentPhase.Burst && wet >= 0f) shock = 1 + (int)(wet / TideShock);
+            return phase;
         }
 
         /// <summary>A one-shot hazard <paramref name="since"/> s after it was set off: the cue for <paramref name="warn"/> s,
