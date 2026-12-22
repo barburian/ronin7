@@ -12,7 +12,7 @@ namespace Ronin7.Core
     /// cannot reroll an offer.</summary>
     public static class SectorDraw
     {
-        public const int Count = 3; // shortcut: 13B sectors stay out of the draw until their fights land; raise to 6 at P13-10
+        public const int Count = 6;
         private const int Stream = 0x5EC702; // far above any node id
 
         /// <summary>The run's first sector.</summary>

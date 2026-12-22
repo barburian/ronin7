@@ -47,15 +47,17 @@ namespace Ronin7.Tests.EditMode
         }
 
         [Test]
-        public void Draw_OnlyYieldsTheOriginalThree_Until13BFightsLand()
+        public void Draw_YieldsTheSix13ABSectors_NeverThe13COnes()
         {
-            Assert.AreEqual(3, SectorDraw.Count);
+            Assert.AreEqual(6, SectorDraw.Count);
+            var offered = new System.Collections.Generic.HashSet<SectorId>();
             for (uint seed = 1; seed <= 300; seed++)
             {
-                Assert.Less((int)SectorDraw.Start(seed), 3);
-                foreach (var visited in new[] { new SectorId[0], new[] { SectorId.Rust }, new[] { SectorId.Program, SectorId.SilentGarden } })
-                    foreach (SectorId s in SectorDraw.Offers(seed, visited)) Assert.Less((int)s, 3, seed + " offered " + s);
+                offered.Add(SectorDraw.Start(seed));
+                foreach (var visited in new[] { new SectorId[0], new[] { SectorId.Rust }, new[] { SectorId.IronDojo, SectorId.SilentGarden } })
+                    foreach (SectorId s in SectorDraw.Offers(seed, visited)) { Assert.Less((int)s, 6, seed + " offered " + s); Assert.IsFalse(System.Array.IndexOf(visited, s) >= 0, seed + " re-offered " + s); offered.Add(s); }
             }
+            Assert.AreEqual(6, offered.Count);
         }
 
         [Test]

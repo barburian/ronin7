@@ -14,7 +14,7 @@ namespace Ronin7.Tests.EditMode
     {
         private static readonly string[] BiomeIds = { "rust", "program", "garden", "irondojo", "bonecanyon", "ninefold" }; // by SectorId
 
-        /// <summary>Only the drawable sectors need a boss and rooms; 13B ids wait for P13-09/P13-10.</summary>
+        /// <summary>The drawable sectors need a boss, rooms and a sky; 13C ids wait for P13-14.</summary>
         private static SectorId[] Drawable()
         {
             var ids = new SectorId[SectorDraw.Count];
@@ -32,6 +32,7 @@ namespace Ronin7.Tests.EditMode
             foreach (SectorId id in Drawable())
             {
                 Assert.IsNotEmpty(library.ForSector((int)id).roomScenes, id + " rooms");
+                Assert.IsNotNull(library.ForSector((int)id).skybox, id + " sky");
                 SectorDefinition sheet = table.SectorFor(id);
                 Assert.IsNotNull(sheet, id + " sheet");
                 Assert.IsNotNull(sheet.boss, id + " boss");
