@@ -283,6 +283,8 @@ namespace Ronin7.Flow
                 yield break;
             }
             while (!load.isDone) yield return null;
+            // The new scene brings its own camera and a clear fader, and it already renders during the cleanup below.
+            ScreenFader.Ensure()?.SetBlackInstant();
 
             // 3. Memory cleanup while still under the black fade.
             if (runUnloadAfter)
