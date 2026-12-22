@@ -155,5 +155,14 @@ namespace Ronin7.Tests.EditMode
         {
             CollectionAssert.Contains(SkillTable.Offerable(WeaponId.TwinWakizashi), SkillTable.SpiritBlade);
         }
+
+        [Test]
+        public void ReadyIn_WhileGuarding_IsHasteScaled()
+        {
+            Assert.AreEqual(SpiritBladeLogic.Tap.Cast, l.Sample(Near, false, 0f, 0.5f));
+            Assert.AreEqual(10f, l.ReadyIn(1f), 1e-4f, "AbilityHaste 0.5: the readout shows the 10 s that will run, not 20");
+            l.End(1f);
+            Assert.AreEqual(10f, l.ReadyIn(1f), 1e-4f, "no jump when the guard ends");
+        }
     }
 }

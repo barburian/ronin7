@@ -62,8 +62,8 @@ namespace Ronin7.Player
             return true;
         }
 
-        /// <summary>Full cooldown while the guard is up (it has not started counting yet).</summary>
-        public float ReadyIn(float now) => Guarding ? Cooldown : cooldown.ReadyIn(now);
+        /// <summary>Full (haste-scaled) cooldown while the guard is up (it has not started counting yet), as Imbue/Rapid Lash show.</summary>
+        public float ReadyIn(float now) => Guarding ? Cooldown * scale : cooldown.ReadyIn(now);
 
         /// <summary>Forget the previous hand position (the skill was just armed): a hand already at the hip counts as a fresh entry.</summary>
         public void Rearm() => wasNear = false;
