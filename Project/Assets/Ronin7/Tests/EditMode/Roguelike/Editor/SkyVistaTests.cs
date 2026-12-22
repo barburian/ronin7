@@ -13,7 +13,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
     public class SkyVistaTests
     {
         private const string LibraryPath = "Assets/Ronin7/Data/Roguelike/ArenaRoomLibrary.asset";
-        private static readonly string[] SkyNames = { "Rust", "Program", "Garden", "BootNebula" };
+        private static readonly string[] SkyNames = { "Rust", "Program", "Garden", "BootNebula", "IronDojo", "BoneCanyon", "NinefoldMines" };
 
         private static ArenaRoomLibrary Library() => AssetDatabase.LoadAssetAtPath<ArenaRoomLibrary>(LibraryPath);
 

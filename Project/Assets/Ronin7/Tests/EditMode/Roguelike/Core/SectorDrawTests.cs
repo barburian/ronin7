@@ -47,6 +47,32 @@ namespace Ronin7.Tests.EditMode
         }
 
         [Test]
+        public void Draw_OnlyYieldsTheOriginalThree_Until13BFightsLand()
+        {
+            Assert.AreEqual(3, SectorDraw.Count);
+            for (uint seed = 1; seed <= 300; seed++)
+            {
+                Assert.Less((int)SectorDraw.Start(seed), 3);
+                foreach (var visited in new[] { new SectorId[0], new[] { SectorId.Rust }, new[] { SectorId.Program, SectorId.SilentGarden } })
+                    foreach (SectorId s in SectorDraw.Offers(seed, visited)) Assert.Less((int)s, 3, seed + " offered " + s);
+            }
+        }
+
+        [Test]
+        public void NewSectors_HaveTheirOwnNameAndColour_OldOnesUnchanged()
+        {
+            Assert.AreEqual("THE RUSTFANG", SectorText.Name(SectorId.Rust));
+            Assert.AreEqual("THE PROGRAM", SectorText.Name(SectorId.Program));
+            Assert.AreEqual("THE SILENT GARDEN", SectorText.Name(SectorId.SilentGarden));
+            Assert.AreEqual("THE IRON DOJO", SectorText.Name(SectorId.IronDojo));
+            Assert.AreEqual("THE BONE CANYON", SectorText.Name(SectorId.BoneCanyon));
+            Assert.AreEqual("THE NINEFOLD MINES", SectorText.Name(SectorId.NinefoldMines));
+            Assert.AreEqual(new Color(0.55f, 0.90f, 0.55f), SectorText.Color(SectorId.SilentGarden));
+            var colours = System.Enum.GetValues(typeof(SectorId)).Cast<SectorId>().Select(SectorText.Color).ToArray();
+            Assert.AreEqual(colours.Length, colours.Distinct().Count(), "every sector has its own colour");
+        }
+
+        [Test]
         public void AdvanceWithoutAPick_TakesTheFirstOffer()
         {
             RunState.Begin(9u);

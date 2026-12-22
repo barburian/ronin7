@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Ronin7.Flow
 {
-    public enum KesslerOutcome { FirstRun, DiedRust, DiedProgram, DiedGarden, Won, WonHeat }
+    public enum KesslerOutcome { FirstRun, DiedRust, DiedProgram, DiedGarden, Won, WonHeat, DiedIronDojo, DiedBoneCanyon, DiedNinefold } // append-only
 
     /// <summary>One spoken line. <see cref="Clip"/> is the Resources/RunVoice clip name (see RunVoiceManifest).</summary>
     public readonly struct RunVoiceLine
@@ -75,9 +75,33 @@ namespace Ronin7.Flow
                 "You paid the full price and came out standing. Save some luck for the next dive.",
                 "That's not a run, that's a statement. The Cairn is still ringing. Somebody tell Velorum.",
             },
+            // DiedIronDojo
+            new[]
+            {
+                "The Iron Dojo trains its students to wait. You didn't. Next time, let them move first.",
+                "Cold floors, hot braziers, and every stance a trap. Read the feet, Cipher, not the blade.",
+                "Kaelen's pupils don't hate you. They just think you're a lesson. Prove them wrong.",
+                "You fought like a brawler in a house of masters. Slow down. Breathe. Then cut.",
+            },
+            // DiedBoneCanyon
+            new[]
+            {
+                "The Bone Canyon doesn't keep its dead down, Cipher. Finish what you drop, every time.",
+                "Dust in your eyes and bones at your back. Keep the wall behind you and the Callers in front.",
+                "Aldric's knights rode into that canyon a century ago. Most of them are still out there. Walking.",
+                "You can't outlast the bones. They've got all the time in the world. Hit hard, keep moving.",
+            },
+            // DiedNinefold
+            new[]
+            {
+                "The Ninefold Mines go off like a festival. You were standing in the fireworks, Cipher.",
+                "Violet glow means walk away. I know you hate walking away. Do it anyway.",
+                "Sever's sappers rig the walls before you walk in. Watch the crystals, not the shadows.",
+                "Nine shafts, nine ways to die. You found one. Let's not find the other eight.",
+            },
         };
 
-        private static readonly string[] OutcomeKeys = { "first", "rust", "program", "garden", "won", "wonheat" };
+        private static readonly string[] OutcomeKeys = { "first", "rust", "program", "garden", "won", "wonheat", "irondojo", "bonecanyon", "ninefold" };
 
         // Boss lines by SectorId 0..2 (A18.5: Rust = Kerrax, Program = the Ronin Edition, Silent Garden = the Warden).
         // Phase 1 = second phase. Clip names key on the speaker, so an old sector-numbered clip can never play the wrong line.
@@ -134,7 +158,7 @@ namespace Ronin7.Flow
         {
             if (won) return heat > 0 ? KesslerOutcome.WonHeat : KesslerOutcome.Won;
             if (firstRun) return KesslerOutcome.FirstRun;
-            return KesslerOutcome.DiedRust + (int)sector;
+            return sector < SectorId.IronDojo ? KesslerOutcome.DiedRust + (int)sector : KesslerOutcome.DiedIronDojo + (sector - SectorId.IronDojo);
         }
 
         /// <summary>Random variant that never equals <paramref name="last"/> (-1 = none yet). <paramref name="rand"/> is any non-negative int.</summary>

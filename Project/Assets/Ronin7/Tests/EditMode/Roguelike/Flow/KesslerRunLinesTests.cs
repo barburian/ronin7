@@ -53,6 +53,9 @@ namespace Ronin7.Tests.EditMode
         [TestCase(false, SectorId.Rust, false, 0, KesslerOutcome.DiedRust)]
         [TestCase(false, SectorId.Program, false, 0, KesslerOutcome.DiedProgram)]
         [TestCase(false, SectorId.SilentGarden, false, 0, KesslerOutcome.DiedGarden)]
+        [TestCase(false, SectorId.IronDojo, false, 0, KesslerOutcome.DiedIronDojo)]
+        [TestCase(false, SectorId.BoneCanyon, false, 0, KesslerOutcome.DiedBoneCanyon)]
+        [TestCase(false, SectorId.NinefoldMines, false, 0, KesslerOutcome.DiedNinefold)]
         public void Outcome_KeysBySectorWinAndHeat(bool won, SectorId sector, bool first, int heat, KesslerOutcome expected)
         {
             Assert.AreEqual(expected, KesslerRunLines.Outcome(won, sector, first, heat));

@@ -27,6 +27,9 @@ namespace Ronin7.Editor.Art
             ("rust", "Rust", 0.55f, 0f),
             ("program", "Program", 0.7f, 180f),
             ("garden", "Garden", 0.6f, 0f),
+            ("irondojo", "IronDojo", 0.6f, 0f),
+            ("bonecanyon", "BoneCanyon", 0.35f, 0f), // very bright source image
+            ("ninefold", "NinefoldMines", 0.6f, 0f),
             (null, "BootNebula", 0.8f, 0f),
         };
 
@@ -48,6 +51,26 @@ namespace Ronin7.Editor.Art
             if (lib != null) EditorUtility.SetDirty(lib);
             AssetDatabase.SaveAssets();
             Debug.Log("[SkyBuilder] Skies + vista built and wired into " + LibraryPath);
+        }
+
+        /// <summary>Additive: builds ONE sky material and wires it (plus the existing vista prefab) into its library
+        /// biome. Never rebuilds the other skies or the vista, unlike <see cref="BuildAll"/>.</summary>
+        public static Material BuildOne(string sky)
+        {
+            var row = System.Array.Find(Skies, s => s.sky == sky);
+            if (row.sky == null) throw new System.ArgumentException("No sky row named " + sky);
+            Material mat = BuildSky(row.sky, row.exposure, row.rotation);
+            var lib = AssetDatabase.LoadAssetAtPath<ArenaRoomLibrary>(LibraryPath);
+            var biome = row.biome == null ? null : System.Array.Find(lib.biomes, b => b.id == row.biome);
+            if (biome != null)
+            {
+                biome.skybox = mat;
+                biome.vista = AssetDatabase.LoadAssetAtPath<GameObject>(VistaPrefabPath);
+                EditorUtility.SetDirty(lib);
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[SkyBuilder] {sky} built" + (biome != null ? " and wired into " + row.biome : " (no library biome to wire)"));
+            return mat;
         }
 
         private static Material BuildSky(string sky, float exposure, float rotation)

@@ -439,12 +439,37 @@ namespace Ronin7.EditorTools
                     accentColor = new Color(0.55f, 0.90f, 0.55f),
                     propPrefabs = null,
                 },
+                // P13-08: 13B biomes, by SectorId (accents mirror SectorText).
+                new ArenaRoomLibrary.Biome
+                {
+                    id = "irondojo",
+                    floorColor = new Color(0.20f, 0.10f, 0.09f),
+                    ceilColor = new Color(0.08f, 0.05f, 0.05f),
+                    accentColor = new Color(0.90f, 0.20f, 0.20f),
+                    propPrefabs = null,
+                },
+                new ArenaRoomLibrary.Biome
+                {
+                    id = "bonecanyon",
+                    floorColor = new Color(0.30f, 0.27f, 0.22f),
+                    ceilColor = new Color(0.12f, 0.11f, 0.09f),
+                    accentColor = new Color(0.92f, 0.86f, 0.70f),
+                    propPrefabs = null,
+                },
+                new ArenaRoomLibrary.Biome
+                {
+                    id = "ninefold",
+                    floorColor = new Color(0.14f, 0.10f, 0.20f),
+                    ceilColor = new Color(0.06f, 0.04f, 0.09f),
+                    accentColor = new Color(0.65f, 0.35f, 0.95f),
+                    propPrefabs = null,
+                },
             };
 
             if (isNew) AssetDatabase.CreateAsset(library, RoomLibraryPath);
             else EditorUtility.SetDirty(library);
 
-            Debug.Log($"[RoguelikeDataBuilder] Room library: 3 biomes (rust/program/garden) at {RoomLibraryPath}.");
+            Debug.Log($"[RoguelikeDataBuilder] Room library: 6 biomes (rust/program/garden/irondojo/bonecanyon/ninefold) at {RoomLibraryPath}.");
         }
 
         /// <summary>Shipped URP material for the runtime-built room (a player build has no default

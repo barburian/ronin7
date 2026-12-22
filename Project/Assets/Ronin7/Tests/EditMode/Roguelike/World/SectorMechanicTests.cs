@@ -44,7 +44,7 @@ namespace Ronin7.Tests.EditMode
         [Test]
         public void Mechanics_RunOnlyInFightRooms_FromDepth5()
         {
-            foreach (SectorId sector in (SectorId[])System.Enum.GetValues(typeof(SectorId)))
+            for (SectorId sector = 0; (int)sector < SectorDraw.Count; sector++)
             foreach (RoomKind kind in (RoomKind[])System.Enum.GetValues(typeof(RoomKind)))
             for (int depth = 0; depth < 15; depth++)
             {
@@ -61,6 +61,7 @@ namespace Ronin7.Tests.EditMode
             Assert.AreEqual(SectorMechanic.SteamVents, Rules.For(SectorId.Rust));
             Assert.AreEqual(SectorMechanic.ScanBeam, Rules.For(SectorId.Program));
             Assert.AreEqual(SectorMechanic.Pollen, Rules.For(SectorId.SilentGarden));
+            Assert.AreEqual(SectorMechanic.None, Rules.For(SectorId.IronDojo), "13B mechanics land in P13-09");
         }
 
         [Test]

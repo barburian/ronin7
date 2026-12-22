@@ -11,6 +11,9 @@ namespace Ronin7.Core
         {
             SectorId.Rust => "THE RUSTFANG",
             SectorId.Program => "THE PROGRAM",
+            SectorId.IronDojo => "THE IRON DOJO",
+            SectorId.BoneCanyon => "THE BONE CANYON",
+            SectorId.NinefoldMines => "THE NINEFOLD MINES",
             _ => "THE SILENT GARDEN",
         };
 
@@ -21,6 +24,9 @@ namespace Ronin7.Core
         {
             SectorId.Rust => new Color(0.95f, 0.45f, 0.15f),
             SectorId.Program => new Color(0.25f, 0.75f, 0.95f),
+            SectorId.IronDojo => new Color(0.90f, 0.20f, 0.20f),
+            SectorId.BoneCanyon => new Color(0.92f, 0.86f, 0.70f),
+            SectorId.NinefoldMines => new Color(0.65f, 0.35f, 0.95f),
             _ => new Color(0.55f, 0.90f, 0.55f),
         };
     }

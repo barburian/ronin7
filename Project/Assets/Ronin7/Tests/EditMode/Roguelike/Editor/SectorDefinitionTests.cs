@@ -12,17 +12,25 @@ namespace Ronin7.Tests.EditMode
     /// <summary>P13-01: every sector a run can draw is fully wired in the shipped assets.</summary>
     public class SectorDefinitionTests
     {
-        private static readonly string[] BiomeIds = { "rust", "program", "garden" }; // by SectorId
+        private static readonly string[] BiomeIds = { "rust", "program", "garden", "irondojo", "bonecanyon", "ninefold" }; // by SectorId
+
+        /// <summary>Only the drawable sectors need a boss and rooms; 13B ids wait for P13-09/P13-10.</summary>
+        private static SectorId[] Drawable()
+        {
+            var ids = new SectorId[SectorDraw.Count];
+            for (int i = 0; i < ids.Length; i++) ids[i] = (SectorId)i;
+            return ids;
+        }
 
         [Test]
         public void EverySector_HasBiomeRoomsAndItsOwnBoss()
         {
             var table = AssetDatabase.LoadAssetAtPath<EnemySpawnTable>("Assets/Ronin7/Data/Roguelike/EnemySpawnTable.asset");
             var library = AssetDatabase.LoadAssetAtPath<ArenaRoomLibrary>("Assets/Ronin7/Data/Roguelike/ArenaRoomLibrary.asset");
-            Assert.AreEqual(SectorDraw.Count, library.biomes.Length, "one biome per sector, or ForSector wraps");
-            foreach (SectorId id in Enum.GetValues(typeof(SectorId)))
+            Assert.AreEqual(Enum.GetValues(typeof(SectorId)).Length, library.biomes.Length, "one biome per sector id, or ForSector wraps");
+            foreach (SectorId id in Enum.GetValues(typeof(SectorId))) Assert.AreEqual(BiomeIds[(int)id], library.ForSector((int)id).id);
+            foreach (SectorId id in Drawable())
             {
-                Assert.AreEqual(BiomeIds[(int)id], library.ForSector((int)id).id);
                 Assert.IsNotEmpty(library.ForSector((int)id).roomScenes, id + " rooms");
                 SectorDefinition sheet = table.SectorFor(id);
                 Assert.IsNotNull(sheet, id + " sheet");
@@ -43,7 +51,7 @@ namespace Ronin7.Tests.EditMode
         public void EverySector_RosterHasTwoRegularsAndAnEliteAtDepthZero()
         {
             var table = Table();
-            foreach (SectorId id in Enum.GetValues(typeof(SectorId)))
+            foreach (SectorId id in Drawable())
             {
                 SectorDefinition sheet = table.SectorFor(id);
                 Assert.IsNotEmpty(sheet.roster, id + " roster");
@@ -64,7 +72,7 @@ namespace Ronin7.Tests.EditMode
         public void Compose_OnlySpawnsRosterMembers_AtEveryDepthAndKind()
         {
             var table = Table();
-            foreach (SectorId id in Enum.GetValues(typeof(SectorId)))
+            foreach (SectorId id in Drawable())
             {
                 SectorDefinition sheet = table.SectorFor(id);
                 int spawned = 0;
@@ -87,7 +95,7 @@ namespace Ronin7.Tests.EditMode
         public void BossAdds_AreOnTheirSectorsRoster()
         {
             var table = Table();
-            foreach (SectorId id in Enum.GetValues(typeof(SectorId)))
+            foreach (SectorId id in Drawable())
             {
                 SectorDefinition sheet = table.SectorFor(id);
                 var boss = Array.Find(table.bosses, b => b.definition == sheet.boss);
@@ -125,7 +133,7 @@ namespace Ronin7.Tests.EditMode
             foreach (string name in new[] { "RL_VaneWraith", "RL_Maelgorn" })
             {
                 Assert.IsTrue(Array.Exists(table.bosses, b => b.definition.name == name), name + " in table");
-                foreach (SectorId id in Enum.GetValues(typeof(SectorId))) Assert.AreNotEqual(name, table.SectorFor(id).boss.name);
+                foreach (SectorId id in Drawable()) Assert.AreNotEqual(name, table.SectorFor(id).boss.name);
             }
         }
     }
