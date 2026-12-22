@@ -1710,6 +1710,40 @@ Last because Vane and Maelgorn need the arm-tearing mesh work that is on hold.
 
 Heads-up (guess): the APK grows with every biome (141 MB at v0.7.0), so track the size per sub-phase.
 
+### 13D — Enemy animation and boon check (v0.17.0) — NEXT
+Added 2026-12-22 (user): enemies "move like wood puppets", the movement feels slow, faces and bare muscles need animation; and some boons, mostly the purple (Epic) ones, seem to do nothing. The attack sequences themselves are right and stay as they are.
+
+**Findings (read from code and data, not watched live):**
+- Every enemy has the same 6 bones (`Rig_Body`, `LegL/R`, `ArmL/R`, `Jaw`): no knees, elbows, spine, neck or head. Pose tuning alone cannot fix the stiffness.
+- The pose freezes mid-attack: the windup is fully drawn at 0.7 x telegraph, and the strike lands at 0.35 x Active, then holds until Active ends. On a typical 0.8 s / 0.8 s enemy that is about 0.24 s and 0.5 s of standing still. Hits and parries are resolved by the time the strike lands, so the hold after it is free to shorten.
+- Most enemies walk at 1-2 m/s.
+- Bodies are about 5-10k triangles. Quest skins with 2 bones per vertex, PC with 4.
+
+**Rules for this sub-phase**
+- Keep the 6 old bone names and their parent chain working: `MeleeAttacker`, `NpcWalkAnimator`, the weapon sockets, `EnemyWeaponAuditTests` and `ArmTearingTests` depend on them. New bones are added below or between them.
+- Telegraph lengths and the parry window do not change. No camera shake.
+- One commit per body, so a bad one can be reverted alone. A body that tears at 2 bones per vertex keeps its old rig and is listed for the user. Never hide it with toned-down poses.
+- An earlier 21-bone re-rig failed on Samurai-4 and Ash (`enemy-mesh-tearing` memory note, `Tools/Blender/RERIG_FORMAT.md`). Read both first.
+- No Unity AI credits are needed.
+
+- [ ] **P13-15 Boon check.** Traced 2026-12-22: every boon effect has code that reads it and every ability controller is wired in `RunArena` and `Training`, so nothing is a dead leftover on paper. The likely problem is that the cards only say "Unlocks X for this run" and never name the button:
+  | Card | What it takes today |
+  |---|---|
+  | Mirror | **Hold B** 0.4 s: a ghost capsule fights 15 s, 30 s cooldown. It walks 1.4 m/s and hits for 8 (scaled) every 1.4 s. The skill panel lists it as a passive |
+  | Overdrive | **Hold A** 0.4 s once charged (about 5 hits) |
+  | Weakpoint Sight | **Hold X** 0.6 s to toggle |
+  | Phase Step | **Tap B** |
+  | Unbroken | Automatic, one save per run |
+  | Zanshin | Automatic, only on a *perfect* parry (first 0.12 s): time at 0.4 for 0.6 s, 5 s cooldown. Every parry already slows time to 0.25 for 0.15 s, so it is easy to miss |
+
+  Do: (a) check **every** boon live, measured with and without it, and record a table of worked / no effect / too weak to notice; (b) card and panel text that says the button or trigger, correct in left-handed mode; (c) fix what has no effect and make Mirror and Zanshin clearly noticeable; (d) a test that fails when an ability card has no trigger in its text.
+- [ ] **P13-16 Animation pilot on `Stance_Monk`** (clean arms-out body, bare arms, visible face). Add elbows, knees, spine, neck and head. Motion: hips lead, then chest, arm and blade; knee bend and planted feet, weight shift, breathing, head tracking, hit reactions. Replace the two freezes with follow-through. Face: jaw, brows and cheeks for snarl, effort and pain. Arms: muscles that flex (blend shapes, which do not use up the 2-bone limit). Accept only if the live attack test is clean front and side at 2 bones with the legs moving, and a full late wave stays inside the Quest budget.
+- [ ] **P13-17 Rollout to every enemy in the draw**, one body at a time, bosses last. Full face: Aldric, Kaelen, Broker, Kerrax, Iron Warden, Program Grunt, Ronin Edition, Samurai-4, Voll; Sever gets eyes and brows only (mask). Bare-arm muscles: Ash Scavenger, Bone Caller. Check Rust Jackal, Slag Hauler and Chain Marshal for skin as well. Drones and the root-legged Grave Guardian get their own motion, not knees. Juggernaut, Automaton and Coil Ganger are out of the draw: skip them.
+- [ ] **P13-18 Tempo.** Walk speed about +35%, stride matched so feet do not slide, shorter hold after the strike. This also shortens the time to punish after a swing: re-check the Recovery weakness, and list old and new numbers per enemy.
+- [ ] **P13-19 Exit 13D:** as P13-14, plus before/after pictures of each body and `Playtest-v0.17.0.md`.
+
+**Order after 13D (user 2026-12-22, "finish this phase plan"):** Phase 14, then Phase 12. The open headset checks (P13-06, P13-10, P13-14, P13-19) need the user and stay unticked.
+
 ## PHASE 14 — Dialogue and voice (any time)
 - Lines written with personality for the existing narrative hooks (P6-04 `KesslerRunLines`, `RunVoice`) and new ones (sector intros, skill unlocks).
 - Voice: edge-tts through the existing VO pipeline, then a light robot chain that keeps the prosody. 3 presets, the user picks.
