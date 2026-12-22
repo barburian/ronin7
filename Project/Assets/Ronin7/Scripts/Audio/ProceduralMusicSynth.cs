@@ -14,6 +14,7 @@ namespace Ronin7.Audio
     /// Sector 0 Rust: industrial, metallic. 1 Program: cold digital pulse. 2 Garden: organic, airy.
     /// 13B: 3 Iron Dojo: taiko + koto, In scale. 4 Bone Canyon: dry drones, frame drum, bone rattles. 5 Ninefold Mines:
     /// dark pad, FM crystal chimes, pick strikes.
+    /// 13C: 6 Velorum: harpsichord + bells, Lydian. 7 The Tide: swells, sonar pings, hull thuds. 8 Obsidian Throne: organ, war drums.
     /// </summary>
     public static class ProceduralMusicSynth
     {
@@ -24,20 +25,22 @@ namespace Ronin7.Audio
         private enum Wave { Sine, Saw, Square, Tri }
 
         // ---- per-sector tuning: bpm (explore/combat, boss), key root (MIDI), chord roots (semitones, 2 bars each) ----
-        private static readonly float[] BpmNormal = { 100f, 120f, 80f, 96f, 80f, 90f };
-        private static readonly float[] BpmBoss = { 110f, 128f, 88f, 104f, 88f, 100f };
-        private static readonly int[] KeyMidi = { 38, 45, 50, 40, 33, 37 };
+        private static readonly float[] BpmNormal = { 100f, 120f, 80f, 96f, 80f, 90f, 108f, 76f, 92f };
+        private static readonly float[] BpmBoss = { 110f, 128f, 88f, 104f, 88f, 100f, 118f, 90f, 112f };
+        private static readonly int[] KeyMidi = { 38, 45, 50, 40, 33, 37, 43, 36, 38 };
         private static readonly int[][] Roots =
         {
             new[] { 0, 1, 0, -2 }, new[] { 0, 8, 3, 10 }, new[] { 0, 7, 9, 5 },
             new[] { 0, 1, 5, -4 }, new[] { 0, 3, 1, -2 }, new[] { 0, -4, 3, -2 },
+            new[] { 0, 2, 7, 5 }, new[] { 0, 3, -2, 5 }, new[] { 0, 1, -4, 1 },
         };
         private static readonly int[] Minor = { 0, 3, 7, 10 }, Major = { 0, 4, 7, 11 };
         private static readonly int[] PentaMinor = { 0, 3, 5, 7, 10 }, PentaMajor = { 0, 2, 4, 7, 9 };
         private static readonly int[] InScale = { 0, 1, 5, 7, 8 }, BoneScale = { 0, 1, 5, 7, 10 }, Hirajoshi = { 0, 2, 3, 7, 8 };
+        private static readonly int[] Lydian = { 0, 4, 6, 7, 11 }, Dorian = { 0, 3, 5, 9, 10 }, PhrygianDom = { 0, 1, 4, 7, 8 };
 
         /// <summary>Sectors with their own loops (= <see cref="MusicSlot"/> count / 3, = SectorId count).</summary>
-        public const int SectorCount = 6;
+        public const int SectorCount = 9;
 
         public static float LoopSeconds(int sector, MusicIntensity i) =>
             Bars * 4 * 60f / (i == MusicIntensity.Boss ? BpmBoss[Wrap(sector)] : BpmNormal[Wrap(sector)]);
@@ -71,7 +74,10 @@ namespace Ronin7.Audio
                     case 2: GardenBar(b, rng, t0, bar, beat, six, root, chord, inten, firstBar, bi); break;
                     case 3: DojoBar(b, t0, beat, six, root, inten, firstBar, bi); break;
                     case 4: CanyonBar(b, t0, bar, beat, six, root, inten, firstBar, bi); break;
-                    default: MinesBar(b, rng, t0, bar, six, root, inten, firstBar, bi); break;
+                    case 5: MinesBar(b, rng, t0, bar, six, root, inten, firstBar, bi); break;
+                    case 6: VelorumBar(b, rng, t0, bar, beat, six, root, inten, firstBar, bi); break;
+                    case 7: TideBar(b, t0, bar, beat, six, root, inten, firstBar, bi); break;
+                    default: ThroneBar(b, rng, t0, bar, beat, six, root, inten, firstBar, bi); break;
                 }
             }
             return Finish(b, boss ? 0.9f : 0.8f);
@@ -259,6 +265,89 @@ namespace Ronin7.Audio
                 // filtered square bass pulse in combat
                 if (combat && eighth)
                     Note(b, MusicRate, t, six * 1.5f, Hz(root + 12 + (s % 8 == 6 ? 7 : 0)), boss ? 0.34f : 0.28f, Wave.Square, 0.004f, 0.06f, boss ? 2f : 0f, 0f, 0f, 0.15f);
+            }
+        }
+
+        // ---------------------------------------------------------------- Velorum: gilded court, harpsichord plucks + bells, Lydian
+        private static void VelorumBar(float[] b, System.Random r, float t0, float bar, float beat, float six, int root, MusicIntensity k, bool first, int bi)
+        {
+            bool combat = k != MusicIntensity.Explore, boss = k == MusicIntensity.Boss;
+            if (first) // silky open-fifth pad; boss adds a driven saw an octave up
+            {
+                foreach (int n in new[] { 12, 19, 26 }) Note(b, MusicRate, t0, bar * 2f - 0.1f, Hz(root + n), 0.07f, Wave.Tri, 0.9f, 1.0f, 0f, 0.003f);
+                Note(b, MusicRate, t0, bar * 2f - 0.1f, Hz(root), 0.16f, Wave.Sine, 0.5f, 0.8f);
+                if (boss) Note(b, MusicRate, t0, bar * 2f - 0.1f, Hz(root + 24), 0.05f, Wave.Saw, 0.5f, 0.6f, 2f, 0.004f, 0f, 0.08f);
+            }
+            for (int s = 0; s < 16; s++)
+            {
+                float t = t0 + s * six;
+                if (combat && s % 4 == 0) Kick(b, MusicRate, t, boss ? 0.8f : 0.68f, 45f, 125f);
+                if (combat && (s == 4 || s == 12)) Snare(b, MusicRate, t, r, boss ? 0.3f : 0.2f);
+                if (combat && s % 2 == 1) Hat(b, MusicRate, t, r, 0.05f, false);
+                // harpsichord: a string and its octave, broken-chord sixteenths in combat, a stately figure in explore
+                if (combat ? s % 4 != 3 : (first ? s % 4 == 0 || s == 6 : s == 0 || s == 8))
+                {
+                    float hz = Hz(root + 24 + Lydian[(s * 3 + bi % 8) % 5]);
+                    Pluck(b, MusicRate, t, hz, combat ? 0.13f : 0.14f, beat);
+                    Pluck(b, MusicRate, t, hz * 2f, combat ? 0.06f : 0.07f, beat * 0.6f);
+                }
+                if (s == 0 || (combat && s == 10)) Bell(b, MusicRate, t, Hz(root + 36 + Lydian[(bi + s) % 5]), 0.08f, 1.8f); // coins on the scales
+                if (combat && s % 4 == 2) Note(b, MusicRate, t, six * 1.6f, Hz(root + 12), 0.24f, Wave.Saw, 0.004f, 0.08f, boss ? 2f : 0f, 0f, 0f, 0.12f);
+            }
+        }
+
+        // ---------------------------------------------------------------- The Tide: deep swells, sonar pings, hull thuds
+        private static void TideBar(float[] b, float t0, float bar, float beat, float six, int root, MusicIntensity k, bool first, int bi)
+        {
+            bool combat = k != MusicIntensity.Explore, boss = k == MusicIntensity.Boss;
+            if (first) // two-bar swell (slow attack and release = one wave) over a sub
+            {
+                Note(b, MusicRate, t0, bar * 2f - 0.1f, Hz(root), 0.24f, Wave.Sine, 1.2f, 1.4f);
+                foreach (int n in new[] { 12, 19, 22 }) Note(b, MusicRate, t0, bar * 2f - 0.1f, Hz(root + n), 0.09f, Wave.Saw, 1.8f, 1.8f, 0f, 0.004f, 0f, 0.03f);
+                if (boss) Note(b, MusicRate, t0, bar * 2f - 0.1f, Hz(root + 13), 0.07f, Wave.Tri, 1.0f, 1.0f, 0f, 0f, 0f, 0.1f);
+            }
+            for (int s = 0; s < 16; s++)
+            {
+                float t = t0 + s * six;
+                // hull thud: a slow heartbeat in explore, a rolling pattern in combat
+                if (s == 0 || (!combat && s == 3) || (combat && (s == 6 || s == 8 || s == 14)) || (boss && (s % 4 == 0 || s == 11)))
+                    Kick(b, MusicRate, t, combat ? 0.72f : (s == 0 ? 0.45f : 0.3f), 38f, 85f);
+                // sonar ping with two fading echoes
+                if (first && s == 4)
+                    for (int e = 0; e < 3; e++)
+                        Note(b, MusicRate, t + e * beat * 1.5f, 0.9f, Hz(root + 48), 0.09f / (1 + 2 * e), Wave.Sine, 0.004f, 0.85f);
+                // bubbling plucked arpeggio
+                if (combat ? s % 2 == 0 : (!first && s % 4 == 2))
+                    Pluck(b, MusicRate, t, Hz(root + 24 + Dorian[(s / 2 * 3 + bi % 8) % 5]), combat ? 0.15f : 0.12f, beat * 1.2f);
+                if (combat && (s == 4 || s == 12)) Click(b, t, 520f, 0.24f); // riveted hull knock
+                if (combat && s % 4 == 2) Note(b, MusicRate, t, six * 1.8f, Hz(root + 12), 0.28f, Wave.Square, 0.01f, 0.1f, boss ? 2f : 0f, 0f, 0f, 0.08f);
+            }
+        }
+
+        // ---------------------------------------------------------------- Obsidian Throne: organ, war drums, Phrygian dominant
+        private static void ThroneBar(float[] b, System.Random r, float t0, float bar, float beat, float six, int root, MusicIntensity k, bool first, int bi)
+        {
+            bool combat = k != MusicIntensity.Explore, boss = k == MusicIntensity.Boss;
+            if (first) // organ: stacked octaves and fifths (drawbars); boss adds the flat second
+            {
+                foreach (int n in new[] { 12, 19, 24, 31 }) Note(b, MusicRate, t0, bar * 2f - 0.1f, Hz(root + n), 0.07f, Wave.Square, 0.25f, 0.5f, 0f, 0.002f, 0f, 0.08f);
+                Note(b, MusicRate, t0, bar * 2f - 0.1f, Hz(root), 0.24f, Wave.Sine, 0.3f, 0.6f);
+                if (boss) Note(b, MusicRate, t0 + bar, bar - 0.1f, Hz(root + 25), 0.06f, Wave.Saw, 0.3f, 0.5f, 2f, 0.004f, 0f, 0.06f);
+            }
+            for (int s = 0; s < 16; s++)
+            {
+                float t = t0 + s * six;
+                // war drums: a march in explore, a gallop in combat
+                bool drum = combat ? s % 4 == 0 || s % 4 == 3 : s == 0 || (!first && (s == 12 || s == 14));
+                if (drum) Kick(b, MusicRate, t, s % 4 == 0 ? (combat ? 0.8f : 0.5f) : 0.45f, 42f, 100f);
+                if (combat && (s == 4 || s == 12 || (boss && s >= 14))) Snare(b, MusicRate, t, r, 0.28f);
+                // tolling bell on the first beat of each phrase
+                if (first && s == 0) Bell(b, MusicRate, t, Hz(root + 24), 0.14f, 3.0f);
+                // choir-like lead in explore, driven string ostinato in combat
+                if (!combat && s == 4) Note(b, MusicRate, t, beat * 2.5f, Hz(root + 24 + PhrygianDom[(bi * 2 + 1) % 5]), 0.1f, Wave.Tri, 0.35f, 0.8f, 0f, 0.004f, 0.25f, 0.2f);
+                if (combat && s % 2 == 0)
+                    Note(b, MusicRate, t, six * 1.5f, Hz(root + 24 + PhrygianDom[(s / 2 + bi % 8) % 5]), 0.11f, Wave.Saw, 0.005f, 0.07f, boss ? 2f : 1f, 0.003f, 0f, 0.2f);
+                if (combat && s % 4 != 1) Note(b, MusicRate, t, six * 0.9f, Hz(root + 12), 0.22f, Wave.Square, 0.004f, 0.05f, 1f, 0f, 0f, 0.1f);
             }
         }
 

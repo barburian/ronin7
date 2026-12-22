@@ -29,8 +29,11 @@ namespace Ronin7.Tests.EditMode
         [TestCase(RoomKind.Combat, 5, false, MusicSlot.NinefoldExplore)]
         [TestCase(RoomKind.Combat, 5, true, MusicSlot.NinefoldCombat)]
         [TestCase(RoomKind.Boss, 5, false, MusicSlot.NinefoldBoss)]
-        [TestCase(RoomKind.Boss, 6, false, MusicSlot.RustBoss)]   // sectors wrap over all six
-        [TestCase(RoomKind.Combat, -1, false, MusicSlot.NinefoldExplore)]
+        [TestCase(RoomKind.Combat, 6, false, MusicSlot.VelorumExplore)] // P13-12: 13C
+        [TestCase(RoomKind.Combat, 7, true, MusicSlot.TideCombat)]
+        [TestCase(RoomKind.Boss, 8, false, MusicSlot.ObsidianThroneBoss)]
+        [TestCase(RoomKind.Boss, 9, false, MusicSlot.RustBoss)]   // sectors wrap over all nine
+        [TestCase(RoomKind.Combat, -1, false, MusicSlot.ObsidianThroneExplore)]
         public void MusicFor_PicksSlot(RoomKind kind, int sector, bool aggro, MusicSlot expected) =>
             Assert.AreEqual(expected, AudioDirector.MusicFor(kind, sector, aggro));
 
@@ -117,7 +120,7 @@ namespace Ronin7.Tests.EditMode
 
         // ---- the synthesized music is a real, repeating, in-range loop ----
         [Test]
-        public void Tracks_AreLoopLengthTonalAndBounded([Values(0, 1, 2, 3, 4, 5)] int sector,
+        public void Tracks_AreLoopLengthTonalAndBounded([Values(0, 1, 2, 3, 4, 5, 6, 7, 8)] int sector,
             [Values(MusicIntensity.Explore, MusicIntensity.Combat, MusicIntensity.Boss)] MusicIntensity inten)
         {
             var b = ProceduralMusicSynth.GenerateTrack(sector, inten);
@@ -149,7 +152,7 @@ namespace Ronin7.Tests.EditMode
         public void MusicSlots_CoverEverySector()
         {
             Assert.AreEqual(ProceduralMusicSynth.SectorCount * 3, System.Enum.GetValues(typeof(MusicSlot)).Length);
-            Assert.AreEqual(SectorDraw.Count, ProceduralMusicSynth.SectorCount); // every drawable sector
+            Assert.AreEqual(System.Enum.GetValues(typeof(SectorId)).Length, ProceduralMusicSynth.SectorCount); // every sector
         }
 
         [Test]

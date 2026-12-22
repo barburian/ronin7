@@ -26,8 +26,8 @@ namespace Ronin7.Editor
         private const string RunVoiceFolder = "Assets/Ronin7/Resources/RunVoice";
         private const string BootScenePath = "Assets/Ronin7/Scenes/Phase6_Boot.unity";
 
-        private static readonly string[] SectorNames = { "Rust", "Program", "Garden", "IronDojo", "BoneCanyon", "Ninefold" };
-        private const int FirstNewSector = 3; // P13-08: 13B sectors start here; the first three are shipped and never re-baked by the 13B menu
+        private static readonly string[] SectorNames = { "Rust", "Program", "Garden", "IronDojo", "BoneCanyon", "Ninefold", "Velorum", "Tide", "ObsidianThrone" };
+        private const int FirstNewSector = 6; // P13-12: 13C sectors start here; the first six are baked and never re-baked by the 13C menu
         private static readonly string[] IntensityNames = { "Explore", "Combat", "Boss" };
 
         /// <summary>Cue -> (asset path, AudioDirector field). The first four overwrite the old noise placeholders in
@@ -196,9 +196,9 @@ namespace Ronin7.Editor
             if (opened) EditorSceneManager.CloseScene(scene, true);
         }
 
-        /// <summary>P13-08 additive path: bakes only the 13B sector loops (existing clips untouched), then on the Phase6_Boot
+        /// <summary>P13-12 additive path: bakes only the 13C sector loops (existing clips untouched), then on the Phase6_Boot
         /// AudioDirector grows runMusic and sets only the new slots, leaving every other reference as it is.</summary>
-        [MenuItem("Tools/Space Samurai/Audio/P13-08 Generate + Wire 13B Sector Music")]
+        [MenuItem("Tools/Space Samurai/Audio/P13-12 Generate + Wire 13C Sector Music")]
         public static void GenerateAndWireNewSectorMusic()
         {
             EditorUtil.EnsureFolder(MusicFolder);
@@ -228,7 +228,7 @@ namespace Ronin7.Editor
                 EditorUtility.SetDirty(director);
                 EditorSceneManager.MarkSceneDirty(scene);
                 EditorSceneManager.SaveScene(scene);
-                Debug.Log("[RunAudioBuilder] Baked + wired " + (SectorNames.Length - FirstNewSector) * 3 + " 13B music loops onto Phase6_Boot.");
+                Debug.Log("[RunAudioBuilder] Baked + wired " + (SectorNames.Length - FirstNewSector) * 3 + " 13C music loops onto Phase6_Boot.");
             }
             if (opened) EditorSceneManager.CloseScene(scene, true);
         }
