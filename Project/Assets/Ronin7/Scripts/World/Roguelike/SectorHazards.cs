@@ -12,7 +12,7 @@ namespace Ronin7.World
     /// runtime under the arena root, all visuals are primitives on one shared unlit material per colour (no MPB: keeps the SRP batcher), no colliders, no
     /// lights, nothing covers the view. Positions are arena-local. Every hazard shows a floor cue before it acts.
     /// Hazard damage is <see cref="DamageType.Status"/>: no flinch, no posture, no PlayerHit.</summary>
-    public class SectorHazards : MonoBehaviour
+    public partial class SectorHazards : MonoBehaviour
     {
         private static readonly Color GrateIdle = new(0.16f, 0.14f, 0.13f), GrateWarn = new(3f, 2.2f, 0.4f), Steam = new(1.6f, 1.7f, 1.8f);
         private static readonly Color BeamColor = new(3f, 1.4f, 0.1f), BeamCaught = new(3f, 0.25f, 0.2f), LaneColor = new(1.2f, 0.55f, 0.05f); // amber: the Program room is all cyan
@@ -88,7 +88,8 @@ namespace Ronin7.World
             else if (kind == Kind.Pollen) BuildClouds(ref rng);
             else if (kind == Kind.Cold) BuildCold(ref rng);
             else if (kind == Kind.Bones) BuildBones();
-            else BuildCrystals(ref rng);
+            else if (kind == Kind.Crystals) BuildCrystals(ref rng);
+            else BuildBounty(rng);
         }
 
         internal Vector3 Centre(int i) => centres[i];
@@ -266,6 +267,7 @@ namespace Ronin7.World
 
         private void OnEntityDied(EntityDied e)
         {
+            if (e.Entity != null && e.Entity.TryGetComponent(out CharacterController _)) { gameObject.SetActive(false); return; } // player dead: the hazards stop
             if (kind == Kind.Bones && e.Entity != null && e.Entity.TryGetComponent(out Enemy _)) OnEnemyDied(e.Entity.transform.position);
         }
 
@@ -330,7 +332,8 @@ namespace Ronin7.World
             else if (kind == Kind.Pollen) TickClouds(t, head, targets);
             else if (kind == Kind.Cold) TickCold(t, head, targets);
             else if (kind == Kind.Bones) TickBones(t, head, targets);
-            else TickCrystals(t, head, targets);
+            else if (kind == Kind.Crystals) TickCrystals(t, head, targets);
+            else TickBounty(t, targets);
             lastT = t;
         }
 
@@ -530,6 +533,7 @@ namespace Ronin7.World
 
         private void OnDisable()
         {
+            UnmarkBounty();
             Enemy.HasteUntil = 0f; // room over or unloaded: the haste never carries on
             EventBus.Unsubscribe<EntityDied>(OnEntityDied);
             EventBus.Unsubscribe<SwordWorldHit>(OnSwordWorldHit);

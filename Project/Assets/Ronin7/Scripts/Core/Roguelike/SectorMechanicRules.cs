@@ -1,6 +1,6 @@
 namespace Ronin7.Core
 {
-    public enum SectorMechanic { None, SteamVents, ScanBeam, Pollen, Cold, Bones, Crystals }
+    public enum SectorMechanic { None, SteamVents, ScanBeam, Pollen, Cold, Bones, Crystals, Bounty }
 
     public enum VentPhase { Idle, Warn, Burst }
 
@@ -39,6 +39,11 @@ namespace Ronin7.Core
         public const float CrystalFuse = 1f, CrystalFlash = 0.3f, CrystalRegrow = 8f;
         public const float CrystalHitRadius = 0.6f, CrystalBlastRadius = 2f, CrystalDamage = 20f;
 
+        // Bounty light: one enemy at a time is lit for BountySeconds. Killed in time it pays BountyShards, otherwise it is
+        // enraged (the scan-beam haste, until it dies). The next one is lit BountyGap s after that enemy is dead.
+        public const int BountyShards = 8;
+        public const float BountyStartDelay = 4f, BountySeconds = 15f, BountyGap = 6f;
+
         public static SectorMechanic For(SectorId sector) => sector switch
         {
             SectorId.Rust => SectorMechanic.SteamVents,
@@ -47,6 +52,7 @@ namespace Ronin7.Core
             SectorId.IronDojo => SectorMechanic.Cold,
             SectorId.BoneCanyon => SectorMechanic.Bones,
             SectorId.NinefoldMines => SectorMechanic.Crystals,
+            SectorId.Velorum => SectorMechanic.Bounty,
             _ => SectorMechanic.None,
         };
 

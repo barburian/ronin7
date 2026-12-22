@@ -72,17 +72,20 @@ namespace Ronin7.Enemies
         internal GameObject RallyCue;
         /// <summary>P8-06: windup multiplier from a living commander's banner (read at each windup start).</summary>
         public float WindupScale => RalliedBy != null ? BannerCommander.RallyWindupScale
-            : Time.time < HasteUntil ? SectorMechanicRules.HasteWindupScale : 1f; // never stacked
+            : Hasted ? SectorMechanicRules.HasteWindupScale : 1f; // never stacked
 
         /// <summary>A18.7 scan beam: every enemy attacks faster until this Time.time (set and cleared by SectorHazards).</summary>
         public static float HasteUntil;
+        /// <summary>A18.7 bounty light: its time ran out, so this enemy attacks at the scan-beam haste until it dies.</summary>
+        public bool Enraged;
+        private bool Hasted => Enraged || Time.time < HasteUntil;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetHaste() => HasteUntil = 0f;
 
         /// <summary>Seconds until the next attack, after the scan-beam haste and the P6-03 assist.</summary>
         internal float NextCooldown() => AccessibilityOptions.Cooldown(
-            definition.attackCooldown * (Time.time < HasteUntil ? SectorMechanicRules.HasteCooldownScale : 1f), GameSettings.Active.EnemyCooldownScale);
+            definition.attackCooldown * (Hasted ? SectorMechanicRules.HasteCooldownScale : 1f), GameSettings.Active.EnemyCooldownScale);
 
         /// <summary>P8-06: where Chase stops walking. Melee still only swings within attackRange (Leaper waits at
         /// leap range, Banner Commander hangs back behind its allies).</summary>

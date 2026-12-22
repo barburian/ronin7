@@ -62,7 +62,7 @@ namespace Ronin7.Tests.EditMode
             Assert.AreEqual(SectorMechanic.ScanBeam, Rules.For(SectorId.Program));
             Assert.AreEqual(SectorMechanic.Pollen, Rules.For(SectorId.SilentGarden));
             Assert.AreEqual(SectorMechanic.Cold, Rules.For(SectorId.IronDojo));
-            for (SectorId sector = SectorId.IronDojo; sector <= SectorId.NinefoldMines; sector++)
+            for (SectorId sector = SectorId.IronDojo; sector <= SectorId.ObsidianThrone; sector++)
                 if (Rules.For(sector) != SectorMechanic.None)
                 {
                     Assert.IsTrue(Rules.IsActive(sector, RoomKind.Combat, Rules.MinDepth), sector.ToString());
@@ -75,6 +75,81 @@ namespace Ronin7.Tests.EditMode
             foreach (Renderer r in h.GetComponentsInChildren<Renderer>(true))
                 Assert.IsNotNull(r.sharedMaterial, $"{r.name}: run Tools/Space Samurai/Roguelike/P13-09 Make Sector Hazard Materials");
             Assert.IsEmpty(h.GetComponentsInChildren<MeshCollider>(true));
+        }
+
+        [Test]
+        public void Bounty_KilledInTime_PaysOnce_ThenTheNextIsLitAfterTheGap()
+        {
+            RunState.Begin(1u);
+            try
+            {
+                SectorHazards h = Spawn(SectorId.Velorum);
+                AssertAllMaterialsLoaded(h);
+                Body<CharacterController>("Player");
+                Health a = Body<Enemy>("A"), b = Body<Enemy>("B");
+                h.Tick(Rules.BountyStartDelay - 0.1f, Vector3.zero, targets);
+                Assert.IsNull(h.BountyTarget);
+                h.Tick(Rules.BountyStartDelay, Vector3.zero, targets);
+                Health first = h.BountyTarget, other = first == a ? b : a;
+                Assert.IsTrue(first == a || first == b, "an enemy, never the player");
+                int shards = RunState.Shards;
+                other.ApplyDamage(new DamageInfo(1000f, Vector3.zero, Vector3.up, null));
+                Assert.AreEqual(shards, RunState.Shards, "only the lit enemy pays");
+                first.ApplyDamage(new DamageInfo(1000f, Vector3.zero, Vector3.up, null));
+                Assert.AreEqual(shards + Rules.BountyShards, RunState.Shards);
+
+                Health c = Body<Enemy>("C");
+                h.Tick(5f, Vector3.zero, targets);
+                h.Tick(5f + Rules.BountyGap - 0.1f, Vector3.zero, targets);
+                Assert.IsNull(h.BountyTarget);
+                h.Tick(5f + Rules.BountyGap, Vector3.zero, targets);
+                Assert.AreSame(c, h.BountyTarget);
+            }
+            finally { RunState.End(); }
+        }
+
+        [Test]
+        public void Bounty_TimeOut_Enrages_AndPaysNothing()
+        {
+            RunState.Begin(1u);
+            try
+            {
+                SectorHazards h = Spawn(SectorId.Velorum);
+                Health e = Body<Enemy>("Enemy");
+                h.Tick(Rules.BountyStartDelay, Vector3.zero, targets);
+                h.Tick(Rules.BountyStartDelay + Rules.BountySeconds - 0.1f, Vector3.zero, targets);
+                Assert.IsFalse(e.GetComponent<Enemy>().Enraged);
+                h.Tick(Rules.BountyStartDelay + Rules.BountySeconds, Vector3.zero, targets);
+                Assert.IsTrue(e.GetComponent<Enemy>().Enraged);
+                Assert.AreEqual(Rules.HasteWindupScale, e.GetComponent<Enemy>().WindupScale);
+                int shards = RunState.Shards;
+                e.ApplyDamage(new DamageInfo(1000f, Vector3.zero, Vector3.up, null));
+                Assert.AreEqual(shards, RunState.Shards);
+            }
+            finally { RunState.End(); }
+        }
+
+        [Test]
+        public void Bounty_FailsafeKill_OrRoomOver_PaysNothing()
+        {
+            RunState.Begin(1u);
+            try
+            {
+                SectorHazards h = Spawn(SectorId.Velorum);
+                Health e = Body<Enemy>("Enemy");
+                h.Tick(Rules.BountyStartDelay, Vector3.zero, targets);
+                int shards = RunState.Shards;
+                e.KillSilently();
+                h.Tick(5f, Vector3.zero, targets);
+                Assert.IsNull(h.BountyTarget);
+                Health late = Body<Enemy>("Late");
+                h.Tick(5f + Rules.BountyGap, Vector3.zero, targets);
+                Assert.AreSame(late, h.BountyTarget);
+                h.UnmarkBounty(); // what OnDisable runs (not raised in edit mode)
+                late.ApplyDamage(new DamageInfo(1000f, Vector3.zero, Vector3.up, null));
+                Assert.AreEqual(shards, RunState.Shards);
+            }
+            finally { RunState.End(); }
         }
 
         [Test]

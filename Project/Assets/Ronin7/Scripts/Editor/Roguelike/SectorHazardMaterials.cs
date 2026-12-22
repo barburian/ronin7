@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Ronin7.EditorTools
 {
-    /// <summary>P13-09 (A18.7): writes the 13B sector-hazard materials as assets under Resources/SectorHazards, which
+    /// <summary>P13-09 / P13-13 (A18.7): writes the 13B and 13C sector-hazard materials as assets under Resources/SectorHazards, which
     /// <c>SectorHazards</c> loads by name. One opaque URP/Unlit material per colour: they batch, no MPB. Idempotent.</summary>
     public static class SectorHazardMaterials
     {
@@ -24,6 +24,18 @@ namespace Ronin7.EditorTools
             ("Crystal", new Color(2.2f, 0.9f, 0.2f)),
             ("CrystalHot", new Color(3f, 2.6f, 1.6f)),
             ("BlastRing", new Color(0.9f, 0.3f, 0.05f)),
+            // Velorum: bounty light (cyan: the room is gold and magenta)
+            ("Bounty", new Color(0.4f, 2.6f, 3f)),
+            ("BountyPaid", new Color(3f, 3f, 2.6f)),
+            ("BountyRage", new Color(3f, 0.15f, 0.05f)),
+            // The Tide: charged tide (amber warning on the blue floor)
+            ("TideWarn", new Color(3f, 1.5f, 0.2f)),
+            ("Tide", new Color(0.15f, 1f, 1.5f)),
+            ("TideArc", new Color(2.6f, 3f, 3f)),
+            // Obsidian Throne: molten cracks (orange-yellow on a black crust: the room is crimson)
+            ("LavaCrust", new Color(0.03f, 0.02f, 0.02f)),
+            ("LavaWarn", new Color(3f, 2.4f, 0.8f)),
+            ("Lava", new Color(3f, 1.1f, 0.08f)),
         };
 
         [MenuItem("Tools/Space Samurai/Roguelike/P13-09 Make Sector Hazard Materials")]
