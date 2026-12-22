@@ -814,5 +814,37 @@ namespace Ronin7.Tests.EditMode.Roguelike.World
             Assert.AreEqual(180f, Mathf.Abs(WaveComposer.YawToward(new Vector2(0f, 5f), Vector2.zero)), 1e-3f);
             Assert.AreEqual(42f, WaveComposer.YawToward(Vector2.one, Vector2.one, 42f));
         }
+
+        [Test]
+        public void EliteRooms_ShippedTable_NeverExceedMaxPerRoom()
+        {
+            var table = AssetDatabase.LoadAssetAtPath<EnemySpawnTable>("Assets/Ronin7/Data/Roguelike/EnemySpawnTable.asset");
+            Assert.IsNotNull(table);
+            foreach (string biome in new[] { "Sector_Rust", "Sector_Program", "Sector_SilentGarden" })
+            {
+                var sec = AssetDatabase.LoadAssetAtPath<SectorDefinition>("Assets/Ronin7/Data/Roguelike/Sectors/" + biome + ".asset");
+                Assert.IsNotNull(sec, biome);
+                for (int sector = 0; sector < 3; sector++)
+                for (int row = 0; row < 5; row++)
+                foreach (var kind in new[] { RoomKind.Elite, RoomKind.DoubleElite })
+                for (uint seed = 1; seed <= 40; seed++)
+                {
+                    var node = new RunNode(sector * 5 + row, sector, row, kind, 0, sector * 5 + row);
+                    var rng = new RunRng(seed);
+                    var counts = new Dictionary<int, int>();
+                    foreach (var r in WaveComposer.Compose(table, node, 3.5f, Vector3.zero, ref rng, false, 0, 0, sec))
+                    {
+                        counts.TryGetValue(r.EntryIndex, out int c);
+                        counts[r.EntryIndex] = c + 1;
+                    }
+                    foreach (var kv in counts)
+                    {
+                        int cap = table.trash[kv.Key].maxPerRoom;
+                        if (cap > 0)
+                            Assert.LessOrEqual(kv.Value, cap, biome + " depth " + node.Depth + " " + kind + " seed " + seed + ": " + table.trash[kv.Key].definition.name);
+                    }
+                }
+            }
+        }
     }
 }

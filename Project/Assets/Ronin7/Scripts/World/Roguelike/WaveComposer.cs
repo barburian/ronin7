@@ -269,6 +269,14 @@ namespace Ronin7.World
             for (int k = 0; k < n; k++)
                 result.Add(new SpawnRequest(leadIndices[k], positions[k], isBoss: false, isElite: true));
             var used = new int[table.trash.Length];
+            // A fallback lead (strongest plain trash) is in the escort pool too: count it against its maxPerRoom, or a
+            // DoubleElite room could add a second capped entry (e.g. 2 Juggernauts, cap 1) as an escort.
+            foreach (int lead in leadIndices)
+            {
+                int cap = table.trash[lead].maxPerRoom;
+                int at = escortPool.IndexOf(lead);
+                if (cap > 0 && ++used[lead] >= cap && at >= 0) escortWeights[at] = 0;
+            }
             for (int i = 0; i < escorts; i++)
             {
                 int entryIndex = PickCapped(table.trash, escortPool, escortWeights, used, ref rng);
