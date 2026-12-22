@@ -52,7 +52,7 @@ namespace Ronin7.Tests.EditMode
         public void EverySector_RosterHasTwoRegularsAndAnEliteAtDepthZero()
         {
             var table = Table();
-            foreach (SectorId id in Drawable()) // 13C rosters land in P13-13
+            foreach (SectorId id in Enum.GetValues(typeof(SectorId)))
             {
                 SectorDefinition sheet = table.SectorFor(id);
                 Assert.IsNotEmpty(sheet.roster, id + " roster");

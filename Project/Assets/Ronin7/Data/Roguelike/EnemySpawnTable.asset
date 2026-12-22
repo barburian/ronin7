@@ -234,6 +234,16 @@ MonoBehaviour:
     offHand: {fileID: 0}
     fixedKit: 1
     meleeOnly: 0
+  - prefab: {fileID: 4667213685541850433, guid: c5f73fc04a119184384bf1b6549b70b0, type: 3}
+    definition: {fileID: 11400000, guid: 50331110313357e4b90a5af6fdc5ce4e, type: 2}
+    weight: 6
+    minDepth: 2
+    eliteOnly: 0
+    maxPerRoom: 2
+    mainHand: {fileID: 11400000, guid: 1e346b7161ab42b48bb528c62e9c0879, type: 2}
+    offHand: {fileID: 0}
+    fixedKit: 1
+    meleeOnly: 0
   bosses:
   - prefab: {fileID: 5497403558466260732, guid: 3f113a65b5112c84587edcc28a18ae31, type: 3}
     definition: {fileID: 11400000, guid: 827814da30a066f4887a89086b4bf1c1, type: 2}
@@ -309,3 +319,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 64a14dc81a49e054693bebd602082623, type: 2}
   - {fileID: 11400000, guid: 547bd2337897b854094fcac6dfa1658f, type: 2}
   - {fileID: 11400000, guid: 16c48929657295d419e7423bd936be2d, type: 2}
+  - {fileID: 11400000, guid: 16da93cf3112ca44e915a2ff321f7571, type: 2}

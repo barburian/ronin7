@@ -60,14 +60,13 @@ namespace Ronin7.Tests.EditMode
             Assert.AreEqual(0, RunState.Shards);
         }
 
-        private DiverEnemy NewDiver(out Health hp)
+        private T NewEnemy<T>(out Health hp) where T : Enemy
         {
-            go = new GameObject("Diver");
+            go = new GameObject(typeof(T).Name);
             hp = go.AddComponent<Health>();
             go.AddComponent<CapsuleCollider>();
-            var rig = new GameObject("Rig_Root").transform;
-            rig.SetParent(go.transform, false);
-            var d = go.AddComponent<DiverEnemy>();
+            new GameObject("Rig_Root").transform.SetParent(go.transform, false);
+            var d = go.AddComponent<T>();
             var def = ScriptableObject.CreateInstance<EnemyDefinition>();
             def.maxHealth = 60f; def.weakness = WeaknessKind.Blink; def.exploitMultiplier = 2f;
             d.Configure(def, 8f);
@@ -101,7 +100,7 @@ namespace Ronin7.Tests.EditMode
         [Test]
         public void Diver_Under_IsUntouchableExceptByStatusTicks()
         {
-            var d = NewDiver(out Health hp);
+            var d = NewEnemy<DiverEnemy>(out Health hp);
             d.SetPhase(DiverEnemy.Phase.Track, 1f);
             Assert.IsTrue(d.Submerged);
             Assert.IsTrue(d.IsEliteOrBoss); // the lasso skips it
@@ -116,7 +115,7 @@ namespace Ronin7.Tests.EditMode
         [TestCase(false)]
         public void Diver_KilledUnder_DiesOnTheFloor(bool failsafe)
         {
-            var d = NewDiver(out Health hp);
+            var d = NewEnemy<DiverEnemy>(out Health hp);
             hp.Died += () => Assert.IsFalse(d.Submerged); // subscribed after the enemy, like the arena
             Transform rig = go.transform.Find("Rig_Root");
             d.SetPhase(DiverEnemy.Phase.Lock, 1f);
@@ -128,6 +127,33 @@ namespace Ronin7.Tests.EditMode
             Assert.AreEqual(Vector3.zero, rig.localPosition);
             Assert.AreEqual(0f, go.transform.position.y);
             Assert.IsTrue(go.GetComponent<Collider>().enabled);
+        }
+
+        [Test]
+        public void GlassKnight_ArmourShattersAfterThreeHits_ThenItIsExposed_AndARaisedOneIsWholeAgain()
+        {
+            var k = NewEnemy<GlassKnightEnemy>(out Health hp);
+            int broken = 0;
+            System.Action<PostureBroken> onBroken = _ => broken++;
+            EventBus.Subscribe(onBroken);
+            try
+            {
+                void Hit(DamageType type) => hp.ApplyDamage(new DamageInfo(10f, Vector3.zero, Vector3.forward, null, type));
+                Hit(DamageType.Status); // full damage, no crack
+                Assert.AreEqual(50f, hp.Current, 1e-3f);
+                Hit(DamageType.Melee); Hit(DamageType.Melee);
+                Assert.IsTrue(k.Armoured);
+                Hit(DamageType.Projectile);
+                Assert.IsFalse(k.Armoured);
+                Assert.IsTrue(k.IsStaggered);
+                Assert.AreEqual(47f, hp.Current, 1e-3f);
+                Hit(DamageType.Melee);
+                Assert.AreEqual(32f, hp.Current, 1e-3f);
+                Assert.AreEqual(1, broken);
+                k.Respawn(Vector3.zero);
+                Assert.IsTrue(k.Armoured);
+            }
+            finally { EventBus.Unsubscribe(onBroken); }
         }
     }
 }

@@ -444,8 +444,8 @@ namespace Ronin7.EditorTools
 
         internal const string DiverBody = "Diver";
 
-        // Its fingers are spread, so the fitted socket sits at their tips: pull the hilt into the palm (arm-local; BakeOne refits first).
-        private static readonly Vector3 DiverGrip = new Vector3(-0.024f, 0.022f, 0f);
+        // Diver, Glass Knight: spread fingers, so the fitted socket sits at their tips: pull the hilt into the palm (arm-local; BakeOne refits first).
+        private static readonly Vector3 SpreadHandGrip = new Vector3(-0.024f, 0.022f, 0f);
 
         /// <summary>P13-13 (additive, idempotent): the Diver only.</summary>
         public static void BakeDiver() => BakeSector13CRegular(DiverBody, typeof(DiverEnemy), RlDef("Diver", d =>
@@ -456,6 +456,46 @@ namespace Ronin7.EditorTools
             d.weakness = WeaknessKind.Blink; d.exploitMultiplier = 2f; // open for 1 s as it surfaces
             d.postureMaxFraction = 0.5f; d.materialClass = MaterialClass.Organic;
         }), "Sword", 6, 2, 2);
+
+        internal const string GlassKnightBody = "Glass_Knight";
+
+        /// <summary>P13-13 (additive, idempotent): the Glass Knight only.</summary>
+        public static void BakeGlassKnight() => BakeSector13CRegular(GlassKnightBody, typeof(GlassKnightEnemy), RlDef("GlassKnight", d =>
+        {
+            d.maxHealth = 75f; d.moveSpeed = 1.6f; d.acceleration = 5f; d.deceleration = 8f; d.turnRateDegrees = 240f;
+            d.attackRange = 1.8f; d.telegraphTime = 0.9f; d.activeTime = 0.6f; d.recoverTime = 1f;
+            d.staggerTime = 1.6f; d.attackCooldown = 1.2f; d.damage = 14f;
+            d.weakness = WeaknessKind.Recovery; // the armour rule replaces it; this only picks the teach line
+            d.postureMaxFraction = 0.5f; d.materialClass = MaterialClass.Armored;
+        }), "Sword", 6, 2, 2);
+
+        /// <summary>Glass Knight after the shatter: its own material with the red glass burnt to dark grey (glow lines kept).</summary>
+        private static Material EnsureExposedMaterial(Material glass)
+        {
+            string path = MaterialFolder + "/" + GlassKnightBody + "_Exposed.mat";
+            string src = AssetDatabase.GetAssetPath(glass.GetTexture("_BaseMap")), png = System.IO.Path.GetDirectoryName(src).Replace('\\', '/') + "/Exposed.png";
+            if (AssetDatabase.LoadAssetAtPath<Texture2D>(png) == null) AssetDatabase.CopyAsset(src, png); // keeps the Quest import settings
+            var tex = new Texture2D(2, 2);
+            tex.LoadImage(System.IO.File.ReadAllBytes(src));
+            var px = tex.GetPixels();
+            for (int i = 0; i < px.Length; i++)
+            {
+                Color c = px[i];
+                if (c.r > 0.85f && c.g > 0.35f) continue; // glow lines, eyes
+                float v = 0.08f + 0.3f * c.grayscale;
+                px[i] = new Color(v * 1.05f, v, v, c.a);
+            }
+            tex.SetPixels(px);
+            System.IO.File.WriteAllBytes(png, tex.EncodeToPNG());
+            Object.DestroyImmediate(tex);
+            AssetDatabase.ImportAsset(png, ImportAssetOptions.ForceUpdate);
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null) AssetDatabase.CreateAsset(mat = new Material(glass), path);
+            else mat.CopyPropertiesFromMaterial(glass);
+            mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(png));
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
 
         /// <summary>Diver's floor ring: 1 m radius at scale 1, flat on the floor, shared additive material, hidden until it dives.</summary>
         private static LineRenderer EnsureRipple(GameObject root)
@@ -789,7 +829,8 @@ namespace Ronin7.EditorTools
                 else if (type == typeof(SupportDrone)) SettingsPanelBuilder.SetRef(eso, "beam", EnsureLine(root, "BuffBeam", 0.05f));
                 else if (type == typeof(BlinkEnemy)) SettingsPanelBuilder.SetRef(eso, "glyph", EnsureGlyph(root));
                 else if (type == typeof(DiverEnemy)) SettingsPanelBuilder.SetRef(eso, "ripple", EnsureRipple(root));
-                if (name == DiverBody) SettingsPanelBuilder.FindChildByName(root.transform, EnemyWeaponDefinition.MainSocket).localPosition += DiverGrip;
+                else if (type == typeof(GlassKnightEnemy)) SettingsPanelBuilder.SetRef(eso, "exposedMaterial", EnsureExposedMaterial(enemy.BodyRenderer.sharedMaterial));
+                if (name == DiverBody || name == GlassKnightBody) SettingsPanelBuilder.FindChildByName(root.transform, EnemyWeaponDefinition.MainSocket).localPosition += SpreadHandGrip;
                 eso.ApplyModifiedPropertiesWithoutUndo();
                 if (hover) BakeHover(root);
                 PrefabUtility.SaveAsPrefabAsset(root, path);
