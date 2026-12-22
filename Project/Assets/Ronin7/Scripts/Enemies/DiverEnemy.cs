@@ -29,6 +29,7 @@ namespace Ronin7.Enemies
         private Vector3 rigRest;
         private Collider body;
 
+        public override string TeachHint => "Hit as it surfaces";
         public override bool Submerged => Dive == Phase.Track || Dive == Phase.Lock;
 
         /// <summary>Pure: a floor point <paramref name="distance"/> m from the player on the diver's side; toward the arena

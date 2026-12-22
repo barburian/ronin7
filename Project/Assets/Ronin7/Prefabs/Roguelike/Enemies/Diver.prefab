@@ -739,6 +739,7 @@ MonoBehaviour:
   bladeTip: {fileID: 0}
   debugLogs: 0
   weakMarks: []
+  armsOutBody: 1
   ripple: {fileID: 1041461241224974253}
 --- !u!114 &2613815801206175936
 MonoBehaviour:

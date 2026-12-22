@@ -34,6 +34,14 @@ namespace Ronin7.Enemies
             gap = Mathf.Clamp(size.x * 0.12f, 0.16f, 0.2f);
         }
 
+        /// <summary>Pure: <see cref="Layout"/> for arms-out bodies. Their bounds width is the arm spread, not the body, so only
+        /// height and depth place the eyes and the gap is a real face's.</summary>
+        public static void LayoutArmsOut(Vector3 center, Vector3 size, out Vector3 pos, out float gap)
+        {
+            pos = new Vector3(center.x, center.y + size.y * (0.5f - 0.095f), center.z + size.z * 0.5f + 0.02f);
+            gap = 0.1f;
+        }
+
         private static Mesh mesh;
         private static Material mat;
 
@@ -112,7 +120,8 @@ namespace Ronin7.Enemies
             if (body != null)
             {
                 RootBounds(root, body, out Vector3 c, out Vector3 size);
-                Layout(c, size, out pos, out gap);
+                if (root.TryGetComponent(out Enemy e) && e.ArmsOutBody) LayoutArmsOut(c, size, out pos, out gap);
+                else Layout(c, size, out pos, out gap);
             }
             go.transform.SetParent(root, false);
             go.transform.localPosition = pos;

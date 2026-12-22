@@ -68,7 +68,7 @@ namespace Ronin7.Flow
                 if (e.Weakness == WeaknessKind.ParryGate && !WeaponId.ParryAvailable(RunState.LoadoutId)) continue; // A15.10: no parry to teach on a Whip run
                 if (!TryTeach(e.Weakness)) continue;
                 e.PulseWeakPoint(PulseSeconds);
-                RunHudPanel.ShowHint(Hint(e.Weakness), HintSeconds);
+                RunHudPanel.ShowHint(e.TeachHint ?? Hint(e.Weakness), HintSeconds);
                 return; // one teach at a time
             }
         }

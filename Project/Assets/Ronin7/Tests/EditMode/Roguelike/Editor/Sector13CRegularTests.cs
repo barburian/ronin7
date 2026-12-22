@@ -27,6 +27,33 @@ namespace Ronin7.Tests.EditMode
             return go.AddComponent<CollectorEnemy>();
         }
 
+        [Test]
+        public void ArmsOutFlag_MatchesTheBodyMesh_SoDodgeEyesSitOnTheFace()
+        {
+            int armsOut = 0;
+            foreach (var guid in UnityEditor.AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Ronin7/Prefabs/Roguelike/Enemies" }))
+            {
+                var p = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(UnityEditor.AssetDatabase.GUIDToAssetPath(guid));
+                if (!p.TryGetComponent(out Enemy e) || !(e.BodyRenderer is SkinnedMeshRenderer s)) continue;
+                bool expected = UnityEditor.AssetDatabase.GetAssetPath(s.sharedMesh).Contains("/ArmsOut/");
+                Assert.AreEqual(expected, e.ArmsOutBody, p.name);
+                if (expected) armsOut++;
+            }
+            Assert.GreaterOrEqual(armsOut, 9);
+        }
+
+        [Test]
+        public void TeachHints_FitTheHudLine()
+        {
+            go = new GameObject("Hints");
+            go.AddComponent<Health>();
+            Assert.LessOrEqual(go.AddComponent<DiverEnemy>().TeachHint.Length, 18);
+            Object.DestroyImmediate(go);
+            go = new GameObject("Hints");
+            go.AddComponent<Health>();
+            Assert.LessOrEqual(go.AddComponent<GlassKnightEnemy>().TeachHint.Length, 18);
+        }
+
         [TestCase(100, 0, 5)]
         [TestCase(3, 0, 3)]    // never below 0
         [TestCase(0, 0, 0)]

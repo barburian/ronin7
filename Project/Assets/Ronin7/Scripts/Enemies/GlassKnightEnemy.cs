@@ -24,6 +24,7 @@ namespace Ronin7.Enemies
 
         internal bool Armoured => hits < ArmourHits;
 
+        public override string TeachHint => "Shatter its armour";
         protected override bool FlinchEnabled => !Armoured && base.FlinchEnabled;
         protected override bool FlinchCancelsWindup => !Armoured && base.FlinchCancelsWindup;
         protected override bool WeakOpen => !Armoured && state != State.Windup && state != State.Active; // the orange telegraph wins

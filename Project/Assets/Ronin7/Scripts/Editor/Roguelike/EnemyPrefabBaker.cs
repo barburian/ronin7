@@ -219,6 +219,7 @@ namespace Ronin7.EditorTools
             SettingsPanelBuilder.SetRef(so, "weapon", armR);
             SettingsPanelBuilder.SetRef(so, "bladeTip", bladeTip);
             SettingsPanelBuilder.SetRef(so, "bodyRenderer", bodyRenderer);
+            so.FindProperty("armsOutBody").boolValue = sourceFolder == ArmsOutFolder;
             // "target" and "definition" are deliberately left null — see the class doc.
             so.ApplyModifiedPropertiesWithoutUndo();
             EnsureBladeEdge(instance);

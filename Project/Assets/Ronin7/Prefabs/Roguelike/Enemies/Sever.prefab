@@ -106,6 +106,7 @@ MonoBehaviour:
   bladeTip: {fileID: 0}
   debugLogs: 0
   weakMarks: []
+  armsOutBody: 1
   glyph: {fileID: 914886041674919349}
 --- !u!114 &1832651696030648564
 MonoBehaviour:

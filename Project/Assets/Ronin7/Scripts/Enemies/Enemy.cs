@@ -25,6 +25,9 @@ namespace Ronin7.Enemies
         [Header("BUG-39 weak-point markers (baked by EnemyPrefabBaker)")]
         [Tooltip("Alternating: [0] left, [1] right shoulder. Backstab: [0] back plate. PostureOnly: [0] crack bar.")]
         [SerializeField] private Renderer[] weakMarks;
+        [Tooltip("Baked: the body mesh was modelled with its arms held out (ArmsOut folder), so its bounds are wider than the body.")]
+        [SerializeField] private bool armsOutBody;
+        internal bool ArmsOutBody => armsOutBody;
 
         private static readonly Collider[] _bladeHits = new Collider[16]; // BladeMask is ~0: gear adds colliders, keep ShieldFace in range
 
@@ -329,6 +332,9 @@ namespace Ronin7.Enemies
         public bool IsEliteOrBoss => Submerged || IsBoss || (definition != null && (definition.isElite || definition.isBoss));
         /// <summary>P13-13 Diver: under the floor, so no aimed skill (lasso, homing, hook, spirit blade) may pick it.</summary>
         public virtual bool Submerged => false;
+
+        /// <summary>First-encounter HUD line (at most 18 chars) when the weakness kind's own line does not fit this enemy.</summary>
+        public virtual string TeachHint => null;
         /// <summary>A15.9: the spawn-height latch the lasso lands the body back on.</summary>
         public float GroundY => groundY;
 

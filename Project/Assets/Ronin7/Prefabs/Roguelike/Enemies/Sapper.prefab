@@ -570,6 +570,7 @@ MonoBehaviour:
   bladeTip: {fileID: 0}
   debugLogs: 0
   weakMarks: []
+  armsOutBody: 1
 --- !u!114 &2354356676018979122
 MonoBehaviour:
   m_ObjectHideFlags: 0
