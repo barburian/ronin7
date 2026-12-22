@@ -51,6 +51,14 @@ namespace Ronin7.World
 
         internal float ChillLevel => chill;
 
+        // bones: a pooled mark + ribs per site; boneStart < 0 = free
+        private GameObject[] boneSites, ribs;
+        private Vector3[] bonePos;
+        private float[] boneStart;
+        private VentPhase[] bonePhase;
+
+        internal int LiveBoneSites { get { int n = 0; if (boneStart != null) foreach (float s in boneStart) if (s >= 0f) n++; return n; } }
+
         /// <summary>The room's hazards, or null when <see cref="Rules.IsActive"/> says there are none.</summary>
         public static SectorHazards TrySpawn(Transform arena, SectorId sector, RoomKind room, int depth, float halfExtent, uint seed)
         {
@@ -71,7 +79,8 @@ namespace Ronin7.World
             if (kind == Kind.SteamVents) BuildVents(ref rng);
             else if (kind == Kind.ScanBeam) BuildBeam();
             else if (kind == Kind.Pollen) BuildClouds(ref rng);
-            else BuildCold(ref rng);
+            else if (kind == Kind.Cold) BuildCold(ref rng);
+            else BuildBones();
         }
 
         internal Vector3 Centre(int i) => centres[i];
@@ -159,6 +168,58 @@ namespace Ronin7.World
             frost.gameObject.SetActive(false);
         }
 
+        private void BuildBones()
+        {
+            boneSites = new GameObject[Rules.BoneSites];
+            ribs = new GameObject[Rules.BoneSites];
+            bonePos = new Vector3[Rules.BoneSites];
+            boneStart = new float[Rules.BoneSites];
+            bonePhase = new VentPhase[Rules.BoneSites];
+            for (int i = 0; i < Rules.BoneSites; i++)
+            {
+                boneStart[i] = -1f;
+                boneSites[i] = new GameObject("BoneSite");
+                boneSites[i].transform.SetParent(transform, false);
+                Part(PrimitiveType.Cylinder, boneSites[i].transform, Vector3.up * (0.014f + i * 0.001f),
+                    new Vector3(Rules.BoneRadius * 2f, 0.008f, Rules.BoneRadius * 2f), Res("BoneMark")); // where the ribs will come up
+                ribs[i] = new GameObject("Ribs");
+                ribs[i].transform.SetParent(boneSites[i].transform, false);
+                for (int r = 0; r < 5; r++) // thin spikes leaning out: nothing reaches eye height
+                {
+                    Quaternion yaw = Quaternion.Euler(0f, r * 72f, 0f);
+                    Transform rib = Part(PrimitiveType.Cube, ribs[i].transform, yaw * new Vector3(0.5f, 0.4f, 0f),
+                        new Vector3(0.07f, 0.9f, 0.07f), Res("Rib")).transform;
+                    rib.localRotation = yaw * Quaternion.Euler(0f, 0f, -20f);
+                }
+                boneSites[i].SetActive(false);
+            }
+        }
+
+        /// <summary>An enemy died at <paramref name="world"/>: mark the spot, ribs in <see cref="Rules.BoneDelay"/> s.</summary>
+        internal void OnEnemyDied(Vector3 world)
+        {
+            int pick = 0;
+            for (int i = 0; i < Rules.BoneSites; i++)
+            {
+                if (boneStart[i] < 0f) { pick = i; break; }
+                if (boneStart[i] < boneStart[pick]) pick = i;
+            }
+            Vector3 p = transform.InverseTransformPoint(world);
+            bonePos[pick] = new Vector3(p.x, 0f, p.z);
+            boneStart[pick] = lastT;
+            bonePhase[pick] = VentPhase.Warn;
+            boneSites[pick].transform.localPosition = bonePos[pick];
+            boneSites[pick].SetActive(true);
+            ribs[pick].SetActive(false);
+        }
+
+        private void OnEntityDied(EntityDied e)
+        {
+            if (kind == Kind.Bones && e.Entity != null && e.Entity.TryGetComponent(out Enemy _)) OnEnemyDied(e.Entity.transform.position);
+        }
+
+        private void OnEnable() => EventBus.Subscribe<EntityDied>(OnEntityDied);
+
         private static Renderer Part(PrimitiveType type, Transform parent, Vector3 pos, Vector3 scale, Color colour) =>
             Part(type, parent, pos, scale, Mat(colour));
 
@@ -212,7 +273,8 @@ namespace Ronin7.World
             if (kind == Kind.SteamVents) TickVents(t, head, targets);
             else if (kind == Kind.ScanBeam) TickBeam(t, head, targets);
             else if (kind == Kind.Pollen) TickClouds(t, head, targets);
-            else TickCold(t, head, targets);
+            else if (kind == Kind.Cold) TickCold(t, head, targets);
+            else TickBones(t, head, targets);
             lastT = t;
         }
 
@@ -229,7 +291,7 @@ namespace Ronin7.World
                 }
                 if (phase != VentPhase.Burst || burstDone[i] > cycle) continue;
                 burstDone[i] = cycle + 1;
-                Burst(centres[i], head, targets);
+                Blast(centres[i], Rules.VentRadius, Rules.VentDamage, head, targets);
             }
         }
 
@@ -265,6 +327,20 @@ namespace Ronin7.World
                     else hp.Heal(Rules.PollenHeal);
                     break;
                 }
+            }
+        }
+
+        private void TickBones(float t, Vector3 head, IReadOnlyList<Health> targets)
+        {
+            for (int i = 0; i < Rules.BoneSites; i++)
+            {
+                if (boneStart[i] < 0f) continue;
+                VentPhase phase = Rules.Fuse(t - boneStart[i], Rules.BoneDelay, Rules.BoneShow);
+                if (phase == bonePhase[i]) continue;
+                bonePhase[i] = phase;
+                if (phase == VentPhase.Idle) { boneStart[i] = -1f; boneSites[i].SetActive(false); continue; }
+                ribs[i].SetActive(true);
+                Blast(bonePos[i], Rules.BoneRadius, Rules.BoneDamage, head, targets); // may kill: a new site starts at once
             }
         }
 
@@ -350,7 +426,7 @@ namespace Ronin7.World
             foreach (Renderer r in beamParts) r.sharedMaterial = Mat(red ? BeamCaught : BeamColor);
         }
 
-        private void Burst(Vector3 centre, Vector3 head, IReadOnlyList<Health> targets)
+        private void Blast(Vector3 centre, float radius, float damage, Vector3 head, IReadOnlyList<Health> targets)
         {
             for (int h = targets.Count - 1; h >= 0; h--) // backwards: ApplyDamage may disable a Health
             {
@@ -360,7 +436,7 @@ namespace Ronin7.World
                 bool player = hp.TryGetComponent(out CharacterController _);
                 if (!player && !hp.TryGetComponent(out Enemy _)) continue;
                 Vector3 at = player ? head : transform.InverseTransformPoint(hp.transform.position);
-                if (Inside(at, centre, Rules.VentRadius)) Damage(hp, Rules.VentDamage);
+                if (Inside(at, centre, radius)) Damage(hp, damage);
             }
         }
 
@@ -373,6 +449,10 @@ namespace Ronin7.World
         private static void Damage(Health hp, float amount) =>
             hp.ApplyDamage(new DamageInfo(amount, hp.transform.position, Vector3.up, null, DamageType.Status));
 
-        private void OnDisable() => Enemy.HasteUntil = 0f; // room over or unloaded: the haste never carries on
+        private void OnDisable()
+        {
+            Enemy.HasteUntil = 0f; // room over or unloaded: the haste never carries on
+            EventBus.Unsubscribe<EntityDied>(OnEntityDied);
+        }
     }
 }

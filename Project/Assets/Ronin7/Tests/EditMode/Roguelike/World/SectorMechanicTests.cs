@@ -118,6 +118,49 @@ namespace Ronin7.Tests.EditMode
         }
 
         [Test]
+        public void Fuse_CueThenHitThenSpent()
+        {
+            Assert.AreEqual(VentPhase.Warn, Rules.Fuse(0f, 2f, 0.5f));
+            Assert.AreEqual(VentPhase.Warn, Rules.Fuse(1.99f, 2f, 0.5f));
+            Assert.AreEqual(VentPhase.Burst, Rules.Fuse(2f, 2f, 0.5f));
+            Assert.AreEqual(VentPhase.Idle, Rules.Fuse(2.5f, 2f, 0.5f));
+        }
+
+        [Test]
+        public void Bones_SnapUp2sAfterADeath_HittingPlayerAndEnemiesOnce()
+        {
+            SectorHazards h = Spawn(SectorId.BoneCanyon);
+            AssertAllMaterialsLoaded(h);
+            Health player = Body<CharacterController>("Player");
+            Health enemy = Body<Enemy>("Enemy");
+            var spot = new Vector3(1f, 0f, -1f);
+            enemy.transform.position = spot + new Vector3(0.5f, 0f, 0f);
+            Vector3 head = spot + new Vector3(-0.5f, 1.6f, 0f);
+
+            h.Tick(0f, head, targets);
+            h.OnEnemyDied(spot);
+            for (float t = 0.1f; t < Rules.BoneDelay - 0.05f; t += 0.1f) h.Tick(t, head, targets);
+            Assert.AreEqual(100f, player.Current, "only the mark for 2 s");
+            Assert.AreEqual(100f, enemy.Current);
+            for (float t = Rules.BoneDelay; t < Rules.BoneDelay + Rules.BoneShow + 0.2f; t += 0.05f) h.Tick(t, head, targets);
+            Assert.AreEqual(100f - Rules.BoneDamage, player.Current);
+            Assert.AreEqual(100f - Rules.BoneDamage, enemy.Current);
+            Assert.AreEqual(0, h.LiveBoneSites, "spent after the ribs show");
+        }
+
+        [Test]
+        public void Bones_PoolIsCapped_AndMissesOutsideTheRadius()
+        {
+            SectorHazards h = Spawn(SectorId.BoneCanyon);
+            Health player = Body<CharacterController>("Player");
+            for (int i = 0; i <= Rules.BoneSites; i++) h.OnEnemyDied(new Vector3(-2f, 0f, i * 0.1f));
+            Assert.AreEqual(Rules.BoneSites, h.LiveBoneSites);
+            var head = new Vector3(-2f + Rules.BoneRadius + 0.2f, 1.6f, 0f);
+            for (float t = 0f; t < 4f; t += 0.05f) h.Tick(t, head, targets);
+            Assert.AreEqual(100f, player.Current);
+        }
+
+        [Test]
         public void Cold_BesideABrazier_NeverBites()
         {
             SectorHazards h = Spawn(SectorId.IronDojo);

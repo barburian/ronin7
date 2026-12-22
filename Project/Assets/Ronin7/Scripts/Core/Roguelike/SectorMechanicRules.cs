@@ -1,6 +1,6 @@
 namespace Ronin7.Core
 {
-    public enum SectorMechanic { None, SteamVents, ScanBeam, Pollen, Cold }
+    public enum SectorMechanic { None, SteamVents, ScanBeam, Pollen, Cold, Bones }
 
     public enum VentPhase { Idle, Warn, Burst }
 
@@ -28,12 +28,18 @@ namespace Ronin7.Core
         public const int BrazierCount = 2;
         public const float BrazierRadius = 1.5f, ChillFill = 8f, ChillWarmRate = 0.5f, ChillWarnAt = 0.75f, ChillDamage = 8f;
 
+        // Restless bones: where an enemy dies a mark shows at once, and BoneDelay s later ribs snap up for one hit on
+        // everyone (enemies too) inside BoneRadius, shown BoneShow s. BoneSites marks at a time; a new death takes the oldest.
+        public const int BoneSites = 6;
+        public const float BoneDelay = 2f, BoneShow = 0.6f, BoneRadius = 1f, BoneDamage = 12f;
+
         public static SectorMechanic For(SectorId sector) => sector switch
         {
             SectorId.Rust => SectorMechanic.SteamVents,
             SectorId.Program => SectorMechanic.ScanBeam,
             SectorId.SilentGarden => SectorMechanic.Pollen,
             SectorId.IronDojo => SectorMechanic.Cold,
+            SectorId.BoneCanyon => SectorMechanic.Bones,
             _ => SectorMechanic.None,
         };
 
@@ -54,6 +60,11 @@ namespace Ronin7.Core
             // warn, burst, then idle: the first cue shows as soon as the start delay ends
             return p < VentWarn ? VentPhase.Warn : p < VentWarn + VentBurst ? VentPhase.Burst : VentPhase.Idle;
         }
+
+        /// <summary>A one-shot hazard <paramref name="since"/> s after it was set off: the cue for <paramref name="warn"/> s,
+        /// the hit for <paramref name="burst"/> s, then Idle (spent).</summary>
+        public static VentPhase Fuse(float since, float warn, float burst) =>
+            since < warn ? VentPhase.Warn : since < warn + burst ? VentPhase.Burst : VentPhase.Idle;
 
         /// <summary>Chill after <paramref name="dt"/> s, warm or not. <paramref name="bite"/> when it reaches full, which empties it.</summary>
         public static float Chill(float chill, float dt, bool warm, out bool bite)
