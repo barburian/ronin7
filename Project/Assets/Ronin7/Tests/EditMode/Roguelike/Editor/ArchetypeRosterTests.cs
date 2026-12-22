@@ -43,6 +43,8 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             new object[] { "Aldric_P2", 300f, WeaknessKind.Recovery },
             new object[] { "Sever", 300f, WeaknessKind.Alternating },
             new object[] { "Sever_P2", 300f, WeaknessKind.Blink },
+            new object[] { "Broker", 300f, WeaknessKind.Reflect },
+            new object[] { "Broker_P2", 300f, WeaknessKind.Recovery },
         };
 
         private static EnemyDefinition L(string n) => AssetDatabase.LoadAssetAtPath<EnemyDefinition>(Folder + n + ".asset");
@@ -95,7 +97,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
         public void EveryRlArchetype_ExceptSwarmer_HasWeakness()
         {
             var guids = AssetDatabase.FindAssets("t:EnemyDefinition", new[] { "Assets/Ronin7/Data/Roguelike/Enemies" });
-            Assert.AreEqual(38, guids.Length); // P13-13: + Collector, Diver, GlassKnight; P13-09 bosses: + Kaelen, Aldric, Sever (+P2 each); P8-06: + Duelist, Juggernaut, Leaper, BannerCommander; P13-03: + Kerrax, Edition (+ P2 each); P13-09: + StanceMonk, BoneCaller, Sapper
+            Assert.AreEqual(40, guids.Length); // P13-13: + Broker (+P2), Collector, Diver, GlassKnight; P13-09 bosses: + Kaelen, Aldric, Sever (+P2 each); P8-06: + Duelist, Juggernaut, Leaper, BannerCommander; P13-03: + Kerrax, Edition (+ P2 each); P13-09: + StanceMonk, BoneCaller, Sapper
             foreach (var guid in guids)
             {
                 var d = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(AssetDatabase.GUIDToAssetPath(guid));
@@ -186,6 +188,15 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             var vane = L("VaneWraith");
             Assert.AreEqual(0.6f, vane.telegraphTime); Assert.AreEqual(1f, vane.telegraphMaxTime);
             Assert.IsTrue(L("VaneWraith_P2").blinkBehind);
+
+            var broker = B((int)SectorId.Velorum); // P13-13: shoots, then draws a baton
+            CollectionAssert.AreEqual(new[] { "RL_Broker_P2" }, Names(broker));
+            Assert.AreEqual("RL_Collector", AddName(broker)); Assert.AreEqual(2, broker.addCount);
+            Assert.AreEqual("EW_Blaster", broker.mainHand.name);
+            Assert.IsInstanceOf<BrokerEnemy>(broker.prefab.GetComponent<Enemy>());
+            Assert.AreSame(broker.definition, System.Array.Find(table.sectors, s => s.id == SectorId.Velorum).boss);
+            Assert.AreEqual(1f, L("Broker").telegraphTime * broker.mainHand.patterns[0].strikes[0].windup, 0.01f, "volley tell");
+            Assert.AreEqual(1f, L("Broker_P2").telegraphTime);
         }
     }
 }

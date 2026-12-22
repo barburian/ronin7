@@ -445,7 +445,7 @@ namespace Ronin7.EditorTools
 
         internal const string DiverBody = "Diver";
 
-        // Diver, Glass Knight, Vane, Maelgorn: spread fingers, so the fitted socket sits at their tips: pull the hilt into the palm (arm-local; BakeOne refits first).
+        // Diver, Glass Knight, Vane, Maelgorn, Broker: spread fingers, so the fitted socket sits at their tips: pull the hilt into the palm (arm-local; BakeOne refits first).
         private static readonly Vector3 SpreadHandGrip = new Vector3(-0.024f, 0.022f, 0f);
 
         /// <summary>P13-13 (additive, idempotent): the Diver only.</summary>
@@ -561,6 +561,7 @@ namespace Ronin7.EditorTools
             ("Sever", "Sever2_Rigged", typeof(BlinkEnemy)),
             ("Vane", "Vane_Rigged", typeof(BlinkEnemy)), // P13-13 (13C)
             (MaelgornBody, "Maelgorn_Rigged", typeof(Enemy)),
+            ("Broker", "Broker_Rigged", typeof(BrokerEnemy)),
         };
 
         /// <summary>P13-09 (additive, idempotent): bakes ONLY this 13B boss body into its own new prefab and swaps in its archetype.</summary>
@@ -860,7 +861,8 @@ namespace Ronin7.EditorTools
                 else if (type == typeof(BlinkEnemy)) SettingsPanelBuilder.SetRef(eso, "glyph", EnsureGlyph(root));
                 else if (type == typeof(DiverEnemy)) SettingsPanelBuilder.SetRef(eso, "ripple", EnsureRipple(root));
                 else if (type == typeof(GlassKnightEnemy)) SettingsPanelBuilder.SetRef(eso, "exposedMaterial", EnsureExposedMaterial(enemy.BodyRenderer.sharedMaterial));
-                if (name == DiverBody || name == GlassKnightBody || name == "Vane" || name == MaelgornBody) SettingsPanelBuilder.FindChildByName(root.transform, EnemyWeaponDefinition.MainSocket).localPosition += SpreadHandGrip;
+                else if (type == typeof(BrokerEnemy)) SettingsPanelBuilder.SetRef(eso, "meleeKit", AssetDatabase.LoadAssetAtPath<EnemyWeaponDefinition>("Assets/Ronin7/Data/Roguelike/Weapons/EW_Baton.asset"));
+                if (name == DiverBody || name == GlassKnightBody || name == "Vane" || name == MaelgornBody || name == "Broker") SettingsPanelBuilder.FindChildByName(root.transform, EnemyWeaponDefinition.MainSocket).localPosition += SpreadHandGrip;
                 eso.ApplyModifiedPropertiesWithoutUndo();
                 if (hover) BakeHover(root);
                 PrefabUtility.SaveAsPrefabAsset(root, path);

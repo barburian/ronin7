@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Sector_Velorum
   m_EditorClassIdentifier: Ronin7.World::Ronin7.World.SectorDefinition
   id: 6
-  boss: {fileID: 0}
+  boss: {fileID: 11400000, guid: b8caac1c9fe347740806b07226c4f443, type: 2}
   roster:
   - definition: {fileID: 11400000, guid: 6bbf99e55409fe04ebc122e194a697c2, type: 2}
     minDepth: 0

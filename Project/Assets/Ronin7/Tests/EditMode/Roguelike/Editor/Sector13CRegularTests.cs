@@ -2,6 +2,7 @@ using NUnit.Framework;
 using Ronin7.Combat;
 using Ronin7.Core;
 using Ronin7.Enemies;
+using Ronin7.World;
 using UnityEngine;
 
 namespace Ronin7.Tests.EditMode
@@ -111,6 +112,80 @@ namespace Ronin7.Tests.EditMode
             Object.DestroyImmediate(go); // the arena unloads with it alive
             RunState.Begin(2u);
             Assert.AreEqual(0, RunState.Shards);
+        }
+
+        [Test]
+        public void Collector_OutlivesTheBoss_ItsShardsComeBackBeforeTheRoomClears()
+        {
+            NewEnemy<Enemy>(out Health bossHp);
+            var bossGo = go;
+            var c = NewEnemy<CollectorEnemy>(out Health collectorHp);
+            var arena = new GameObject("arena").AddComponent<RunArenaController>();
+            bossGo.transform.SetParent(arena.transform); go.transform.SetParent(arena.transform);
+            go = arena.gameObject;
+            Field("boss").SetValue(arena, bossHp);
+            Activate(arena, bossHp); Activate(arena, collectorHp);
+            RunState.AddShards(12);
+            c.Steal();
+            int clears = 0, shardsAtClear = -1;
+            System.Action<RoomCleared> onClear = _ => { clears++; shardsAtClear = RunState.Shards; };
+            EventBus.Subscribe(onClear);
+            try
+            {
+                bossHp.ApplyDamage(new DamageInfo(1e6f, Vector3.zero, Vector3.forward, null));
+                Assert.IsFalse(bossHp.IsAlive);
+                Assert.AreEqual(0, clears, "the Collector still holds the room");
+                Assert.AreEqual(7, RunState.Shards);
+                collectorHp.ApplyDamage(new DamageInfo(1e6f, Vector3.zero, Vector3.forward, null));
+            }
+            finally { EventBus.Unsubscribe(onClear); }
+            Assert.AreEqual(1, clears);
+            Assert.AreEqual(12, shardsAtClear, "returned before the clear");
+        }
+
+        private const System.Reflection.BindingFlags Bf = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+        private static System.Reflection.FieldInfo Field(string name) => typeof(RunArenaController).GetField(name, Bf);
+
+        /// <summary>The arena's real activation path, so its death handler sits behind the enemy's own, as in a run.</summary>
+        private static void Activate(RunArenaController arena, Health hp)
+        {
+            var queued = typeof(RunArenaController).GetNestedType("QueuedEnemy", System.Reflection.BindingFlags.NonPublic);
+            typeof(RunArenaController).GetMethod("Activate", Bf).Invoke(arena, new[] { System.Activator.CreateInstance(queued, hp, null, false, null) });
+        }
+
+        [Test]
+        public void Broker_PhaseSwap_DrawsTheStowedBaton_AndInstantiatesNothing()
+        {
+            var table = UnityEditor.AssetDatabase.LoadAssetAtPath<EnemySpawnTable>("Assets/Ronin7/Data/Roguelike/EnemySpawnTable.asset");
+            var entry = System.Array.Find(table.bosses, b => b.definition.name == "RL_Broker");
+            go = Object.Instantiate(entry.prefab);
+            var broker = go.GetComponent<BrokerEnemy>();
+            var first = Object.Instantiate(entry.definition);
+            broker.Configure(first, 8f);
+            broker.ConfigurePhases(entry.phases);
+            broker.Equip(entry.mainHand);
+            Call(go.GetComponent<Health>(), "Awake"); Call(broker, "Awake");
+            Transform gun = Held("EW_Blaster"), baton = Held("EW_Baton");
+            Assert.IsTrue(gun.gameObject.activeSelf); Assert.IsFalse(baton.gameObject.activeSelf);
+            Assert.AreSame(gun.parent, baton.parent, "same hand");
+            Assert.IsTrue(broker.NextStrike().Ranged);
+            int before = go.GetComponentsInChildren<Transform>(true).Length;
+
+            Assert.IsTrue(broker.AdvancePhase());
+
+            Assert.IsFalse(gun.gameObject.activeSelf); Assert.IsTrue(baton.gameObject.activeSelf);
+            Assert.AreEqual("EW_Baton", broker.WeaponKit.name);
+            Assert.IsFalse(broker.NextStrike().Ranged); Assert.IsTrue(broker.NextStrike().Parryable);
+            Assert.AreEqual(baton.Find(EnemyWeaponDefinition.EdgeBaseName).position, broker.ParryCapsuleStart, "parry follows the baton");
+            Assert.AreEqual(before, go.GetComponentsInChildren<Transform>(true).Length);
+            Assert.IsFalse(broker.AdvancePhase(), "two phases");
+            Object.DestroyImmediate(first);
+        }
+
+        private Transform Held(string kit)
+        {
+            foreach (var t in go.GetComponentsInChildren<Transform>(true)) if (t.name.StartsWith(kit)) return t;
+            Assert.Fail("no " + kit); return null;
         }
 
         private T NewEnemy<T>(out Health hp) where T : Enemy

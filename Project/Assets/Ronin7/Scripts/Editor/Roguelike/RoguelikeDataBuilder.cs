@@ -91,6 +91,8 @@ namespace Ronin7.EditorTools
                            Phases = new[] { "Aldric_P2" }, AddRl = "AshScavenger", AddCount = 2, MainHand = "Sword" }, // bone caller; P2 faster swings + 2 Ash Scavengers he can raise
             new BossSpec { PrefabName = "Sever",          DefinitionName = "Ch10Sever", RlName = "Sever",             Sector = (int)SectorId.NinefoldMines,
                            Phases = new[] { "Sever_P2" }, AddRl = "Sapper", AddCount = 2, MainHand = "Sword" }, // feinting blinker; P2 blinks behind + 2 Sappers
+            new BossSpec { PrefabName = "Broker",         DefinitionName = "Ch2Bodyguard", RlName = "Broker",         Sector = (int)SectorId.Velorum,
+                           Phases = new[] { "Broker_P2" }, AddRl = "Collector", AddCount = 2, MainHand = "Blaster" }, // shoots from 5-7 m; P2 draws a baton (BrokerEnemy) + 2 Collectors
         };
 
         // P3-04: per-phase boss definitions, wired by BossSpec.Phases (P3-07). Their maxHealth is only a
@@ -106,6 +108,7 @@ namespace Ronin7.EditorTools
             ("Ch6Kaelen", "Kaelen_P2"),
             ("Ch11Aldric", "Aldric_P2"),
             ("Ch10Sever", "Sever_P2"),
+            ("Ch2Bodyguard", "Broker_P2"),
         };
 
         /// <summary>A18.2: one base damage for every boss and phase (RunScaling.BossDamageMultiplier then scales it by position),
@@ -148,7 +151,7 @@ namespace Ronin7.EditorTools
         {
             switch (rlName.Split('_')[0])
             {
-                case "Warden": case "VaneWraith": case "Maelgorn": case "Kerrax": case "Edition": case "Kaelen": case "Aldric": case "Sever": return 0.35f; // bosses
+                case "Warden": case "VaneWraith": case "Maelgorn": case "Kerrax": case "Edition": case "Kaelen": case "Aldric": case "Sever": case "Broker": return 0.35f; // bosses
                 case "HumanoidAutomaton": case "IronWarden":
                 case "GraveGuardian": case "RedactionConstruct": return 0.5f;    // heavies
                 default: return 0.6f;                                            // trash
@@ -204,6 +207,7 @@ namespace Ronin7.EditorTools
                 case "Kaelen":
                 case "Aldric":
                 case "Sever":
+                case "Broker":
                     d.poseTwistDegrees = 35f; d.poseLeanDegrees = 15f;
                     goto case "VaneWraith";
                 case "VaneWraith": // bosses: heavier turn and speed ramp
@@ -280,6 +284,11 @@ namespace Ronin7.EditorTools
                     return d => { d.maxHealth = 300f; d.superArmor = true; d.weakness = WeaknessKind.Alternating; d.telegraphTime = 0.6f; d.telegraphMaxTime = 1f; };
                 case "Sever_P2": // phase 2 blinks behind the player under the Blink weakness; 2 Sappers join
                     return d => { d.maxHealth = 300f; d.superArmor = true; Weak(d, WeaknessKind.Blink, 0.15f, 1.75f); d.blinkBehind = true; };
+                // P13-13. The Broker: a volley opens after 1 s (Blaster burst windup x0.8); five bolts batted back empty the phase, melee works too.
+                case "Broker":
+                    return d => { d.maxHealth = 300f; d.superArmor = true; d.telegraphTime = 1.25f; d.attackCooldown = 1.5f; Weak(d, WeaknessKind.Reflect, 1f, 0.2f); };
+                case "Broker_P2": // the gun is gone: baton at close range, punish the recovery; 2 Collectors join
+                    return d => { d.maxHealth = 300f; d.superArmor = true; d.telegraphTime = 1f; d.moveSpeed = 1.4f; Weak(d, WeaknessKind.Recovery, 0.3f, 2.5f); };
                 default:
                     return d => { };
             }

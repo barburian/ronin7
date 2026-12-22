@@ -301,7 +301,7 @@ namespace Ronin7.Enemies
         /// <summary>P3-07 death interceptor: false once no phases remain (the blow kills); otherwise swaps to
         /// the next definition, refills health/posture, re-arms the weakness filter, holds a 2 s stagger and
         /// publishes <see cref="BossPhaseChanged"/> (adds are the arena's job, never the boss's — A5.1).</summary>
-        internal bool AdvancePhase()
+        internal virtual bool AdvancePhase()
         {
             if (nextPhases == null || phase >= nextPhases.Length) return false;
             definition = nextPhases[phase++];
@@ -714,6 +714,26 @@ namespace Ronin7.Enemies
             shieldGuard = true;
             GrantShieldGuard();
             if (health != null && definition != null) health.DamageFilter = FilterDamage; // equipped after Awake
+        }
+
+        /// <summary>P13-13: attaches a second main-hand weapon hidden, for a later <see cref="DrawWeapon"/>. First sibling, so the
+        /// blade's parry-timing tint (cached at Awake) finds this one.</summary>
+        protected Transform StowWeapon(EnemyWeaponDefinition kit)
+        {
+            Transform root = kit.Attach(FindChild(EnemyWeaponDefinition.MainSocket) ?? weapon);
+            root.SetAsFirstSibling();
+            root.gameObject.SetActive(false);
+            return root;
+        }
+
+        /// <summary>P13-13: hides the held weapon and fights with a stowed one. Instantiates nothing: safe inside the hit that ends a phase.</summary>
+        protected void DrawWeapon(EnemyWeaponDefinition kit, Transform root)
+        {
+            if (WeaponKit != null) bladeTip.parent.gameObject.SetActive(false);
+            root.gameObject.SetActive(true);
+            bladeTip = root.Find(EnemyWeaponDefinition.TipName);
+            bladeBase = root.Find(EnemyWeaponDefinition.EdgeBaseName);
+            SetWeaponKit(kit, null, null);
         }
 
         /// <summary>P8-05: the shield's weak-spot renderer name (EW_Shield prefab).</summary>
