@@ -41,6 +41,9 @@ namespace Ronin7.Editor.Art
         [MenuItem("Tools/Space Samurai/Art/Build Room Shells/Iron Dojo", priority = 21)]
         public static void BuildIronDojoMenu() => BuildAll(BiomeKitBuilder.IronDojo, "irondojo");
 
+        [MenuItem("Tools/Space Samurai/Art/Build Room Shells/Bone Canyon", priority = 21)]
+        public static void BuildBoneCanyonMenu() => BuildAll(BiomeKitBuilder.BoneCanyon, "bonecanyon");
+
         private const float AlcoveDepth = 4f;
         public static int Segments(int half) => Mathf.CeilToInt(2f * half / KitWallW);
         private static float SegT(float h, int n, int i) => -h + 2 * h / n * (i + 0.5f);

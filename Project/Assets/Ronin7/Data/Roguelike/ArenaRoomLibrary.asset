@@ -75,7 +75,13 @@ MonoBehaviour:
     ceilColor: {r: 0.12, g: 0.11, b: 0.09, a: 1}
     accentColor: {r: 0.92, g: 0.86, b: 0.7, a: 1}
     propPrefabs: []
-    roomScenes: []
+    roomScenes:
+    - Room_BoneCanyon_01_8m
+    - Room_BoneCanyon_01_11m
+    - Room_BoneCanyon_02_8m
+    - Room_BoneCanyon_02_11m
+    - Room_BoneCanyon_03_8m
+    - Room_BoneCanyon_03_11m
     skybox: {fileID: 2100000, guid: 2f7232c539fb79c4783faef1fb1d0398, type: 2}
     vista: {fileID: 1927254662523630462, guid: bd06fd437473c5c4385b4d01ed60cb53, type: 3}
   - id: ninefold

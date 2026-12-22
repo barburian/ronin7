@@ -265,10 +265,76 @@ namespace Ronin7.Editor.Art
             if (AssetDatabase.LoadAssetAtPath<Material>(RedNeonMat) == null) AssetDatabase.CopyAsset(NeonMat, RedNeonMat);
             var red = AssetDatabase.LoadAssetAtPath<Material>(RedNeonMat);
             red.SetColor("_BaseColor", new Color(0.07f, 0.01f, 0.01f));
-            red.SetColor("_EmissionColor", new Color(6f, 0.45f, 0.35f));
-            red.SetColor("_FresnelColor", new Color(3f, 0.35f, 0.25f));
+            // 2.5 (was 6): at 6 the torii blew out to pale pink under bloom; this reads red.
+            red.SetColor("_EmissionColor", new Color(2.5f, 0.19f, 0.15f));
+            red.SetColor("_FresnelColor", new Color(1.25f, 0.15f, 0.1f));
             EditorUtility.SetDirty(red);
             Build(IronDojo);
+        }
+
+        private const string BoneCanyonRoot = "Assets/Ronin7/Art/Biomes/BoneCanyon";
+        private const string IvoryNeonMat = "Assets/Ronin7/Art/Materials/Mat_CyberNeon_Ivory.mat";
+
+        /// <summary>Bone Canyon (P13-08, A18.4 ivory/dust): sandstone flagstones, layered strata walls with amber lantern
+        /// niches (the trim's only emission, LampMask), vertebra pillars, ivory neon. Credit-free base maps
+        /// (<see cref="BoneCanyonFloorPng"/>, <see cref="BoneCanyonTrimPng"/>). Hero = procedural ribcage placeholder.
+        /// Bright sky (exposure 0.35): warm sun, modest neon so bloom doesn't blow it out.</summary>
+        public static readonly BiomeKit BoneCanyon = new BiomeKit
+        {
+            Name = "BoneCanyon",
+            Root = BoneCanyonRoot,
+            SlotMaterials = new[]
+            {
+                BoneCanyonRoot + "/Materials/BoneCanyon_DustFloor.mat",
+                BoneCanyonRoot + "/Materials/BoneCanyon_StrataTrim.mat",
+                IvoryNeonMat,
+                BoneCanyonRoot + "/Materials/BoneCanyon_Decals.mat",
+            },
+            MaskedEmission = true,
+            EmissionTint = new Color(1f, 0.8f, 0.55f) * 1.5f,
+            DecalColor = new Color(1f, 0.7f, 0.35f) * 1.2f,
+            DecalBase = new Color(1f, 0.85f, 0.6f, 1f),
+            DecalAtlas = DecalAtlasPng,
+            Smoothness = 0.2f, Metallic = 0f,
+            Light = new Color(1f, 0.78f, 0.5f), Sun = new Color(1f, 0.92f, 0.78f), SunIntensity = 0.9f,
+            Pieces = new[]
+            {
+                new KitPiece { Name = "Floor_A", Size = new Vector3(2, 0.1f, 2), MaxTris = 300, Build = m => Slabs(m, 0) },
+                new KitPiece { Name = "Floor_B", Size = new Vector3(2, 0.1f, 2), MaxTris = 300, Build = m => Slabs(m, 1) },
+                new KitPiece { Name = "Floor_C", Size = new Vector3(2, 0.1f, 2), MaxTris = 300, Build = m => Slabs(m, 2) },
+                new KitPiece { Name = "Wall_Straight", Size = new Vector3(4, 4.5f, 0.5f), MaxTris = 600, Occluder = true,
+                    Build = m => StrataWall(m, false) },
+                new KitPiece { Name = "Wall_Corner", Size = new Vector3(4, 4.5f, 4), MaxTris = 1200, Occluder = true,
+                    Colliders = new[] { B(-2, 0, -2, 2, 4.5f, -1.5f), B(-2, 0, -2, -1.5f, 4.5f, 2) },
+                    Build = m => Corner(m, k => StrataWall(k, false)) },
+                new KitPiece { Name = "Wall_Door", Size = new Vector3(4, 4.5f, 0.5f), MaxTris = 600, Occluder = true,
+                    Colliders = new[] { B(-2, 0, -0.25f, -1, 4.5f, 0.25f), B(1, 0, -0.25f, 2, 4.5f, 0.25f), B(-1, 3, -0.25f, 1, 4.5f, 0.25f) },
+                    Build = m => StrataWall(m, true) },
+                new KitPiece { Name = "Pillar", Size = new Vector3(0.9f, 4.5f, 0.9f), MaxTris = 700, Occluder = true, Build = VertebraPillar },
+                new KitPiece { Name = "RoofRing_Segment", Size = new Vector3(4, 0.15f, 1.5f), MaxTris = 400, Build = RoofSegment },
+                new KitPiece { Name = "LightBar", Size = new Vector3(1.5f, 0.06f, 0.11f), MaxTris = 100,
+                    Mount = new Vector3(0, 0, 0.2f), Build = LightBar },
+                new KitPiece { Name = "HoloGlyph", Size = new Vector3(1, 1.5f, 0.04f), MaxTris = 100, Build = HoloGlyph },
+                // HERO: a bone ribcage placeholder until an image->3D Raw/.../selected.glb exists (same prefab path).
+                new KitPiece { Name = "Hero_Ribcage", Size = new Vector3(3.5f, 2.5f, 1.8f), MaxTris = 900, HeroDiameter = 3.5f,
+                    SourceModel = BoneCanyonRoot + "/Raw/BoneCanyon_Hero_Ribcage_AI_Assets/selected.glb", Build = RibcagePlaceholder },
+            },
+        };
+
+        [MenuItem("Tools/Space Samurai/Art/Build Biome Kit/Bone Canyon", priority = 20)]
+        public static void BuildBoneCanyon()
+        {
+            EditorUtil.EnsureFolder(BoneCanyonRoot + "/Materials");
+            EditorUtil.EnsureFolder(BoneCanyonRoot + "/Textures");
+            ProceduralLitMat(BoneCanyon.SlotMaterials[(int)KitSlot.Floor], BoneCanyonRoot + "/Textures/BoneCanyon_DustFloor.png", BoneCanyonFloorPng());
+            ProceduralLitMat(BoneCanyon.SlotMaterials[(int)KitSlot.Trim], BoneCanyonRoot + "/Textures/BoneCanyon_StrataTrim.png", BoneCanyonTrimPng());
+            if (AssetDatabase.LoadAssetAtPath<Material>(IvoryNeonMat) == null) AssetDatabase.CopyAsset(NeonMat, IvoryNeonMat);
+            var ivory = AssetDatabase.LoadAssetAtPath<Material>(IvoryNeonMat);
+            ivory.SetColor("_BaseColor", new Color(0.08f, 0.07f, 0.05f));
+            ivory.SetColor("_EmissionColor", new Color(2.2f, 1.9f, 1.4f));
+            ivory.SetColor("_FresnelColor", new Color(1.1f, 0.95f, 0.7f));
+            EditorUtility.SetDirty(ivory);
+            Build(BoneCanyon);
         }
 
         [MenuItem("Tools/Space Samurai/Art/Build Biome Kit/Garden", priority = 20)]
@@ -851,6 +917,93 @@ namespace Ronin7.Editor.Art
             m.Box(V(-1.55f, 3.2f, -0.2f), V(1.55f, 3.35f, 0.2f), n, RackTile);                // shimaki
             m.Box(V(-1.65f, 3.35f, -0.25f), V(1.65f, 3.5f, 0.25f), n, RackTile);              // kasagi
         }
+
+        // ---------------- Bone Canyon pieces + procedural base maps ----------------
+
+        /// <summary>4 x 4.5 m canyon wall, z in [-0.25, 0.25], face +Z: back slab + six sandstone strata ledges standing
+        /// proud by different depths (door: the lower ledges split around the 2 x 3 m opening).</summary>
+        private static void StrataWall(KitMesh m, bool door)
+        {
+            const float W = 2, H = 4.5f, Z0 = -0.25f, ZB = -0.05f, Band = 0.75f;
+            float[] front = { 0.25f, 0.06f, 0.18f, 0.02f, 0.14f, 0.22f };
+            var t = KitSlot.Trim;
+            for (int k = 0; k < 6; k++)
+            {
+                float y0 = k * Band, y1 = y0 + Band;
+                var off = new Vector2(0.37f * k, 0);
+                if (door && y0 < 3f)
+                {
+                    m.Box(V(-W, y0, Z0), V(-1, y1, front[k]), t, RackTile, off);
+                    m.Box(V(1, y0, Z0), V(W, y1, front[k]), t, RackTile, off);
+                    if (y1 > 3f) m.Box(V(-1, 3f, Z0), V(1, y1, front[k]), t, RackTile, off);
+                }
+                else m.Box(V(-W, y0, Z0), V(W, y1, front[k]), t, RackTile, off);
+            }
+            if (door) m.Box(V(-1, 2.95f, 0.06f), V(1, 3f, 0.1f), KitSlot.Neon, RackTile); // lintel strip
+        }
+
+        /// <summary>Stacked vertebrae (floor slot = bone/dust) with thin ivory neon seams: 9 discs on a neck column.</summary>
+        private static void VertebraPillar(KitMesh m)
+        {
+            m.Prism(Chamfered(0.25f, 0.08f), 0, 4.5f, KitSlot.Floor, 2);
+            for (int i = 0; i < 9; i++)
+                m.Prism(Chamfered(0.45f, 0.14f), i * 0.5f + 0.06f, i * 0.5f + 0.44f, KitSlot.Floor, 2);
+            for (int i = 1; i < 9; i++)
+                m.Prism(Chamfered(0.27f, 0.08f), i * 0.5f - 0.03f, i * 0.5f + 0.03f, KitSlot.Neon, 2);
+        }
+
+        /// <summary>3.5 m giant ribcage lying along X (one material, as a hero must): spine, skull, 7 rib pairs shrinking
+        /// toward the tail, each rib = top arc + slanted shoulder + hanging lower rib.</summary>
+        private static void RibcagePlaceholder(KitMesh m)
+        {
+            var b = KitSlot.Floor;
+            m.Box(V(-1.75f, 2.3f, -0.12f), V(1.4f, 2.5f, 0.12f), b, RackTile);                // spine
+            m.Box(V(1.1f, 1.7f, -0.35f), V(1.75f, 2.4f, 0.35f), b, RackTile);                 // skull
+            m.Box(V(1.3f, 1.45f, -0.25f), V(1.75f, 1.7f, 0.25f), b, RackTile);                // jaw
+            for (int i = 0; i < 7; i++)
+            {
+                float x = 0.75f - i * 0.38f, s = 1f - 0.08f * i, top = 2.32f;
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    m.Xf = Matrix4x4.Scale(new Vector3(1, 1, side));
+                    m.Box(V(x - 0.06f, top - 0.12f, 0.1f), V(x + 0.06f, top, 0.55f * s), b, RackTile);
+                    m.Xf = Matrix4x4.Scale(new Vector3(1, 1, side)) *
+                           Matrix4x4.TRS(V(x, top - 0.4f * s, 0.68f * s), Quaternion.Euler(40, 0, 0), Vector3.one);
+                    m.Box(V(-0.06f, -0.3f * s, -0.05f), V(0.06f, 0.3f * s, 0.05f), b, RackTile);
+                    m.Xf = Matrix4x4.Scale(new Vector3(1, 1, side));
+                    m.Box(V(x - 0.06f, top - 2.3f * s, 0.8f * s), V(x + 0.06f, top - 0.6f * s, 0.9f * s), b, RackTile);
+                }
+            }
+            m.Xf = Matrix4x4.identity;
+        }
+
+        /// <summary>512² = one 2 m floor tile: pale sandstone dust, soft drifts and dark hairline cracks. Kept below the
+        /// lamp mask (r &lt; 0.9) so the floor never glows.</summary>
+        public static byte[] BoneCanyonFloorPng() => Png(512, (x, y) =>
+        {
+            float crack = Mathf.Abs(Mathf.Sin(x * 0.031f + 2.3f * Mathf.Sin(y * 0.017f)) - 0.5f * Mathf.Sin(y * 0.043f + 1f));
+            if (crack < 0.012f) return new Color32(96, 78, 60, 255);
+            float g = 0.82f + 0.1f * Mathf.Sin(x * 0.013f + y * 0.009f) + 0.08f * Hash(x, y);
+            return new Color32((byte)(222 * g), (byte)(198 * g), (byte)(162 * g), 255);
+        });
+
+        /// <summary>512² = one 2 x 4.5 m wall tile: wavy sandstone strata (ochre / pale / rust bands, all below the lamp
+        /// mask) and four amber lantern niches that pass <see cref="LampMask"/> (the wall's only glow).</summary>
+        public static byte[] BoneCanyonTrimPng() => Png(512, (x, y) =>
+        {
+            for (int n = 0; n < 4; n++)
+            {
+                int cx = 64 + n * 128, cy = n % 2 == 0 ? 300 : 170;
+                if (Mathf.Abs(x - cx) < 12 && Mathf.Abs(y - cy) < 20)
+                    return Mathf.Abs(x - cx) < 6 && Mathf.Abs(y - cy) < 12 ? new Color32(255, 240, 200, 255) : new Color32(255, 180, 100, 255);
+            }
+            float v = y + 9f * Mathf.Sin(x * 0.025f) + 4f * Mathf.Sin(x * 0.07f + y * 0.01f);
+            int band = Mathf.FloorToInt(v / 37f) % 3;
+            if (Mathf.Repeat(v, 37f) < 1.5f) return new Color32(90, 62, 44, 255);
+            var c = band == 0 ? new Color(0.71f, 0.51f, 0.35f) : band == 1 ? new Color(0.84f, 0.74f, 0.6f) : new Color(0.63f, 0.37f, 0.27f);
+            float g = 0.88f + 0.12f * Hash(x / 2, y);
+            return new Color32((byte)(255 * c.r * g), (byte)(255 * c.g * g), (byte)(255 * c.b * g), 255);
+        });
 
         private static byte[] Png(int size, Func<int, int, Color32> px)
         {

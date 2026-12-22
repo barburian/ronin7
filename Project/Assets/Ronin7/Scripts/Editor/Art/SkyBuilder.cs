@@ -28,7 +28,7 @@ namespace Ronin7.Editor.Art
             ("program", "Program", 0.7f, 180f),
             ("garden", "Garden", 0.6f, 0f),
             ("irondojo", "IronDojo", 0.6f, 0f),
-            ("bonecanyon", "BoneCanyon", 0.35f, 0f), // very bright source image
+            ("bonecanyon", "BoneCanyon", 0.55f, 0f), // 0.35 rendered the upper sky near-black in-room (render check 2026-12-22)
             ("ninefold", "NinefoldMines", 0.6f, 0f),
             (null, "BootNebula", 0.8f, 0f),
         };
