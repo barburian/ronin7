@@ -130,5 +130,38 @@ namespace Ronin7.Tests.PlayMode
 
             Assert.AreEqual(1, fireCount, "WireButtons must not stack duplicate listeners.");
         }
+
+        /// <summary>P13-15b: real pointer path at timeScale 0: hover opens the info pop-up, it catches no ray, a click still
+        /// lands, and leaving closes it.</summary>
+        [UnityTest]
+        public IEnumerator HoverOpensTheInfoPopup_ClickStillWorks_ExitCloses()
+        {
+            var panel = BuildPanel();
+            float was = Time.timeScale;
+            Time.timeScale = 0f;
+            try
+            {
+                yield return null;
+                var card = panel.choiceButtons[1].gameObject;
+                var data = new PointerEventData(EventSystem.current);
+                InfoPopup Open() => panel.GetComponentInChildren<InfoPopup>(); // active only
+
+                ExecuteEvents.ExecuteHierarchy(card, data, ExecuteEvents.pointerEnterHandler);
+                yield return null;
+                Assert.IsNull(Open(), "not before the delay");
+                yield return new WaitForSecondsRealtime(InfoPopup.Delay + 0.1f);
+                Assert.IsNotNull(Open(), "opens while paused");
+                foreach (var g in Open().GetComponentsInChildren<UnityEngine.UI.Graphic>(true)) Assert.IsFalse(g.raycastTarget, g.name);
+
+                int fired = -1;
+                panel.ChoiceSelected += i => fired = i;
+                ExecuteEvents.ExecuteHierarchy(card, data, ExecuteEvents.pointerClickHandler);
+                Assert.AreEqual(1, fired);
+
+                ExecuteEvents.ExecuteHierarchy(card, data, ExecuteEvents.pointerExitHandler);
+                Assert.IsNull(Open(), "closes on exit");
+            }
+            finally { Time.timeScale = was; }
+        }
     }
 }

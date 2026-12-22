@@ -82,7 +82,7 @@ namespace Ronin7.Player
             if (ArtSlots.Blocked) return;
             if (GameSettings.Active.LeftHanded != lh && !Logic.IsOpen) Build(GameSettings.Active.LeftHanded);
 
-            if (toggle.WasPressedThisFrame()) Logic.Toggle(Logic.IsOpen ? null : OwnedActives());
+            if (toggle.WasPressedThisFrame()) Logic.Toggle(Logic.IsOpen ? null : OwnedActives(), SkillPanelView.PassiveCount());
             int dir = flick.Update(stick.ReadValue<Vector2>().x);
             if (dir != 0) Logic.MoveHighlight(dir);
             if (pick.WasPressedThisFrame() && Logic.Pick()) SkillPicked?.Invoke(Logic.PickedSkill);

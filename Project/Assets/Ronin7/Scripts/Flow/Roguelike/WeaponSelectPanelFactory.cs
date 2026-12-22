@@ -33,6 +33,7 @@ namespace Ronin7.Flow
             {
                 var (id, name, blurb) = WeaponSelectPanel.Cards[i];
                 var b = MakeButton(rt, name, new Vector2(-450f + i * 300f, 100f), new Vector2(CardW, CardH));
+                InfoPopup.Set(b.gameObject, name, InfoText.Weapon(id));
                 var cardRt = (RectTransform)b.transform;
                 var label = cardRt.GetChild(0).GetComponent<TMP_Text>(); // MakeButton's centred label becomes the name line
                 label.rectTransform.anchorMin = label.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);

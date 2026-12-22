@@ -3,17 +3,17 @@ Boon Offer Canvas/Title[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 
 Boon Offer Canvas/RerollButton[1] | RectTransform,CanvasRenderer,Image,Button | pos 0,-285 size 320,70 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.92 | btn target=True
 Boon Offer Canvas/RerollButton[1]/Label[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp 'REROLL' 32
 Boon Offer Canvas/Countdown[2] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 350,-285 size 300,50 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp '' 30
-Boon Offer Canvas/Choice[3] | RectTransform,Canvas,GraphicRaycaster,TrackedDeviceGraphicRaycaster,CanvasRenderer,Image,Button | pos -320,10 size 300,440 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.722,0.753,0.8,1 | btn target=True
+Boon Offer Canvas/Choice[3] | RectTransform,Canvas,GraphicRaycaster,TrackedDeviceGraphicRaycaster,CanvasRenderer,Image,Button,InfoHover | pos -320,10 size 300,440 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.722,0.753,0.8,1 | btn target=True
 Boon Offer Canvas/Choice[3]/Icon[0] | RectTransform,CanvasRenderer,Image | pos 0,-16 size 96,96 scale 1,1,1 anchors 0.5,1-0.5,1 pivot 0.5,1 | img 0.722,0.753,0.8,1
 Boon Offer Canvas/Choice[3]/Title[1] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,-116 size -28,84 scale 1,1,1 anchors 0,1-1,1 pivot 0.5,1 | tmp 'COMMON · Test Common' 34
 Boon Offer Canvas/Choice[3]/Description[2] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,-76 size -36,-260 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp '' 28
 Boon Offer Canvas/Choice[3]/Owned[3] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,12 size -28,38 scale 1,1,1 anchors 0,0-1,0 pivot 0.5,0 | tmp 'OWNED 0/1' 28
-Boon Offer Canvas/Choice[4] | RectTransform,Canvas,GraphicRaycaster,TrackedDeviceGraphicRaycaster,CanvasRenderer,Image,Button | pos 0,10 size 300,440 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.247,0.663,1,1 | btn target=True
+Boon Offer Canvas/Choice[4] | RectTransform,Canvas,GraphicRaycaster,TrackedDeviceGraphicRaycaster,CanvasRenderer,Image,Button,InfoHover | pos 0,10 size 300,440 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.247,0.663,1,1 | btn target=True
 Boon Offer Canvas/Choice[4]/Icon[0] | RectTransform,CanvasRenderer,Image | pos 0,-16 size 96,96 scale 1,1,1 anchors 0.5,1-0.5,1 pivot 0.5,1 | img 0.247,0.663,1,1
 Boon Offer Canvas/Choice[4]/Title[1] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,-116 size -28,84 scale 1,1,1 anchors 0,1-1,1 pivot 0.5,1 | tmp 'RARE · Test Rare' 34
 Boon Offer Canvas/Choice[4]/Description[2] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,-76 size -36,-260 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp '' 28
 Boon Offer Canvas/Choice[4]/Owned[3] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,12 size -28,38 scale 1,1,1 anchors 0,0-1,0 pivot 0.5,0 | tmp 'OWNED 0/1' 28
-Boon Offer Canvas/Choice[5] | RectTransform,Canvas,GraphicRaycaster,TrackedDeviceGraphicRaycaster,CanvasRenderer,Image,Button | pos 320,10 size 300,440 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.714,0.42,1,1 | btn target=True
+Boon Offer Canvas/Choice[5] | RectTransform,Canvas,GraphicRaycaster,TrackedDeviceGraphicRaycaster,CanvasRenderer,Image,Button,InfoHover | pos 320,10 size 300,440 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.714,0.42,1,1 | btn target=True
 Boon Offer Canvas/Choice[5]/Icon[0] | RectTransform,CanvasRenderer,Image | pos 0,-16 size 96,96 scale 1,1,1 anchors 0.5,1-0.5,1 pivot 0.5,1 | img 0.714,0.42,1,1
 Boon Offer Canvas/Choice[5]/Title[1] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,-116 size -28,84 scale 1,1,1 anchors 0,1-1,1 pivot 0.5,1 | tmp 'EPIC · Test Epic' 34
 Boon Offer Canvas/Choice[5]/Description[2] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,-76 size -36,-260 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp '' 28

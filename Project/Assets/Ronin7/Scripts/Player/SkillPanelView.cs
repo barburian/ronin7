@@ -15,6 +15,16 @@ namespace Ronin7.Player
     {
         [SerializeField] private SkillPanelController controller;
 
+        /// <summary>P13-15b: the panel text and the highlighted skill or ability id (null = nothing). The info pop-up lives in Flow.</summary>
+        public static event System.Action<Transform, string> Highlighted;
+
+        internal static int PassiveCount()
+        {
+            int n = 0;
+            foreach (var p in SkillText.Passives) if (RunState.HasGrantedAbility(p.Id)) n++;
+            return n;
+        }
+
         private TextMeshPro text;
         private readonly StringBuilder sb = new StringBuilder(256);
         private int lastHighlight = -1;
@@ -22,6 +32,7 @@ namespace Ronin7.Player
         private string procId;      // P10-05: the passive row pulsing now
         private float procAt = -10f;
         private bool wasPulsing;
+        private string highlightedId;
 
         /// <summary>The off-hand controller transform, or null before the rig exists.</summary>
         internal static Transform OffHand()
@@ -62,12 +73,16 @@ namespace Ronin7.Player
                 lastHighlight = -1;
                 if (want && !Mount()) shown = false;
                 text.gameObject.SetActive(shown);
+                if (!shown) Highlighted?.Invoke(text.transform, null);
             }
             bool pulsing = shown && PassiveProcLogic.Envelope(Time.unscaledTime - procAt) > 0f;
             if (!shown || (controller.Logic.HighlightIndex == lastHighlight && !pulsing && !wasPulsing)) return;
             wasPulsing = pulsing; // one extra rebuild after the pulse ends restores the resting row
+            bool moved = controller.Logic.HighlightIndex != lastHighlight;
             lastHighlight = controller.Logic.HighlightIndex;
+            highlightedId = null;
             Rebuild();
+            if (moved) Highlighted?.Invoke(text.transform, highlightedId);
         }
 
         private bool Mount()
@@ -91,6 +106,7 @@ namespace Ronin7.Player
                 var s = logic.Skills[i];
                 string cd = SkillText.CooldownLabel(s.CooldownRemaining);
                 bool hi = i == logic.HighlightIndex;
+                if (hi) highlightedId = s.Id;
                 sb.Append(cd != null ? "<color=#777777>" : hi ? "<color=#FFE680>" : "<color=#FFFFFF>");
                 sb.Append(hi ? "> " : "  ").Append(SkillText.Name(s.Id));
                 if (cd != null) sb.Append("  ").Append(cd);
@@ -100,13 +116,17 @@ namespace Ronin7.Player
                 sb.Append("<size=50%><color=#FFE680>").Append(SkillText.Gesture(logic.Skills[logic.HighlightIndex].Id)).Append("</color></size>\n");
             sb.Append("<size=50%><color=#80D8FF>").Append(SkillText.Controls(GameSettings.Active.LeftHanded)).Append("</color></size>\n");
             sb.Append("<size=60%><color=#B8A878>");
+            int row = logic.Skills.Count;
             foreach (var p in SkillText.Passives)
             {
                 if (!RunState.HasGrantedAbility(p.Id)) continue;
+                bool hi = row++ == logic.HighlightIndex;
+                if (hi) { highlightedId = p.Id; sb.Append("<color=#FFE680>> "); }
                 float k = p.Id == procId ? PassiveProcLogic.Envelope(Time.unscaledTime - procAt) : 0f;
                 if (k > 0f) sb.Append("<color=#FFFFFF><size=").Append(Mathf.RoundToInt(60f + 24f * k)).Append("%>");
                 sb.Append(p.Label).Append(": ").Append(SkillText.Trigger(p.Id, GameSettings.Active.LeftHanded));
                 if (k > 0f) sb.Append("</size></color>");
+                if (hi) sb.Append("</color>");
                 sb.Append('\n');
             }
             sb.Append("</color></size>");

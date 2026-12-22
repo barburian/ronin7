@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using Ronin7.Combat;
 using Ronin7.Core;
 using TMPro;
 using UnityEngine;
@@ -15,6 +17,7 @@ namespace Ronin7.Flow
     /// </summary>
     public static class RunPausePanelFactory
     {
+        private const float ButtonX = -290f, ListX = 285f;
         private const float Distance = 1.2f; // metres; arm's-length reading distance
 
         public static RunPausePanel Build(Camera targetCamera)
@@ -22,7 +25,7 @@ namespace Ronin7.Flow
             if (targetCamera == null) return null;
             if (EventSystem.current == null) return null;
 
-            var rt = UiKit.WorldCanvas("Run Pause Canvas", new Vector2(620f, 860f));
+            var rt = UiKit.WorldCanvas("Run Pause Canvas", new Vector2(1160f, 860f));
             var canvasGo = rt.gameObject;
 
             var camT = targetCamera.transform;
@@ -32,7 +35,7 @@ namespace Ronin7.Flow
             fwd.Normalize();
             rt.SetPositionAndRotation(camT.position + fwd * LazyFollow.ClearDistance(camT.position, fwd, Distance, camT.root), Quaternion.LookRotation(fwd, Vector3.up));
 
-            UiKit.Frame(canvasGo.AddComponent<Image>(), UiKit.Cyan, 0.88f);
+            UiKit.Frame(canvasGo.AddComponent<Image>(), UiKit.Cyan, 1f); // opaque: the small boon list must not fight the HUD text behind it
 
             AddLabel(rt, "PAUSED", 60, new Vector2(0f, 350f), new Vector2(560f, 90f));
 
@@ -43,9 +46,47 @@ namespace Ronin7.Flow
             panel.saveAndQuitButton = AddButton(rt, "SAVE & QUIT", -100f);
             // Destructive, so it sits apart (>= 15 cm below the rest) and needs a 1 s hold.
             panel.abandonButton = AddHoldButton(rt, "HOLD TO ABANDON RUN", -320f);
+            BuildOwnedBoons(rt);
             // Must follow the assignments above: AddComponent already ran Awake.
             panel.WireButtons();
             return panel;
+        }
+
+        /// <summary>P13-15b: the boons held this run, two columns right of the buttons; point at one for its info pop-up.</summary>
+        private static void BuildOwnedBoons(RectTransform parent)
+        {
+            var catalog = RunDirector.Instance != null ? RunDirector.Instance.Catalog : null;
+            var owned = new List<BoonDefinition>();
+            if (catalog != null)
+                foreach (string id in RunState.Boons)
+                {
+                    var def = catalog.Find(id);
+                    if (def != null) owned.Add(def);
+                }
+            AddRow(parent, owned.Count > 0 ? "YOUR BOONS" : "NO BOONS YET", UiKit.Cyan, new Vector2(ListX, 285f), new Vector2(540f, 44f), TextAlignmentOptions.Center);
+            int rows = Mathf.CeilToInt(owned.Count / 2f);
+            float pitch = Mathf.Min(48f, 660f / Mathf.Max(1, rows)); // shrinks past 26 boons, so every boon fits
+            for (int i = 0; i < owned.Count; i++)
+            {
+                var b = owned[i];
+                int n = RunState.BoonCount(b.id);
+                var row = AddRow(parent, n > 1 ? b.displayName + " x" + n : b.displayName, BoonOfferPanel.RarityColor(b.rarity),
+                    new Vector2(ListX + (i % 2 == 0 ? -135f : 135f), 235f - i / 2 * pitch), new Vector2(262f, pitch), TextAlignmentOptions.Left);
+                InfoPopup.Set(row, b.displayName, InfoText.Boon(b, n, RunState.TemperLevel(b.id)));
+            }
+        }
+
+        private static GameObject AddRow(RectTransform parent, string text, Color color, Vector2 pos, Vector2 box, TextAlignmentOptions align)
+        {
+            var go = new GameObject("Boon");
+            go.transform.SetParent(parent, false);
+            var rt = go.AddComponent<RectTransform>();
+            rt.sizeDelta = box;
+            rt.anchoredPosition = pos;
+            var t = UiKit.Text(go, text, UiKit.MinBody, color, align);
+            t.textWrappingMode = TextWrappingModes.NoWrap;
+            t.overflowMode = TextOverflowModes.Ellipsis;
+            return go;
         }
 
         private static void AddLabel(RectTransform parent, string text, int size, Vector2 pos, Vector2 box)
@@ -88,6 +129,6 @@ namespace Ronin7.Flow
 
         /// <summary>A large button (480 x 90 mm) — pressed at arm's length with a controller ray.</summary>
         internal static Button AddButton(RectTransform parent, string label, float y) =>
-            UiKit.Button(parent, "Btn_" + label.Replace(' ', '_'), label, new Vector2(480f, 90f), new Vector2(0f, y), 34);
+            UiKit.Button(parent, "Btn_" + label.Replace(' ', '_'), label, new Vector2(480f, 90f), new Vector2(ButtonX, y), 34);
     }
 }

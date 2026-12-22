@@ -148,6 +148,16 @@ namespace Ronin7.Flow
             choiceButtons[i].interactable = interactable;
         }
 
+        /// <summary>P13-15b: the info pop-up of card <paramref name="i"/>.</summary>
+        public void SetInfo(int i, string title, string body)
+        {
+            if (choiceButtons != null && i >= 0 && i < choiceButtons.Length && choiceButtons[i] != null)
+                InfoPopup.Set(choiceButtons[i].gameObject, title, body);
+        }
+
+        internal void SetInfo(int i, BoonDefinition boon, bool temper = false) =>
+            SetInfo(i, boon.displayName, InfoText.Boon(boon, RunState.BoonCount(boon.id), RunState.TemperLevel(boon.id), temper));
+
         public void SetFooter(int i, string label, bool visible, bool interactable = true)
         {
             if (footerButtons == null || i < 0 || i >= footerButtons.Length || footerButtons[i] == null) return;
@@ -179,6 +189,7 @@ namespace Ronin7.Flow
                     ownedLabels[i].text = FormatOwned(RunState.BoonCount(choices[i].id), choices[i].maxStacks);
                 if (descriptionLabels != null && i < descriptionLabels.Length && descriptionLabels[i] != null)
                     descriptionLabels[i].text = FormatChoiceDescription(choices[i]);
+                SetInfo(i, choices[i]);
             }
         }
 

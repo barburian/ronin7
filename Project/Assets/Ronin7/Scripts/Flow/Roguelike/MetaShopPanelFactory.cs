@@ -96,12 +96,12 @@ namespace Ronin7.Flow
                 panel.heat = new MetaShopPanel.HeatSlot[Heat.Count];
                 for (int i = 0; i < Heat.Count; i++)
                 {
-                    var b = MakeButton(heatPage, HeatNames[i], new Vector2(-345f + (i % 4) * 230f, 95f - (i / 4) * 100f), new Vector2(210f, 90f));
+                    var b = MakeButton(heatPage, HeatNames[i], new Vector2(-345f + (i % 4) * 230f, 90f - (i / 4) * 118f), new Vector2(210f, 108f));
                     var label = b.GetComponentInChildren<TMP_Text>();
                     label.fontSize = UiKit.MinBody; // P5-07b: was 20
                     panel.heat[i] = new MetaShopPanel.HeatSlot { rank = (HeatRank)i, name = HeatNames[i], label = label, button = b };
                 }
-                panel.dailyButton = MakeButton(heatPage, "DAILY FRACTURE", new Vector2(0f, -140f), new Vector2(360f, 80f));
+                panel.dailyButton = MakeButton(heatPage, "DAILY FRACTURE", new Vector2(0f, -150f), new Vector2(360f, 80f));
             }
             else
                 MakeText(heatPage, "FRACTURE PRESSURE UNLOCKS\nAFTER YOUR FIRST WIN", 34, TextAlignmentOptions.Center, new Vector2(0f, 40f), new Vector2(900f, 120f), new Color(1f, 0.5f, 0.35f));

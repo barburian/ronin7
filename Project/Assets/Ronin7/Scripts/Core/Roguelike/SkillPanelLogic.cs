@@ -32,6 +32,7 @@ namespace Ronin7.Core
 
         private IReadOnlyList<PanelSkill> skills = Array.Empty<PanelSkill>();
         private float timer;
+        private int rows; // actives + info rows
 
         /// <summary>Slow-mo scale while open; the caller sets it to the comfort-floored value
         /// (<c>ComfortOptions.SlowMoScale(PanelTimeScale, floor)</c>) before <see cref="Toggle"/>.</summary>
@@ -65,11 +66,13 @@ namespace Ronin7.Core
         }
 
         /// <summary>Y: opens with the owned actives (may be empty) or closes with no pick. Ignored once a pick is in flight.</summary>
-        public void Toggle(IReadOnlyList<PanelSkill> ownedActives)
+        /// <param name="infoRows">P13-15b: read-only rows after the actives (passives) the stick can highlight but not pick.</param>
+        public void Toggle(IReadOnlyList<PanelSkill> ownedActives, int infoRows = 0)
         {
             if (State == PanelState.Closed)
             {
                 skills = ownedActives ?? Array.Empty<PanelSkill>();
+                rows = skills.Count + infoRows;
                 HighlightIndex = 0;
                 PickedSkill = null;
                 timer = 0f;
@@ -78,17 +81,17 @@ namespace Ronin7.Core
             else if (State == PanelState.Browsing) BeginRamp();
         }
 
-        /// <summary>Stick flick: wraps through the owned actives.</summary>
+        /// <summary>Stick flick: wraps through the owned actives, then the info rows.</summary>
         public void MoveHighlight(int dir)
         {
-            if (State != PanelState.Browsing || skills.Count == 0) return;
-            HighlightIndex = ((HighlightIndex + dir) % skills.Count + skills.Count) % skills.Count;
+            if (State != PanelState.Browsing || rows == 0) return;
+            HighlightIndex = ((HighlightIndex + dir) % rows + rows) % rows;
         }
 
         /// <summary>Trigger: picks the highlighted active unless none or still cooling down.</summary>
         public bool Pick()
         {
-            if (State != PanelState.Browsing || skills.Count == 0) return false;
+            if (State != PanelState.Browsing || HighlightIndex >= skills.Count) return false;
             PanelSkill s = skills[HighlightIndex];
             if (s.CooldownRemaining > 0f) return false;
             PickedSkill = s.Id;

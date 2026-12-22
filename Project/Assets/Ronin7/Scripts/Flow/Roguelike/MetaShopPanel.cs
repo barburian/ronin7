@@ -151,12 +151,15 @@ namespace Ronin7.Flow
                 r.pipsText.text = Pips(level, max);
                 r.costText.text = level >= max ? "MAX" : "♦ " + cost;
                 r.buy.interactable = level < max && MetaProgression.Echoes >= cost;
+                string info = InfoText.Upgrade(r.id, level, max);
+                foreach (var part in new Component[] { r.nameText, r.pipsText, r.costText, r.buy }) InfoPopup.Set(part.gameObject, r.nameText.text, info);
             }
             foreach (var l in loadouts)
             {
                 bool unlocked = MetaProgression.IsWeaponUnlocked(l.id);
                 l.label.text = l.name + "\n" + (unlocked ? "OWNED" : LockedShort(l.id));
                 l.button.interactable = LoadoutInteractable(unlocked, MetaProgression.Echoes, l.cost) && MetaProgression.RunsWon >= MetaProgression.WinsRequired(l.id);
+                InfoPopup.Set(l.button.gameObject, l.name, InfoText.Weapon(l.id));
             }
             if (heat.Length == 0) return;
             bool saved = RunEntryOptions.HasSavedRun();
@@ -167,9 +170,12 @@ namespace Ronin7.Flow
                 total += n;
                 h.label.text = h.name + "\n" + Pips(n, Heat.Max(h.rank));
                 h.button.interactable = !saved;
+                InfoPopup.Set(h.button.gameObject, h.name, InfoText.HeatInfo(h.rank, n));
             }
             heatTitle.text = saved ? "FRACTURE PRESSURE  LOCKED: RUN SAVED" : HeatTitleText(total);
-            if (dailyButton != null) dailyButton.interactable = !saved;
+            if (dailyButton == null) return;
+            dailyButton.interactable = !saved;
+            InfoPopup.Set(dailyButton.gameObject, "DAILY FRACTURE", InfoText.Daily);
         }
 
         internal static string EchoesText(int n) => "ECHOES " + n; // P4-11: ♦ is the Shard glyph now

@@ -509,10 +509,12 @@ namespace Ronin7.Flow
             var health = VRRig.Instance != null ? VRRig.Instance.GetComponent<Health>() : null;
             string mend = MendCursed ? ForgeMendCursed : health != null ? ForgeMendLabel(health.Current, health.Max) : ForgeHpFull;
             choicePanel.SetOption(0, "MEND", RoomKindText.Color(RoomKind.Forge), RunState.HeatRankOf(HeatRank.RustedForge) > 0 ? "Heal 30% of your missing health." : "Heal 60% of your missing health.", mend, mend != ForgeHpFull && mend != ForgeMendCursed);
+            choicePanel.SetInfo(0, "Mend", InfoText.Mend());
             // P4-07: TEMPER opens a boon picker; disabled when nothing owned is eligible.
             bool canTemper = boonInventory.TemperCandidates().Count > 0;
             choicePanel.SetOption(1, "TEMPER", RoomKindText.Color(RoomKind.Forge), "Strengthen one owned boon by 50%.",
                 canTemper ? "PICK A BOON" : ForgeTemperNone, canTemper);
+            choicePanel.SetInfo(1, "Temper", InfoText.Temper);
         }
 
         internal const string ForgeTemperNone = "NO BOON";
@@ -549,6 +551,7 @@ namespace Ronin7.Flow
             {
                 var b = options[i];
                 choicePanel.SetOption(i, BoonOfferPanel.FormatChoiceTitle(b), BoonOfferPanel.RarityColor(b.rarity), BoonOfferPanel.FormatChoiceDescription(b), "+50% POWER", true);
+                choicePanel.SetInfo(i, b, temper: true);
             }
         }
 
@@ -638,6 +641,7 @@ namespace Ronin7.Flow
             choicePanel.ChoiceSelected += OnChoicePanelSelected;
             choicePanel.SetOption(0, BoonOfferPanel.FormatChoiceTitle(treasureBoon), BoonOfferPanel.RarityColor(treasureBoon.rarity),
                 BoonOfferPanel.FormatChoiceDescription(treasureBoon), "TAKE", true);
+            choicePanel.SetInfo(0, treasureBoon);
         }
 
         private void TakeTreasure()
@@ -1140,6 +1144,7 @@ namespace Ronin7.Flow
                 int price = ShopPrice(b.rarity);
                 choicePanel.SetOption(i, BoonOfferPanel.FormatChoiceTitle(b), BoonOfferPanel.RarityColor(b.rarity), BoonOfferPanel.FormatChoiceDescription(b),
                     shopSold[i] ? "SOLD" : RunHudPanel.ShardGlyph + " " + price, !shopSold[i] && shards >= price);
+                choicePanel.SetInfo(i, b);
             }
             // BUG-30 for the shop too: at full HP MEND would take 40 Shards and heal nothing, so it says so and is disabled.
             var health = VRRig.Instance != null ? VRRig.Instance.GetComponent<Health>() : null;

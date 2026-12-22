@@ -48,8 +48,9 @@ namespace Ronin7.Player
         [Tooltip("Head/camera transform whose horizontal forward is the spawn direction. Falls back to this transform's forward if unset.")]
         [SerializeField] private Transform headTransform;
         [SerializeField] private float spawnDistance = 2f;
-        [SerializeField] private float activeDuration = 15f;
-        [SerializeField] private float cooldownSeconds = 30f;
+        public const float ActiveSeconds = 15f, CooldownSeconds = 30f; // also read by the info pop-up
+        [SerializeField] private float activeDuration = ActiveSeconds;
+        [SerializeField] private float cooldownSeconds = CooldownSeconds;
 
         private MirrorSummonLogic logic;
         private GameObject phantomInstance;

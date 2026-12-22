@@ -56,7 +56,8 @@ namespace Ronin7.Player
     {
         [SerializeField] private LineRenderer chainLine;
         [Tooltip("Not in the roadmap table: stops a stagger-lock by spamming the chain. Tune on device.")]
-        [SerializeField] private float cooldownSeconds = 5f;
+        public const float CooldownSeconds = 5f; // also read by the info pop-up
+        [SerializeField] private float cooldownSeconds = CooldownSeconds;
 
         private PlayerCombatModifiers mods;
         private HandVelocityTracker leftVelocity;
