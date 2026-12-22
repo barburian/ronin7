@@ -29,13 +29,13 @@ namespace Ronin7.EditorTools
             ("BountyPaid", new Color(3f, 3f, 2.6f)),
             ("BountyRage", new Color(3f, 0.15f, 0.05f)),
             // The Tide: charged tide (amber warning on the blue floor)
-            ("TideWarn", new Color(3f, 1.5f, 0.2f)),
-            ("Tide", new Color(0.15f, 1f, 1.5f)),
+            ("TideWarn", new Color(1.8f, 0.62f, 0.04f)),
+            ("Tide", new Color(0.03f, 0.5f, 0.6f)),
             ("TideArc", new Color(2.6f, 3f, 3f)),
             // Obsidian Throne: molten cracks (orange-yellow on a black crust: the room is crimson)
-            ("LavaCrust", new Color(0.03f, 0.02f, 0.02f)),
-            ("LavaWarn", new Color(3f, 2.4f, 0.8f)),
-            ("Lava", new Color(3f, 1.1f, 0.08f)),
+            ("LavaCrust", new Color(0.075f, 0.035f, 0.025f)),
+            ("LavaWarn", new Color(2.2f, 1f, 0.06f)),
+            ("Lava", new Color(1.5f, 0.38f, 0.02f)),
         };
 
         [MenuItem("Tools/Space Samurai/Roguelike/P13-09 Make Sector Hazard Materials")]

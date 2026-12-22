@@ -11,7 +11,7 @@ namespace Ronin7.World
     public partial class SectorHazards
     {
         // bounty: one marker that follows the lit enemy
-        private const float BeamHeight = 1.6f, PaidSeconds = 0.8f; // tops out at 4.4 m, under the ceiling
+        private const float BeamHeight = 1.25f, PaidSeconds = 0.8f; // from over the tallest enemy (2.7 m) to 4.35 m, under the ceiling
         private Transform marker, column;
         private Renderer[] markerParts;
         private Health bounty;
@@ -28,11 +28,11 @@ namespace Ronin7.World
             marker.SetParent(transform, false);
             column = new GameObject("Column").transform; // shrinks as the time runs out
             column.SetParent(marker, false);
-            column.localPosition = Vector3.up * 2.8f;
+            column.localPosition = Vector3.up * 3.1f;
             markerParts = new[]
             {
                 Part(PrimitiveType.Cylinder, marker, Vector3.up * 0.014f, new Vector3(1.4f, 0.008f, 1.4f), Res("Bounty")),
-                Part(PrimitiveType.Cube, marker, Vector3.up * 2.55f, Vector3.one * 0.2f, Res("Bounty")),
+                Part(PrimitiveType.Cube, marker, Vector3.up * 2.9f, Vector3.one * 0.2f, Res("Bounty")),
                 Part(PrimitiveType.Cylinder, column, Vector3.up * 0.5f, new Vector3(0.12f, 0.5f, 0.12f), Res("Bounty")),
             };
             markerParts[1].transform.localRotation = Quaternion.Euler(45f, 0f, 35.26f); // stands on a corner
@@ -110,7 +110,7 @@ namespace Ronin7.World
         }
 
         // tide: one set of parts, moved to the half whose turn it is
-        private const int Arcs = 4;
+        private const int Arcs = 6;
         private GameObject tide, tideStripes, tideWater;
         private Transform[] arcs;
         private VentPhase tidePhase;
@@ -133,7 +133,7 @@ namespace Ronin7.World
             Part(PrimitiveType.Cube, tideWater.transform, Vector3.up * 0.012f, new Vector3(w, 0.008f, l), Res("Tide")); // thin: telegraph rings stay visible over it
             arcs = new Transform[Arcs];
             for (int i = 0; i < Arcs; i++)
-                arcs[i] = Part(PrimitiveType.Cube, tideWater.transform, Vector3.zero, new Vector3(1.6f, 0.01f, 0.06f), Res("TideArc")).transform;
+                arcs[i] = Part(PrimitiveType.Cube, tideWater.transform, Vector3.zero, new Vector3(2.2f, 0.01f, 0.12f), Res("TideArc")).transform;
             tide.SetActive(false);
         }
 
@@ -206,7 +206,7 @@ namespace Ronin7.World
                 {
                     Quaternion yaw = Quaternion.Euler(0f, 25f + v * 125f, 0f);
                     veins[i][v] = Part(PrimitiveType.Cube, slabs[i].transform, new Vector3(0.05f, 0.6f, -0.04f) + yaw * new Vector3(0f, 0f, 0.2f),
-                        new Vector3(0.05f, 0.6f, 0.44f), Res("LavaWarn"));
+                        new Vector3(0.08f, 0.6f, 0.44f), Res("LavaWarn"));
                     veins[i][v].transform.localRotation = yaw;
                 }
                 slabs[i].gameObject.SetActive(false);
@@ -225,7 +225,11 @@ namespace Ronin7.World
             {
                 lava |= 1UL << plateCell[hotPlates];
                 slabs[hotPlates].sharedMaterial = Res("Lava");
-                foreach (Renderer r in veins[hotPlates]) r.sharedMaterial = Res("LavaCrust");
+                foreach (Renderer r in veins[hotPlates]) // the cracks become dark crust floating on the lava
+                {
+                    r.sharedMaterial = Res("LavaCrust");
+                    r.transform.localScale = new Vector3(0.24f, 0.6f, 0.3f);
+                }
             }
             if (t < nextBurn) return;
             nextBurn = t + Rules.MoltenTick;
