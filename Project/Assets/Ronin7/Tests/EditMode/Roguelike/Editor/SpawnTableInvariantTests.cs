@@ -272,7 +272,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
                 Assert.IsTrue(path.StartsWith(Folder + "/RL_"), $"Spawn table points at non-RL asset {path}.");
                 count++;
             }
-            Assert.AreEqual(20, count, "Expected 15 trash + 5 boss definitions."); // P8-06: + Duelist, Juggernaut, Leaper, BannerCommander
+            Assert.AreEqual(23, count, "Expected 18 trash + 5 boss definitions."); // P8-06: + Duelist, Juggernaut, Leaper, BannerCommander; P13-09: + StanceMonk, BoneCaller, Sapper
 
             foreach (var guid in AssetDatabase.FindAssets("t:EnemyDefinition", new[] { Folder }))
             {

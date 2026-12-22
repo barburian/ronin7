@@ -119,6 +119,10 @@ namespace Ronin7.EditorTools
                 new Part("Pole", PrimitiveType.Cylinder, M.Grip, new Vector3(0f, 0.85f, 0f), new Vector3(0.035f, 1.15f, 0.035f)),
                 new Part(BannerCommander.FlagName, PrimitiveType.Cube, M.Steel, new Vector3(0.3f, 1.62f, 0f), new Vector3(0.56f, 0.46f, 0.015f)),
                 new Part("Blade", PrimitiveType.Sphere, M.Steel, new Vector3(0f, 2f, 0f), new Vector3(0.09f, 0.09f, 0.09f)) }),
+            // P13-09 Sapper (fixed kit, never rolled): a dark bomb in the fist with a brass fuse; the lobbed bolt leaves from its centre.
+            ("Bomb", new Vector3(0f, 0f, 0.08f), 1f, true, new[] {
+                new Part("Blade", PrimitiveType.Sphere, M.Grip, new Vector3(0f, 0f, 0.08f), new Vector3(0.16f, 0.16f, 0.16f)),
+                new Part("Fuse", PrimitiveType.Cylinder, M.Brass, new Vector3(0f, 0.1f, 0.08f), new Vector3(0.02f, 0.03f, 0.02f)) }),
         };
 
         /// <summary>Fallback kit per trash body (main, off), used when the table has no roll list. Natural bodies get claws.</summary>
@@ -130,6 +134,7 @@ namespace Ronin7.EditorTools
             "Program_Operative_Grunt" => ("Sword", null),
             "Humanoid_Automaton" => ("HeavyAxe", null),
             "Iron_Dojo_Warden-Cadre" => ("Staff", null),
+            "Sapper" => ("Bomb", null), // P13-09
             _ => ("Claws", null),
         };
 
@@ -179,6 +184,8 @@ namespace Ronin7.EditorTools
             "Blaster" => new[] { Pat("Burst", 2, Shot(0.8f, 0.3f, 6f, 0f, 0.1f), Shot(0.15f, 0.3f, 6f, 0f, 0.1f), Shot(0.15f, 1f, 6f, 0f, 0.1f)),
                                  Pat("Charged", 1, Shot(1.4f, 1f, 3f, 0f, 0.25f)) },
             "Banner" => new[] { Pat("Banner jab", 1, Hit(StrikeDirection.Thrust, 1.3f)) }, // P8-06: weak, slow
+            // P13-09 Sapper: a slow, high-ish lob (7 m/s under 5 m/s^2 reaches the 7 m kite band) that a swing bats back (Projectile reflect).
+            "Bomb" => new[] { Pat("Lob", 1, Shot(1.3f, 1.2f, 7f, 5f, 0.16f)) },
             "Staff" => new[] { Pat("Bolt cast", 2, Shot(1.2f, 1f, 4f, 0f, 0.12f)), Pat("Jab", 1, Hit(StrikeDirection.Thrust, 1f)) },
             _ => new[] { new AttackPattern() },
         };
@@ -197,7 +204,7 @@ namespace Ronin7.EditorTools
             var (main, off) = KitFor(e.prefab.name);
             e.mainHand = Load(main);
             e.offHand = Load(off);
-            e.fixedKit = e.prefab.name == "Humanoid_Automaton" || e.prefab.name == "Iron_Dojo_Warden-Cadre"; // sculpted weapon must match
+            e.fixedKit = e.prefab.name == "Humanoid_Automaton" || e.prefab.name == "Iron_Dojo_Warden-Cadre" || e.prefab.name == "Sapper"; // sculpted weapon must match; the Sapper only throws bombs
         }
 
         /// <summary>P8-02 (additive, idempotent): weapons, socketed bodies (Sword/slab stripped) and the spawn-table kits.</summary>

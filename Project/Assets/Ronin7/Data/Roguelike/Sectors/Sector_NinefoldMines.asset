@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7e2ff78f0d7d3c40a2f2282f63bff6a, type: 3}
+  m_Name: Sector_NinefoldMines
+  m_EditorClassIdentifier: Ronin7.World::Ronin7.World.SectorDefinition
+  id: 5
+  boss: {fileID: 0}
+  roster:
+  - definition: {fileID: 11400000, guid: a9c26b3ed78134a4f9bbfe71a8084a1d, type: 2}
+    minDepth: 0
+  - definition: {fileID: 11400000, guid: d95ef8451026c84418f9f717b8827ab3, type: 2}
+    minDepth: 0
+  - definition: {fileID: 11400000, guid: 0263b6f185004814087cbe7a88b652b2, type: 2}
+    minDepth: -1
+  - definition: {fileID: 11400000, guid: 83ae86dfcdd28a840b350a0b6bf990f3, type: 2}
+    minDepth: -1
+  - definition: {fileID: 11400000, guid: 996265719b7be5b459ded9e1e0337acb, type: 2}
+    minDepth: 0

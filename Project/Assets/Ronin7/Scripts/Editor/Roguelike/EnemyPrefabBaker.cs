@@ -150,7 +150,7 @@ namespace Ronin7.EditorTools
             Debug.Log($"[EnemyPrefabBaker] Baked {baked} prefab(s) to {OutputFolder}, {failed} failed.\n{report}");
         }
 
-        private static bool BakeOne(string sourceFolder, string name, StringBuilder report, float height = TargetEnemyHeight)
+        private static bool BakeOne(string sourceFolder, string name, StringBuilder report, float height = TargetEnemyHeight, string outName = null)
         {
             string sourcePath = sourceFolder + "/" + name + ".prefab";
             var source = AssetDatabase.LoadAssetAtPath<GameObject>(sourcePath);
@@ -234,7 +234,7 @@ namespace Ronin7.EditorTools
             float scale = instance.transform.localScale.y;
             if (!boss) FitSockets(instance);
 
-            string outputPath = OutputFolder + "/" + name + ".prefab";
+            string outputPath = OutputFolder + "/" + (outName ?? name) + ".prefab";
             // P1-12: drop the variant link to the source art prefab, or its glTFast material (and the
             // 2048 px embedded textures) stays a build dependency of every enemy.
             PrefabUtility.UnpackPrefabInstance(instance, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
@@ -380,6 +380,53 @@ namespace Ronin7.EditorTools
             EditorUtility.SetDirty(table);
             AssetDatabase.SaveAssets();
             Debug.Log("[EnemyPrefabBaker] Archetype bodies baked\n" + report);
+        }
+
+        // ---- P13-09: the 13B regulars (A18.6), from the arms-out rigged bodies ----
+        internal const string MonkBody = "Stance_Monk", CallerBody = "Bone_Caller", SapperBody = "Sapper";
+        private const string ArmsOutFolder = "Assets/Ronin7/Art/Generated/AI/ArmsOut";
+
+        /// <summary>P13-09 (additive, idempotent): bakes ONLY the Stance Monk, Bone Caller and Sapper bodies (ArmsOut/*_Rigged) into new
+        /// prefabs through <see cref="BakeOne"/>, swaps in their archetype, writes their RL_ definitions, builds only EW_Bomb and
+        /// adds/updates their spawn-table entries. Touches no other prefab or entry. Sector rosters: <see cref="SectorDefinitionBuilder"/>.</summary>
+        internal static void BakeSector13BRegulars()
+        {
+            var report = new StringBuilder();
+            foreach (var body in new[] { MonkBody, CallerBody, SapperBody }) BakeOne(ArmsOutFolder, body + "_Rigged", report, outName: body);
+            PatchOne(MonkBody, typeof(StanceMonk), false);
+            PatchOne(CallerBody, typeof(BoneCaller), false);
+            EnemyWeaponBuilder.BuildWeapons("Bomb");
+            var monk = RlDef("StanceMonk", d =>
+            {
+                d.maxHealth = 65f; d.moveSpeed = 1.6f; d.acceleration = 5f; d.deceleration = 8f; d.turnRateDegrees = 300f;
+                d.attackRange = 1.7f; d.telegraphTime = 0.8f; d.activeTime = 0.6f; d.recoverTime = 0.8f;
+                d.staggerTime = 1.2f; d.attackCooldown = 1f; d.damage = 11f;
+                d.weakness = WeaknessKind.Recovery; d.resistMultiplier = 0.3f; d.exploitMultiplier = 2f;
+                d.postureMaxFraction = 0.6f; d.materialClass = MaterialClass.Organic;
+            });
+            var caller = RlDef("BoneCaller", d =>
+            {
+                d.maxHealth = 50f; d.moveSpeed = 1.2f; d.acceleration = 3f; d.deceleration = 6f; d.turnRateDegrees = 200f;
+                d.attackRange = 1.7f; d.telegraphTime = 1f; d.activeTime = 0.7f; d.recoverTime = 1f;
+                d.staggerTime = 1.4f; d.attackCooldown = 1.5f; d.damage = 8f; // a weak caster: the raise is the threat
+                d.weakness = WeaknessKind.Recovery; d.resistMultiplier = 0.5f; d.exploitMultiplier = 2f;
+                d.postureMaxFraction = 0.5f; d.materialClass = MaterialClass.Organic;
+            });
+            var sapper = RlDef("Sapper", d =>
+            {
+                d.maxHealth = 50f; d.moveSpeed = 1.4f; d.acceleration = 4f; d.deceleration = 6f; d.turnRateDegrees = 240f;
+                d.attackRange = 1.7f; d.telegraphTime = 1f; d.activeTime = 0.5f; d.recoverTime = 1f;
+                d.staggerTime = 1.2f; d.attackCooldown = 1.8f; d.damage = 12f;
+                d.weakness = WeaknessKind.Reflect; d.resistMultiplier = 0.5f; d.exploitMultiplier = 2f; // a batted-back bomb hits it hard
+                d.postureMaxFraction = 0.5f; d.materialClass = MaterialClass.Organic;
+            });
+            var table = AssetDatabase.LoadAssetAtPath<EnemySpawnTable>(SpawnTablePath);
+            UpsertEntry(table, MonkBody, monk, 6, 2, 2, e => { e.meleeOnly = true; e.fixedKit = false; e.mainHand = EnemyWeaponBuilder.Load("Sword"); e.offHand = null; });
+            UpsertEntry(table, CallerBody, caller, 4, 2, 1, e => { e.fixedKit = true; e.mainHand = EnemyWeaponBuilder.Load("Staff"); e.offHand = null; });
+            UpsertEntry(table, SapperBody, sapper, 5, 2, 2, e => { e.fixedKit = true; e.mainHand = EnemyWeaponBuilder.Load("Bomb"); e.offHand = null; });
+            EditorUtility.SetDirty(table);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[EnemyPrefabBaker] 13B regulars baked\n" + report);
         }
 
         /// <summary>P13-03 (additive, idempotent): bakes ONLY the Kerrax and Ronin Edition bodies (same <see cref="BakeOne"/> path as every boss),

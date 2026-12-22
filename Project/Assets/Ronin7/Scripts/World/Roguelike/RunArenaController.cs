@@ -78,6 +78,7 @@ namespace Ronin7.World
         // together with the enemy AI and animation it gates, so a spawn never "lands" mid-freeze.
         private struct PendingSpawn { public QueuedEnemy Entry; public float StartTime; public int Disc; }
         private readonly List<PendingSpawn> pending = new();
+        private readonly HashSet<EnemyDefinition> deadClones = new(); // P13-09: kept until the clear so a Bone Caller can raise the body
         private readonly List<Vector3> pendingSpots = new(4); // reused: telegraphing spots a new spawn keeps clear of
         private const float SpawnDelay = 1.2f;
         private const int DiscPoolSize = 4; // <= 3 telegraphs at once: a wave is <= 3 and the next waits on pending
@@ -97,12 +98,32 @@ namespace Ronin7.World
         {
             EventBus.Subscribe<PathChoiceOffered>(OnPathChoiceOffered);
             EventBus.Subscribe<BossPhaseChanged>(OnBossPhaseChanged);
+            BoneCaller.Raised += OnEnemyRaised;
         }
 
         private void OnDisable()
         {
             EventBus.Unsubscribe<PathChoiceOffered>(OnPathChoiceOffered);
             EventBus.Unsubscribe<BossPhaseChanged>(OnBossPhaseChanged);
+            BoneCaller.Raised -= OnEnemyRaised;
+        }
+
+        /// <summary>P13-09: a raised body counts as alive again. Its activation-time Died handler is still subscribed, so its
+        /// second death balances this.</summary>
+        private void OnEnemyRaised(Health health)
+        {
+            if (IsCleared || health == null || !health.transform.IsChildOf(transform)) return;
+            aliveCount++;
+            EventBus.Publish(new EnemyActivated(health.gameObject)); // reverse dissolve, like a fresh spawn
+            EventBus.Publish(new RoomProgress(Remaining));
+        }
+
+        private void OnDestroy() => DestroyDeadClones();
+
+        private void DestroyDeadClones()
+        {
+            foreach (EnemyDefinition d in deadClones) if (d != null) Destroy(d);
+            deadClones.Clear();
         }
 
         /// <summary>P3-07: the first phase change releases the boss's adds through the normal wave path.</summary>
@@ -878,7 +899,7 @@ namespace Ronin7.World
         {
             aliveCount--;
             if (isVolatile) StartBlast(health.transform.position, definition != null ? definition.damage : 0f);
-            if (definition != null) Destroy(definition); // A5.7 — no orphaned runtime clone
+            if (definition != null) deadClones.Add(definition); // A5.7 — no orphaned runtime clone (destroyed at the clear)
             if (phases != null) foreach (EnemyDefinition p in phases) if (p != null) Destroy(p); // P3-07: every phase clone too
             if (health == boss && bossBarFill != null) bossBarFill.parent.gameObject.SetActive(false);
 
@@ -906,6 +927,7 @@ namespace Ronin7.World
             IsCleared = true;
             Projectile.RecycleAll(); // a drone's last bolt (4 s life) must not hit the player after the clear
             CancelBlasts();          // user 2026-12-22: a Volatile ring still expanding at the clear never goes off
+            DestroyDeadClones();
             Cleared?.Invoke();
             EventBus.Publish(new RoomCleared(currentNodeIndex));
         }

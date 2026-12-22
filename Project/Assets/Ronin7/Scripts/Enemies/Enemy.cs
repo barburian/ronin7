@@ -53,7 +53,7 @@ namespace Ronin7.Enemies
 
         public float ArenaHalfExtent => arenaHalfExtent;
 
-        protected EnemyDefinition Definition => definition;
+        protected internal EnemyDefinition Definition => definition;
 
         /// <summary>P5-03: drives the hit-spark look (EnemyDefinition.materialClass).</summary>
         public MaterialClass VfxClass => definition != null ? definition.materialClass : MaterialClass.Organic;
