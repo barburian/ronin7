@@ -74,5 +74,34 @@ namespace Ronin7.Tests.EditMode
 
             Assert.AreEqual(0, calls);
         }
+
+        [Test]
+        public void Publish_ThrowingHandler_DoesNotStarveLaterHandlers()
+        {
+            int later = 0;
+            EventBus.Subscribe<Ping>(_ => throw new System.InvalidOperationException("boom"));
+            EventBus.Subscribe<Ping>(_ => later++);
+            UnityEngine.TestTools.LogAssert.Expect(UnityEngine.LogType.Exception, new System.Text.RegularExpressions.Regex("boom"));
+
+            EventBus.Publish(new Ping { Value = 1 });
+
+            Assert.AreEqual(1, later, "the second subscriber still runs; the exception is logged, not swallowed");
+        }
+
+        [Test]
+        public void Publish_HandlerUnsubscribingItself_OthersStillRunOnce_ThenItIsGone()
+        {
+            int self = 0, other = 0;
+            System.Action<Ping> once = null;
+            once = _ => { self++; EventBus.Unsubscribe(once); };
+            EventBus.Subscribe(once);
+            EventBus.Subscribe<Ping>(_ => other++);
+
+            EventBus.Publish(new Ping { Value = 1 });
+            EventBus.Publish(new Ping { Value = 2 });
+
+            Assert.AreEqual(1, self);
+            Assert.AreEqual(2, other);
+        }
     }
 }
