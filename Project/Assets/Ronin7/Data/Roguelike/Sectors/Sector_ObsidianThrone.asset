@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Sector_ObsidianThrone
   m_EditorClassIdentifier: Ronin7.World::Ronin7.World.SectorDefinition
   id: 8
-  boss: {fileID: 0}
+  boss: {fileID: 11400000, guid: 63e1c56627983474d8abf57958804ce7, type: 2}
   roster:
   - definition: {fileID: 11400000, guid: 50331110313357e4b90a5af6fdc5ce4e, type: 2}
     minDepth: 0

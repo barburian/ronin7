@@ -30,10 +30,9 @@ namespace Ronin7.Tests.EditMode
         [Test]
         public void MaelgornKeepsKatana()
         {
-            var m = AssetDatabase.LoadAssetAtPath<GameObject>(Dir + "Maelgorn.prefab");
-            bool found = false;
-            foreach (var t in m.GetComponentsInChildren<Transform>(true)) found |= t.name == "Sword";
-            Assert.IsTrue(found);
+            var table = AssetDatabase.LoadAssetAtPath<EnemySpawnTable>("Assets/Ronin7/Data/Roguelike/EnemySpawnTable.asset");
+            var m = System.Array.Find(table.bosses, b => b.definition.name == "RL_Maelgorn"); // P13-13: composed at spawn, not baked
+            Assert.AreEqual("EW_Sword", m.mainHand.name);
         }
 
         [Test]

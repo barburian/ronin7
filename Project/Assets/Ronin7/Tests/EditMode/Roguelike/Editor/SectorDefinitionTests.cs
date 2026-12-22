@@ -128,7 +128,7 @@ namespace Ronin7.Tests.EditMode
         }
 
         [Test]
-        public void VaneAndMaelgorn_StayInTheTable_ButInNoBuiltSector()
+        public void VaneAndMaelgorn_AreBosses_ButInNoDrawnSector()
         {
             var table = Table();
             foreach (string name in new[] { "RL_VaneWraith", "RL_Maelgorn" })

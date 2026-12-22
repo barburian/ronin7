@@ -445,7 +445,7 @@ namespace Ronin7.EditorTools
 
         internal const string DiverBody = "Diver";
 
-        // Diver, Glass Knight, Vane: spread fingers, so the fitted socket sits at their tips: pull the hilt into the palm (arm-local; BakeOne refits first).
+        // Diver, Glass Knight, Vane, Maelgorn: spread fingers, so the fitted socket sits at their tips: pull the hilt into the palm (arm-local; BakeOne refits first).
         private static readonly Vector3 SpreadHandGrip = new Vector3(-0.024f, 0.022f, 0f);
 
         /// <summary>P13-13 (additive, idempotent): the Diver only.</summary>
@@ -527,6 +527,32 @@ namespace Ronin7.EditorTools
             Debug.Log("[EnemyPrefabBaker] 13C regular baked\n" + report);
         }
 
+        /// <summary>P13-13: the new Maelgorn body; "Maelgorn" is the old prefab.</summary>
+        internal const string MaelgornBody = "Maelgorn_Boss";
+
+        /// <summary>Maelgorn is black glass in a black room: his painted lava veins glow, with a thin edge light (after BakeOne, which writes a black mask).</summary>
+        private static void LightVeins(Material mat)
+        {
+            string src = AssetDatabase.GetAssetPath(mat.GetTexture("_BaseMap")), png = System.IO.Path.GetDirectoryName(src).Replace('\\', '/') + "/Glow.png";
+            if (AssetDatabase.LoadAssetAtPath<Texture2D>(png) == null) AssetDatabase.CopyAsset(src, png); // keeps the Quest import settings
+            var tex = new Texture2D(2, 2);
+            tex.LoadImage(System.IO.File.ReadAllBytes(src));
+            var px = tex.GetPixels();
+            for (int i = 0; i < px.Length; i++)
+            {
+                float v = Mathf.Clamp01((px[i].r - px[i].b - 0.25f) * 2f); // orange only: grey glass stays dark
+                px[i] = new Color(v, v, v, 1f);
+            }
+            tex.SetPixels(px);
+            System.IO.File.WriteAllBytes(png, tex.EncodeToPNG());
+            Object.DestroyImmediate(tex);
+            AssetDatabase.ImportAsset(png, ImportAssetOptions.ForceUpdate);
+            mat.SetTexture("_EmissionMap", AssetDatabase.LoadAssetAtPath<Texture2D>(png));
+            mat.SetColor("_EmissionColor", new Color(1.8f, 0.45f, 0.08f));
+            mat.SetFloat("_EdgeFresnel", 4f);
+            EditorUtility.SetDirty(mat);
+        }
+
         // P13-09: 13B boss prefab name -> (ArmsOut rigged source, archetype). Baked like the regulars (fitted sockets, held kit).
         private static readonly (string body, string source, System.Type type)[] Sector13BBosses =
         {
@@ -534,6 +560,7 @@ namespace Ronin7.EditorTools
             ("Aldric", "Aldric_Rigged", typeof(BoneCaller)),
             ("Sever", "Sever2_Rigged", typeof(BlinkEnemy)),
             ("Vane", "Vane_Rigged", typeof(BlinkEnemy)), // P13-13 (13C)
+            (MaelgornBody, "Maelgorn_Rigged", typeof(Enemy)),
         };
 
         /// <summary>P13-09 (additive, idempotent): bakes ONLY this 13B boss body into its own new prefab and swaps in its archetype.</summary>
@@ -543,6 +570,7 @@ namespace Ronin7.EditorTools
             var report = new StringBuilder();
             BakeOne(ArmsOutFolder, b.source, report, outName: b.body);
             PatchOne(b.body, b.type, false);
+            if (body == MaelgornBody) LightVeins(AssetDatabase.LoadAssetAtPath<Material>(MaterialFolder + "/" + b.source + "_Enemy.mat"));
             Debug.Log("[EnemyPrefabBaker] 13B boss baked\n" + report);
         }
 
@@ -832,7 +860,7 @@ namespace Ronin7.EditorTools
                 else if (type == typeof(BlinkEnemy)) SettingsPanelBuilder.SetRef(eso, "glyph", EnsureGlyph(root));
                 else if (type == typeof(DiverEnemy)) SettingsPanelBuilder.SetRef(eso, "ripple", EnsureRipple(root));
                 else if (type == typeof(GlassKnightEnemy)) SettingsPanelBuilder.SetRef(eso, "exposedMaterial", EnsureExposedMaterial(enemy.BodyRenderer.sharedMaterial));
-                if (name == DiverBody || name == GlassKnightBody || name == "Vane") SettingsPanelBuilder.FindChildByName(root.transform, EnemyWeaponDefinition.MainSocket).localPosition += SpreadHandGrip;
+                if (name == DiverBody || name == GlassKnightBody || name == "Vane" || name == MaelgornBody) SettingsPanelBuilder.FindChildByName(root.transform, EnemyWeaponDefinition.MainSocket).localPosition += SpreadHandGrip;
                 eso.ApplyModifiedPropertiesWithoutUndo();
                 if (hover) BakeHover(root);
                 PrefabUtility.SaveAsPrefabAsset(root, path);

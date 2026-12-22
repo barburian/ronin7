@@ -26,7 +26,7 @@ namespace Ronin7.EditorTools
             // P13-13: 13C rosters, added with their regular; a boss slot stays empty until that boss is built.
             (SectorId.Velorum, null, new[] { "Collector:0", "CoilGanger:0", "DominionTrooper", "BannerCommander", "HumanoidAutomaton:0" }),
             (SectorId.Tide, "RL_VaneWraith", new[] { "Diver:0", "CoilGanger:0", "Leaper", "HunterDrone", "GraveGuardian:0" }),
-            (SectorId.ObsidianThrone, null, new[] { "GlassKnight:0", "Leaper:0", "Duelist", "BannerCommander", "RedactionConstruct:0" }),
+            (SectorId.ObsidianThrone, "RL_Maelgorn", new[] { "GlassKnight:0", "Leaper:0", "Duelist", "BannerCommander", "RedactionConstruct:0" }),
         };
 
         [MenuItem("Tools/Space Samurai/Roguelike/Build Sector Definitions (additive)")]

@@ -149,7 +149,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             string[] Names(EnemySpawnTable.BossEntry b) => System.Array.ConvertAll(b.phases, p => p.name);
             string AddName(EnemySpawnTable.BossEntry b) => table.trash[b.addEntry].definition.name;
 
-            // P13-03: boss.sector = the SectorId it caps (Maelgorn = Obsidian Throne 8).
+            // P13-03: boss.sector = the SectorId it caps.
             CollectionAssert.AreEqual(new[] { "RL_Warden_P2" }, Names(B(2)));
             Assert.AreEqual("RL_AshScavenger", AddName(B(2))); Assert.AreEqual(2, B(2).addCount);
             CollectionAssert.AreEqual(new[] { "RL_Maelgorn_P2", "RL_Maelgorn_P3" }, Names(B(8)));
@@ -177,6 +177,11 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             Boss13B(SectorId.NinefoldMines, "Sever", "Sapper", typeof(BlinkEnemy));
             Assert.AreEqual(1f, L("Sever").telegraphMaxTime); Assert.IsTrue(L("Sever_P2").blinkBehind);
 
+            var maelgorn = B((int)SectorId.ObsidianThrone); // P13-13: new body, same three phases, still a katana
+            Assert.AreEqual("Maelgorn_Boss", maelgorn.prefab.name);
+            Assert.AreEqual("EW_Sword", maelgorn.mainHand.name);
+            Assert.AreSame(maelgorn.definition, System.Array.Find(table.sectors, s => s.id == SectorId.ObsidianThrone).boss);
+            Assert.Greater(maelgorn.prefab.GetComponent<Enemy>().BodyRenderer.sharedMaterial.GetColor("_EmissionColor").r, 1f, "veins glow in the dark Throne");
             Boss13B(SectorId.Tide, "VaneWraith", null, typeof(BlinkEnemy)); // P13-13
             var vane = L("VaneWraith");
             Assert.AreEqual(0.6f, vane.telegraphTime); Assert.AreEqual(1f, vane.telegraphMaxTime);
