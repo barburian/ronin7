@@ -174,5 +174,14 @@ namespace Ronin7.Tests.EditMode
             for (int i = 1; i < b.Length; i++) if ((b[i - 1] < 0) != (b[i] < 0)) z++;
             return z / (float)b.Length;
         }
+
+        [Test]
+        public void SaveAndQuit_DropsRunBeds_OnlyWhenARunNodeWasPlaying()
+        {
+            Assert.IsTrue(AudioDirector.ShouldDropRunBeds(false, true), "suspended run: back to the menu bed");
+            Assert.IsFalse(AudioDirector.ShouldDropRunBeds(true, true), "still in the run");
+            Assert.IsFalse(AudioDirector.ShouldDropRunBeds(false, false), "menu / Training: nothing to drop");
+            Assert.IsFalse(AudioDirector.ShouldDropRunBeds(true, false));
+        }
     }
 }

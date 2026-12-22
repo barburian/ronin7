@@ -346,6 +346,9 @@ namespace Ronin7.Audio
         {
             if (!RunState.InRun)
             {
+                // SAVE & QUIT (RunDirector.SuspendRun) ends the run without RunEnded: drop the run beds here instead,
+                // or the menu keeps the last sector's music and ambience until the next run.
+                if (ShouldDropRunBeds(RunState.InRun, inRunNode)) { inRunNode = false; musicTarget = null; ambienceTarget = menuAmbience; }
                 // P11-03 (A17.9): Training plays the calm sector-0 explore loop; cleared on exit so the menu isn't left with it.
                 if (TrainingController.Active)
                 {
@@ -495,6 +498,8 @@ namespace Ronin7.Audio
             if (PassiveProcLogic.Chimes(e.Id)) PlayAt(abilityActivate, ListenerPoint(), PassiveChimeGain, PassiveChimePitch);
         }
         private void OnBoonChosen(BoonChosen _) => PlayAt(boonChosen, ListenerPoint());
+        internal static bool ShouldDropRunBeds(bool inRun, bool inRunNode) => !inRun && inRunNode;
+
         private void OnRunEnded(RunEnded e)
         {
             PlayAt(e.Won ? runWon : runLost, ListenerPoint());
