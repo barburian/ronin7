@@ -685,5 +685,13 @@ namespace Ronin7.Tests.EditMode
                 try { System.IO.Directory.Delete(dir, true); } catch { }
             }
         }
+
+        [Test]
+        public void CanStartRun_BlockedWhileTrainingLoadsOrRunLive()
+        {
+            Assert.IsTrue(RunDirector.CanStartRun(false, false));
+            Assert.IsFalse(RunDirector.CanStartRun(false, true), "CONTINUE pressed during the TRAINING fade must not race it");
+            Assert.IsFalse(RunDirector.CanStartRun(true, false));
+        }
     }
 }

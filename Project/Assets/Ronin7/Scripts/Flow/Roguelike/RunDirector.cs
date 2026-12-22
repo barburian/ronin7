@@ -216,13 +216,20 @@ namespace Ronin7.Flow
         /// run with a random seed.</summary>
         public void StartRun()
         {
+            if (!CanStartRun(RunState.InRun, FlowTransitioning)) return;
             if (!TryResumeRun()) StartRun(GenerateSeed());
         }
+
+        /// <summary>No run is live and no GameFlowManager load (TRAINING) is in flight; otherwise a CONTINUE/START pressed
+        /// during the Training fade would race it and could leave a live run inside the Training scene. Pure.</summary>
+        internal static bool CanStartRun(bool inRun, bool flowTransitioning) => !inRun && !flowTransitioning;
+
+        private static bool FlowTransitioning => GameFlowManager.Instance != null && GameFlowManager.Instance.IsTransitioning;
 
         /// <summary>Start a run with a known seed (daily run / replay).</summary>
         public void StartRun(uint seed)
         {
-            if (RunState.InRun) return; // guard against a double-tap on the hub launcher
+            if (!CanStartRun(RunState.InRun, FlowTransitioning)) return; // double-tap on the hub launcher, or TRAINING loading
             ClearEndingLatch();
             RunState.Begin(seed);
             pathChoices = null;

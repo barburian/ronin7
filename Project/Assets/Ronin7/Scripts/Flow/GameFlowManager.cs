@@ -40,6 +40,9 @@ namespace Ronin7.Flow
         [SerializeField] private float gameOverPanelDuration = 4f;
 
         private bool transitioning;
+
+        /// <summary>A fade+load of this manager (e.g. TRAINING) is in flight: a run must not start under it.</summary>
+        public bool IsTransitioning => transitioning;
         private bool gameOverInProgress;
         private bool pendingGameOver;
 
