@@ -363,5 +363,51 @@ namespace Ronin7.Tests.PlayMode
             EventBus.Unsubscribe(onCleared);
             EventBus.Unsubscribe(onDied);
         }
+
+        /// <summary>P13-09 Bone Caller: a killed regular raised back (Respawn + <see cref="BoneCaller.Raised"/>, as FinishRaise does)
+        /// counts as alive again. Its second death balances the raise: the room holds while it stands, then clears exactly once.</summary>
+        [UnityTest]
+        public IEnumerator RaisedEnemy_HoldsTheClearUntilKilledAgain_ClearsOnce()
+        {
+            AddMainCamera();
+            RunState.Begin(2026);
+            var table = ScriptableObject.CreateInstance<EnemySpawnTable>();
+            _created.Add(table);
+            table.trash = new[] { new EnemySpawnTable.Entry { prefab = BuildEnemyPrefabSource("RaiseEnemy"), definition = MakeDefinition(), weight = 10 } };
+
+            int cleared = 0;
+            System.Action<RoomCleared> onCleared = _ => cleared++;
+            EventBus.Subscribe(onCleared);
+            RunArenaController controller = CreateController(MakeEmptyRoomLibrary(), table);
+            yield return null;
+            Health[] all = controller.GetComponentsInChildren<Health>(true);
+            void Kill(Health h) => h.ApplyDamage(new DamageInfo(9999f, Vector3.zero, Vector3.forward, null));
+
+            yield return new WaitForSeconds(1.3f); // first wave live
+            Health raised = System.Array.Find(all, h => h.gameObject.activeSelf && h.IsAlive);
+            Assert.IsNotNull(raised);
+            Kill(raised);
+            Assert.IsFalse(controller.IsCleared);
+            raised.GetComponent<Enemy>().Respawn(raised.transform.position);
+            var raise = (System.Action<Health>)typeof(BoneCaller).GetField("Raised", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
+            Assert.IsNotNull(raise, "the arena subscribes to BoneCaller.Raised");
+            raise(raised);
+            Assert.IsTrue(raised.IsAlive);
+
+            for (int guard = 0; guard < all.Length * 3 && System.Array.Exists(all, h => h != raised && h.IsAlive); guard++)
+            {
+                yield return new WaitForSeconds(1.3f);
+                foreach (Health h in all) if (h != raised && h.gameObject.activeSelf && h.IsAlive) Kill(h);
+            }
+            Assert.IsFalse(System.Array.Exists(all, h => h != raised && h.IsAlive), "every other enemy is dead");
+            Assert.IsFalse(controller.IsCleared, "the raised enemy still stands: no early clear");
+            Assert.AreEqual(0, cleared);
+
+            Kill(raised);
+            yield return null;
+            Assert.IsTrue(controller.IsCleared, "the raised enemy's second death must clear the room (no soft-lock)");
+            Assert.AreEqual(1, cleared, "RoomCleared exactly once");
+            EventBus.Unsubscribe(onCleared);
+        }
     }
 }

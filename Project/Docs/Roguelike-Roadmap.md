@@ -1696,6 +1696,8 @@ Rulings: **Amendment 18** (P13-00, user 2026-12-21). Phase 12 is skipped for now
 - [ ] **P13-07 Credit request to the user first:** skies and hero props, with a cost for each. Hero-prop image→3D runs are raised here, not before the build.
 - [ ] **P13-08 Biomes:** per biome a kit (`BiomeKitBuilder`), 6 baked shells (`RoomShellBuilder`), sky (`SkyBuilder`), music trio, Kessler lines as text.
 - [ ] **P13-09 Fights:** Stance Monk, Bone Caller, Sapper; Kaelen, Aldric, Sever; cold and braziers, restless bones, explosive crystals.
+  - [x] Regulars (Stance Monk, Bone Caller, Sapper): baked + rostered (54818a74), live-checked in play mode 2026-12-22 (grip, chase/attack, Caller raise on the floor, Sapper lob reaches the head at 6.5 m, a batted-back bomb one-shots it). Raised-body room clear covered by `RaisedEnemy_HoldsTheClearUntilKilledAgain_ClearsOnce`.
+  - [ ] Bosses (Kaelen, Aldric, Sever) and room mechanics (cold and braziers, restless bones, explosive crystals).
 - [ ] **P13-10 Exit 13B:** as P13-06.
 
 ### 13C — Velorum, The Tide, Obsidian Throne (v0.16.0)
