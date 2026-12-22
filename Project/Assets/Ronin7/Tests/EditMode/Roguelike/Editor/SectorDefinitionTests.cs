@@ -111,7 +111,7 @@ namespace Ronin7.Tests.EditMode
         public void EveryBoss_AtEveryPosition_HasTargetHealthAndTheSameBaseDamage()
         {
             var table = Table();
-            float[] target = { 450f, 650f, 900f };
+            float[] target = { 900f, 1600f, 3000f };
             foreach (var boss in table.bosses)
             {
                 var defs = new System.Collections.Generic.List<EnemyDefinition> { boss.definition };

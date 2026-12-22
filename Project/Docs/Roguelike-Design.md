@@ -1859,7 +1859,7 @@ Binding for P13. Items marked *default* are implementer choices the user can vet
 Background found in the code: `RunNode.Sector` (0-2) means both "position in the run" and "which biome". No hazard runs in the shipped game (`HeatVent` is unused; the P5-05 `ShockMine` and `PollenHazeController` were deleted). The shipped `EnemySpawnTable` has 15 regulars, `RoguelikeDataBuilder.TrashSpecs` only 11.
 
 - A18.1. **Biomes.** The 3 existing plus Iron Dojo, Bone Canyon, Ninefold Mines, Velorum, The Tide and Obsidian Throne.
-- A18.2. **Difficulty is by position only.** The 1st sector is the easiest and the 3rd the hardest, whichever biomes they are. Any boss gets 450 / 650 / 900 total health by position, and boss base damage is evened out so none is unfair early. Any boss can come first, Maelgorn included. No sector has its own danger rating.
+- A18.2. **Difficulty is by position only.** The 1st sector is the easiest and the 3rd the hardest, whichever biomes they are. Any boss gets 900 / 1600 / 3000 total health by position (450 / 650 / 900 until the 2026-12-22 playtest, where they died in 5.9 / 5.8 / 2.6 s), and boss base damage is evened out so none is unfair early. Any boss can come first, Maelgorn included. No sector has its own danger rating.
 - A18.3. **Position and identity are separate.** `RunNode.Sector` stays the position and keeps driving `RunScaling`, affixes, escorts and skill offers. A new append-only `SectorId` picks biome, roster, boss, mechanic, music, name and colour.
 - A18.4. **One sheet per sector:**
 
