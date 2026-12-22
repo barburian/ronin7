@@ -64,6 +64,9 @@ namespace Ronin7.Editor.Art
                     new Bump("FlexL", new Vector3(-0.158f, 0.195f, -0.025f), 0.036f, new Vector3(0f, 0f, -0.004f)),
                 },
             },
+            // Closed helmets and armoured arms: no face or flex shapes.
+            ["Collector"] = new Body { mesh = "Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Collector_Skinned.asset",
+                armCut = 0.11f, elbow = 0.42f, knee = 0.283f, ankle = 0.063f, legFull = 0.38f, legNone = 0.5f, waist = 0.57f, neck = 0.815f, neckBand = 0.025f, head = 0.84f, headBand = 0.025f, chinTilt = 15f, neckHalfWidth = 0.058f },
         };
 
         /// <summary>Splits the baked enemy prefab in place. Repeatable: it always starts from the source mesh.</summary>

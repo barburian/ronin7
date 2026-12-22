@@ -97,13 +97,14 @@ namespace Ronin7.Tests.EditMode
             }
         }
 
-        [TestCase(StrikeDirection.Overhead)] [TestCase(StrikeDirection.Left)] [TestCase(StrikeDirection.Right)]
-        public void WhileAParryIsPossible_TheDrawnBladeIsWithin10CmOfTheGameBlade(StrikeDirection direction)
+        [TestCase("Stance_Monk", "Sword", StrikeDirection.Overhead)] [TestCase("Stance_Monk", "Sword", StrikeDirection.Left)] [TestCase("Stance_Monk", "Sword", StrikeDirection.Right)]
+        [TestCase("Collector", "Baton", StrikeDirection.Overhead)] [TestCase("Collector", "Baton", StrikeDirection.Left)] [TestCase("Collector", "Baton", StrikeDirection.Right)]
+        public void WhileAParryIsPossible_TheDrawnBladeIsWithin10CmOfTheGameBlade(string bodyName, string weapon, StrikeDirection direction)
         {
             const BindingFlags F = BindingFlags.Instance | BindingFlags.NonPublic;
-            RigMotion motion = Make("Stance_Monk");
+            RigMotion motion = Make(bodyName);
             var enemy = go.GetComponent<Enemy>();
-            enemy.Equip(AssetDatabase.LoadAssetAtPath<EnemyWeaponDefinition>("Assets/Ronin7/Data/Roguelike/Weapons/EW_Sword.asset"));
+            enemy.Equip(AssetDatabase.LoadAssetAtPath<EnemyWeaponDefinition>("Assets/Ronin7/Data/Roguelike/Weapons/EW_" + weapon + ".asset"));
             enemy.HoldPose(direction, false); // sets the direction
             var type = typeof(MeleeAttacker);
             var state = type.GetField("state", F);
@@ -138,7 +139,7 @@ namespace Ronin7.Tests.EditMode
                     if (off > worst) { worst = off; at = $"clock {clock} phase {enemy.Phase} {enemy.PhaseProgress:F2}"; }
                 }
             }
-            Debug.Log($"[RigMotionTests] {direction}: drawn blade at most {worst:F3} m off, {at}");
+            Debug.Log($"[RigMotionTests] {bodyName} {weapon} {direction}: drawn blade at most {worst:F3} m off, {at}");
             Assert.Less(worst, 0.1f, at);
         }
 
