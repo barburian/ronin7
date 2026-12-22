@@ -88,8 +88,11 @@ namespace Ronin7.Combat
         /// <summary>P4-07 cap: one temper per boon, and Epic boons (ability grants) are never tempered.</summary>
         public const int MaxTemper = 1;
 
+        /// Tempering only scales magnitudes, so a boon with none (skill cards, Quick Draw, Second Wind: Rare, magnitude 0)
+        /// would burn the Forge visit for "+50% POWER" that changes nothing. != 0 keeps curses (negative) temperable.
         public bool CanTemper(string boonId) =>
             _definitions.TryGetValue(boonId ?? "", out var def) && def.rarity != BoonRarity.Epic
+            && (def.magnitude != 0f || (def.hasSecondary && def.secondaryMagnitude != 0f))
             && TemperLevel(boonId) < MaxTemper;
 
         /// <summary>Owned boons the Forge may temper, in a stable (id) order.</summary>

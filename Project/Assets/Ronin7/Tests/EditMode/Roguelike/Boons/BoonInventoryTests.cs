@@ -437,5 +437,20 @@ namespace Ronin7.Tests.EditMode.Roguelike.Boons
             RunState.Reset();
             Assert.AreEqual(0, RunState.TemperLevels.Count);
         }
+
+        [Test]
+        public void Temper_ZeroMagnitudeGrantIsNotACandidate()
+        {
+            var skill = MakeBoon("s", BoonEffectKind.GrantSkill, 0f);
+            var riposte = MakeBoon("r", BoonEffectKind.GrantAbility, 0f);
+            riposte.hasSecondary = true; riposte.secondaryEffect = BoonEffectKind.RiposteDamage; riposte.secondaryMagnitude = 0.25f;
+            var curse = MakeBoon("k", BoonEffectKind.HealOnKill, -1f);
+            _inventory.Add(skill); _inventory.Add(riposte); _inventory.Add(curse);
+
+            Assert.IsFalse(_inventory.CanTemper("s"), "nothing to scale: tempering would waste the Forge visit");
+            Assert.IsTrue(_inventory.CanTemper("r"), "its secondary effect scales");
+            Assert.IsTrue(_inventory.CanTemper("k"), "curses stay temperable");
+            CollectionAssert.DoesNotContain(_inventory.TemperCandidates(), skill);
+        }
     }
 }
