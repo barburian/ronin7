@@ -155,7 +155,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             CollectionAssert.AreEqual(new[] { "RL_Warden_P2" }, Names(B(2)));
             Assert.AreEqual("RL_AshScavenger", AddName(B(2))); Assert.AreEqual(2, B(2).addCount);
             CollectionAssert.AreEqual(new[] { "RL_Maelgorn_P2", "RL_Maelgorn_P3" }, Names(B(8)));
-            Assert.AreEqual("RL_GlassKnight", AddName(B(8))); Assert.AreEqual(2, B(8).addCount);
+            Assert.AreEqual("RL_GlassKnight", AddName(B(8))); Assert.AreEqual(1, B(8).addCount);
             CollectionAssert.AreEqual(new[] { "RL_Kerrax_P2" }, Names(B(0)));
             Assert.AreEqual("RL_CoilGanger", AddName(B(0))); Assert.AreEqual(2, B(0).addCount);
             CollectionAssert.AreEqual(new[] { "RL_Edition_P2" }, Names(B(1)));

@@ -269,7 +269,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 0cda3b6f425a7e54f8321153bf0f7a41, type: 2}
     - {fileID: 11400000, guid: 7cbdd0e7f107819499aed555822d4531, type: 2}
     addEntry: 20
-    addCount: 2
+    addCount: 1
   - prefab: {fileID: 1816807278762028371, guid: 0310e6e225bb2e840843213fb1e21aa9, type: 3}
     definition: {fileID: 11400000, guid: b957e7f670bec0942b4689551ca40e0e, type: 2}
     sector: 0
