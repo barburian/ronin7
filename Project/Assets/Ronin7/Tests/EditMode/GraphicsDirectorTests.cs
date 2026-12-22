@@ -47,6 +47,17 @@ namespace Ronin7.Tests.EditMode
             Assert.IsTrue(GraphicsRuntime.BladeLightsEnabled);
         }
 
+        /// <summary>Quest SetPass budget: enemies and weapons draw before the room shell, the neon trim after it.
+        /// Interleaved, each switch splits the shell's SRP batches.</summary>
+        [Test]
+        public void OpaqueQueues_KeepTheRoomShellInOneRun()
+        {
+            int shell = Shader.Find("Universal Render Pipeline/Lit").renderQueue;
+            Assert.Less(Shader.Find("Ronin7/GrittyCyber").renderQueue, shell);
+            Assert.Less(VrUiMaterials.SharedUnlit.renderQueue, shell);
+            Assert.Greater(Shader.Find("Ronin7/CyberNeon").renderQueue, shell);
+        }
+
         [TestCase(GraphicsDirector.DeviceTier.PCVR, true)]
         [TestCase(GraphicsDirector.DeviceTier.Quest3, true)]
         [TestCase(GraphicsDirector.DeviceTier.Quest2, false)]

@@ -34,7 +34,7 @@ Shader "Ronin7/GrittyCyber"
 
     SubShader
     {
-        Tags { "RenderType"="Opaque" "RenderPipeline"="UniversalPipeline" "Queue"="Geometry" }
+        Tags { "RenderType"="Opaque" "RenderPipeline"="UniversalPipeline" "Queue"="Geometry-10" }
         LOD 300
 
         HLSLINCLUDE

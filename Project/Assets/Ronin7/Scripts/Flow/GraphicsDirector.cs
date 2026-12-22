@@ -155,6 +155,7 @@ namespace Ronin7.Flow
                 bloom.intensity.Override(BloomFor(high, overdriveBoosted));
                 // High-quality (multi-pass) bloom filtering is bandwidth-heavy on Quest; PCVR keeps it.
                 bloom.highQualityFiltering.Override(high);
+                bloom.filter.Override(high ? BloomFilterMode.Gaussian : BloomFilterMode.Dual); // one pass per downsample, not two
                 bloom.maxIterations.Override(high ? HighBloomMaxIterations : LowBloomMaxIterations);
             }
             ApplyPostToMainCamera();

@@ -24,7 +24,7 @@ namespace Ronin7.Core
                 if (sharedUnlit == null)
                 {
                     var shader = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Color");
-                    sharedUnlit = new Material(shader) { name = "Ronin7_SharedUnlit", hideFlags = HideFlags.DontSave };
+                    sharedUnlit = new Material(shader) { name = "Ronin7_SharedUnlit", hideFlags = HideFlags.DontSave, renderQueue = 1995 }; // before the room shell, so it does not split its batches
                 }
                 return sharedUnlit;
             }

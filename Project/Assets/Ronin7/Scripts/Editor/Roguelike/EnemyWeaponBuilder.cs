@@ -264,7 +264,7 @@ namespace Ronin7.EditorTools
                 string path = MatFolder + "/EnemyWeapon_" + (M)i + ".mat";
                 mats[i] = AssetDatabase.LoadAssetAtPath<Material>(path);
                 if (mats[i] == null) { mats[i] = new Material(Shader.Find("Universal Render Pipeline/Unlit")); AssetDatabase.CreateAsset(mats[i], path); }
-                mats[i].SetColor("_BaseColor", Palette[i]);
+                mats[i].SetColor("_BaseColor", Palette[i]); mats[i].renderQueue = 1995; // before the room shell, so it does not split its batches
                 mats[i].enableInstancing = true;
                 EditorUtility.SetDirty(mats[i]);
             }
