@@ -42,6 +42,15 @@ namespace Ronin7.World
         private readonly Vector3[] velocity = new Vector3[Rules.CloudCount];
         private float nextTick = Rules.PollenWarmup, lastT;
 
+        // cold: braziers sit in centres[0..BrazierCount)
+        private Transform frost;
+        private Renderer frostDisc;
+        private Health player;
+        private float chill;
+        private bool warned;
+
+        internal float ChillLevel => chill;
+
         /// <summary>The room's hazards, or null when <see cref="Rules.IsActive"/> says there are none.</summary>
         public static SectorHazards TrySpawn(Transform arena, SectorId sector, RoomKind room, int depth, float halfExtent, uint seed)
         {
@@ -61,7 +70,8 @@ namespace Ronin7.World
             var rng = new RunRng(seed);
             if (kind == Kind.SteamVents) BuildVents(ref rng);
             else if (kind == Kind.ScanBeam) BuildBeam();
-            else BuildClouds(ref rng);
+            else if (kind == Kind.Pollen) BuildClouds(ref rng);
+            else BuildCold(ref rng);
         }
 
         internal Vector3 Centre(int i) => centres[i];
@@ -132,7 +142,27 @@ namespace Ronin7.World
             }
         }
 
-        private static Renderer Part(PrimitiveType type, Transform parent, Vector3 pos, Vector3 scale, Color colour)
+        private void BuildCold(ref RunRng rng)
+        {
+            float d = halfExtent * 0.55f;
+            for (int i = 0; i < Rules.BrazierCount; i++)
+            {
+                centres[i] = new Vector3(i == 0 ? -d : d, 0f, i == 0 ? d : -d) + new Vector3(rng.NextFloat() - 0.5f, 0f, rng.NextFloat() - 0.5f);
+                Part(PrimitiveType.Cylinder, transform, centres[i] + Vector3.up * 0.012f,
+                    new Vector3(Rules.BrazierRadius * 2f, 0.008f, Rules.BrazierRadius * 2f), Res("WarmRing")); // the warm area, on the floor
+                Part(PrimitiveType.Cylinder, transform, centres[i] + Vector3.up * 0.45f, new Vector3(0.5f, 0.45f, 0.5f), Res("BrazierStone"));
+                Part(PrimitiveType.Sphere, transform, centres[i] + Vector3.up * 1.1f, new Vector3(0.4f, 0.55f, 0.4f), Res("BrazierFlame"));
+            }
+            frost = new GameObject("Frost").transform; // a ring at the player's feet that grows as the chill builds
+            frost.SetParent(transform, false);
+            frostDisc = Part(PrimitiveType.Cylinder, frost, Vector3.up * 0.02f, new Vector3(1f, 0.008f, 1f), Res("Frost"));
+            frost.gameObject.SetActive(false);
+        }
+
+        private static Renderer Part(PrimitiveType type, Transform parent, Vector3 pos, Vector3 scale, Color colour) =>
+            Part(type, parent, pos, scale, Mat(colour));
+
+        private static Renderer Part(PrimitiveType type, Transform parent, Vector3 pos, Vector3 scale, Material material)
         {
             GameObject go = GameObject.CreatePrimitive(type);
             var collider = go.GetComponent<Collider>();
@@ -143,8 +173,17 @@ namespace Ronin7.World
             Renderer r = go.GetComponent<Renderer>();
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             r.receiveShadows = false;
-            r.sharedMaterial = Mat(colour);
+            r.sharedMaterial = material;
             return r;
+        }
+
+        private static readonly Dictionary<string, Material> Loaded = new();
+
+        /// <summary>13B hazards: a serialized material from Resources/SectorHazards (made by SectorHazardMaterials).</summary>
+        private static Material Res(string name)
+        {
+            if (Loaded.TryGetValue(name, out Material m) && m != null) return m;
+            return Loaded[name] = Resources.Load<Material>("SectorHazards/" + name);
         }
 
         private static readonly Dictionary<Color, Material> Mats = new();
@@ -172,7 +211,8 @@ namespace Ronin7.World
         {
             if (kind == Kind.SteamVents) TickVents(t, head, targets);
             else if (kind == Kind.ScanBeam) TickBeam(t, head, targets);
-            else TickClouds(t, head, targets);
+            else if (kind == Kind.Pollen) TickClouds(t, head, targets);
+            else TickCold(t, head, targets);
             lastT = t;
         }
 
@@ -226,6 +266,37 @@ namespace Ronin7.World
                     break;
                 }
             }
+        }
+
+        private void TickCold(float t, Vector3 head, IReadOnlyList<Health> targets)
+        {
+            bool warm = false;
+            for (int i = 0; i < Rules.BrazierCount; i++) warm |= Inside(head, centres[i], Rules.BrazierRadius);
+            chill = Rules.Chill(chill, Mathf.Max(0f, t - lastT), warm, out bool bite);
+
+            bool show = chill > 0.05f, high = chill >= Rules.ChillWarnAt;
+            if (frost.gameObject.activeSelf != show) frost.gameObject.SetActive(show);
+            if (show)
+            {
+                float r = 0.3f + 0.9f * chill;
+                frost.localPosition = new Vector3(head.x, 0f, head.z);
+                frost.localScale = new Vector3(r, 1f, r);
+            }
+            if (high == warned && !bite) return;
+            warned = high;
+            frostDisc.sharedMaterial = Res(high ? "FrostWarn" : "Frost");
+
+            if (player == null || !player.IsAlive) player = FindPlayer(targets);
+            if (player == null) return;
+            if (high) EventBus.Publish(new HazardCaught(player.transform.position)); // once on crossing: haptic tick
+            if (bite) Damage(player, Rules.ChillDamage);
+        }
+
+        private static Health FindPlayer(IReadOnlyList<Health> targets)
+        {
+            for (int i = 0; i < targets.Count; i++)
+                if (targets[i] != null && targets[i].IsAlive && targets[i].TryGetComponent(out CharacterController _)) return targets[i];
+            return null;
         }
 
         private void TickBeam(float t, Vector3 head, IReadOnlyList<Health> targets)

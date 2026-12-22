@@ -1,6 +1,6 @@
 namespace Ronin7.Core
 {
-    public enum SectorMechanic { None, SteamVents, ScanBeam, Pollen }
+    public enum SectorMechanic { None, SteamVents, ScanBeam, Pollen, Cold }
 
     public enum VentPhase { Idle, Warn, Burst }
 
@@ -23,11 +23,17 @@ namespace Ronin7.Core
         public const float PollenWarmup = 2f, PollenTick = 1f, CloudRadius = 1.2f, CloudSpeed = 0.4f;
         public const float PollenDamage = 4f, PollenHeal = 6f;
 
+        // Cold and braziers: chill fills in ChillFill s away from a brazier, drains ChillWarmRate/s beside one,
+        // ticks the haptic once at ChillWarnAt, bites for ChillDamage when full and starts over.
+        public const int BrazierCount = 2;
+        public const float BrazierRadius = 1.5f, ChillFill = 8f, ChillWarmRate = 0.5f, ChillWarnAt = 0.75f, ChillDamage = 8f;
+
         public static SectorMechanic For(SectorId sector) => sector switch
         {
             SectorId.Rust => SectorMechanic.SteamVents,
             SectorId.Program => SectorMechanic.ScanBeam,
             SectorId.SilentGarden => SectorMechanic.Pollen,
+            SectorId.IronDojo => SectorMechanic.Cold,
             _ => SectorMechanic.None,
         };
 
@@ -47,6 +53,14 @@ namespace Ronin7.Core
             float p = local - cycle * length;
             // warn, burst, then idle: the first cue shows as soon as the start delay ends
             return p < VentWarn ? VentPhase.Warn : p < VentWarn + VentBurst ? VentPhase.Burst : VentPhase.Idle;
+        }
+
+        /// <summary>Chill after <paramref name="dt"/> s, warm or not. <paramref name="bite"/> when it reaches full, which empties it.</summary>
+        public static float Chill(float chill, float dt, bool warm, out bool bite)
+        {
+            chill = warm ? chill - dt * ChillWarmRate : chill + dt / ChillFill;
+            bite = chill >= 1f;
+            return bite || chill < 0f ? 0f : chill;
         }
     }
 }

@@ -61,7 +61,71 @@ namespace Ronin7.Tests.EditMode
             Assert.AreEqual(SectorMechanic.SteamVents, Rules.For(SectorId.Rust));
             Assert.AreEqual(SectorMechanic.ScanBeam, Rules.For(SectorId.Program));
             Assert.AreEqual(SectorMechanic.Pollen, Rules.For(SectorId.SilentGarden));
-            Assert.AreEqual(SectorMechanic.None, Rules.For(SectorId.IronDojo), "13B mechanics land in P13-09");
+            Assert.AreEqual(SectorMechanic.Cold, Rules.For(SectorId.IronDojo));
+            for (SectorId sector = SectorId.IronDojo; sector <= SectorId.NinefoldMines; sector++)
+                if (Rules.For(sector) != SectorMechanic.None)
+                {
+                    Assert.IsTrue(Rules.IsActive(sector, RoomKind.Combat, Rules.MinDepth), sector.ToString());
+                    Assert.IsFalse(Rules.IsActive(sector, RoomKind.Boss, 9), sector.ToString());
+                }
+        }
+
+        private static void AssertAllMaterialsLoaded(SectorHazards h)
+        {
+            foreach (Renderer r in h.GetComponentsInChildren<Renderer>(true))
+                Assert.IsNotNull(r.sharedMaterial, $"{r.name}: run Tools/Space Samurai/Roguelike/P13-09 Make Sector Hazard Materials");
+            Assert.IsEmpty(h.GetComponentsInChildren<MeshCollider>(true));
+        }
+
+        [Test]
+        public void Chill_FillsAwayFromBraziers_DrainsBesideOne_BitesWhenFull()
+        {
+            float c = Rules.Chill(0f, Rules.ChillFill * 0.5f, false, out bool bite);
+            Assert.AreEqual(0.5f, c, 1e-4f);
+            Assert.IsFalse(bite);
+            Assert.AreEqual(0f, Rules.Chill(0.5f, 10f, true, out bite), "never below zero");
+            Assert.IsFalse(bite);
+            Assert.AreEqual(0.5f - Rules.ChillWarmRate, Rules.Chill(0.5f, 1f, true, out _), 1e-4f);
+            Assert.AreEqual(0f, Rules.Chill(0.99f, 1f, false, out bite), "full empties");
+            Assert.IsTrue(bite);
+            Assert.Less(Rules.ChillWarnAt, 1f);
+        }
+
+        [Test]
+        public void Cold_FarFromBraziers_WarnsOnce_ThenBitesThePlayerOnly()
+        {
+            SectorHazards h = Spawn(SectorId.IronDojo);
+            AssertAllMaterialsLoaded(h);
+            Health player = Body<CharacterController>("Player");
+            Health enemy = Body<Enemy>("Enemy");
+            var head = new Vector3(0f, 1.6f, 0f); // centre: braziers stand in the corners
+            for (int i = 0; i < 2; i++) Assert.Greater(Vector3.Distance(head, h.Centre(i)), Rules.BrazierRadius + 1.6f);
+            int warns = 0;
+            System.Action<HazardCaught> count = _ => warns++;
+            EventBus.Subscribe(count);
+            try
+            {
+                float t = 0f;
+                for (; t < Rules.ChillFill - 0.2f; t += 0.1f) h.Tick(t, head, targets);
+                Assert.AreEqual(1, warns, "one tick when the chill gets high");
+                Assert.AreEqual(100f, player.Current);
+                for (; t < Rules.ChillFill + 0.3f; t += 0.1f) h.Tick(t, head, targets);
+                Assert.AreEqual(100f - Rules.ChillDamage, player.Current);
+                Assert.AreEqual(100f, enemy.Current);
+                Assert.Less(h.ChillLevel, 0.1f, "starts over after the bite");
+            }
+            finally { EventBus.Unsubscribe(count); }
+        }
+
+        [Test]
+        public void Cold_BesideABrazier_NeverBites()
+        {
+            SectorHazards h = Spawn(SectorId.IronDojo);
+            Health player = Body<CharacterController>("Player");
+            Vector3 head = h.Centre(0) + new Vector3(Rules.BrazierRadius * 0.7f, 1.6f, 0f);
+            for (float t = 0f; t < Rules.ChillFill * 3f; t += 0.1f) h.Tick(t, head, targets);
+            Assert.AreEqual(100f, player.Current);
+            Assert.AreEqual(0f, h.ChillLevel);
         }
 
         [Test]
