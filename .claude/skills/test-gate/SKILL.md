@@ -5,8 +5,8 @@ description: "Run Ronin7's EditMode test gate (and PlayMode when asked) correctl
 
 # Test gate
 
-**Baseline** (keep in sync with `Project/Docs/Roguelike-Roadmap.md`): EditMode **1968/0/0**, PlayMode **18/18**
-(as of v0.7.0, 2026-10-24). The gate passes only if it's all green with **0 skips**, and the count has
+**Baseline** (keep in sync with `Project/Docs/Roguelike-Roadmap.md`): EditMode **2091/0/0**, PlayMode **22/22**
+(as of v0.15.0, 2026-12-22, commit `5268fdc8`). The gate passes only if it's all green with **0 skips**, and the count has
 not dropped below the baseline without a reason.
 
 ## 1. Is the editor open?
