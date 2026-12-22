@@ -394,12 +394,14 @@ namespace Ronin7.Tests.PlayMode
             raise(raised);
             Assert.IsTrue(raised.IsAlive);
 
-            for (int guard = 0; guard < all.Length * 3 && System.Array.Exists(all, h => h != raised && h.IsAlive); guard++)
+            // Track kills: a queued/pending enemy has not run Awake yet, so its IsAlive reads false before it ever spawns.
+            var killed = new System.Collections.Generic.HashSet<Health> { raised };
+            for (int guard = 0; guard < all.Length * 3 && killed.Count < all.Length; guard++)
             {
                 yield return new WaitForSeconds(1.3f);
-                foreach (Health h in all) if (h != raised && h.gameObject.activeSelf && h.IsAlive) Kill(h);
+                foreach (Health h in all) if (!killed.Contains(h) && h.gameObject.activeSelf && h.IsAlive) { Kill(h); killed.Add(h); }
             }
-            Assert.IsFalse(System.Array.Exists(all, h => h != raised && h.IsAlive), "every other enemy is dead");
+            Assert.AreEqual(all.Length, killed.Count, "every other enemy spawned and was killed");
             Assert.IsFalse(controller.IsCleared, "the raised enemy still stands: no early clear");
             Assert.AreEqual(0, cleared);
 
