@@ -158,6 +158,24 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Ronin7/Scenes/Rooms/Tide/Room_Tide_03_11m.unity
     guid: 1b73a03fb17d8a549a75071422263eb3
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/ObsidianThrone/Room_ObsidianThrone_01_8m.unity
+    guid: 989e133f2ddf5b04783fed45ba5fc3b7
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/ObsidianThrone/Room_ObsidianThrone_01_11m.unity
+    guid: 17af2ab1a38818d4193a9f94a90aeb51
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/ObsidianThrone/Room_ObsidianThrone_02_8m.unity
+    guid: c0949aa206a7f6745a7bbf8c1b0b4106
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/ObsidianThrone/Room_ObsidianThrone_02_11m.unity
+    guid: d0b394ffa95662a41bc5d8896971fe12
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/ObsidianThrone/Room_ObsidianThrone_03_8m.unity
+    guid: 93806481e41fd1b4b9147cc7e5ad7b3b
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/ObsidianThrone/Room_ObsidianThrone_03_11m.unity
+    guid: ac38ab8af56abae4796194aab6328758
   m_configObjects:
     Unity.XR.Oculus.Settings: {fileID: 11400000, guid: 9b706728c01987b43bdf3acac015b69a, type: 2}
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}

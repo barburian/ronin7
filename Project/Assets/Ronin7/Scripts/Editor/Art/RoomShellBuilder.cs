@@ -53,6 +53,9 @@ namespace Ronin7.Editor.Art
         [MenuItem("Tools/Space Samurai/Art/Build Room Shells/The Tide", priority = 21)]
         public static void BuildTideMenu() => BuildAll(BiomeKitBuilder.Tide, "tide");
 
+        [MenuItem("Tools/Space Samurai/Art/Build Room Shells/Obsidian Throne", priority = 21)]
+        public static void BuildObsidianThroneMenu() => BuildAll(BiomeKitBuilder.ObsidianThrone, "obsidianthrone");
+
         private const float AlcoveDepth = 4f;
         public static int Segments(int half) => Mathf.CeilToInt(2f * half / KitWallW);
         private static float SegT(float h, int n, int i) => -h + 2 * h / n * (i + 0.5f);

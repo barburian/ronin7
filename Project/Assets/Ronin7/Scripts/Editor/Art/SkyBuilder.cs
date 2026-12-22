@@ -32,7 +32,7 @@ namespace Ronin7.Editor.Art
             ("ninefold", "NinefoldMines", 0.6f, 0f),
             ("velorum", "Velorum", 1f, 0f), // dark source image
             ("tide", "Tide", 0.7f, 0f),
-            ("obsidianthrone", "ObsidianThrone", 0.9f, 0f), // dark source image
+            ("obsidianthrone", "ObsidianThrone", 1.8f, 0f), // dark source image
             (null, "BootNebula", 0.8f, 0f),
         };
 

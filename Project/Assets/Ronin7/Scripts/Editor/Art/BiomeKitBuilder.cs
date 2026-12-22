@@ -520,6 +520,48 @@ namespace Ronin7.Editor.Art
             Build(Tide);
         }
 
+        private const string ThroneRoot = "Assets/Ronin7/Art/Biomes/ObsidianThrone";
+        private const string CrimsonNeonMat = "Assets/Ronin7/Art/Materials/Mat_CyberNeon_Crimson.mat";
+
+        /// <summary>Obsidian Throne (P13-12, A18.4 crimson/black): polished black-glass slabs, faceted obsidian walls with broken
+        /// crimson cracks (the trim's only emission, <see cref="CrimsonMask"/>), crimson neon. Credit-free base maps. Hero = throne
+        /// placeholder. The sky is dark: a strong neutral sun and mid-grey facets keep the room readable.</summary>
+        public static readonly BiomeKit ObsidianThrone = new BiomeKit
+        {
+            Name = "ObsidianThrone",
+            Root = ThroneRoot,
+            SlotMaterials = new[]
+            {
+                ThroneRoot + "/Materials/ObsidianThrone_GlassFloor.mat",
+                ThroneRoot + "/Materials/ObsidianThrone_FacetRock.mat",
+                CrimsonNeonMat,
+                ThroneRoot + "/Materials/ObsidianThrone_Decals.mat",
+            },
+            MaskedEmission = true,
+            TrimMask = CrimsonMask,
+            EmissionTint = Color.white * 2f,
+            DecalColor = new Color(1f, 0.12f, 0.12f) * 1.4f,
+            DecalBase = new Color(1f, 0.3f, 0.28f, 1f),
+            DecalAtlas = DecalAtlasPng,
+            Smoothness = 0.7f, Metallic = 0.1f,
+            Light = new Color(1f, 0.42f, 0.34f), Sun = new Color(1f, 0.9f, 0.88f), SunIntensity = 1.3f,
+            Pieces = StandardPieces(Slabs, ObsidianWall, ObsidianPillar,
+                // HERO: throne placeholder until an image->3D Raw/.../selected.glb exists (same prefab path).
+                new KitPiece { Name = "Hero_Throne", Size = new Vector3(3, 3.4f, 2.6f), MaxTris = 700, HeroDiameter = 3.4f,
+                    SourceModel = ThroneRoot + "/Raw/ObsidianThrone_Hero_Throne_AI_Assets/selected.glb", Build = ThronePlaceholder }),
+        };
+
+        [MenuItem("Tools/Space Samurai/Art/Build Biome Kit/Obsidian Throne", priority = 20)]
+        public static void BuildObsidianThrone()
+        {
+            EditorUtil.EnsureFolder(ThroneRoot + "/Materials");
+            EditorUtil.EnsureFolder(ThroneRoot + "/Textures");
+            ProceduralLitMat(ObsidianThrone.SlotMaterials[(int)KitSlot.Floor], ThroneRoot + "/Textures/ObsidianThrone_GlassFloor.png", ObsidianFloorPng());
+            ProceduralLitMat(ObsidianThrone.SlotMaterials[(int)KitSlot.Trim], ThroneRoot + "/Textures/ObsidianThrone_FacetRock.png", ObsidianTrimPng());
+            NeonVariant(CrimsonNeonMat, new Color(0.08f, 0.004f, 0.006f), new Color(2.1f, 0.04f, 0.06f));
+            Build(ObsidianThrone);
+        }
+
         [MenuItem("Tools/Space Samurai/Art/Build Biome Kit/Garden", priority = 20)]
         public static void BuildGarden()
         {
@@ -1525,6 +1567,122 @@ namespace Ronin7.Editor.Art
             float streak = Hash(x / 5, 3) > 0.86f ? 1.15f : 1f;
             float g = n * streak * (0.9f + 0.1f * Mathf.Sin(mx * 3.1f + 2f * Mathf.Sin(my * 1.4f)));
             return new Color32((byte)(62 * g), (byte)(90 * g), (byte)(120 * g), 255);
+        });
+
+        // ---------------- Obsidian Throne pieces + procedural base maps ----------------
+
+        /// <summary>4 x 4.5 m obsidian wall, z in [-0.25, 0.25], face +Z: back slab, footing, cornice, tall blades of dark glass
+        /// turned a few degrees so each catches the light differently, crimson neon in the gaps and under the cornice.</summary>
+        private static void ObsidianWall(KitMesh m, bool door)
+        {
+            const float Z0 = -0.25f, ZB = -0.05f;
+            var t = KitSlot.Trim;
+            WallBox(m, door, V(-2, 0, Z0), V(2, 4.5f, ZB), t);
+            WallBox(m, door, V(-2, 0, ZB), V(2, 0.35f, 0.22f), t);
+            m.Box(V(-2, 4.15f, ZB), V(2, 4.5f, 0.25f), t, RackTile);
+            m.Box(V(-2, 4.06f, ZB), V(2, 4.1f, 0.14f), KitSlot.Neon, RackTile);
+            float[] turn = { 10, -8, 12, -11, 7, -10 }, head = { 3.9f, 3.4f, 3.8f, 3.6f, 3.95f, 3.3f };
+            var xf = m.Xf;
+            for (int i = 0; i < 6; i++)
+            {
+                float x = -1.67f + 0.668f * i;
+                if (door && Mathf.Abs(x) < 1.3f) continue;
+                m.Xf = xf * Matrix4x4.TRS(V(x, 0, 0), Quaternion.Euler(0, turn[i], 0), Vector3.one);
+                m.Box(V(-0.29f, 0.35f, -0.1f), V(0.29f, head[i], 0.1f), t, RackTile, new Vector2(0.17f * i, 0));
+                m.Box(V(-0.2f, head[i], -0.1f), V(0.2f, head[i] + 0.12f, 0.06f), t, RackTile, new Vector2(0.17f * i, 0)); // stepped tip
+            }
+            m.Xf = xf;
+            foreach (float x in door ? new[] { -1.24f, 1.24f } : new[] { -1.336f, 0f, 1.336f })
+                m.Box(V(x - 0.015f, 0.5f, ZB), V(x + 0.015f, 3.2f, 0.02f), KitSlot.Neon, RackTile);
+            if (door)
+            {
+                foreach (float x in new[] { -1.16f, 1f }) m.Box(V(x, 0, ZB), V(x + 0.16f, 3.16f, 0.22f), t, RackTile);
+                m.Box(V(-1, 3, ZB), V(1, 3.16f, 0.22f), t, RackTile);
+                m.Box(V(-1, 3.2f, ZB), V(1, 3.25f, 0.12f), KitSlot.Neon, RackTile);
+            }
+        }
+
+        /// <summary>Obsidian obelisk column: wide foot, two crossed shafts (eight sharp edges), crimson strips, wide head.</summary>
+        private static void ObsidianPillar(KitMesh m)
+        {
+            m.Prism(Chamfered(0.45f, 0.1f), 0, 0.4f, KitSlot.Trim, 2);
+            m.Prism(Chamfered(0.3f, 0.02f), 0.4f, 4.15f, KitSlot.Trim, 2);
+            m.Prism(Chamfered(0.45f, 0.1f), 4.15f, 4.5f, KitSlot.Trim, 2);
+            for (int i = 0; i < 4; i++)
+            {
+                m.Xf = Matrix4x4.Rotate(Quaternion.Euler(0, 90 * i, 0));
+                m.Box(V(-0.03f, 0.6f, 0.3f), V(0.03f, 3.9f, 0.32f), KitSlot.Neon, RackTile);
+            }
+            m.Xf = Matrix4x4.Rotate(Quaternion.Euler(0, 45, 0));
+            m.Prism(Chamfered(0.27f, 0.02f), 0.4f, 4.15f, KitSlot.Trim, 2);
+            m.Xf = Matrix4x4.identity;
+        }
+
+        /// <summary>3.4 m throne on a two-step dais, facing +Z (one material, as a hero must): the crimson cracks of the trim map
+        /// run through it; the back is a fan of five blades.</summary>
+        private static void ThronePlaceholder(KitMesh m)
+        {
+            var t = KitSlot.Trim; var tile = new Vector2(1.5f, 2.2f); // denser cracks than the walls
+            var crack = new Vector2(0.25f, 0); // puts a crack down the middle of every back blade
+            m.Box(V(-1.5f, 0, -1.3f), V(1.5f, 0.2f, 1.3f), t, tile);
+            m.Box(V(-1.2f, 0.2f, -1.15f), V(1.2f, 0.4f, 0.9f), t, tile);
+            m.Box(V(-0.6f, 0.4f, -0.7f), V(0.6f, 0.95f, 0.5f), t, tile);                       // seat
+            foreach (float s in new[] { -1f, 1f })
+            {
+                m.Box(V(s * 0.72f - 0.14f, 0.4f, -0.7f), V(s * 0.72f + 0.14f, 1.35f, 0.55f), t, tile);   // arm
+                m.Box(V(s * 0.72f - 0.18f, 1.35f, -0.7f), V(s * 0.72f + 0.18f, 1.45f, 0.65f), t, tile);
+            }
+            foreach (var (deg, w, h) in new[] { (0f, 0.3f, 3f), (13f, 0.2f, 2.6f), (-13f, 0.2f, 2.6f), (27f, 0.16f, 2.1f), (-27f, 0.16f, 2.1f) })
+            {
+                m.Xf = Matrix4x4.TRS(V(0, 0.4f, -0.85f), Quaternion.Euler(0, 0, deg), Vector3.one);
+                m.Box(V(-w, 0, -0.12f), V(w, h - 0.3f, 0.12f), t, tile, crack);
+                m.Box(V(-w * 0.5f, h - 0.3f, -0.08f), V(w * 0.5f, h, 0.08f), t, tile);
+            }
+            m.Xf = Matrix4x4.identity;
+        }
+
+        /// <summary>Obsidian trim emission mask: only the saturated crimson crack pixels glow.</summary>
+        public static Color CrimsonMask(Color c) => c.r > 0.85f && c.g < 0.35f && c.b < 0.35f ? new Color(c.r, c.g, c.b, 1) : Color.black;
+
+        /// <summary>512² = one 2 m floor tile: near-black volcanic glass with soft grey flow bands and thin dark-red veins (too
+        /// dark for <see cref="CrimsonMask"/>, so the floor never glows).</summary>
+        public static byte[] ObsidianFloorPng() => Png(512, (x, y) =>
+        {
+            float a = x * Mathf.PI / 256f, b = y * Mathf.PI / 256f, n = 0.92f + 0.08f * Hash(x, y); // whole periods: tiles without a seam
+            float vein = Mathf.Abs(Mathf.Sin(2 * a + 1.6f * Mathf.Sin(b)) - 0.7f * Mathf.Sin(3 * b + Mathf.Sin(a)));
+            if (vein < 0.025f && Hash(x / 32, y / 32) > 0.4f) return new Color32((byte)(130 * n), (byte)(26 * n), (byte)(30 * n), 255);
+            float flow = Mathf.Sin(3 * a + 2 * b + 2f * Mathf.Sin(2 * b + Mathf.Sin(a)));
+            float g = n * (1f + 0.3f * Mathf.Max(0, flow));
+            return new Color32((byte)(62 * g), (byte)(56 * g), (byte)(62 * g), 255);
+        });
+
+        /// <summary>512² = one 2 x 4.5 m wall tile: angular facets of dark glass in four greys, split by two branching crimson
+        /// cracks (jagged and broken) that pass <see cref="CrimsonMask"/>.</summary>
+        public static byte[] ObsidianTrimPng() => Png(512, (x, y) =>
+        {
+            for (int k = 0; k < 2; k++)
+            {
+                int seg = y / 37, next = seg + 1;
+                if (Hash(seg, 31 + k) < 0.3f) continue; // gaps: the crack comes and goes
+                float xa = 130 + 250 * k + 70 * (Hash(seg % 14, 11 + 37 * k) - 0.5f), xb = 130 + 250 * k + 70 * (Hash(next % 14, 11 + 37 * k) - 0.5f);
+                float d = Mathf.Abs(x - Mathf.Lerp(xa, xb, y % 37 / 37f)), w = 1.2f + 2.2f * Hash(seg, 5 + k);
+                if (d < w) return new Color32(255, 46, 40, 255);
+                if (d < w + 3f) return new Color32(96, 14, 18, 255);
+            }
+            // facets: nearest of a jittered 8 x 8 point grid (wraps), each cell one flat grey with a pale bevel at its border
+            float d1 = 1e9f, d2 = 1e9f; int id = 0;
+            int cx = x / 64, cy = y / 64;
+            for (int j = -1; j <= 1; j++)
+                for (int i = -1; i <= 1; i++)
+                {
+                    int gx = (cx + i + 8) % 8, gy = (cy + j + 8) % 8;
+                    float px = (cx + i + Hash(gx, gy + 50)) * 64, py = (cy + j + Hash(gx + 90, gy)) * 64;
+                    float d = (x - px) * (x - px) + (y - py) * (y - py) * 0.4f;
+                    if (d < d1) { d2 = d1; d1 = d; id = gx * 8 + gy; } else if (d < d2) d2 = d;
+                }
+            bool bevel = Mathf.Sqrt(d2) - Mathf.Sqrt(d1) < 2.5f;
+            float g = (bevel ? 1.5f : 0.75f + 0.5f * Hash(id, 77)) * (0.95f + 0.05f * Hash(x, y));
+            return new Color32((byte)(72 * g), (byte)(64 * g), (byte)(72 * g), 255);
         });
 
         private static byte[] Png(int size, Func<int, int, Color32> px)

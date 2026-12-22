@@ -16,13 +16,14 @@ namespace Ronin7.Tests.EditMode.Art
     /// </summary>
     public class BiomeKitTests
     {
-        private static readonly string[] Kits = { "Program", "Rust", "Garden", "IronDojo", "BoneCanyon", "NinefoldMines", "Velorum", "Tide" };
+        private static readonly string[] Kits = { "Program", "Rust", "Garden", "IronDojo", "BoneCanyon", "NinefoldMines", "Velorum", "Tide", "ObsidianThrone" };
         private static BiomeKit Kit(string name) =>
             name == "Rust" ? BiomeKitBuilder.Rust : name == "Garden" ? BiomeKitBuilder.Garden
             : name == "IronDojo" ? BiomeKitBuilder.IronDojo : name == "BoneCanyon" ? BiomeKitBuilder.BoneCanyon
             : name == "NinefoldMines" ? BiomeKitBuilder.NinefoldMines
             : name == "Velorum" ? BiomeKitBuilder.Velorum
             : name == "Tide" ? BiomeKitBuilder.Tide
+            : name == "ObsidianThrone" ? BiomeKitBuilder.ObsidianThrone
             : BiomeKitBuilder.Program;
 
         private static IEnumerable<(KitPiece piece, GameObject prefab)> Prefabs(BiomeKit kit)
@@ -183,6 +184,15 @@ namespace Ronin7.Tests.EditMode.Art
             Assert.AreEqual(0f, LitShare(BiomeKitBuilder.TideFloorPng(), BiomeKitBuilder.PortholeMask));
             Assert.That(LitShare(BiomeKitBuilder.TideTrimPng(), BiomeKitBuilder.PortholeMask), Is.InRange(0.005f, 0.06f));
             Assert.AreEqual(0f, LitShare(BiomeKitBuilder.TideTrimPng()));
+        }
+
+        /// <summary>P13-12 Obsidian Throne base maps: only the crimson cracks glow; the glass floor (dark red veins) never does.</summary>
+        [Test]
+        public void ObsidianThrone_ProceduralBaseMaps_OnlyCrimsonCracksGlow()
+        {
+            Assert.AreEqual(0f, LitShare(BiomeKitBuilder.ObsidianFloorPng(), BiomeKitBuilder.CrimsonMask));
+            Assert.That(LitShare(BiomeKitBuilder.ObsidianTrimPng(), BiomeKitBuilder.CrimsonMask), Is.InRange(0.005f, 0.06f));
+            Assert.AreEqual(0f, LitShare(BiomeKitBuilder.ObsidianTrimPng()));
         }
 
         private static float LitShare(byte[] png, System.Func<Color, Color> mask = null)
