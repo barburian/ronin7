@@ -769,6 +769,13 @@ namespace Ronin7.EditorTools
         /// <summary>The Warden is a clawed creature: no held weapon, the Claws kit is composed at spawn (BossEntry.mainHand).</summary>
         internal const string ClawedBoss = "The-Warden";
 
+        /// <summary>The baked katana anywhere under the weapon arm: a split rig holds it on Rig_ForearmR.</summary>
+        private static Transform BakedSword(GameObject root)
+        {
+            var arm = SettingsPanelBuilder.FindChildByName(root.transform, NpcWalkAnimator.ArmRBoneName);
+            return arm != null ? SettingsPanelBuilder.FindChildByName(arm, "Sword") : null;
+        }
+
         /// <summary>Idempotent: strips the baked katana from the clawed boss, clears bladeTip (Equip wires the claw tip) and fits the sockets.</summary>
         internal static void ComposeClawedBoss()
         {
@@ -776,7 +783,7 @@ namespace Ronin7.EditorTools
             var root = PrefabUtility.LoadPrefabContents(path);
             try
             {
-                var sword = SettingsPanelBuilder.FindChildByName(root.transform, NpcWalkAnimator.ArmRBoneName)?.Find("Sword");
+                var sword = BakedSword(root);
                 if (sword != null) Object.DestroyImmediate(sword.gameObject);
                 var so = new SerializedObject(root.GetComponent<Enemy>());
                 SettingsPanelBuilder.SetRef(so, "bladeTip", null);
@@ -799,7 +806,7 @@ namespace Ronin7.EditorTools
                 var root = PrefabUtility.LoadPrefabContents(path);
                 try
                 {
-                    var sword = SettingsPanelBuilder.FindChildByName(root.transform, NpcWalkAnimator.ArmRBoneName)?.Find("Sword");
+                    var sword = BakedSword(root);
                     if (sword != null) Object.DestroyImmediate(sword.gameObject);
                     var so = new SerializedObject(root.GetComponent<Enemy>());
                     SettingsPanelBuilder.SetRef(so, "bladeTip", null);

@@ -21,6 +21,20 @@ namespace Ronin7.World
         /// <summary>1 (as cocked) to 0 (at the game's reach) over the strike; done before the hit lands at <paramref name="contact"/>.</summary>
         internal static float ElbowHold(float strike, float contact) => 1f - Smooth(0.1f, 0.75f, strike / contact);
 
+        /// <summary>How firmly the drawn blade is held on the game's over the windup: fully before the parry window opens at 0.75.</summary>
+        internal static float BladeHold(float windup) => Smooth(0.4f, 0.73f, windup);
+
+        /// <summary>Largest share 0..1 of the way from <paramref name="near"/> to <paramref name="far"/> that stays within
+        /// <paramref name="limit"/> of zero; the closest point when none does.</summary>
+        internal static float ShareWithin(Vector3 near, Vector3 far, float limit)
+        {
+            if (far.sqrMagnitude <= limit * limit) return 1f;
+            Vector3 d = far - near;
+            float a = d.sqrMagnitude, b = Vector3.Dot(near, d), c = near.sqrMagnitude - limit * limit;
+            if (a < 1e-10f) return 0f;
+            return Mathf.Clamp01((-b + Mathf.Sqrt(Mathf.Max(0f, b * b - a * c))) / a);
+        }
+
         /// <summary>Strike swing 0..1 that keeps going past 1 after contact and settles back: the follow-through.</summary>
         internal static float Swing(float strike, float lead, float overshoot)
         {

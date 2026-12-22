@@ -28,6 +28,9 @@ namespace Ronin7.World
         private const float HitSpring = 17f, HitDamping = 13f; // rad/s, 1/s: one clear rebound
 
         private const float CoilDegrees = 4f;  // blade creep past the game's full draw
+        // While the blade can be parried: a smaller creep, and how far (m) the hand and shoulder may be from the game's. Hand + creep
+        // stay under 0.1 m at the tip, so the player parries what they see; the shoulder limit keeps the arm long enough for it.
+        private const float HeldCoilDegrees = 1f, HeldSlack = 0.06f, HeldShoulder = 0.07f, HeldElbow = 25f;
 
         private enum B { Root, Hips, Body, LegL, LegR, ShinL, ShinR, FootL, FootR, ArmL, ArmR, ForeL, ForeR, Neck, Head, Jaw, Count }
         private static readonly string[] Names = { NpcWalkAnimator.RootBoneName, "Rig_Hips", NpcWalkAnimator.BodyBoneName,
@@ -45,6 +48,10 @@ namespace Ronin7.World
         private readonly Transform[] bones = new Transform[(int)B.Count];
         private readonly Quaternion[] gameRot = new Quaternion[(int)B.Count];
         private Vector3 gameRootPos;
+        private Transform grip; // the forearm's child that carries the held weapon
+        private Quaternion gripRot, gameArm;
+        private Pose gameGrip;
+        private Vector3 gameShoulder;
         private bool applied;
 
         private MeleeAttacker melee;
@@ -61,9 +68,9 @@ namespace Ronin7.World
 
         // Smoothed channels, degrees or metres.
         private Vector3 pelvis, chest, hips, armL, armR, head;
-        private float elbowL, elbowR, jaw, aim, gait, moving, stagger, alive = 1f, stanceL, stanceR;
+        private float elbowL, elbowR, jaw, aim, hold, gait, moving, stagger, alive = 1f, stanceL, stanceR;
         private Vector2 hit, hitSpeed, hitHead; // x pitch, y roll
-        private float pain, elbowAtStrike;
+        private float pain;
         private MeleeAttacker.PosePhase phase;
         private Vector3 tipBefore, drawAxis, followAxis; // rig-root space
 
@@ -88,8 +95,20 @@ namespace Ronin7.World
             melee.RestoreGamePose = Restore;
         }
 
-        private void OnEnable() { feetReady = false; if (health != null) health.Damaged += OnDamaged; }
+        private void OnEnable() { ResetMotion(); if (health != null) health.Damaged += OnDamaged; }
         private void OnDisable() { Restore(); if (health != null) health.Damaged -= OnDamaged; }
+
+        /// <summary>A pooled body starts from rest, not from the swing or hit it was switched off in.</summary>
+        private void ResetMotion()
+        {
+            feetReady = false;
+            pelvis = chest = hips = armL = armR = head = tipBefore = drawAxis = followAxis = Vector3.zero;
+            hit = hitSpeed = hitHead = Vector2.zero;
+            elbowL = elbowR = jaw = aim = hold = gait = moving = stagger = pain = drop = 0f;
+            alive = 1f;
+            phase = MeleeAttacker.PosePhase.None;
+            Array.Clear(shape, 0, shape.Length);
+        }
 
         private void LateUpdate()
         {
@@ -114,6 +133,7 @@ namespace Ronin7.World
             applied = false;
             bones[0].localPosition = gameRootPos;
             for (int i = 1; i < bones.Length; i++) bones[i].localRotation = gameRot[i];
+            if (grip != null) grip.localRotation = gripRot;
         }
 
         internal void Tick(float dt)
@@ -122,14 +142,18 @@ namespace Ronin7.World
             gameRootPos = bones[0].localPosition;
             for (int i = 1; i < bones.Length; i++) gameRot[i] = bones[i].localRotation;
             applied = true;
+            grip = melee.PoseTip;
+            while (grip != null && grip.parent != bones[(int)B.ForeR]) grip = grip.parent;
+            if (grip != null) { gripRot = grip.localRotation; gameGrip = new Pose(grip.position, grip.rotation); }
+            gameArm = bones[(int)B.ArmR].rotation;
 
             dt = Mathf.Min(dt, 0.05f);
             clock += dt;
             float scale = bones[0].lossyScale.y;
             Vector3 gameTip = melee.PoseTip.position;
-            Vector3 shoulder = bones[(int)B.ArmR].position;
+            gameShoulder = bones[(int)B.ArmR].position;
             Track(dt);
-            Drive(dt, bones[0].InverseTransformDirection(gameTip - shoulder).normalized);
+            Drive(dt, bones[0].InverseTransformDirection(gameTip - gameShoulder).normalized);
             StepFeet(dt, scale);
             Write(dt, scale, gameTip);
             Face(dt);
@@ -160,7 +184,6 @@ namespace Ronin7.World
             float p = melee.PhaseProgress, contact = MeleeAttacker.StrikeFraction;
             if (now != phase)
             {
-                if (now == MeleeAttacker.PosePhase.Strike) elbowAtStrike = elbowR;
                 if (now == MeleeAttacker.PosePhase.Windup) drawAxis = followAxis = Vector3.zero;
                 phase = now;
             }
@@ -203,8 +226,8 @@ namespace Ronin7.World
             {
                 hipCoil = Mathf.LerpUnclamped(0.5f, -0.8f, RigMotionCurves.Swing(p, contact * 0.7f, 0.1f));
                 chestCoil = Mathf.LerpUnclamped(1f, -0.9f, RigMotionCurves.Swing(p, contact, 0.3f));
-                float land = Mathf.Clamp01(p / contact);
-                crouch = 0.05f + 0.04f * land; push = Mathf.Lerp(-0.04f, 0.13f, land); bend = Mathf.LerpUnclamped(-1f, 13f, RigMotionCurves.Swing(p, contact, 0.35f));
+                float land = Mathf.Clamp01(p / contact), after = Mathf.InverseLerp(contact, 1f, p);
+                crouch = 0.05f + 0.04f * after; push = Mathf.Lerp(-0.04f, 0.05f, land) + 0.08f * after; bend = Mathf.LerpUnclamped(-1f, 13f, RigMotionCurves.Swing(p, contact, 0.35f));
                 elbowWant = 26f * RigMotionCurves.Follow(p, contact); aimWant = p < contact ? 1f : 0f;
                 stanceWantL = 0.3f; stanceWantR = -0.16f;
             }
@@ -240,8 +263,9 @@ namespace Ronin7.World
             armL = Vector3.Lerp(armL, armLWant * m, Rate(9f, dt));
             elbowL = Mathf.Lerp(elbowL, shield ? 0f : 18f + 14f * moving * (0.5f - 0.5f * gait) + 34f * coil + 12f * thrown + 20f * stagger, Rate(9f, dt));
             armR = Vector3.Lerp(armR, now == MeleeAttacker.PosePhase.None && !guard ? new Vector3(-20f * gait, 0f, 1.5f * breath) * m : Vector3.zero, Rate(9f, dt));
-            if (!(strike && p < contact)) elbowR = Mathf.Lerp(elbowR, elbowWant, Rate(windup ? 20f : 9f, dt)); // up to the hit AimBlade solves it
+            elbowR = Mathf.Lerp(elbowR, elbowWant, Rate(windup ? 20f : 9f, dt));
             aim = strike && p < contact ? 1f : Mathf.MoveTowards(aim, aimWant, dt * 6f);
+            hold = Mathf.Max(windup ? RigMotionCurves.BladeHold(p) : strike && p <= contact ? 1f : 0f, Mathf.MoveTowards(hold, 0f, dt * 7f));
             stanceL = stanceWantL * (1f - moving);
             stanceR = stanceWantR * (1f - moving);
         }
@@ -311,6 +335,7 @@ namespace Ronin7.World
             // Take the game's one-sided twist off so the chest can lead or lag it.
             body.y -= melee.TorsoTwist * k;
             Set(B.Body, Quaternion.Euler(body.x + hit.x * k, body.y, body.z + hit.y * k));
+            if (hold * k > 0f && grip != null) HoldShoulder(hold * k);
             Set(B.ArmL, Quaternion.Euler(armL * k));
             Set(B.ArmR, Quaternion.Euler(armR * k));
             bones[(int)B.ForeL].localRotation = Quaternion.AngleAxis(-elbowL * k, Vector3.right) * gameRot[(int)B.ForeL];
@@ -328,15 +353,15 @@ namespace Ronin7.World
             look.x += 24f * stagger;
             head = Vector3.Lerp(head, look, Rate(13f, dt));
             Vector3 h = (head + new Vector3(hitHead.x, 0f, hitHead.y) * 1.2f) * k;
-            Set(B.Neck, Quaternion.Euler(h * 0.4f));
-            Set(B.Head, Quaternion.Euler(h * 0.6f));
+            Set(B.Neck, Quaternion.Euler(h * 0.25f)); // more pulls the collar straps off the chest
+            Set(B.Head, Quaternion.Euler(h * 0.75f));
             Set(B.Jaw, Quaternion.AngleAxis(jaw, Vector3.right));
         }
 
         private void Set(B bone, Quaternion before) => bones[(int)bone].localRotation = before * gameRot[(int)bone];
 
         /// <summary>Turns the shoulder until the drawn blade tip lies where the game's is, plus the coil before the strike and the
-        /// follow-through after the hit.</summary>
+        /// follow-through after the hit. While the blade can be parried the whole blade is held on the game's (<see cref="HoldBlade"/>).</summary>
         private void AimBlade(Vector3 gameTip)
         {
             float p = melee.PhaseProgress, contact = MeleeAttacker.StrikeFraction, weight = aim * alive;
@@ -344,27 +369,55 @@ namespace Ronin7.World
             Vector3 want = gameTip - arm.position;
             if (phase == MeleeAttacker.PosePhase.Windup && drawAxis != Vector3.zero)
                 want = Quaternion.AngleAxis(CoilDegrees * p * p, root.TransformDirection(drawAxis)) * want;
-            else if (phase == MeleeAttacker.PosePhase.Strike && p < contact && drawAxis != Vector3.zero)
-                want = Quaternion.AngleAxis(CoilDegrees * RigMotionCurves.ElbowHold(p, contact), root.TransformDirection(drawAxis)) * want;
-            if (phase == MeleeAttacker.PosePhase.Strike && p < contact)
-            {
-                // The chest and pelvis have brought the shoulder closer than in the game pose: keep just enough elbow for that,
-                // so the tip meets the game's tip when the hit lands and the reach stays what it was.
-                Transform fore = bones[(int)B.ForeR];
-                fore.localRotation = gameRot[(int)B.ForeR];
-                Vector3 mirror = new Vector3(1f, 1f, -1f); // the elbow bends about -X
-                float solved = RigMotionCurves.KneeFlex(Vector3.Scale(fore.localPosition, mirror),
-                    Vector3.Scale(arm.InverseTransformPoint(melee.PoseTip.position) - fore.localPosition, mirror), want.magnitude / arm.lossyScale.y);
-                elbowR = Mathf.Lerp(Mathf.Min(solved, 70f), elbowAtStrike, RigMotionCurves.ElbowHold(p, contact));
-                fore.localRotation = Quaternion.AngleAxis(-elbowR * alive, Vector3.right) * gameRot[(int)B.ForeR];
-            }
             Vector3 have = melee.PoseTip.position - arm.position;
             if (weight > 0f) arm.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(have, want), weight) * arm.rotation;
+            if (hold * alive > 0f && grip != null) HoldBlade(hold * alive);
 
             float follow = phase == MeleeAttacker.PosePhase.Strike ? RigMotionCurves.Follow(p, contact)
                 : phase == MeleeAttacker.PosePhase.Recover ? 1f - Mathf.SmoothStep(0f, 1f, p / 0.6f) : 0f;
             if (follow > 0f && followAxis != Vector3.zero)
                 arm.rotation = Quaternion.AngleAxis(24f * bodyMotion * follow, root.TransformDirection(followAxis)) * arm.rotation;
+        }
+
+        /// <summary>Takes back just enough chest motion that the weapon shoulder stays within <see cref="HeldShoulder"/> of the game's.</summary>
+        private void HoldShoulder(float weight)
+        {
+            Transform body = bones[(int)B.Body], arm = bones[(int)B.ArmR];
+            Quaternion full = body.localRotation, game = gameRot[(int)B.Body];
+            Vector3 far = arm.position - gameShoulder;
+            body.localRotation = game;
+            float share = RigMotionCurves.ShareWithin(arm.position - gameShoulder, far, HeldShoulder);
+            body.localRotation = Quaternion.Slerp(game, full, Mathf.Lerp(1f, share, weight));
+        }
+
+        /// <summary>Two-bone solve: puts the hand on the game's grip and turns the weapon in it to the game's blade, blended in by
+        /// <paramref name="weight"/>. The chest, hips and legs keep their own motion.</summary>
+        private void HoldBlade(float weight)
+        {
+            Transform arm = bones[(int)B.ArmR], fore = bones[(int)B.ForeR];
+            Quaternion armFree = arm.localRotation, foreFree = fore.localRotation;
+            float p = melee.PhaseProgress, creep = phase == MeleeAttacker.PosePhase.Windup ? p * p
+                : phase == MeleeAttacker.PosePhase.Strike ? RigMotionCurves.ElbowHold(p, MeleeAttacker.StrikeFraction) : 0f;
+            Quaternion turn = drawAxis == Vector3.zero ? Quaternion.identity
+                : Quaternion.AngleAxis(HeldCoilDegrees * creep, bones[0].TransformDirection(drawAxis));
+            Vector3 want = turn * (gameGrip.position - arm.position);
+            Vector3 upper = fore.localPosition, lower = Quaternion.Inverse(arm.rotation) * (grip.position - fore.position) / arm.lossyScale.y;
+            lower = Quaternion.Inverse(fore.localRotation) * lower; // free elbow off, relaxed elbow on
+            float relaxed = (upper + Quaternion.AngleAxis(-HeldElbow, Vector3.right) * gameRot[(int)B.ForeR] * lower).magnitude * arm.lossyScale.y;
+            want = want.normalized * Mathf.Clamp(relaxed, want.magnitude - HeldSlack, want.magnitude + HeldSlack);
+
+            arm.rotation = gameArm;
+            fore.localRotation = gameRot[(int)B.ForeR];
+            Vector3 mirror = new Vector3(1f, 1f, -1f); // the elbow bends about -X
+            float flex = RigMotionCurves.KneeFlex(Vector3.Scale(fore.localPosition, mirror),
+                Vector3.Scale(arm.InverseTransformPoint(grip.position) - fore.localPosition, mirror), want.magnitude / arm.lossyScale.y);
+            fore.localRotation = Quaternion.AngleAxis(-flex, Vector3.right) * gameRot[(int)B.ForeR];
+            arm.rotation = Quaternion.FromToRotation(grip.position - arm.position, want) * arm.rotation;
+            Quaternion held = Quaternion.Inverse(fore.rotation) * turn * gameGrip.rotation;
+
+            arm.localRotation = Quaternion.Slerp(armFree, arm.localRotation, weight);
+            fore.localRotation = Quaternion.Slerp(foreFree, fore.localRotation, weight);
+            grip.localRotation = Quaternion.Slerp(gripRot, held, weight);
         }
 
         private float LegLength(int i)

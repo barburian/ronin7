@@ -47,6 +47,14 @@ namespace Ronin7.Tests.EditMode
             Assert.LessOrEqual(RigMotionCurves.ElbowCock(1f), RigMotionCurves.ElbowCockDegrees + 1e-3f);
         }
 
+        [Test]
+        public void ShareWithin_StopsAtTheLimit()
+        {
+            Assert.AreEqual(1f, RigMotionCurves.ShareWithin(Vector3.zero, Vector3.right * 0.1f, 0.2f));
+            Assert.AreEqual(0.5f, RigMotionCurves.ShareWithin(Vector3.zero, Vector3.right * 0.4f, 0.2f), 1e-5f);
+            Assert.AreEqual(0.6f, RigMotionCurves.ShareWithin(Vector3.left * 0.3f, Vector3.right * 0.2f, 0f), 1e-3f, "never inside: the closest point");
+        }
+
         [TestCase(0.55f)] [TestCase(0.8f)] [TestCase(0.97f)]
         public void KneeFlex_PutsTheAnkleAtTheDistance(float share)
         {
@@ -87,6 +95,42 @@ namespace Ronin7.Tests.EditMode
                 Assert.AreEqual(pose[i].localPosition, bones[i].localPosition, bones[i].name);
                 Assert.AreEqual(pose[i].localRotation, bones[i].localRotation, bones[i].name);
             }
+        }
+
+        [TestCase(StrikeDirection.Overhead)] [TestCase(StrikeDirection.Left)] [TestCase(StrikeDirection.Right)]
+        public void WhileAParryIsPossible_TheDrawnBladeIsWithin10CmOfTheGameBlade(StrikeDirection direction)
+        {
+            const BindingFlags F = BindingFlags.Instance | BindingFlags.NonPublic;
+            RigMotion motion = Make("Stance_Monk");
+            var enemy = go.GetComponent<Enemy>();
+            enemy.Equip(AssetDatabase.LoadAssetAtPath<EnemyWeaponDefinition>("Assets/Ronin7/Data/Roguelike/Weapons/EW_Sword.asset"));
+            enemy.HoldPose(direction, false); // sets the direction
+            var type = typeof(MeleeAttacker);
+            var state = type.GetField("state", F);
+            var pose = type.GetMethod("PoseWeapon", F);
+            var body = type.GetMethod("PoseBody", F);
+            type.GetField("torso", F).SetValue(enemy, motion.Bone("Rig_Body")); // Awake does not run here
+            Vector3 Euler(string name) => (Vector3)type.GetProperty(name, F).GetValue(enemy);
+            Vector3 rest = (Vector3)type.GetField("restEuler", F).GetValue(enemy);
+            Transform tip = enemy.PoseTip, edge = tip.parent.Find(EnemyWeaponDefinition.EdgeBaseName);
+            const float dt = 1f / 72f;
+            float telegraph = 0.75f, active = (float)type.GetProperty("StrikeActive", F).GetValue(enemy), worst = 0f;
+            type.GetField("telegraph", F).SetValue(enemy, telegraph);
+            for (float t = 0f; t <= telegraph + active * Contact; t += dt)
+            {
+                motion.Restore();
+                bool windup = t < telegraph;
+                state.SetValue(enemy, System.Enum.Parse(state.FieldType, windup ? "Windup" : "Active"));
+                type.GetField("timer", F).SetValue(enemy, windup ? t : t - telegraph);
+                float share = windup ? MeleeAttacker.WindupPoseProgress(t, telegraph) : MeleeAttacker.StrikePoseProgress(t - telegraph, active);
+                pose.Invoke(enemy, new object[] { windup ? rest : Euler("WindEuler"), windup ? Euler("WindEuler") : Euler("StrikeEuler"), share });
+                body.Invoke(enemy, new object[] { windup ? 0f : 1f, windup ? 1f : -0.6f, share });
+                Vector3 gameTip = tip.position, gameMid = (tip.position + edge.position) * 0.5f;
+                motion.Tick(dt);
+                if (t < telegraph * 0.75f) continue; // Enemy.IsInParryWindow
+                worst = Mathf.Max(worst, (tip.position - gameTip).magnitude, ((tip.position + edge.position) * 0.5f - gameMid).magnitude);
+            }
+            Assert.Less(worst, 0.1f);
         }
 
         [Test]
