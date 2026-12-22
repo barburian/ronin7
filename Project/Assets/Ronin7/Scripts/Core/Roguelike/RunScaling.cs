@@ -59,7 +59,8 @@ namespace Ronin7.Core
                 case RoomKind.Boss:
                     return 1;
                 case RoomKind.Elite:
-                    // A second elite joins in the final sector.
+                    // Not used for real rooms: WaveComposer routes Elite/DoubleElite to ComposeElite (1 or 2 leads by kind).
+                    // Only tests and the release-cap simulation read this value.
                     return depth >= NodesPerSectorBoundary(2) ? 2 : 1;
                 default: // Combat
                     int perSectorBonus = depth / RunMapGenerator.NodesPerSector; // +1 trash per sector reached
@@ -86,7 +87,7 @@ namespace Ronin7.Core
         }
 
         /// <summary>P4-11 (D-11): the run's Echoes, paid ONCE at run end (before EchoGain / heat). Win = 320; a loss
-        /// pays 60 + 6 per row cleared, so 60 at depth 0 up to 150 at depth 15 — the roadmap's "~320 win, 60-150
+        /// pays 60 + 6 per row cleared, so 60 at depth 0 up to 144 at depth 14 (dying to the final boss; clearing it is a win) — the roadmap's "~320 win, 60-150
         /// loss" anchors (P4-11 item 2, no formula given). Discarded/abandoned saves bank the loss value.</summary>
         public static int EchoResult(int depth, bool won) => won ? 320 : 60 + 6 * Mathf.Clamp(depth, 0, RunMapGenerator.TotalNodes);
 

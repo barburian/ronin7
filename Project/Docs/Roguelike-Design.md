@@ -1591,7 +1591,7 @@ Binding as of Phase 3. The Phase 3 brief called this "Amendment 9"; 9 (Phase 1) 
 - **A12.11 Currency split (P4-11, BUG-33, D-11).** **Shards** are the run currency: per-room reward = the old
   `EchoReward` (now `ShardReward`), Shop and event prices keep the same numbers, shown live on the HUD, lost at run
   end, never banked. **Echoes** are paid once at the result: `EchoResult` = **win 320, loss 60 + 6 x depth** (60 at
-  depth 0 to 150 at depth 15); `EchoGain` (cap x1.5) and the heat multiplier apply at the result, not per room.
+  depth 0 to 144 at depth 14, dying to the final boss; clearing it is the 320 win); `EchoGain` (cap x1.5) and the heat multiplier apply at the result, not per room.
 - **A12.12 D-12: two Shops per sector are allowed** (one mid-row Shop in rows 1-2, plus the row 3 Forge + Shop).
 - **A12.13 Save format.** `RunSnapshot.CurrentVersion` = **3**. New v3 fields: `shards`, `weaponArtId`,
   `offhandArtId`, `temperLevels`, `loadoutId`, `heatRanks`; `echoesEarned` is written as 0. **Per-version migration**
