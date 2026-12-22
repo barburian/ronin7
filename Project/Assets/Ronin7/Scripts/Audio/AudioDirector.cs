@@ -469,8 +469,16 @@ namespace Ronin7.Audio
         {
             var playerObj = VRRig.Instance != null ? VRRig.Instance.gameObject : null;
             if (playerObj != null && e.Entity == playerObj) return;
+            if (!ShouldPlaySameClip(Time.unscaledTime, lastDefeatCue, SameClipGap)) return;
+            lastDefeatCue = Time.unscaledTime;
             PlayAt(enemyDefeated, e.Entity != null ? e.Entity.transform.position : ListenerPoint());
         }
+
+        // A wave publishes one EnemySpawning per enemy in the same frame, and area skills kill several at once: N copies of
+        // one clip starting together sum to a loud phase-aligned burst (4 = ~+12 dB). One per SameClipGap is enough.
+        internal const float SameClipGap = 0.05f;
+        private float lastDefeatCue = -1f, lastSpawnCue = -1f;
+        internal static bool ShouldPlaySameClip(float now, float lastStart, float gap) => now - lastStart >= gap;
 
         private void OnAbilityActivated(AbilityActivated e) =>
             PlayAt(SkillClip(e.Id, abilityActivate, skillChargedSlash, skillBladeThrow, skillKiaiPalm, skillSpiritBlade, skillChainHook, skillShieldBash), ListenerPoint());
@@ -508,7 +516,12 @@ namespace Ronin7.Audio
             musicTarget = null;
         }
 
-        private void OnEnemySpawning(EnemySpawning e) => PlayAt(enemySpawning != null ? enemySpawning : attackWindup, e.Point);
+        private void OnEnemySpawning(EnemySpawning e)
+        {
+            if (!ShouldPlaySameClip(Time.unscaledTime, lastSpawnCue, SameClipGap)) return;
+            lastSpawnCue = Time.unscaledTime;
+            PlayAt(enemySpawning != null ? enemySpawning : attackWindup, e.Point);
+        }
 
         /// <summary>Sets the arena's looping ambience bed to the entered node's sector theme (rust /
         /// program / garden — see <see cref="SectorAmbience"/>); Update's StepCrossfade handles the

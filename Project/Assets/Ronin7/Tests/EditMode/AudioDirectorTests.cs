@@ -94,5 +94,14 @@ namespace Ronin7.Tests.EditMode
             Assert.IsFalse(AudioDirector.ShouldPlayHazardHit(true, false, 10f, 0f), "enemies taking hazard damage stay silent");
             Assert.IsFalse(AudioDirector.ShouldPlayHazardHit(true, true, 10f, 10f + AudioDirector.HazardHitGap * 0.5f), "within the gap");
         }
+
+        [Test]
+        public void SameClip_SpawnAndDefeatCues_OnePerGap()
+        {
+            Assert.IsTrue(AudioDirector.ShouldPlaySameClip(0f, -1f, AudioDirector.SameClipGap), "first cue of the session plays");
+            Assert.IsFalse(AudioDirector.ShouldPlaySameClip(5f, 5f, AudioDirector.SameClipGap), "same frame: one copy only");
+            Assert.IsFalse(AudioDirector.ShouldPlaySameClip(5.02f, 5f, AudioDirector.SameClipGap));
+            Assert.IsTrue(AudioDirector.ShouldPlaySameClip(5.1f, 5f, AudioDirector.SameClipGap));
+        }
     }
 }
