@@ -1673,6 +1673,39 @@ Added 2026-11-09 (user): a safe room where the player picks their weapon and fig
 - **Run boons:** last the whole run, wiped at run end.
 - `MetaSaveData` appended fields only; G7 fixture of v0.7.0 saves.
 
+**Un-skipped by the user 2026-12-22:** "create 20 relics of your choosing, make them relevant in the game, and test how they work. We will discuss more of them at a later date, but for implementation purposes 20 will be enough." No further input is needed to build them. Version: the next free one after 13D, not v0.13.0.
+
+**Assumptions (Claude's, open to change):** a relic is bought once and owned forever; **3 are equipped per run**, so they are a choice and not a pile of permanent power. The loadout is picked at the Shrine and locked when the run starts. Relics do something a stat upgrade does not. None changes walking, dashing or the camera. Parry relics are not offered on a weapon without a parry. Prices are Echoes; a win pays about 320 and a loss about 100, so all 20 (3,850) take roughly 15 to 20 runs.
+
+| # | Relic | Effect | Echoes |
+|---|---|---|---|
+| 1 | Rice Bowl | Heal 8% of max HP on entering a room | 150 |
+| 2 | Paper Ward | The first enemy hit in each room deals no damage | 300 |
+| 3 | Rust Heart | +30 max HP, but Shop prices are 20% higher | 150 |
+| 4 | Red Thread | Below 30% HP, every parry heals 5 | 200 |
+| 5 | Temple Bell | A perfect parry staggers other enemies within 3 m | 300 |
+| 6 | Polished Tsuba | Perfect-parry window +0.02 s | 150 |
+| 7 | Duelist's Ribbon | After a parry, your next hit within 2 s deals +40% | 200 |
+| 8 | Third Stroke | After 3 perfect parries in a row, the next hit deals triple posture damage | 200 |
+| 9 | First Blood | The first hit on each enemy deals +50% | 200 |
+| 10 | Headsman's Cord | A hit that leaves an enemy under 15% HP kills it (not bosses) | 250 |
+| 11 | Storm Nail | Start every run with one Static Edge stack | 150 |
+| 12 | Leech Fang | Start every run with one Serrated Edge stack | 150 |
+| 13 | Giant's Knuckle | +25% damage to elites and bosses | 250 |
+| 14 | Crowd Drum | +8% damage per living enemy after the first, up to +32% | 200 |
+| 15 | Quicksilver Vial | Skill and ability cooldowns 15% shorter | 200 |
+| 16 | Echoing Scroll | 25% chance that a skill does not go on cooldown | 200 |
+| 17 | Spirit Lantern | Each kill takes 1.5 s off your skill cooldowns | 200 |
+| 18 | Loaded Dice | +1 reroll at the start of each sector | 150 |
+| 19 | Merchant's Seal | Shop prices 25% lower | 150 |
+| 20 | Echo Jar | +20% Echoes at the end of a run | 100 |
+
+- [ ] **P12-01 Core:** relic ids and one data table (name, effect numbers, price) as the single source; owned and equipped lists appended to `MetaSaveData`; the equipped 3 stored in the run snapshot so a resumed run keeps them. Old `meta.json` and `run.json` load with no relics. Unknown or duplicate ids are ignored.
+- [ ] **P12-02 Effects:** reuse the existing hooks (`BoonEffectKind` stats, `RunBoonProcs`, `HitBonus`, the starting-boon grant, Shop prices, rerolls) before adding any. Respect the damage caps in `PlayerCombatModifiers`; if a cap swallows a relic, say so in the results table. `GuardChipped` and damage over time do not use up Paper Ward.
+- [ ] **P12-03 Shrine:** a relic row or page to buy and equip, with clear LOCKED / OWNED / EQUIPPED states and "2 of 3 equipped", readable at panel distance. Equipped relics are listed with the owned boons on the pause panel. Both use the P13-15b pop-up.
+- [ ] **P12-04 Test every relic:** an EditMode test each with and without it, plus the edge cases (resume mid-run, room change, two relics on the same hit, boss exemption, 3-slot limit, not enough Echoes). Then one live check per relic in the arena or Training, recorded as a table: expected, measured, noticeable yes/no. Training must still save nothing.
+- [ ] **P12-05 Exit:** Export Gate, render check of the Shrine and pause panels at both tiers, playtest checklist. More relics and the final numbers are for a later talk with the user.
+
 ## PHASE 13 — 9 sectors, one unique biome each (v0.14.0 +, three sub-phases)
 
 Rulings: **Amendment 18** (P13-00, user 2026-12-21). Phase 12 is skipped for now by the user. Each sub-phase ends with its own Export Gate and headset playtest.
@@ -1732,7 +1765,7 @@ Added 2026-12-22 (user): enemies "move like wood puppets", the movement feels sl
   | Mirror | **Hold B** 0.4 s: a ghost capsule fights 15 s, 30 s cooldown. It walks 1.4 m/s and hits for 8 (scaled) every 1.4 s. The skill panel lists it as a passive |
   | Overdrive | **Hold A** 0.4 s once charged (about 5 hits) |
   | Weakpoint Sight | **Hold X** 0.6 s to toggle |
-  | Phase Step | **Tap B** |
+  | Phase Step | **Tap B**, but it is out of the offer pool for comfort (A16.9, `WeaponId.AbilityOffered`), so Afterimage and Ghost Step cannot appear either. Confirm, and keep it out |
   | Unbroken | Automatic, one save per run |
   | Zanshin | Automatic, only on a *perfect* parry (first 0.12 s): time at 0.4 for 0.6 s, 5 s cooldown. Every parry already slows time to 0.25 for 0.15 s, so it is easy to miss |
 
@@ -1748,7 +1781,7 @@ Added 2026-12-22 (user): enemies "move like wood puppets", the movement feels sl
 - [ ] **P13-18 Tempo.** Walk speed about +35%, stride matched so feet do not slide, shorter hold after the strike. This also shortens the time to punish after a swing: re-check the Recovery weakness, and list old and new numbers per enemy.
 - [ ] **P13-19 Exit 13D:** as P13-14, plus before/after pictures of each body and `Playtest-v0.17.0.md`.
 
-**Order after 13D (user 2026-12-22, "finish this phase plan"):** Phase 14, then Phase 12. The open headset checks (P13-06, P13-10, P13-14, P13-19) need the user and stay unticked.
+**Order after 13D (user 2026-12-22, "finish this phase plan"):** Phase 12 (the user asked for 20 relics), then Phase 14. The open headset checks (P13-06, P13-10, P13-14, P13-19) need the user and stay unticked.
 
 ## PHASE 14 — Dialogue and voice (any time)
 - Lines written with personality for the existing narrative hooks (P6-04 `KesslerRunLines`, `RunVoice`) and new ones (sector intros, skill unlocks).
