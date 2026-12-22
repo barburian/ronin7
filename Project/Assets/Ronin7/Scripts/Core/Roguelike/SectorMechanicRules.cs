@@ -1,6 +1,6 @@
 namespace Ronin7.Core
 {
-    public enum SectorMechanic { None, SteamVents, ScanBeam, Pollen, Cold, Bones }
+    public enum SectorMechanic { None, SteamVents, ScanBeam, Pollen, Cold, Bones, Crystals }
 
     public enum VentPhase { Idle, Warn, Burst }
 
@@ -33,6 +33,12 @@ namespace Ronin7.Core
         public const int BoneSites = 6;
         public const float BoneDelay = 2f, BoneShow = 0.6f, BoneRadius = 1f, BoneDamage = 12f;
 
+        // Explosive crystals: a sword strike glows the crystal and shows its blast ring for CrystalFuse s, then it blows for
+        // one hit on everyone inside CrystalBlastRadius (flash CrystalFlash s) and grows back CrystalRegrow s later.
+        public const int CrystalCount = 4;
+        public const float CrystalFuse = 1f, CrystalFlash = 0.3f, CrystalRegrow = 8f;
+        public const float CrystalHitRadius = 0.6f, CrystalBlastRadius = 2f, CrystalDamage = 20f;
+
         public static SectorMechanic For(SectorId sector) => sector switch
         {
             SectorId.Rust => SectorMechanic.SteamVents,
@@ -40,6 +46,7 @@ namespace Ronin7.Core
             SectorId.SilentGarden => SectorMechanic.Pollen,
             SectorId.IronDojo => SectorMechanic.Cold,
             SectorId.BoneCanyon => SectorMechanic.Bones,
+            SectorId.NinefoldMines => SectorMechanic.Crystals,
             _ => SectorMechanic.None,
         };
 
@@ -65,6 +72,9 @@ namespace Ronin7.Core
         /// the hit for <paramref name="burst"/> s, then Idle (spent).</summary>
         public static VentPhase Fuse(float since, float warn, float burst) =>
             since < warn ? VentPhase.Warn : since < warn + burst ? VentPhase.Burst : VentPhase.Idle;
+
+        /// <summary>True once a crystal struck <paramref name="since"/> s ago has blown and grown back.</summary>
+        public static bool CrystalBack(float since) => since >= CrystalFuse + CrystalFlash + CrystalRegrow;
 
         /// <summary>Chill after <paramref name="dt"/> s, warm or not. <paramref name="bite"/> when it reaches full, which empties it.</summary>
         public static float Chill(float chill, float dt, bool warm, out bool bite)

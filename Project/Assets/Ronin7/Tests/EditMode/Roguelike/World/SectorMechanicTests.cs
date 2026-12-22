@@ -161,6 +161,40 @@ namespace Ronin7.Tests.EditMode
         }
 
         [Test]
+        public void Crystals_StrikeLightsTheFuse_BlastHitsEveryoneNear_ThenRegrows()
+        {
+            SectorHazards h = Spawn(SectorId.NinefoldMines);
+            AssertAllMaterialsLoaded(h);
+            Assert.AreEqual(Rules.CrystalCount, h.GetComponentsInChildren<BoxCollider>(true).Length, "primitive colliders only");
+            Health player = Body<CharacterController>("Player");
+            Health near = Body<Enemy>("Near"), far = Body<Enemy>("Far");
+            Vector3 c = h.Centre(0);
+            near.transform.position = c + new Vector3(1.2f, 0f, 0f);
+            far.transform.position = c + new Vector3(Rules.CrystalBlastRadius + 0.5f, 0f, 0f);
+            Vector3 head = c + new Vector3(0f, 1.6f, -1f);
+
+            h.Tick(0f, head, targets);
+            h.OnSwordHit(c + new Vector3(0.6f, 2f, 0f)); // over the top: not a strike
+            h.OnSwordHit(c + new Vector3(3f, 0.8f, 0f)); // nowhere near
+            Assert.IsTrue(h.CrystalIntact(0));
+            h.OnSwordHit(c + new Vector3(0.15f, 0.8f, 0.1f));
+            Assert.IsFalse(h.CrystalIntact(0));
+
+            for (float t = 0.1f; t < Rules.CrystalFuse - 0.05f; t += 0.05f) h.Tick(t, head, targets);
+            Assert.AreEqual(100f, player.Current, "a beat before it blows");
+            float end = Rules.CrystalFuse + Rules.CrystalFlash + 0.2f;
+            for (float t = Rules.CrystalFuse; t < end; t += 0.05f) h.Tick(t, head, targets);
+            Assert.AreEqual(100f - Rules.CrystalDamage, player.Current);
+            Assert.AreEqual(100f - Rules.CrystalDamage, near.Current);
+            Assert.AreEqual(100f, far.Current);
+            Assert.IsTrue(h.CrystalIntact(1), "the others stay");
+
+            h.Tick(Rules.CrystalFuse + Rules.CrystalFlash + Rules.CrystalRegrow + 0.1f, head, targets);
+            Assert.IsTrue(h.CrystalIntact(0), "grown back");
+            Assert.AreEqual(100f - Rules.CrystalDamage, player.Current);
+        }
+
+        [Test]
         public void Cold_BesideABrazier_NeverBites()
         {
             SectorHazards h = Spawn(SectorId.IronDojo);

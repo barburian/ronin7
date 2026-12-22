@@ -57,6 +57,13 @@ namespace Ronin7.World
         private float[] boneStart;
         private VentPhase[] bonePhase;
 
+        // crystals: centres[0..CrystalCount); crystalStart < 0 = intact
+        private GameObject[] crystalBody, blastRing;
+        private float[] crystalStart;
+        private VentPhase[] crystalPhase;
+
+        internal bool CrystalIntact(int i) => crystalStart[i] < 0f;
+
         internal int LiveBoneSites { get { int n = 0; if (boneStart != null) foreach (float s in boneStart) if (s >= 0f) n++; return n; } }
 
         /// <summary>The room's hazards, or null when <see cref="Rules.IsActive"/> says there are none.</summary>
@@ -80,7 +87,8 @@ namespace Ronin7.World
             else if (kind == Kind.ScanBeam) BuildBeam();
             else if (kind == Kind.Pollen) BuildClouds(ref rng);
             else if (kind == Kind.Cold) BuildCold(ref rng);
-            else BuildBones();
+            else if (kind == Kind.Bones) BuildBones();
+            else BuildCrystals(ref rng);
         }
 
         internal Vector3 Centre(int i) => centres[i];
@@ -195,6 +203,49 @@ namespace Ronin7.World
             }
         }
 
+        private void BuildCrystals(ref RunRng rng)
+        {
+            crystalBody = new GameObject[Rules.CrystalCount];
+            blastRing = new GameObject[Rules.CrystalCount];
+            crystalStart = new float[Rules.CrystalCount];
+            crystalPhase = new VentPhase[Rules.CrystalCount];
+            float d = halfExtent * 0.5f;
+            for (int i = 0; i < Rules.CrystalCount; i++)
+            {
+                crystalStart[i] = -1f;
+                centres[i] = new Vector3((i & 1) == 0 ? -d : d, 0f, i < 2 ? d : -d) + new Vector3(rng.NextFloat() - 0.5f, 0f, rng.NextFloat() - 0.5f);
+                Renderer body = Part(PrimitiveType.Cube, transform, centres[i] + Vector3.up * 0.55f, new Vector3(0.35f, 1.1f, 0.35f), Res("Crystal"));
+                body.transform.localRotation = Quaternion.Euler(8f, 45f + i * 30f, 0f);
+                body.gameObject.AddComponent<BoxCollider>(); // solid, no Health: the blade's world hit (SwordWorldHit) is the strike
+                crystalBody[i] = body.gameObject;
+                blastRing[i] = Part(PrimitiveType.Cylinder, transform, centres[i] + Vector3.up * (0.014f + i * 0.001f),
+                    new Vector3(Rules.CrystalBlastRadius * 2f, 0.008f, Rules.CrystalBlastRadius * 2f), Res("BlastRing")).gameObject;
+                blastRing[i].SetActive(false);
+            }
+        }
+
+        /// <summary>The blade struck world geometry at <paramref name="world"/>: lights the fuse of an intact crystal there.</summary>
+        internal void OnSwordHit(Vector3 world)
+        {
+            Vector3 p = transform.InverseTransformPoint(world);
+            if (p.y > 1.6f) return;
+            for (int i = 0; i < Rules.CrystalCount; i++)
+            {
+                if (crystalStart[i] >= 0f || !Inside(p, centres[i], Rules.CrystalHitRadius)) continue;
+                crystalStart[i] = lastT;
+                crystalPhase[i] = VentPhase.Warn;
+                crystalBody[i].GetComponent<Renderer>().sharedMaterial = Res("CrystalHot");
+                blastRing[i].GetComponent<Renderer>().sharedMaterial = Res("BlastRing");
+                blastRing[i].SetActive(true);
+                return;
+            }
+        }
+
+        private void OnSwordWorldHit(SwordWorldHit e)
+        {
+            if (kind == Kind.Crystals) OnSwordHit(e.Point);
+        }
+
         /// <summary>An enemy died at <paramref name="world"/>: mark the spot, ribs in <see cref="Rules.BoneDelay"/> s.</summary>
         internal void OnEnemyDied(Vector3 world)
         {
@@ -218,7 +269,11 @@ namespace Ronin7.World
             if (kind == Kind.Bones && e.Entity != null && e.Entity.TryGetComponent(out Enemy _)) OnEnemyDied(e.Entity.transform.position);
         }
 
-        private void OnEnable() => EventBus.Subscribe<EntityDied>(OnEntityDied);
+        private void OnEnable()
+        {
+            EventBus.Subscribe<EntityDied>(OnEntityDied);
+            EventBus.Subscribe<SwordWorldHit>(OnSwordWorldHit);
+        }
 
         private static Renderer Part(PrimitiveType type, Transform parent, Vector3 pos, Vector3 scale, Color colour) =>
             Part(type, parent, pos, scale, Mat(colour));
@@ -274,7 +329,8 @@ namespace Ronin7.World
             else if (kind == Kind.ScanBeam) TickBeam(t, head, targets);
             else if (kind == Kind.Pollen) TickClouds(t, head, targets);
             else if (kind == Kind.Cold) TickCold(t, head, targets);
-            else TickBones(t, head, targets);
+            else if (kind == Kind.Bones) TickBones(t, head, targets);
+            else TickCrystals(t, head, targets);
             lastT = t;
         }
 
@@ -341,6 +397,29 @@ namespace Ronin7.World
                 if (phase == VentPhase.Idle) { boneStart[i] = -1f; boneSites[i].SetActive(false); continue; }
                 ribs[i].SetActive(true);
                 Blast(bonePos[i], Rules.BoneRadius, Rules.BoneDamage, head, targets); // may kill: a new site starts at once
+            }
+        }
+
+        private void TickCrystals(float t, Vector3 head, IReadOnlyList<Health> targets)
+        {
+            for (int i = 0; i < Rules.CrystalCount; i++)
+            {
+                if (crystalStart[i] < 0f) continue;
+                float since = t - crystalStart[i];
+                if (Rules.CrystalBack(since))
+                {
+                    crystalStart[i] = -1f;
+                    crystalBody[i].GetComponent<Renderer>().sharedMaterial = Res("Crystal");
+                    crystalBody[i].SetActive(true);
+                    continue;
+                }
+                VentPhase phase = Rules.Fuse(since, Rules.CrystalFuse, Rules.CrystalFlash);
+                if (phase == crystalPhase[i]) continue;
+                crystalPhase[i] = phase;
+                if (phase == VentPhase.Idle) { blastRing[i].SetActive(false); continue; }
+                crystalBody[i].SetActive(false);
+                blastRing[i].GetComponent<Renderer>().sharedMaterial = Res("CrystalHot"); // the flash, on the floor only
+                Blast(centres[i], Rules.CrystalBlastRadius, Rules.CrystalDamage, head, targets);
             }
         }
 
@@ -453,6 +532,7 @@ namespace Ronin7.World
         {
             Enemy.HasteUntil = 0f; // room over or unloaded: the haste never carries on
             EventBus.Unsubscribe<EntityDied>(OnEntityDied);
+            EventBus.Unsubscribe<SwordWorldHit>(OnSwordWorldHit);
         }
     }
 }
