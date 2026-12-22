@@ -46,7 +46,9 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             var player = new GameObject("Player");
             spawned.Add(player);
             player.transform.position = go.transform.position + go.transform.forward * 1.2f;
-            typeof(MeleeAttacker).GetField("target", Bf).SetValue(enemy, player.AddComponent<Health>());
+            var playerHealth = player.AddComponent<Health>();
+            playerHealth.Configure(100f); // alive: Awake doesn't run in edit mode, and enemies stand down for a dead player
+            typeof(MeleeAttacker).GetField("target", Bf).SetValue(enemy, playerHealth);
             return enemy;
         }
 

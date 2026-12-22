@@ -673,6 +673,16 @@ namespace Ronin7.World
             // pool exhausted (cap of 4 alive makes this near-unreachable): skip the blast rather than allocate
         }
 
+        private void CancelBlasts()
+        {
+            if (blasts == null) return;
+            for (int i = 0; i < blasts.Length; i++)
+            {
+                blasts[i].Live = false;
+                blasts[i].Ring.gameObject.SetActive(false);
+            }
+        }
+
 #if RONIN7_DEV
         // P4-00e G6 worst case: DevRunTools (Flow cannot reference World) reaches this via SendMessage.
         private void DevStartVolatileRing(Vector3 centre) => StartBlast(centre, 0f);
@@ -895,6 +905,7 @@ namespace Ronin7.World
             if (IsCleared) return;
             IsCleared = true;
             Projectile.RecycleAll(); // a drone's last bolt (4 s life) must not hit the player after the clear
+            CancelBlasts();          // user 2026-12-22: a Volatile ring still expanding at the clear never goes off
             Cleared?.Invoke();
             EventBus.Publish(new RoomCleared(currentNodeIndex));
         }

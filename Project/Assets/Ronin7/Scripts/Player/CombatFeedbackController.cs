@@ -84,7 +84,7 @@ namespace Ronin7.Player
             if (exploitBeat2Unscaled > 0f && Time.unscaledTime >= exploitBeat2Unscaled)
             {
                 exploitBeat2Unscaled = -1f;
-                PulseBoth(1.0f, 0.1f);
+                Haptics.Pulse(SwordHand, 1.0f, 0.1f);
             }
             if (chipBeatUnscaled > 0f && Time.unscaledTime >= chipBeatUnscaled)
             {
@@ -139,10 +139,10 @@ namespace Ronin7.Player
         private void OnImpact(SwordImpact e)
         {
             if (latch.Suppresses(e.Victim)) return; // BUG-39: a resisted/exploited hit already has its own pulse
-            PulseBoth(0.35f, 0.05f);
+            Haptics.Pulse(SwordHand, 0.35f, 0.05f); // user 2026-12-22: sword hits buzz the sword hand only
         }
 
-        // BUG-39: resisted = one tiny tick on the sword hand only; exploited = two beats (0.8/0.08, then
+        // BUG-39: resisted = one tiny tick on the sword hand only; exploited = two sword-hand beats (0.8/0.08, then
         // 1.0/0.1 at +60 ms real time). Both replace the generic impact pulse for that hit.
         private void OnHitResisted(HitResisted e)
         {
@@ -158,7 +158,7 @@ namespace Ronin7.Player
         private void OnWeaknessExploited(WeaknessExploited e)
         {
             latch.Mark(e.Victim);
-            PulseBoth(0.8f, 0.08f);
+            Haptics.Pulse(SwordHand, 0.8f, 0.08f);
             exploitBeat2Unscaled = Time.unscaledTime + ExploitBeatGap;
         }
 

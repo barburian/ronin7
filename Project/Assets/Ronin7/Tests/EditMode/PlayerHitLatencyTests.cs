@@ -94,6 +94,18 @@ namespace Ronin7.Tests.EditMode
         }
 
         [Test]
+        public void DeadPlayer_EnemyStandsDown_NoHit()
+        {
+            int damagedCount = 0;
+            player.Damaged += _ => damagedCount++;
+            attacker.StartActive(player, StrikeLandsAt + 0.01f);
+            player.KillSilently(); // the death beat: the body is still there
+            Call("Update");
+            Assert.AreEqual(0, damagedCount);
+            Assert.IsFalse(attacker.InActive, "the swing is dropped, not finished");
+        }
+
+        [Test]
         public void Strike_AfterHitLands_ParryWindowClosed()
         {
             attacker.StartActive(player, StrikeLandsAt + 0.01f);

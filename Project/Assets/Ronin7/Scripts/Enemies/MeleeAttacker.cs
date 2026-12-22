@@ -440,6 +440,12 @@ namespace Ronin7.Enemies
                 if (target == null) return;
                 playerMods = target.GetComponentInParent<PlayerCombatModifiers>();
             }
+            // User 2026-12-22: the player's 1.2 s death beat — stand down instead of swinging at the body.
+            if (!target.IsAlive)
+            {
+                if (state != State.Idle) { ResetWeaponRest(); Enter(State.Idle); }
+                return;
+            }
 
             timer += Time.deltaTime;
             realTimer += Time.unscaledDeltaTime;

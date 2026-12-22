@@ -214,8 +214,13 @@ namespace Ronin7.Flow
             return head.isValid && head.TryGetFeatureValue(CommonUsages.isTracked, out bool v) && v;
         }
 
-        /// <summary>Menu "CONTINUE RUN": resume the saved run, no select screen.</summary>
-        public void OnContinueRunClicked() => RunDirector.Instance?.StartRun();
+        /// <summary>Menu "CONTINUE RUN": resume the saved run, no select screen. A stale save is banked by
+        /// ContinueRun and the player goes through WEAPON SELECT instead (user 2026-12-22).</summary>
+        public void OnContinueRunClicked()
+        {
+            var rd = RunDirector.Instance;
+            if (rd != null && !rd.ContinueRun()) OnStartRunClicked();
+        }
 
         /// <summary>Menu "NEW RUN": always a new run through WEAPON SELECT (A15.13), whose START begins it
         /// (random seed). With a saved run the first click only warns ABANDON SAVED RUN?; the second

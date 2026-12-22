@@ -220,6 +220,15 @@ namespace Ronin7.Flow
             if (!TryResumeRun()) StartRun(GenerateSeed());
         }
 
+        /// <summary>Menu CONTINUE: resumes the saved run. False when there was nothing resumable (a stale snapshot is
+        /// banked and deleted first), so the caller sends the player through WEAPON SELECT like a new run.
+        /// True when blocked (run live / TRAINING loading): nothing to do, and no select screen either.</summary>
+        public bool ContinueRun()
+        {
+            if (!CanStartRun(RunState.InRun, FlowTransitioning)) return true;
+            return TryResumeRun();
+        }
+
         /// <summary>No run is live and no GameFlowManager load (TRAINING) is in flight; otherwise a CONTINUE/START pressed
         /// during the Training fade would race it and could leave a live run inside the Training scene. Pure.</summary>
         internal static bool CanStartRun(bool inRun, bool flowTransitioning) => !inRun && !flowTransitioning;

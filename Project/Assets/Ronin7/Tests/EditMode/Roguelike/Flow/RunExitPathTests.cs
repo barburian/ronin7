@@ -75,6 +75,24 @@ namespace Ronin7.Tests.EditMode
             Assert.AreEqual(1, MetaProgression.RunsCompleted);
         }
 
+        /// <summary>CONTINUE on a stale snapshot banks it and reports "nothing resumed" (the menu then opens
+        /// WEAPON SELECT) instead of starting a run itself.</summary>
+        [Test]
+        public void ContinueRun_StaleSnapshot_BanksAndStartsNothing()
+        {
+            WriteMidRunSnapshot(12);
+            RunState.Reset();
+            var stale = RunSnapshot.Read();
+            stale.nodeIndex += 99; // not on the seed's map: Restore rejects it
+            RunSnapshot.Write(stale);
+            var director = directorGo.AddComponent<RunDirector>();
+
+            Assert.IsFalse(director.ContinueRun(), "nothing resumable: the menu must open WEAPON SELECT");
+            Assert.IsFalse(RunState.InRun, "CONTINUE must not start a run that skipped WEAPON SELECT");
+            Assert.IsNull(RunSnapshot.Read(), "the stale snapshot is deleted");
+            Assert.AreEqual(1, MetaProgression.RunsCompleted, "and its loss banked (BUG-25)");
+        }
+
         /// <summary>P4-11 (D-11): unspent Shards vanish with the run; only the Echo result is banked.</summary>
         [Test]
         public void Shards_LostOnRunEnd_NeverBanked()

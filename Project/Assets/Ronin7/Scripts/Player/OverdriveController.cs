@@ -40,9 +40,8 @@ namespace Ronin7.Player
     /// times it) and the meter animates smoothly instead of crawling during its own effect. See
     /// <c>EchoPresence</c> and <c>DialoguePlayer</c> for the other files converted in this same audit.
     ///
-    /// WRIST UI: a small wrist-anchored quad + percent readout, mirroring
-    /// <c>Ronin7.World.HeatMeter</c>'s "pure logic + component" shape (green->violet as charge fills,
-    /// bright cyan flash while active) — built only after the ability-gate passes (mirrors
+    /// WRIST UI: a small wrist-anchored quad + percent readout in a "pure logic + component" shape
+    /// (green->violet as charge fills, bright cyan flash while active) — built only after the ability-gate passes (mirrors
     /// <see cref="WeakpointSight"/>'s marker-pool gating), so a locked rig never spends the cost of it.
     /// </summary>
     public class OverdriveController : MonoBehaviour
@@ -225,8 +224,7 @@ namespace Ronin7.Player
                 t.SetPositionAndRotation(anchor.TransformPoint(localOffset), anchor.rotation);
             }
 
-            // Deep blue (charging) -> bright cyan (ready/active) — distinct from HeatMeter's green->red
-            // so the two read as different systems at a glance.
+            // Deep blue (charging) -> bright cyan (ready/active).
             Color tint = logic.IsActive
                 ? new Color(0.4f, 0.95f, 1f)
                 : Color.Lerp(new Color(0.15f, 0.2f, 0.4f), new Color(0.5f, 0.6f, 1f), logic.Charge);
