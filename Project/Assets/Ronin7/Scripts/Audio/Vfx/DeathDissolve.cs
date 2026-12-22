@@ -36,7 +36,17 @@ namespace Ronin7.Audio.Vfx
 
         public static void Begin(GameObject enemy, Material dissolve, bool reverse = false)
         {
-            if (enemy == null || dissolve == null || enemy.GetComponent<DeathDissolve>() != null) return;
+            if (enemy == null || dissolve == null) return;
+            var existing = enemy.GetComponent<DeathDissolve>();
+            if (existing != null)
+            {
+                // Killed during the 0.6 s spawn fade: finish the fade now so the death dissolve can take over
+                // (before, the fade restored the body and the full corpse lay there until CorpseSeconds).
+                if (reverse || !existing.reverse) return;
+                existing.RestoreOriginals();
+                existing.enabled = false; // no Update before the deferred Destroy
+                if (Application.isPlaying) Destroy(existing); else DestroyImmediate(existing);
+            }
             var d = enemy.AddComponent<DeathDissolve>();
             d.reverse = reverse;
             mpb ??= new MaterialPropertyBlock();
@@ -64,6 +74,19 @@ namespace Ronin7.Audio.Vfx
             if (d.renderers.Count == 0) Destroy(d);
         }
 
+        private void RestoreOriginals()
+        {
+            for (int i = 0; i < renderers.Count; i++)
+            {
+                if (renderers[i] == null) continue;
+                renderers[i].sharedMaterials = originals[i];
+                renderers[i].shadowCastingMode = shadowModes[i];
+                if (!hadBlock[i]) renderers[i].SetPropertyBlock(null);
+            }
+        }
+
+        internal bool IsReverse => reverse;
+
         private void Update()
         {
             t += reverse ? Time.unscaledDeltaTime : Time.deltaTime; // spawn fade ignores slow-mo so enemies are never left half-clipped
@@ -77,13 +100,7 @@ namespace Ronin7.Audio.Vfx
             }
             if (reverse && p <= 0f)
             {
-                for (int i = 0; i < renderers.Count; i++)
-                {
-                    if (renderers[i] == null) continue;
-                    renderers[i].sharedMaterials = originals[i];
-                    renderers[i].shadowCastingMode = shadowModes[i];
-                    if (!hadBlock[i]) renderers[i].SetPropertyBlock(null);
-                }
+                RestoreOriginals();
                 Destroy(this);
             }
             else if (!reverse && p >= 1f)

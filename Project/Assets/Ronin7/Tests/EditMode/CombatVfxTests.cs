@@ -192,6 +192,30 @@ namespace Ronin7.Tests.EditMode
         }
 
         [Test]
+        public void DeathDissolve_KilledDuringSpawnFade_DeathDissolveTakesOver()
+        {
+            var enemy = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            var bodyMat = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+            var dissolve = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+            try
+            {
+                var r = enemy.GetComponent<Renderer>();
+                r.sharedMaterial = bodyMat;
+                DeathDissolve.BeginReverse(enemy, dissolve);
+                DeathDissolve.Begin(enemy, dissolve);
+
+                var all = enemy.GetComponents<DeathDissolve>();
+                Assert.AreEqual(1, all.Length, "the spawn fade is gone");
+                Assert.IsFalse(all[0].IsReverse, "the death dissolve runs instead of being skipped");
+                Assert.AreSame(dissolve, r.sharedMaterial);
+
+                DeathDissolve.BeginReverse(enemy, dissolve); // a spawn fade never replaces a death
+                Assert.IsFalse(enemy.GetComponent<DeathDissolve>().IsReverse);
+            }
+            finally { Object.DestroyImmediate(enemy); Object.DestroyImmediate(bodyMat); Object.DestroyImmediate(dissolve); }
+        }
+
+        [Test]
         public void ImpactDecals_NeverExceedSixteenLive_AndExpire()
         {
             var parent = new GameObject("Decals").transform;
