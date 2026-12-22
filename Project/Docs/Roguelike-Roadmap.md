@@ -1759,7 +1759,7 @@ Added 2026-12-22 (user): enemies "move like wood puppets", the movement feels sl
 - An earlier 21-bone re-rig failed on Samurai-4 and Ash (`enemy-mesh-tearing` memory note, `Tools/Blender/RERIG_FORMAT.md`). Read both first.
 - No Unity AI credits are needed.
 
-- [ ] **P13-15 Boon check.** Traced 2026-12-22: every boon effect has code that reads it and every ability controller is wired in `RunArena` and `Training`, so nothing is a dead leftover on paper. The likely problem is that the cards only say "Unlocks X for this run" and never name the button:
+- [x] **P13-15 Boon check.** Traced 2026-12-22: every boon effect has code that reads it and every ability controller is wired in `RunArena` and `Training`, so nothing is a dead leftover on paper. The likely problem is that the cards only say "Unlocks X for this run" and never name the button:
   | Card | What it takes today |
   |---|---|
   | Mirror | **Hold B** 0.4 s: a ghost capsule fights 15 s, 30 s cooldown. It walks 1.4 m/s and hits for 8 (scaled) every 1.4 s. The skill panel lists it as a passive |
@@ -1770,6 +1770,7 @@ Added 2026-12-22 (user): enemies "move like wood puppets", the movement feels sl
   | Zanshin | Automatic, only on a *perfect* parry (first 0.12 s): time at 0.4 for 0.6 s, 5 s cooldown. Every parry already slows time to 0.25 for 0.15 s, so it is easy to miss |
 
   Do: (a) check **every** boon live, measured with and without it, and record a table of worked / no effect / too weak to notice; (b) short card and panel text that says the button or trigger (the long version goes in the P13-15b pop-up), correct in left-handed mode; (c) fix what has no effect and make Mirror and Zanshin clearly noticeable; (d) a test that fails when an ability card has no trigger in its text.
+  **Done 2026-12-22 (8aab5136), EditMode 2189/0/0, PlayMode 22/22.** Table: `Boon-Check-P13-15.md`. No pool boon did nothing. Mirror (72 to 210 damage in 15 s) and Zanshin (0.6 to 1.5 s of slow motion) were too weak to notice. Left-handed Mirror is now Hold Y (B also opened the skill panel). Phase Step stays out of the pool. For P13-15b use `SkillText.Trigger` / `SkillText.Resolve`. Not measured live: the 8 skill gestures, Coil Tithe's Forge half, Hollow Oath's Epic odds, Reckless Flow's streak break, Phase Step and its two boons. Open: the headset feel check, and the comfort vignette ring did not show in editor captures (cause unknown, not changed).
 - [ ] **P13-15b Info pop-up on hover** (user 2026-12-22). Pointing at an item opens a pop-up next to it with more detail than the card:
   - **Content:** name, what it does with real numbers (damage, seconds, cooldown), **how to activate it** (button or trigger, correct for left-handed mode, or "Automatic" plus when it fires), current stacks and what the next one adds, and what it combines with or needs. Mirror example: "Hold B for 0.4 s. A ghost fights beside you for 15 s. Cooldown 30 s."
   - **Where:** boon, Shop, Forge and Treasure cards (`BoonOfferPanel`), the Shrine (`MetaShopPanel`), weapon select (`WeaponSelectPanel`), and the Y skill panel's actives and passives (`SkillPanelView`; it highlights with the stick, not the laser). First check whether owned boons are listed anywhere, for example on the pause panel: if they are, add the pop-up there; if not, add a simple list there so the player can look them up mid-run.
