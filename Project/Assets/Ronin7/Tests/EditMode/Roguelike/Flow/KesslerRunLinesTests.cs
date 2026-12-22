@@ -28,20 +28,25 @@ namespace Ronin7.Tests.EditMode
         }
 
         [Test]
-        public void EveryBoss_HasIntro_AndExactlyOnePhaseLine()
+        public void EveryBoss_HasIntro_AndOneLinePerPhaseSwap()
         {
-            const int bosses = 6; // P13-09: + Kaelen (Iron Dojo), Aldric (Bone Canyon), Sever (Ninefold Mines)
+            const int bosses = 9; // P13-13: + the Broker (Velorum), Vane (The Tide), Maelgorn (Obsidian Throne)
             for (int s = 0; s < bosses; s++)
             {
                 Assert.IsFalse(string.IsNullOrWhiteSpace(KesslerRunLines.BossIntro(s).Text), "intro " + s);
                 Assert.IsNotNull(KesslerRunLines.BossPhase(s, 1), "phase 1 of sector " + s);
             }
-            for (int s = 0; s < bosses; s++) Assert.IsNull(KesslerRunLines.BossPhase(s, 2), "two-phase bosses: no third line");
+            const int maelgorn = (int)SectorId.ObsidianThrone; // the only three-phase boss
+            for (int s = 0; s < bosses; s++) Assert.AreEqual(s == maelgorn, KesslerRunLines.BossPhase(s, 2) != null, "second swap line of sector " + s);
+            Assert.IsNull(KesslerRunLines.BossPhase(maelgorn, 3));
             Assert.IsNull(KesslerRunLines.BossPhase(1, 0));
             Assert.IsNull(KesslerRunLines.BossPhase(bosses, 1));
             Assert.AreEqual("Kaelen", KesslerRunLines.BossIntro((int)SectorId.IronDojo).Speaker);
             Assert.AreEqual("Aldric", KesslerRunLines.BossIntro((int)SectorId.BoneCanyon).Speaker);
             Assert.AreEqual("Sever", KesslerRunLines.BossIntro((int)SectorId.NinefoldMines).Speaker);
+            Assert.AreEqual("Broker", KesslerRunLines.BossIntro((int)SectorId.Velorum).Speaker);
+            Assert.AreEqual("Vane", KesslerRunLines.BossIntro((int)SectorId.Tide).Speaker);
+            Assert.AreEqual("Maelgorn", KesslerRunLines.BossIntro(maelgorn).Speaker);
         }
 
         [Test]

@@ -253,10 +253,10 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 5b56249b36a0be540b759358d8af6a3b, type: 2}
     addEntry: 0
     addCount: 2
-  - prefab: {fileID: 4964568157888359081, guid: ce005d45733eea84d8673bc7657ccd63, type: 3}
+  - prefab: {fileID: 6403530052352506723, guid: 4b65b8a184770224eaaa4992d88f9ea4, type: 3}
     definition: {fileID: 11400000, guid: 29e4c2a45b9fdc847aa622b588a03a27, type: 2}
     sector: 7
-    mainHand: {fileID: 0}
+    mainHand: {fileID: 11400000, guid: 1e346b7161ab42b48bb528c62e9c0879, type: 2}
     phases:
     - {fileID: 11400000, guid: aca01e138a930f140a8643f3f3506fa3, type: 2}
     addEntry: -1

@@ -71,13 +71,13 @@ namespace Ronin7.EditorTools
         };
 
         // Appendix A's boss table. Sector = the SectorId the boss caps (A18.4/A18.5, P13-03): Kerrax Rust, the Edition Program,
-        // the Warden Silent Garden; Vane (The Tide, 7) and Maelgorn (Obsidian Throne, 8) sit in no built sector until 13C.
+        // the Warden Silent Garden; P13-13: Vane The Tide.
         private static readonly BossSpec[] BossSpecs =
         {
             new BossSpec { PrefabName = "The-Warden",    DefinitionName = "Ch8Warden", RlName = "Warden",          Sector = (int)SectorId.SilentGarden,
                            Phases = new[] { "Warden_P2" }, AddRl = "AshScavenger", AddCount = 2 },   // P2 at 50%: 2 Scavengers (a Silent Garden roster type)
-            new BossSpec { PrefabName = "Vane_Wraith-6",  DefinitionName = "Ch9Vane", RlName = "VaneWraith",            Sector = 7,
-                           Phases = new[] { "VaneWraith_P2" } },                                     // P2 blinks behind the player
+            new BossSpec { PrefabName = "Vane",           DefinitionName = "Ch9Vane", RlName = "VaneWraith",        Sector = (int)SectorId.Tide,
+                           Phases = new[] { "VaneWraith_P2" }, MainHand = "Sword" },                                     // P2 blinks behind the player
             new BossSpec { PrefabName = "Maelgorn",       DefinitionName = "Ch16MaelgornPhase1", RlName = "Maelgorn", Sector = 8,
                            Phases = new[] { "Maelgorn_P2", "Maelgorn_P3" }, AddRl = "AshScavenger", AddCount = 2 }, // P2 + 2 Scavengers
             new BossSpec { PrefabName = "Kerrax",         DefinitionName = "Ch4Kerrax", RlName = "Kerrax",             Sector = (int)SectorId.Rust,
@@ -174,7 +174,7 @@ namespace Ronin7.EditorTools
             switch (rlName.Split('_')[0])
             {
                 case "HunterDrone": case "ScanDrone": case "RedactionConstruct":
-                case "GraveGuardian": case "DreamGhost": case "VaneWraith": return true;
+                case "GraveGuardian": case "DreamGhost": return true;
                 default: return false;
             }
         }

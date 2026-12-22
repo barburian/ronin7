@@ -138,7 +138,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             Assert.IsNotNull(P<Ronin7.Enemies.RangedEnemy>("Hunter_Drone"));
             Assert.IsNotNull(P<SupportDrone>("Dominion_Scan-Drone"));
             Assert.IsNotNull(P<BlinkEnemy>("Dream_Ghost_Manifestation"));
-            Assert.IsNotNull(P<BlinkEnemy>("Vane_Wraith-6")); // P3-07: blinks in phase 2 only
+            Assert.IsNotNull(P<BlinkEnemy>("Vane")); // P3-07: blinks in phase 2 only
         }
 
         [Test]
@@ -149,11 +149,9 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             string[] Names(EnemySpawnTable.BossEntry b) => System.Array.ConvertAll(b.phases, p => p.name);
             string AddName(EnemySpawnTable.BossEntry b) => table.trash[b.addEntry].definition.name;
 
-            // P13-03: boss.sector = the SectorId it caps (Vane = The Tide 7, Maelgorn = Obsidian Throne 8: in no built sector yet).
+            // P13-03: boss.sector = the SectorId it caps (Maelgorn = Obsidian Throne 8).
             CollectionAssert.AreEqual(new[] { "RL_Warden_P2" }, Names(B(2)));
             Assert.AreEqual("RL_AshScavenger", AddName(B(2))); Assert.AreEqual(2, B(2).addCount);
-            CollectionAssert.AreEqual(new[] { "RL_VaneWraith_P2" }, Names(B(7)));
-            Assert.AreEqual(-1, B(7).addEntry);
             CollectionAssert.AreEqual(new[] { "RL_Maelgorn_P2", "RL_Maelgorn_P3" }, Names(B(8)));
             Assert.AreEqual("RL_AshScavenger", AddName(B(8))); Assert.AreEqual(2, B(8).addCount);
             CollectionAssert.AreEqual(new[] { "RL_Kerrax_P2" }, Names(B(0)));
@@ -166,7 +164,8 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
                 var b = B((int)id);
                 Assert.IsNotNull(b, rl);
                 CollectionAssert.AreEqual(new[] { "RL_" + rl + "_P2" }, Names(b));
-                Assert.AreEqual("RL_" + add, AddName(b)); Assert.AreEqual(2, b.addCount);
+                if (add == null) Assert.AreEqual(-1, b.addEntry);
+                else { Assert.AreEqual("RL_" + add, AddName(b)); Assert.AreEqual(2, b.addCount); }
                 Assert.AreEqual("EW_Sword", b.mainHand.name);
                 Assert.AreEqual(type, b.prefab.GetComponent<Enemy>().GetType());
                 Assert.AreSame(b.definition, System.Array.Find(table.sectors, s => s.id == id).boss);
@@ -178,6 +177,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             Boss13B(SectorId.NinefoldMines, "Sever", "Sapper", typeof(BlinkEnemy));
             Assert.AreEqual(1f, L("Sever").telegraphMaxTime); Assert.IsTrue(L("Sever_P2").blinkBehind);
 
+            Boss13B(SectorId.Tide, "VaneWraith", null, typeof(BlinkEnemy)); // P13-13
             var vane = L("VaneWraith");
             Assert.AreEqual(0.6f, vane.telegraphTime); Assert.AreEqual(1f, vane.telegraphMaxTime);
             Assert.IsTrue(L("VaneWraith_P2").blinkBehind);

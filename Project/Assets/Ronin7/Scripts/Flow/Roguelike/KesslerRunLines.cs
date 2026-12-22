@@ -127,10 +127,10 @@ namespace Ronin7.Flow
 
         private static readonly string[] OutcomeKeys = { "first", "rust", "program", "garden", "won", "wonheat", "irondojo", "bonecanyon", "ninefold", "velorum", "tide", "obsidianthrone" };
 
-        // Boss lines by SectorId (A18.5: Rust = Kerrax, Program = the Ronin Edition, Silent Garden = the Warden; P13-09: Iron Dojo = Kaelen, Bone Canyon = Aldric, Ninefold Mines = Sever).
+        // Boss lines by SectorId (A18.5: Rust = Kerrax, Program = the Ronin Edition, Silent Garden = the Warden; P13-09: Iron Dojo = Kaelen, Bone Canyon = Aldric, Ninefold Mines = Sever; P13-13: Velorum = the Broker, The Tide = Vane, Obsidian Throne = Maelgorn).
         // Text only until P14 voices them: RunVoice shows the line when no clip exists.
         // Phase 1 = second phase. Clip names key on the speaker, so an old sector-numbered clip can never play the wrong line.
-        private static readonly string[] BossSpeaker = { "Kerrax", "Edition", "Warden", "Kaelen", "Aldric", "Sever" };
+        private static readonly string[] BossSpeaker = { "Kerrax", "Edition", "Warden", "Kaelen", "Aldric", "Sever", "Broker", "Vane", "Maelgorn" };
         private static readonly string[] BossIntroText =
         {
             "Everything on Drovis has a price, operative, and yours is overdue. Come and settle it.",
@@ -139,6 +139,9 @@ namespace Ronin7.Flow
             "Bow when you enter my dojo. High guard, low guard. Show me which one you can break.",
             "The canyon remembers every knight who fell here. I call them back, operative. Every one.",
             "Nine shafts, one way out, and I am standing in it. Watch the blade, not the shadow.",
+            "Welcome to the auction, operative. Lot one is you. Do try not to damage the merchandise.",
+            "The water took my name and left me the blade. Come down here, operative. It is quiet.",
+            "Kneel or shatter. This throne has outlasted every sword that came to take it.",
         };
         private static readonly string[][] BossPhaseText =
         {
@@ -148,6 +151,9 @@ namespace Ronin7.Flow
             new[] { "Enough forms. Students, to me. The lesson is speed." },
             new[] { "Rise, brothers. The oath outlives the flesh. Stand with me once more." },
             new[] { "You read my feints. Now read the dark behind you." },
+            new[] { "Bidding is closed. Collectors, take what we are owed. I will handle this one by hand." },
+            new[] { "Still breathing? Then the Tide goes where you are not looking." },
+            new[] { "You cracked the glass. Now see what burns underneath. Ash, to your master.", "Enough. No more servants, no more patience. Meet my blade, or be buried by it." },
         };
 
         public static RunVoiceLine[] Variants(KesslerOutcome o)

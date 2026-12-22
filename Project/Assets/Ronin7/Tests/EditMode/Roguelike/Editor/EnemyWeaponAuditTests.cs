@@ -58,7 +58,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             foreach (var e in table.trash) if (e.definition.naturalWeapon) natural.Add(e.prefab.name);
             foreach (var b in table.bosses) if (b.definition.naturalWeapon) natural.Add(b.prefab.name);
             CollectionAssert.AreEquivalent(new[] { "Hunter_Drone", "Dominion_Scan-Drone", "Redaction_Construct",
-                "Spectral_Grave-Guardian", "Dream_Ghost_Manifestation", "Vane_Wraith-6",
+                "Spectral_Grave-Guardian", "Dream_Ghost_Manifestation",
                 Ronin7.EditorTools.EnemyPrefabBaker.LeaperBody }, natural); // P8-06 Leaper: natural claws
         }
 
