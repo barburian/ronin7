@@ -85,13 +85,21 @@ namespace Ronin7.Tests.EditMode
         }
 
         // BUG-47: arm elevations measured on the baked rigs (degrees above the shoulder's horizontal, mean of L/R).
-        [TestCase(-32.5f)] // Dominion_Trooper
-        [TestCase(-43.5f)] // Ash-World_Scavenger (lowest trash rig)
+        [TestCase(-18.8f)] // Hunter_Drone
+        [TestCase(-25.9f)] // Coil_Syndicate_Ganger
         [TestCase(17.5f)]  // Program_Operative_Grunt
         [TestCase(1.5f)]   // Spectral_Grave-Guardian
         public void ArmsDownFor_TPosedTrashRig_KeepsFullRoll(float elevation)
         {
             Assert.AreEqual(75f, NpcWalkAnimator.ArmsDownFor(elevation, 75f));
+        }
+
+        // A-posed trash rigs: a full 75 pushed Ash's arms ~30 deg into its body (152 stretched tris standing still).
+        [TestCase(-43.9f, 24f)] // Ash-World_Scavenger
+        [TestCase(-32.5f, 58f)] // Dominion_Trooper
+        public void ArmsDownFor_APosedTrashRig_PartialRoll(float elevation, float expected)
+        {
+            Assert.AreEqual(expected, NpcWalkAnimator.ArmsDownFor(elevation, 75f));
         }
 
         [TestCase(-61.5f)] // The-Warden

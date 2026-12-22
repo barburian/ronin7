@@ -20,7 +20,22 @@ namespace Ronin7.Tests.EditMode
                     Assert.AreNotEqual(id, SkillText.Name(id), id);
                     Assert.IsNotEmpty(SkillText.Gesture(id), id);
                 }
-            foreach (string id in AllActives) Assert.IsNotNull(SkillText.Gesture(id), id);
+            foreach (string id in AllActives)
+            {
+                string g = SkillText.Gesture(id);
+                Assert.IsNotNull(g, id);
+                StringAssert.StartsWith("1. ", g, id);
+                Assert.IsTrue(g.Contains("GRIP") || g.EndsWith("No button"), id + " names its button, or says there is none");
+            }
+        }
+
+        [Test]
+        public void ControlsNameTheOffHandButtons()
+        {
+            StringAssert.Contains("Y: close", SkillText.Controls(false));
+            StringAssert.Contains("LEFT TRIGGER", SkillText.Controls(false));
+            StringAssert.Contains("B: close", SkillText.Controls(true));
+            StringAssert.Contains("RIGHT TRIGGER", SkillText.Controls(true));
         }
 
         [Test]

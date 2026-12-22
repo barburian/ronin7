@@ -67,10 +67,15 @@ namespace Ronin7.World
         public static float ArmElevation(Vector3 shoulderToArm, bool right) =>
             Mathf.Atan2(shoulderToArm.y, right ? shoulderToArm.x : -shoulderToArm.x) * Mathf.Rad2Deg;
 
+        /// <summary>Mean arm elevation at and above which the rig is T-posed enough for the full roll. Between this and
+        /// <see cref="HangingArmElevation"/> (A-posed rigs: Ash -43.9, Trooper -32.5) the roll ramps linearly; Coil_Syndicate_Ganger (-25.9) keeps the full roll.</summary>
+        public const float RaisedArmElevation = -27f;
+
         /// <summary>BUG-47 (pure): the arms-down roll for a rig. Rolling arms that already hang by the T-pose
-        /// amount swings them across the body (hands on the wrong side, the windup lifts the wrong way).</summary>
+        /// amount swings them across the body (hands on the wrong side, the windup lifts the wrong way); A-posed
+        /// arms get a partial roll (a full 75 pushed Ash's arms ~30 deg into its body).</summary>
         public static float ArmsDownFor(float meanArmElevation, float fullDown) =>
-            meanArmElevation <= HangingArmElevation ? 0f : fullDown;
+            Mathf.Round(fullDown * Mathf.InverseLerp(HangingArmElevation, RaisedArmElevation, meanArmElevation));
 
         /// <summary>Adds (or finds) a walk animator on the given NPC root.</summary>
         public static NpcWalkAnimator EnsureOn(GameObject npc)

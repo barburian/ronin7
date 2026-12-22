@@ -139,7 +139,8 @@ namespace Ronin7.Player
             TickLasso(realDt); // first, so the pinned tip is on this frame's captive
             UpdateMark(realDt);
             TickLaunch(realDt);
-            chain.SetLiftDirection(chainRing.forward);
+            chain.SetLiftDirection(cocked ? cockLift : chainRing.forward); // R12: a cocked whip is held out behind
+            chain.SetPose(cocked ? cockLift : Vector3.zero);
             chain.Tick(chainRing.position, realDt, floorY);
             chainLine.SetPositions(chain.Positions);
 
@@ -177,6 +178,7 @@ namespace Ronin7.Player
         {
             float speed = tipVelocity.magnitude;
             if (speed < CrackSpeed || clock - lastCrack < CooldownNow) return false;
+            if ((throwCracked && throwLeft > 0f) || cocked || pulled > 0f) return false; // R15: one crack per throw, none on the wind-up
             Vector3[] points = chain.Positions;
             int tip = points.Length - 1;
             int first = Mathf.Max(1, tip - (int)(CrackZone / (VerletChain.TotalLength / tip) + 1e-4f));
@@ -200,6 +202,7 @@ namespace Ronin7.Player
             if (lastHit.Count >= CooldownCapacity) lastHit.Clear();
             lastHit[target] = clock; // no body hit on this enemy right after (R6)
             lastCrack = clock;
+            throwCracked = true;
             if (mods == null) mods = rig.GetComponent<PlayerCombatModifiers>();
             // BladeDamager.TryHit's path: this is a real strike, so it spends Riposte / Quick Draw and sets the posture scale.
             float postureScale = 1f;

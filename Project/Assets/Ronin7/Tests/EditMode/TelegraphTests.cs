@@ -82,6 +82,7 @@ namespace Ronin7.Tests.EditMode
             float normal = (MeleeAttacker.WindupPose(rest, wind, false) - rest).magnitude;
             float heavy = (MeleeAttacker.WindupPose(rest, wind, true) - rest).magnitude;
             Assert.AreEqual(normal * 1.5f, heavy, 1e-3f);
+            Assert.AreEqual(normal, (MeleeAttacker.WindupPose(rest, wind, true, 1f) - rest).magnitude, 1e-3f); // capped rigs
         }
 
         [Test]

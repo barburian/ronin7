@@ -20,22 +20,27 @@ namespace Ronin7.Core
             }
         }
 
-        /// <summary>One-line gesture description; null for an unknown id.</summary>
+        /// <summary>What to do, as numbered steps, ending with the button to press or "No button" (user, 2026-11-11: the old one-liners were not clear); null for an unknown id.</summary>
         public static string Gesture(string skillId)
         {
             switch (skillId)
             {
-                case SkillTable.ChargedSlash: return "Raise the blade overhead, then swing down fast";
-                case SkillTable.BladeThrow: return "Let go mid-swing, squeeze to recall";
-                case SkillTable.KiaiPalm: return "Shove your empty palm forward";
-                case SkillTable.SpiritBlade: return "Tap the hilt of your holstered katana";
-                case SkillTable.ChainHook: return "Hold your other hand out, then yank back";
-                case SkillTable.ShieldBashWave: return "Punch the shield forward";
-                case SkillTable.ElementImbue: return "Sweep your palm along the handle";
-                case SkillTable.RapidLash: return "Snap the whip twice, fast";
+                case SkillTable.ChargedSlash: return "1. Hold the blade above your head\n2. Cut down hard\nNo button";
+                case SkillTable.BladeThrow: return "1. Swing the blade\n2. Let go of GRIP mid-swing\n3. Squeeze GRIP to call it back";
+                case SkillTable.KiaiPalm: return "1. Empty your other hand\n2. Shove the open palm forward\nNo button";
+                case SkillTable.SpiritBlade: return "1. Empty your other hand\n2. Tap the hilt of your holstered katana\nNo button";
+                case SkillTable.ChainHook: return "1. Hold your other hand out\n2. The chain pins the nearest enemy\n3. Yank the hand back\nNo button";
+                case SkillTable.ShieldBashWave: return "1. Hold the shield\n2. Punch it forward hard\nNo button";
+                case SkillTable.ElementImbue: return "1. Empty your other hand\n2. Sweep it along the blade, hilt to tip\nNo button";
+                case SkillTable.RapidLash: return "1. Snap the whip in the air\n2. Snap it again within a second\nNo button";
                 default: return null;
             }
         }
+
+        /// <summary>The panel's buttons, on the hand that wears it (the off hand).</summary>
+        public static string Controls(bool leftHanded) => leftHanded
+            ? "RIGHT STICK: choose\nRIGHT TRIGGER: use it\nB: close"
+            : "LEFT STICK: choose\nLEFT TRIGGER: use it\nY: close";
 
         private static readonly string[] cooldownLabels = BuildLabels();
         private static string[] BuildLabels()

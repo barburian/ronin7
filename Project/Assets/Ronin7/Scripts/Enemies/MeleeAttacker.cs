@@ -53,6 +53,8 @@ namespace Ronin7.Enemies
 
         [Tooltip("BUG-44: when the weapon is the auto-rigged Rig_ArmR bone, the strike pose ends this many degrees forward-down of the hanging arm.")]
         [SerializeField] private float rigStrikeDegrees = 60f;
+        [Tooltip("How much farther a dodge-only (unparryable) strike draws the arm back. 1.5 = default; 1 on rigs whose arm tears past the normal windup (Ash, Ganger: 232 deg went behind the back).")]
+        [SerializeField] private float heavyArmScale = HeavyPoseScale;
 
         [Header("Flinch (light stagger on any hit)")]
         [Tooltip("Seconds of recoil interrupt after taking damage (0.15-0.3 feels right).")]
@@ -170,13 +172,13 @@ namespace Ronin7.Enemies
         {
             StrikeDirection.Aim => AimEuler, StrikeDirection.Left => LeftWind, StrikeDirection.Right => RightWind,
             StrikeDirection.Thrust => ThrustWind, StrikeDirection.Low => LowWind, _ => windupEuler,
-        }, strike.unparryable);
+        }, strike.unparryable, heavyArmScale);
         // P8-04: a dodge-only strike draws back 1.5x as far (arm and torso), so it reads without colour.
         private const float HeavyPoseScale = 1.5f;
         private float WindBody => strike.unparryable ? HeavyPoseScale : 1f;
         /// <summary>Pure (P8-04): the windup pose, exaggerated from rest for a dodge-only (unparryable) strike.</summary>
-        public static Vector3 WindupPose(Vector3 rest, Vector3 wind, bool unparryable)
-            => unparryable ? rest + (wind - rest) * HeavyPoseScale : wind;
+        public static Vector3 WindupPose(Vector3 rest, Vector3 wind, bool unparryable, float scale = HeavyPoseScale)
+            => unparryable ? rest + (wind - rest) * scale : wind;
 
         /// <summary>Pure (P8-04): weapon-edge glow 0..1. Steady ramp over the windup; the pulse (dip to 0.7) is skipped
         /// under Reduce Flashes so the line never flickers (A14.5).</summary>

@@ -48,6 +48,16 @@ namespace Ronin7.Player
         public const float MaxSteerAcceleration = 90f;
         /// <summary>R11: 1/s, how hard the steer closes on its wanted velocity, up to <see cref="MaxSteerAcceleration"/>.</summary>
         public const float SteerGain = 25f;
+        /// <summary>R12: flight seconds of a throw from the wind-up: the chain starts behind the hand and needs the time to roll out in front.</summary>
+        public const float CockedFlightSeconds = 0.5f;
+        /// <summary>R12 (headset feedback 2026-11-11, "not smooth, runs wildly"): a posed chain is pulled to a straight line from the pin by a critically damped
+        /// spring (this gain, 1/s), capped (m/s2 at the tip, none at the pin): it gets there fast and stops with no swing. Replaces the kick, the x7 lift and the flight push.</summary>
+        public const float PoseGain = 16f, PoseMaxAcceleration = 220f;
+        /// <summary>R12: the posed line swings to a new direction like a rod around the hand, at most this fast (rad/s), easing in over the last of the angle (1/s).
+        /// Pulling each point straight to its place instead folds the chain over the hand and into the face.</summary>
+        public const float PoseTurnRate = 8f, PoseEase = 8f;
+        /// <summary>R12: a posed throw at a target starts steering its tip once the swing is within this angle (rad) of it: not from behind, through the player.</summary>
+        public const float PoseSteerAngle = 1f;
 
         private readonly Vector3[] pos;
         private readonly Vector3[] prev;
@@ -58,7 +68,9 @@ namespace Ronin7.Player
         private Vector3 tipTarget;
         private Vector3 liftDirection = Vector3.forward;
         private Vector3 steerTarget, launchDirection;
-        private float flightLeft, snapLeft, steerLeft;
+        private Vector3 poseDirection, poseNow;
+        private bool steerPending;
+        private float flightLeft, snapLeft, steerLeft, flightPose;
 
         public VerletChain(int points = DefaultPoints)
         {
@@ -96,6 +108,8 @@ namespace Ronin7.Player
             for (int i = 0; i < pos.Length; i++) pos[i] = prev[i] = pin + layDirection * (i * segment);
             ClampToFloor(floorY);
             liftDirection = layDirection;
+            poseDirection = Vector3.zero;
+            poseNow = layDirection;
             accumulator = 0f;
             maxSpeedSq = 0f;
             CancelFlight();
@@ -113,28 +127,35 @@ namespace Ronin7.Player
         /// R11: throws the chain, an impulse growing root to tip. With <paramref name="steer"/> each point flies at <paramref name="target"/> and the
         /// tip steers there; otherwise along <paramref name="direction"/>. Then it snaps back. Nothing moves here, only velocities, so nothing jumps.
         /// </summary>
-        public void Launch(Vector3 direction, bool steer, Vector3 target)
+        /// <remarks>R12: <paramref name="power"/> scales the impulse (a wind-up's charge); <paramref name="flightSeconds"/> is how long before the snap back; with <paramref name="pose"/> the chain is also pulled straight along the throw for the flight (see <see cref="PoseGain"/>), swung there at <see cref="PoseTurnRate"/> times the power in place of the impulse, and ends it with no snap-back impulse.</remarks>
+        public void Launch(Vector3 direction, bool steer, Vector3 target, float power = 1f, float flightSeconds = LaunchFlightSeconds, bool pose = false)
         {
             int last = pos.Length - 1;
-            for (int i = 1; i <= last; i++)
+            for (int i = 1; i <= last && !pose; i++) // R12: a posed throw swings, no impulse
             {
                 float t = i / (float)last;
                 Vector3 to = target - pos[i];
                 Vector3 along = steer && to.sqrMagnitude > 1e-6f ? to.normalized : direction;
-                Vector3 velocity = along * (LaunchSpeed * t) + Vector3.up * (LaunchLoft * Mathf.Sin(Mathf.PI * t));
+                Vector3 velocity = along * (LaunchSpeed * power * t) + Vector3.up * (LaunchLoft * Mathf.Sin(Mathf.PI * t));
                 prev[i] -= velocity * SubstepSeconds;
             }
-            launchDirection = direction;
-            flightLeft = LaunchFlightSeconds;
+            launchDirection = pose && steer ? (target - pos[0]).normalized : direction;
+            flightLeft = flightSeconds;
+            flightPose = pose ? power : 0f;
             snapLeft = 0f;
-            if (steer) SteerTo(target);
+            steerPending = pose && steer;
+            steerTarget = target;
+            if (steer && !pose) SteerTo(target, Mathf.Max(SteerSeconds, flightSeconds));
         }
 
+        /// <summary>R12: holds the chain straight along <paramref name="direction"/> from the pin (the wind-up, behind the hand). Zero: no pose.</summary>
+        public void SetPose(Vector3 direction) => poseDirection = direction.normalized;
+
         /// <summary>R11: the tip steers at <paramref name="target"/> for <see cref="SteerSeconds"/>.</summary>
-        public void SteerTo(Vector3 target)
+        public void SteerTo(Vector3 target, float seconds = SteerSeconds)
         {
             steerTarget = target;
-            steerLeft = SteerSeconds;
+            steerLeft = seconds;
         }
 
         /// <summary>R11: a moving target, without extending the steer.</summary>
@@ -148,7 +169,11 @@ namespace Ronin7.Player
             snapLeft = SnapBackSeconds;
         }
 
-        private void CancelFlight() => flightLeft = snapLeft = steerLeft = 0f;
+        private void CancelFlight()
+        {
+            flightLeft = snapLeft = steerLeft = 0f;
+            steerPending = false;
+        }
 
         /// <summary>Advances by <paramref name="realDt"/> real seconds with the pin moving in a line to <paramref name="pin"/>.</summary>
         public void Tick(Vector3 pin, float realDt, float floorY)
@@ -197,6 +222,25 @@ namespace Ronin7.Player
             float dtSq = SubstepSeconds * SubstepSeconds;
             float settleStepSq = SettleSpeed * SettleSpeed * dtSq;
             float toT = 1f / (n - 1);
+            bool flying = flightLeft > 0f && flightPose > 0f;
+            Vector3 want = flying ? launchDirection : poseDirection;
+            bool posed = want.sqrMagnitude > 0f;
+            if (posed)
+            {
+                float angle = Vector3.Angle(poseNow, want) * Mathf.Deg2Rad;
+                float rate = Mathf.Min(PoseTurnRate * (flying ? flightPose : 1f), angle * PoseEase + 0.5f);
+                poseNow = Vector3.RotateTowards(poseNow, want, rate * SubstepSeconds, 0f);
+                if (steerPending && angle < PoseSteerAngle)
+                {
+                    steerPending = false;
+                    SteerTo(steerTarget, Mathf.Max(SteerSeconds, flightLeft));
+                }
+            }
+            else
+            {
+                Vector3 tip = pos[n - 1] - pin;
+                poseNow = tip.sqrMagnitude > 1e-4f ? tip.normalized : liftDirection; // a pose starts from where the chain is
+            }
             for (int i = 1; i < n; i++)
             {
                 float t = i * toT;
@@ -205,6 +249,8 @@ namespace Ronin7.Player
                 v = Vector3.ClampMagnitude(v * keep, maxStep);
                 Vector3 accel = liftDirection * Mathf.Lerp(RootLift, TipLift, t);
                 accel.y += TipLiftUp * t - Gravity * Mathf.Lerp(RootGravityScale, TipGravityScale, t);
+                if (posed && !(steerLeft > 0f && i >= n - SteerLinks))
+                    accel += Vector3.ClampMagnitude((pin + poseNow * (i * segment) - pos[i]) * (PoseGain * PoseGain) - v * (2f * PoseGain / SubstepSeconds), PoseMaxAcceleration * t * (flying ? flightPose : 1f));
                 prev[i] = pos[i];
                 pos[i] += v + accel * dtSq;
             }
@@ -269,6 +315,8 @@ namespace Ronin7.Player
             flightLeft -= SubstepSeconds;
             if (flightLeft > 0f || steerLeft > 0f) return; // a steered flight ends in the brake above
             snapLeft = SnapBackSeconds;
+            steerPending = false;
+            if (flightPose > 0f) return; // R12: a posed throw arrives damped
             for (int i = 1; i < n; i++) prev[i] += launchDirection * (SnapBackSpeed * i / (n - 1f) * SubstepSeconds);
         }
 

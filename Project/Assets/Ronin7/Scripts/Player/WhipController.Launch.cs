@@ -1,21 +1,20 @@
 using Ronin7.Combat;
+using Ronin7.Core;
 using Ronin7.Enemies;
 using UnityEngine;
 
 namespace Ronin7.Player
 {
     /// <summary>
-    /// R11: launch, steer and aim marker. A flick of the hand into the front throws the chain (no buttons); the velocity comes from the lasso's
-    /// <see cref="LassoGesture"/>, in rig space, so walking and snap turns do not launch and a spin, which turns too fast, does not either. The tip steers to the
+    /// R11: launch, steer and aim marker. R15: a throw is two steps, no buttons: pull the hand back (or back and up) to cock, push it forward to throw.
+    /// The velocity comes from the lasso's <see cref="LassoGesture"/>, in rig space, so walking and snap turns do nothing and a spin, which turns too fast, never cocks. The tip steers to the
     /// marked enemy, the one a cyan ring shows, picked at <see cref="MarkInterval"/>. All numbers are first guesses, tune in the headset. Nothing here runs under a lasso.
     /// </summary>
     public partial class WhipController
     {
-        /// <summary>Hand speed (m/s) along the launch axis (handle plus eyes) that launches. A wrist-only snap moves the ring at about 3.</summary>
-        internal const float LaunchHandSpeed = 2.5f;
         /// <summary>Real seconds before the next launch or steer: once per flick.</summary>
         internal const float LaunchRearmSeconds = 0.45f;
-        /// <summary>A hand path turning faster than this is a spin, not a flick. A 1.5 rev/s lasso spin turns 540.</summary>
+        /// <summary>A pull turning faster than this is a spin, not a wind-up. A 1.5 rev/s lasso spin turns 540; an over-the-shoulder pull about 200.</summary>
         internal const float LaunchMaxTurnDegreesPerSecond = 450f;
         /// <summary>A lasso spin running this long (s) blocks launching, even turning slower than the limit above.</summary>
         internal const float LaunchMaxSpinSeconds = 0.15f;
@@ -34,12 +33,48 @@ namespace Ronin7.Player
         internal const float MarkForward = 0.4f;
         internal const float MarkRadius = 0.16f, MarkWidth = 0.03f;
         private const int MarkSegments = 24;
-
+        /// <summary>R12: the ring's scale with no enemy under it: smaller, so a lock reads as a lock.</summary>
+        internal const float FreeMarkScale = 0.6f;
+        /// <summary>R12: the free ring never sits lower than this above the floor (m).</summary>
+        internal const float FreeMarkMinHeight = 0.3f;
+        /// <summary>R12: hand speed (m/s) along the aim above which the hand's own direction leads the aim.</summary>
+        internal const float AimHandSpeed = 1f;
+        /// <summary>R12 wind-up: the hand moving back, or back and up (R15), against the flat head forward at this speed (m/s) cocks the whip. Faster than the max is a tracking jump.</summary>
+        internal const float WindupHandSpeed = 1f, WindupMaxHandSpeed = 8f;
+        /// <summary>R15: a pull needs at least this much straight-back speed (m/s), so raising the arm alone does not cock.</summary>
+        internal const float WindupMinBackSpeed = 0.5f;
+        /// <summary>R12: the pull must run this far (m), mostly back or up (within 45 degrees of the back-up plane), before it cocks: a slash across or a twitch does not.</summary>
+        internal const float WindupMinDistance = 0.08f;
+        /// <summary>R15: a pull survives a slow-down this long (s); the distance only resets after it.</summary>
+        internal const float WindupGraceSeconds = 0.12f;
+        /// <summary>R15: a forward push this fast (m/s) with no wind-up logs why nothing was thrown.</summary>
+        internal const float MissLogHandSpeed = 2f;
+        /// <summary>R12: a cocked whip that is neither pulled nor thrown for this long (s) lets go, so a stray cock cannot hold the chain behind.</summary>
+        internal const float CockHoldSeconds = 2f;
+        /// <summary>R12: metres of pull-back for a full charge.</summary>
+        internal const float WindupFullDistance = 0.4f;
+        /// <summary>R12: a cocked whip throws on a forward push this fast (m/s). R15: the only throw; the cold flick is gone.</summary>
+        internal const float CockedThrowHandSpeed = 1f;
+        /// <summary>R12: launch power at full charge. No charge: 1.</summary>
+        internal const float CockedMaxPower = 1.6f;
+        /// <summary>R12: how far the cocked chain leans to the whip hand's side and up (shares of its backward direction): past the shoulder, not through the face.</summary>
+        internal const float CockSide = 0.5f, CockRise = 0.1f;
         private static Mesh markerMesh; // one for the process; the null check in BuildMarker covers an unload
 
         private GameObject marker;
         private Health marked, steered;
-        private float markLeft, markHeight, steerHeight, launchRearmLeft;
+        private float markLeft, markHeight, steerHeight, launchRearmLeft, throwLeft;
+        private bool cocked;
+        private float charge, pulled, cockLeft, pullGap, longestPull;
+        private bool missLogged, throwCracked;
+        private Vector3 cockLift, aim = Vector3.forward;
+
+        /// <summary>R12: true from a pull-back until the throw.</summary>
+        internal bool Cocked => cocked;
+        /// <summary>R12: 0..1, how far the hand has pulled back since it cocked.</summary>
+        internal float Charge => charge;
+        /// <summary>R12: where a throw goes this frame; the free ring sits along it.</summary>
+        internal Vector3 Aim => aim;
 
         internal Health MarkedTarget => marked;
         internal bool MarkerVisible => marker != null && marker.activeSelf;
@@ -48,7 +83,8 @@ namespace Ronin7.Player
         private void ResetAim()
         {
             marked = steered = null;
-            markLeft = launchRearmLeft = 0f;
+            markLeft = launchRearmLeft = charge = pulled = pullGap = longestPull = 0f;
+            cocked = false;
             marker.SetActive(false);
         }
 
@@ -93,38 +129,62 @@ namespace Ronin7.Player
             return mesh;
         }
 
-        /// <summary>Picks at <see cref="MarkInterval"/>, drops a dead target at once, places the ring every frame.</summary>
+        /// <summary>R12: the one direction the ring shows and a throw takes. A slow hand: where the handle and the eyes point. A hand pushing forward: its own
+        /// direction leads. Cocked, the handle points behind, so the eyes stand in for it. Never below <see cref="LaunchMinRise"/>.</summary>
+        private Vector3 AimDirection(Vector3 hand, Vector3 handle, Vector3 headForward)
+        {
+            Vector3 point = cocked ? headForward : handle;
+            Vector3 axis = point + headForward;
+            axis = axis.sqrMagnitude > 1e-3f ? axis.normalized : headForward;
+            Vector3 dir = axis;
+            if (Vector3.Dot(hand, axis) >= AimHandSpeed)
+            {
+                dir = hand.normalized + point;
+                dir = dir.sqrMagnitude > 1e-4f ? dir.normalized : headForward;
+            }
+            if (dir.y < LaunchMinRise) dir = new Vector3(dir.x, LaunchMinRise, dir.z).normalized;
+            return dir;
+        }
+
+        /// <summary>Picks at <see cref="MarkInterval"/>, drops a dead target at once, places the ring every frame: on the marked enemy, or (R12) free at the chain's reach along the aim.</summary>
         private void UpdateMark(float realDt)
         {
             Transform rig = transform.root;
             Transform head = HeadOf(rig);
-            if (head == null || LassoBusy || Time.timeScale <= 0f)
+            if (rigHealth == null) rig.TryGetComponent(out rigHealth);
+            bool show = head != null && !LassoBusy && Time.timeScale > 0f && (rigHealth == null || rigHealth.IsAlive);
+            if (!show)
             {
                 marked = null;
                 markLeft = 0f;
             }
             else
             {
+                aim = AimDirection(rig.TransformDirection(lassoGesture.Velocity), chainRing.forward, head.forward);
                 markLeft -= realDt;
                 if (markLeft <= 0f)
                 {
                     markLeft = MarkInterval;
-                    if (rigHealth == null) rig.TryGetComponent(out rigHealth);
-                    Vector3 aim = head.forward + chainRing.forward;
-                    marked = rigHealth != null && !rigHealth.IsAlive ? null : PickMark(rig, head.position, aim.sqrMagnitude > 1e-3f ? aim : head.forward);
+                    marked = PickMark(rig, head.position, aim);
                 }
                 else if (marked != null && !marked.IsAlive) marked = null;
             }
 
-            bool show = marked != null;
             if (marker.activeSelf != show) marker.SetActive(show);
             if (!show) return;
-            Vector3 point = MarkPoint(marked, markHeight);
+            Vector3 point;
+            if (marked != null) point = MarkPoint(marked, markHeight);
+            else
+            {
+                point = chainRing.position + aim * VerletChain.TotalLength;
+                point.y = Mathf.Max(point.y, rig.position.y + FreeMarkMinHeight);
+            }
             Vector3 toEye = head.position - point;
             float eye = toEye.magnitude;
             if (eye < 1e-3f) return;
             toEye /= eye;
-            marker.transform.SetPositionAndRotation(point + toEye * MarkForward, Quaternion.LookRotation(-toEye));
+            marker.transform.SetPositionAndRotation(marked != null ? point + toEye * MarkForward : point, Quaternion.LookRotation(-toEye));
+            marker.transform.localScale = marked != null ? Vector3.one : Vector3.one * FreeMarkScale;
         }
 
         /// <summary>The live enemy nearest <paramref name="aim"/>, in range and cone. The current one keeps some margin: see <see cref="MarkStickDegrees"/>.</summary>
@@ -157,15 +217,18 @@ namespace Ronin7.Player
 
         private static Vector3 MarkPoint(Health h, float height) => h.transform.position + Vector3.up * height;
 
-        /// <summary>Launches on a flick; a fast tip without one (a hard slash) still steers. One or the other per <see cref="LaunchRearmSeconds"/>.</summary>
+        /// <summary>R12/R15: a pull-back cocks the whip behind the player and charges it; the next forward push throws it, harder the more it was charged.
+        /// A fast tip without a throw (a hard slash) still steers to the marked enemy. One or the other per <see cref="LaunchRearmSeconds"/>.</summary>
         private void TickLaunch(float realDt)
         {
             launchRearmLeft = Mathf.Max(0f, launchRearmLeft - realDt);
+            throwLeft = Mathf.Max(0f, throwLeft - realDt);
             if (chain.Steering)
             {
                 if (steered != null && steered.IsAlive) chain.UpdateSteerTarget(MarkPoint(steered, steerHeight));
                 else chain.EndSteer();
             }
+            if (LassoBusy) cocked = false;
             if (LassoBusy || launchRearmLeft > 0f || Time.timeScale <= 0f) return;
             if (guard != null && !guard.enabled) return; // tracking loss: the hand pose jumps
 
@@ -173,22 +236,69 @@ namespace Ronin7.Player
             Transform head = HeadOf(rig);
             if (head == null) return;
             Vector3 hand = rig.TransformDirection(lassoGesture.Velocity);
-            Vector3 handle = chainRing.forward;
-            if (IsFlick(hand, handle, head.forward))
+            TickWindup(realDt, hand, head);
+            float push = Vector3.Dot(hand, head.forward);
+            if (cocked && push >= CockedThrowHandSpeed)
             {
-                Vector3 dir = hand.normalized + handle;
-                dir = dir.sqrMagnitude > 1e-4f ? dir.normalized : head.forward;
-                if (dir.y < LaunchMinRise) dir = new Vector3(dir.x, LaunchMinRise, dir.z).normalized;
                 launchRearmLeft = LaunchRearmSeconds;
+                throwLeft = VerletChain.CockedFlightSeconds + LaunchRearmSeconds; // R15: one crack per throw; the tip is still fast after the flight
+                throwCracked = false;
                 BeginSteerState();
-                chain.Launch(dir, marked != null, marked != null ? MarkPoint(marked, markHeight) : Vector3.zero);
+                Vector3 target = marked != null ? MarkPoint(marked, markHeight) : Vector3.zero;
+                Vector3 dir = AimDirection(hand, chainRing.forward, head.forward);
+                chain.Launch(dir, marked != null, target, Mathf.Lerp(1f, CockedMaxPower, charge), VerletChain.CockedFlightSeconds, true);
+                cocked = false;
+                charge = longestPull = pulled = pullGap = 0f;
                 return;
             }
-            if (marked == null || chain.Steering) return;
+            // R15: say why a hard push threw nothing (adb logcat -s Unity), once per push.
+            if (push >= MissLogHandSpeed)
+            {
+                if (!missLogged) Debug.Log($"[Whip] push {push:F1} m/s not thrown: not cocked (longest pull {longestPull:F2} of {WindupMinDistance} m)");
+                missLogged = true;
+            }
+            else if (push < CockedThrowHandSpeed) missLogged = false;
+            // R15: a pull-back swings the chain fast too; steering then would start the re-arm and swallow the push that follows.
+            if (marked == null || chain.Steering || cocked || pulled > 0f || throwLeft > 0f) return;
             if (chain.Velocity(chain.Count - 1).sqrMagnitude < CrackSpeed * CrackSpeed) return;
             launchRearmLeft = LaunchRearmSeconds;
             BeginSteerState();
             chain.SteerTo(MarkPoint(marked, markHeight));
+        }
+
+        /// <summary>R12: cocks on a pull-back (R15: or back and up, through short slow-downs), charges by the distance pulled, and keeps the chain's lift
+        /// pointing behind, to the whip hand's side.</summary>
+        private void TickWindup(float realDt, Vector3 hand, Transform head)
+        {
+            Vector3 forward = head.forward;
+            forward.y = 0f;
+            if (forward.sqrMagnitude < 1e-4f) return; // looking straight up or down: no "behind"
+            forward.Normalize();
+            if (lassoGesture.Armed || lassoGesture.SpinSeconds > LaunchMaxSpinSeconds) cocked = false; // that is a lasso
+            float back = -Vector3.Dot(hand, forward), up = Mathf.Max(0f, hand.y);
+            float pull = Mathf.Sqrt(Mathf.Max(0f, back) * Mathf.Max(0f, back) + up * up);
+            bool pulling = IsStraight() && back >= WindupMinBackSpeed && pull >= WindupHandSpeed && hand.magnitude <= WindupMaxHandSpeed
+                           && pull * pull >= 0.5f * hand.sqrMagnitude;
+            if (pulling) { pulled += pull * realDt; pullGap = 0f; }
+            else if ((pullGap += realDt) > WindupGraceSeconds) pulled = 0f;
+            longestPull = Mathf.Max(longestPull, pulled);
+            Vector3 right = Vector3.Cross(Vector3.up, forward);
+            float side = Vector3.Dot(chainRing.position - head.position, right) >= 0f ? CockSide : -CockSide;
+            cockLift = -forward + right * side + Vector3.up * CockRise;
+            if (!cocked && pulled >= WindupMinDistance)
+            {
+                cocked = true;
+                charge = 0f;
+                Haptics.Pulse(HandednessRig.MainHand(GameSettings.Active.LeftHanded), 0.3f, 0.04f);
+            }
+            if (!cocked) return;
+            cockLeft = pulling ? CockHoldSeconds : cockLeft - realDt;
+            if (cockLeft <= 0f) cocked = false;
+            if (pulling && charge < 1f)
+            {
+                charge = Mathf.Min(1f, charge + pull * realDt / WindupFullDistance);
+                if (charge >= 1f) Haptics.Pulse(HandednessRig.MainHand(GameSettings.Active.LeftHanded), 0.6f, 0.06f);
+            }
         }
 
         private void BeginSteerState()
@@ -197,14 +307,12 @@ namespace Ronin7.Player
             steerHeight = markHeight;
         }
 
-        private bool IsFlick(Vector3 hand, Vector3 handle, Vector3 headForward)
+        /// <summary>A measured hand path that is not a lasso spin: what a pull-back needs. The push does not: only a cocked whip throws.</summary>
+        private bool IsStraight()
         {
             if (!lassoGesture.TurnKnown || lassoGesture.Armed || lassoGesture.SpinSeconds > LaunchMaxSpinSeconds) return false;
             float maxTurn = LaunchMaxTurnDegreesPerSecond * Mathf.Deg2Rad;
-            if (lassoGesture.RotationRate.sqrMagnitude > maxTurn * maxTurn) return false;
-            Vector3 axis = handle + headForward;
-            if (axis.sqrMagnitude < 1e-4f) axis = headForward;
-            return Vector3.Dot(hand, axis.normalized) >= LaunchHandSpeed;
+            return lassoGesture.RotationRate.sqrMagnitude <= maxTurn * maxTurn;
         }
     }
 }

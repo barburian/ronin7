@@ -296,31 +296,62 @@ namespace Ronin7.Tests.EditMode
             return launched;
         }
 
+        /// <summary>R15: the two-step throw: a 0.5 m pull-back at 2 m/s cocks it, then the hand moves along <paramref name="push"/>. True if a launch began.</summary>
+        private bool Throw(Vector3 push, float seconds, float dt = Dt)
+        {
+            bool early = Move(Vector3.back * 2f, 0.25f, dt);
+            Assert.IsTrue(whip.Cocked, "the pull-back cocks it");
+            return Move(push, seconds, dt) && !early;
+        }
+
+        /// <summary>Furthest the tip gets in front of the hand (z) over <paramref name="seconds"/> of a still hand.</summary>
+        private float Reach(float seconds)
+        {
+            float reach = -9f;
+            for (int i = 0; i < Mathf.CeilToInt(seconds / Dt); i++)
+            {
+                whip.Step(Dt);
+                reach = Mathf.Max(reach, whip.Chain.Positions[9].z - whip.Chain.Positions[0].z);
+            }
+            return reach;
+        }
+
         private LassoGesture Gesture => (LassoGesture)typeof(WhipController).GetField("lassoGesture", NonPublic).GetValue(whip);
 
         [Test]
-        public void Launch_AForwardFlickThrowsIt_NoButtons()
+        public void Launch_AFlickAloneThrowsNothing_PullThenPushThrowsIt_NoButtons()
         {
             Rest();
-            Assert.IsTrue(Move(Vector3.forward * 4f, 0.2f));
-            Vector3 tip = whip.Chain.Positions[9];
-            Assert.Greater(tip.z, 3f);
+            Assert.IsFalse(Move(Vector3.forward * 4f, 0.2f), "R15: no cold flick");
+            whip.transform.localPosition = Pin;
+            Rest(0.5f);
+            Assert.IsTrue(Throw(Vector3.forward * 4f, 0.15f));
+            Assert.Greater(Reach(0.7f), 3.3f, "out in front at about full reach");
         }
 
         [TestCase(72)]
         [TestCase(90)]
         [TestCase(120)]
-        public void Launch_OncePerFlick_ThenRearms(int hz)
+        public void Launch_OncePerThrow_ThenRearms(int hz)
         {
             float dt = 1f / hz;
             Steps(1f, dt);
-            Assert.IsTrue(Move(Vector3.forward * 4f, 0.15f, dt));
+            Move(Vector3.back * 2f, 0.25f, dt);
+            int launches = 0;
+            bool was = false;
+            for (int i = 0; i < Mathf.CeilToInt(0.4f / dt); i++) // one long push
+            {
+                whip.transform.localPosition += Vector3.forward * (4f * dt);
+                whip.Step(dt);
+                if (whip.Chain.InFlight && !was) launches++;
+                was = whip.Chain.InFlight;
+            }
+            Assert.AreEqual(1, launches);
+            Assert.IsFalse(whip.Cocked);
             whip.transform.localPosition = Pin;
-            Move(Vector3.zero, VerletChain.LaunchFlightSeconds + 0.05f, dt);
+            Move(Vector3.zero, VerletChain.CockedFlightSeconds + WhipController.LaunchRearmSeconds, dt);
             Assert.IsFalse(whip.Chain.InFlight);
-            Assert.IsFalse(Move(Vector3.forward * 4f, 0.1f, dt), "still re-arming");
-            Move(Vector3.zero, WhipController.LaunchRearmSeconds, dt);
-            Assert.IsTrue(Move(Vector3.forward * 4f, 0.15f, dt), "re-armed");
+            Assert.IsTrue(Throw(Vector3.forward * 4f, 0.15f, dt), "re-armed");
         }
 
         [Test]
@@ -354,6 +385,7 @@ namespace Ronin7.Tests.EditMode
                 whip.transform.localPosition = new Vector3(Mathf.Sin(a) * radius, y, Mathf.Cos(a) * radius);
                 whip.Step(Dt);
                 Assert.IsFalse(whip.Chain.InFlight, "frame " + i);
+                Assert.IsFalse(whip.Cocked, "R12: a spin is not a wind-up, frame " + i);
             }
         }
 
@@ -362,9 +394,9 @@ namespace Ronin7.Tests.EditMode
         {
             var e = MakeEnemy(new Vector3(0f, 0f, 4f));
             Rest(1f);
-            Assert.IsTrue(Move(Vector3.forward * 5f, 0.25f));
+            Assert.IsTrue(Throw(Vector3.forward * 5f, 0.25f));
             Assert.IsFalse(Gesture.Armed);
-            Assert.IsFalse(whip.LassoBusy, "a flick is not a lasso");
+            Assert.IsFalse(whip.LassoBusy, "a throw is not a lasso");
 
             whip.transform.localPosition = Pin;
             Rest(1f);
@@ -407,8 +439,8 @@ namespace Ronin7.Tests.EditMode
             var e = MakeEnemy(whip.Chain.Positions[9] - Vector3.up);
             Rest(1f);
             Assert.AreEqual(100f, H(e).Current, 1e-3f, "resting in the enemy deals nothing");
-            Assert.IsTrue(Move(Vector3.forward * 4f, 0.15f));
-            Rest(0.3f);
+            Assert.IsTrue(Throw(Vector3.forward * 4f, 0.15f));
+            Rest(0.7f);
             Assert.Less(H(e).Current, 100f);
             Assert.AreEqual(25f, 100f - H(e).Current, 4f * 3f, "25 from the crack, plus body feedback at most");
         }
@@ -427,11 +459,11 @@ namespace Ronin7.Tests.EditMode
             EventBus.Subscribe(onDamaged);
             try
             {
-                Assert.IsTrue(Move(Vector3.forward * 4f, 0.15f));
-                Rest(0.5f);
+                Assert.IsTrue(Throw(Vector3.forward * 4f, 0.15f));
+                Rest(0.8f);
             }
             finally { EventBus.Unsubscribe(onDamaged); }
-            Assert.AreEqual(WhipController.CrackDamage, cracks, 1e-3f, "one crack, the real path");
+            Assert.AreEqual(WhipController.CrackDamage, cracks, 1e-3f, "one crack, the real path (R15: not a second one as the chain comes back)");
             Assert.IsFalse(whip.Chain.Steering, "it arrived: the steer has ended");
         }
 
@@ -470,7 +502,7 @@ namespace Ronin7.Tests.EditMode
             var behind = MakeEnemy(new Vector3(0f, 0f, -2f));
             Steps(0.2f);
             Assert.IsNull(whip.MarkedTarget);
-            Assert.IsFalse(whip.MarkerVisible);
+            Assert.IsTrue(whip.MarkerVisible, "R12: the ring is free, on no enemy");
 
             far.transform.position = new Vector3(0f, 0f, WhipController.MarkRange - 0.2f);
             Steps(0.2f);
@@ -530,7 +562,7 @@ namespace Ronin7.Tests.EditMode
 
             H(e).ApplyDamage(new DamageInfo(100f, Vector3.zero, Vector3.up, null, DamageType.Melee, 0f));
             whip.Step(Dt);
-            Assert.IsFalse(whip.MarkerVisible, "dead enemy, same frame");
+            Assert.IsNull(whip.MarkedTarget, "dead enemy, same frame: the ring goes free (R12)");
 
             var other = MakeEnemy(new Vector3(0f, 0f, 3f));
             Steps(0.2f);
@@ -591,19 +623,191 @@ namespace Ronin7.Tests.EditMode
             MakeEnemy(new Vector3(0f, 0f, 3.5f));
             MakeEnemy(new Vector3(1f, 0f, 3.5f));
             Rest(1f);
-            Move(Vector3.forward * 4f, 0.1f); // warm every path once
-            Rest(0.6f);
+            Throw(Vector3.forward * 4f, 0.1f); // warm every path once
+            Rest(0.8f);
             whip.transform.localPosition = Pin;
             Rest(0.6f);
             long before = GC.GetAllocatedBytesForCurrentThread();
             for (int cycle = 0; cycle < 3; cycle++)
             {
+                for (int f = 0; f < 20; f++) { whip.transform.localPosition += Vector3.back * (2f * Dt); whip.Step(Dt); }
                 for (int f = 0; f < 14; f++) { whip.transform.localPosition += Vector3.forward * (4f * Dt); whip.Step(Dt); }
                 whip.transform.localPosition = Pin;
                 for (int f = 0; f < 60; f++) whip.Step(Dt);
             }
             long used = GC.GetAllocatedBytesForCurrentThread() - before;
             Assert.AreEqual(0L, used);
+        }
+
+        // --- R12: the wind-up and the free ring ---
+
+        private static VerletChain SettledBehind(int hz)
+        {
+            var c = new VerletChain();
+            c.Reset(Pin, Vector3.back, 0f);
+            for (int f = 0; f < 3 * hz; f++) { c.SetLiftDirection(Vector3.back); c.SetPose(Vector3.back); c.Tick(Pin, 1f / hz, 0f); }
+            return c;
+        }
+
+        [TestCase(72)]
+        [TestCase(90)]
+        [TestCase(120)]
+        public void CockedLaunch_RollsOutInFront_FromBehind_NeverOnTheFloor(int hz)
+        {
+            var c = SettledBehind(hz);
+            Assert.Less(c.Positions[9].z, -3f, "it starts behind the hand");
+            c.Launch(new Vector3(0f, 0.1f, 1f).normalized, false, Vector3.zero, 1f, VerletChain.CockedFlightSeconds, true);
+            c.SetPose(Vector3.zero);
+            float reach = -9f, lowest = 9f;
+            for (int f = 0; f < hz; f++)
+            {
+                c.SetLiftDirection(Vector3.forward);
+                c.Tick(Pin, 1f / hz, 0f);
+                if (f < hz * 0.7f) reach = Mathf.Max(reach, c.Positions[9].z);
+                for (int i = 1; i < c.Count; i++) lowest = Mathf.Min(lowest, c.Positions[i].y);
+                Assert.LessOrEqual(Length(c), VerletChain.TotalLength + 0.2f);
+            }
+            Assert.Greater(reach, 3.5f, "in front, at about the chain's reach, within 0.7 s");
+            Assert.Greater(lowest, 0.1f);
+            Assert.IsFalse(c.InFlight);
+        }
+
+        [Test]
+        public void CockedLaunch_MorePowerIsAFasterTip()
+        {
+            float Peak(float power)
+            {
+                var c = SettledBehind(90);
+                c.Launch(new Vector3(0f, 0.1f, 1f).normalized, false, Vector3.zero, power, VerletChain.CockedFlightSeconds, true);
+                c.SetPose(Vector3.zero);
+                float peak = 0f;
+                for (int f = 0; f < 45; f++) { c.Tick(Pin, Dt, 0f); peak = Mathf.Max(peak, c.Velocity(9).magnitude); }
+                return peak;
+            }
+            Assert.Greater(Peak(WhipController.CockedMaxPower), Peak(1f) * 1.15f);
+        }
+
+        [Test]
+        public void Ring_WithNoEnemy_SitsAtReachAlongTheAim_AndTheThrowGoesThere()
+        {
+            Rest(0.5f);
+            Assert.IsTrue(whip.MarkerVisible);
+            Assert.IsNull(whip.MarkedTarget);
+            Assert.Less(Vector3.Distance(whip.Chain.Positions[0] + whip.Aim * VerletChain.TotalLength, whip.MarkerPosition), 0.05f);
+            Assert.Greater(whip.Aim.z, 0.9f, "a still hand: where the handle and the eyes point");
+
+            Assert.IsTrue(Throw(new Vector3(1f, 0f, 1f).normalized * 4f, 0.15f));
+            Assert.Greater(whip.Aim.x, 0.3f, "the pushing hand leads the ring");
+            Assert.Greater(Vector3.Dot(whip.Chain.LaunchDirection, whip.Aim), 0.99f, "the throw goes where the ring is");
+            Assert.Less(Vector3.Distance(whip.Chain.Positions[0] + whip.Aim * VerletChain.TotalLength, whip.MarkerPosition), 0.05f);
+        }
+
+        [Test]
+        public void Ring_SnapsOntoAnEnemyNearTheAim_FullSize()
+        {
+            Rest(0.3f);
+            Transform ring = whip.transform.Find("WhipAimMarker");
+            Assert.AreEqual(WhipController.FreeMarkScale, ring.localScale.x, 1e-4f);
+            var e = MakeEnemy(new Vector3(0.3f, 0f, 3f));
+            Steps(0.2f);
+            Assert.AreSame(H(e), whip.MarkedTarget);
+            Assert.AreEqual(1f, ring.localScale.x, 1e-4f);
+            Assert.Less(Mathf.Abs(whip.MarkerPosition.x - 0.3f), 0.2f);
+        }
+
+        [Test]
+        public void Windup_APullBackCocksItBehind_HoldsIt_AndASoftPushThrowsItOutInFront()
+        {
+            whip.transform.localPosition = Pin + Vector3.right * 0.3f; // a right hand, beside the head, not under it
+            Rest();
+            Assert.IsFalse(Move(Vector3.back * 2f, 0.25f), "a pull-back is not a throw");
+            Assert.IsTrue(whip.Cocked);
+            Assert.Greater(whip.Charge, 0.5f);
+            float nearestHead = 9f;
+            int frame = 0;
+            string where = "";
+            void Watch()
+            {
+                frame++;
+                for (int i = 1; i < 10; i++)
+                {
+                    float d = Vector3.Distance(whip.Chain.Positions[i], head.position);
+                    if (d >= nearestHead) continue;
+                    nearestHead = d;
+                    where = " point " + i + " at " + whip.Chain.Positions[i].ToString("F2") + " frame " + frame + " hand " + whip.Chain.Positions[0].ToString("F2") + " tip " + whip.Chain.Positions[9].ToString("F2");
+                }
+            }
+            for (int f = 0; f < 135; f++) { whip.Step(Dt); Watch(); }
+            Assert.IsTrue(whip.Cocked, "held");
+            Assert.Less(whip.Chain.MaxSpeed, 1f, "held still behind: no swing");
+            Assert.Less(whip.Chain.Positions[9].z, whip.Chain.Positions[0].z - 1.5f, "the chain is behind the hand");
+
+            bool launched = false;
+            float reach = -9f;
+            for (int f = 0; f < 63; f++)
+            {
+                if (f < 18) whip.transform.localPosition += Vector3.forward * (1.8f * Dt); // a soft push
+                whip.Step(Dt);
+                Watch();
+                launched |= whip.Chain.InFlight;
+                reach = Mathf.Max(reach, whip.Chain.Positions[9].z - whip.Chain.Positions[0].z);
+            }
+            Assert.IsTrue(launched);
+            Assert.IsFalse(whip.Cocked);
+            Assert.Greater(reach, 3.3f, "out in front at about full reach");
+            Assert.Greater(nearestHead, 0.3f, "never through the face (user accepted 0.34 m, 2026-11-11):" + where);
+        }
+
+        [Test]
+        public void Windup_NotFromASlowPullBack_ATrackingJump_OrUnderALasso()
+        {
+            Rest();
+            Move(Vector3.back * 0.6f, 0.5f);
+            Assert.IsFalse(whip.Cocked, "slow");
+            Move(new Vector3(2f, 0f, -1.2f), 0.25f);
+            Assert.IsFalse(whip.Cocked, "a slash across is not a pull");
+            whip.transform.localPosition = Pin;
+            Rest(0.5f);
+            Move(Vector3.back * 2f, 0.25f);
+            Assert.IsTrue(whip.Cocked);
+            Steps(WhipController.CockHoldSeconds + 0.1f);
+            Assert.IsFalse(whip.Cocked, "not thrown: it lets go");
+            whip.transform.localPosition = Pin;
+            Rest(0.5f);
+            whip.transform.localPosition = Pin + Vector3.back * 1.5f; // the pose jumps
+            Steps(0.2f);
+            Assert.IsFalse(whip.Cocked, "a jump is not a pull");
+
+            whip.transform.localPosition = Pin;
+            Rest(0.5f);
+            MakeEnemy(new Vector3(0f, 0f, 3f));
+            Assert.IsTrue(whip.TryBeginLasso(head.position, Vector3.forward));
+            Move(Vector3.back * 2f, 0.25f);
+            Assert.IsFalse(whip.Cocked, "the lasso owns the chain");
+        }
+
+        [Test]
+        public void Windup_R15_AnOverTheShoulderPullCocks_RaisingTheArmAloneDoesNot()
+        {
+            Rest();
+            Move(Vector3.up * 2f, 0.25f);
+            Assert.IsFalse(whip.Cocked, "straight up is aiming, not a pull");
+            whip.transform.localPosition = Pin;
+            Rest(0.5f);
+            Move(new Vector3(0f, 1.5f, -1f), 0.25f);
+            Assert.IsTrue(whip.Cocked, "back and up, the natural whip wind-up");
+            Assert.IsTrue(Move(Vector3.forward * 3f, 0.15f), "and the push throws it");
+        }
+
+        [Test]
+        public void Windup_R15_APullSurvivesABriefPause()
+        {
+            Rest();
+            Move(Vector3.back * 1.2f, 0.09f); // each counts about 0.07 m: the first 1/30 s sample only measures the turn
+            Assert.IsFalse(whip.Cocked, "one short pull is not enough");
+            Move(Vector3.zero, 0.06f);
+            Move(Vector3.back * 1.2f, 0.09f);
+            Assert.IsTrue(whip.Cocked, "two short pulls with a 0.06 s hitch");
         }
     }
 }

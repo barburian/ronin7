@@ -525,6 +525,7 @@ MonoBehaviour:
   strikeEuler: {x: 55, y: 0, z: 0}
   recoilEuler: {x: -120, y: 0, z: 0}
   rigStrikeDegrees: 60
+  heavyArmScale: 1
   flinchTime: 0.2
   reflinchImmunity: 0.4
   flinchPush: 0.12
@@ -553,7 +554,7 @@ MonoBehaviour:
   legSwingDegrees: 32
   armSwingDegrees: 18
   armsDownDegrees: 75
-  leftArmAttackScale: 0.4
+  leftArmAttackScale: 0
   bobHeight: 0.02
 --- !u!136 &8856679288094523223
 CapsuleCollider:
