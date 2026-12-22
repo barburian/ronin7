@@ -1698,7 +1698,7 @@ Rulings: **Amendment 18** (P13-00, user 2026-12-21). Phase 12 is skipped for now
 - [ ] **P13-09 Fights:** Stance Monk, Bone Caller, Sapper; Kaelen, Aldric, Sever; cold and braziers, restless bones, explosive crystals.
   - [x] Regulars (Stance Monk, Bone Caller, Sapper): baked + rostered (54818a74), live-checked in play mode 2026-12-22 (grip, chase/attack, Caller raise on the floor, Sapper lob reaches the head at 6.5 m, a batted-back bomb one-shots it). Raised-body room clear covered by `RaisedEnemy_HoldsTheClearUntilKilledAgain_ClearsOnce`.
   - [x] Room mechanics (cold and braziers, restless bones, explosive crystals): 9bb082b4, 651cd9aa, 142953f6. Render-checked 2026-12-22 at both tiers, forced state, enemies in room (Quest SetPass 33-38, draws 69-82, magenta 0, luma 0.18-0.50; PNGs in `Backups/13b-mechanics/`): frost disc reads on the dark plank floor, bone marks + ribs read on sandstone, yellow crystals and the white-hot primed one + orange blast ring read on the violet Mines. No tuning needed.
-  - [ ] Bosses (Kaelen, Aldric, Sever).
+  - [x] Bosses: Kaelen (Iron Dojo, StanceMonk) b9e8c3d4, Aldric (Bone Canyon, BoneCaller) ea5269bf, Sever (Ninefold Mines, BlinkEnemy) dc274222. Arms-out bodies baked on the regular path with a held EW_Sword (`PatchSector13BBoss`), 2 phases each, 2 adds at the swap, sector boss slots filled, Kessler lines as text. Live-checked 2026-12-22 in a throwaway scene (sword in fist front+side, no tearing, parry staggers, phase 2 swaps, killed; sheets in `Backups/13b-bosses/fights/`). EditMode 2091/0/0. Not exercised: the arena boss bar and add spawns (RunArena job), headset feel.
 - [ ] **P13-10 Exit 13B:** as P13-06.
 
 ### 13C — Velorum, The Tide, Obsidian Throne (v0.16.0)
