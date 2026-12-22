@@ -286,5 +286,15 @@ namespace Ronin7.Tests.EditMode
             Assert.IsNotNull(shell.GetComponent<MeshFilter>().sharedMesh);
             Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Ronin7/Resources/Vfx/SlashCrescent.prefab"));
         }
+
+        [Test]
+        public void Parry_ReduceFlashes_DropsHdrFlash_KeepsLdrRing()
+        {
+            Assert.AreEqual(0, CombatVfxController.DeflectFlashCount(true));
+            Assert.Greater(CombatVfxController.DeflectFlashCount(false), 0);
+            Assert.IsFalse(CombatVfxController.ParryRingTint(false).HasValue, "normal: prefab colour");
+            Color32 c = CombatVfxController.ParryRingTint(true).Value;
+            Assert.IsTrue(c.g < 255 && c.b < 255, "reduced: a plain LDR tint replaces the HDR start colour");
+        }
     }
 }

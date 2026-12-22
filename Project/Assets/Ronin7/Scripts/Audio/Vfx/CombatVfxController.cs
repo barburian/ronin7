@@ -193,7 +193,19 @@ namespace Ronin7.Audio.Vfx
                 Emit(blood, e.Point, BloodBurst);
         }
 
-        private void OnDeflect(SwordDeflected e) { HandledCount++; Emit(deflect, e.Point, DeflectBurst); Emit(ring, e.Point, 1, null, RingSize); }
+        private void OnDeflect(SwordDeflected e)
+        {
+            HandledCount++;
+            bool reduce = GameSettings.Active.ReduceFlashes;
+            int n = DeflectFlashCount(reduce);
+            if (n > 0) Emit(deflect, e.Point, n); // Emit floors any count at 1, so 0 must skip the call
+            Emit(ring, e.Point, 1, ParryRingTint(reduce), RingSize);
+        }
+
+        // Both prefabs start HDR cyan (up to 2.5x): parries are the most frequent bloom left. Reduce Flashes keeps the
+        // ring for readability but in an LDR tint, like the resisted hit, and drops the 16-particle flash.
+        internal static int DeflectFlashCount(bool reduceFlashes) => reduceFlashes ? 0 : DeflectBurst;
+        internal static Color32? ParryRingTint(bool reduceFlashes) => reduceFlashes ? ResistedTint : (Color32?)null;
         private void OnDamaged(EntityDamaged e)
         {
             if (latch.Suppresses(e.Entity)) return;
