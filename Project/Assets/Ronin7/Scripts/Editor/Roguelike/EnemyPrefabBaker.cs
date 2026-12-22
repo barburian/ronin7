@@ -239,6 +239,8 @@ namespace Ronin7.EditorTools
             // P1-12: drop the variant link to the source art prefab, or its glTFast material (and the
             // 2048 px embedded textures) stays a build dependency of every enemy.
             PrefabUtility.UnpackPrefabInstance(instance, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            // P13-16: the source art keeps the 6-bone rig; bodies listed in the splitter get theirs split on every bake.
+            if (Ronin7.Editor.Art.EnemyRigSplitter.Bodies.ContainsKey(outName ?? name)) Ronin7.Editor.Art.EnemyRigSplitter.Split(instance, outName ?? name);
             PrefabUtility.SaveAsPrefabAsset(instance, outputPath);
             Object.DestroyImmediate(instance);
 
@@ -656,8 +658,8 @@ namespace Ronin7.EditorTools
             {
                 FitSockets(root);
                 var arm = SettingsPanelBuilder.FindChildByName(root.transform, NpcWalkAnimator.ArmRBoneName);
-                var sword = arm.Find("Sword");
-                var socket = arm.Find(EnemyWeaponDefinition.MainSocket);
+                var sword = SettingsPanelBuilder.FindChildByName(arm, "Sword");
+                var socket = SettingsPanelBuilder.FindChildByName(arm, EnemyWeaponDefinition.MainSocket);
                 if (sword == null || socket == null) { Debug.LogError($"[EnemyPrefabBaker] {name}: no Sword or main socket to seat the katana."); return; }
                 sword.SetLocalPositionAndRotation(socket.localPosition, socket.localRotation);
                 PrefabUtility.SaveAsPrefabAsset(root, path);
@@ -729,8 +731,10 @@ namespace Ronin7.EditorTools
             {
                 var arm = SettingsPanelBuilder.FindChildByName(root.transform, bone);
                 if (arm == null) continue;
-                var s = arm.Find(socket);
-                if (s == null) { s = new GameObject(socket).transform; s.SetParent(arm, false); }
+                var lowerArm = arm.Find(ForearmOf(bone)); // P13-16 split rig: fitted on the arm, held by the forearm
+                var s = SettingsPanelBuilder.FindChildByName(arm, socket);
+                if (s == null) s = new GameObject(socket).transform;
+                s.SetParent(arm, false);
                 Vector3 hand = Vector3.zero;
                 if (smr != null && MeasureArm(smr, bone, out Vector3 dir, out var pts))
                 {
@@ -747,15 +751,19 @@ namespace Ronin7.EditorTools
                 // NpcWalkAnimator rest: ArmL rolls +down, ArmR -down about forward; undo it so the socket is body-aligned at rest.
                 s.localRotation = Quaternion.Inverse(Quaternion.AngleAxis(sign * down, Vector3.forward));
                 s.localScale = Vector3.one / Mathf.Max(arm.lossyScale.x, 1e-4f);
+                if (lowerArm != null) s.SetParent(lowerArm, true);
             }
             // P8-02c: Socket_Shield on the outer left forearm (not the hand), facing out-forward, scaled so a shield
             // authored for a 0.25 m forearm fits this one.
             var armL = SettingsPanelBuilder.FindChildByName(root.transform, NpcWalkAnimator.ArmLBoneName);
             if (armL == null) return;
-            var strap = armL.Find(EnemyWeaponDefinition.ShieldSocket);
-            if (strap == null) { strap = new GameObject(EnemyWeaponDefinition.ShieldSocket).transform; strap.SetParent(armL, false); }
+            var strap = SettingsPanelBuilder.FindChildByName(armL, EnemyWeaponDefinition.ShieldSocket);
+            if (strap == null) strap = new GameObject(EnemyWeaponDefinition.ShieldSocket).transform;
+            strap.SetParent(armL, false);
             float forearm = SeatOnForearm(root, strap, 0f) * armL.lossyScale.x;
             strap.localScale = Vector3.one * (forearm > 0f ? forearm / 0.25f : 1f) / Mathf.Max(armL.lossyScale.x, 1e-4f);
+            var lower = armL.Find(ForearmOf(armL.name));
+            if (lower != null) strap.SetParent(lower, true);
         }
 
         /// <summary>The Warden is a clawed creature: no held weapon, the Claws kit is composed at spawn (BossEntry.mainHand).</summary>
@@ -1121,12 +1129,15 @@ namespace Ronin7.EditorTools
         internal const float ArmsOutHangElevation = -80f;
         internal static float ArmsOutRoll(float elevation) => Mathf.Round(Mathf.Clamp(elevation - ArmsOutHangElevation, 0f, 30f));
 
-        /// <summary>Direction (unit) of an arm and the vertices it mostly drives, in its bone's space.
+        private static string ForearmOf(string armBone) => armBone.Replace("Arm", "Forearm");
+
+        /// <summary>Direction (unit) of an arm and the vertices it mostly drives (with its forearm on a split rig), in its bone's space.
         /// Rig bones are unrotated, so bone space has the same axes as the body.</summary>
         internal static bool MeasureArm(SkinnedMeshRenderer smr, string boneName, out Vector3 dir, out System.Collections.Generic.List<Vector3> pts)
         {
             dir = Vector3.zero; pts = null;
             int bi = System.Array.FindIndex(smr.bones, t => t != null && t.name == boneName);
+            int fi = System.Array.FindIndex(smr.bones, t => t != null && t.name == ForearmOf(boneName));
             Mesh mesh = smr.sharedMesh;
             if (bi < 0 || mesh == null) return false;
             Vector3[] verts = mesh.vertices;
@@ -1135,7 +1146,7 @@ namespace Ronin7.EditorTools
             pts = new System.Collections.Generic.List<Vector3>();
             for (int i = 0; i < verts.Length; i++)
             {
-                float wt = w[i].boneIndex0 == bi ? w[i].weight0 : w[i].boneIndex1 == bi ? w[i].weight1 : 0f;
+                float wt = (w[i].boneIndex0 == bi || w[i].boneIndex0 == fi ? w[i].weight0 : 0f) + (w[i].boneIndex1 == bi || w[i].boneIndex1 == fi ? w[i].weight1 : 0f);
                 if (wt > 0.6f) pts.Add(bind.MultiplyPoint3x4(verts[i]));
             }
             if (pts.Count == 0) return false;

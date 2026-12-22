@@ -61,7 +61,7 @@ namespace Ronin7.Tests.EditMode
                     Assert.IsTrue(EditorTools.EnemyPrefabBaker.MeasureArm(smr, bone, out Vector3 dir, out _), p.name + " " + bone);
                     Assert.That(World.NpcWalkAnimator.ArmElevation(dir, right) - down, Is.InRange(-85f, -72f), p.name + " " + bone + " rest elevation");
                     // The socket undoes the roll, so a held weapon is body-aligned at rest.
-                    var socket = System.Array.Find(smr.bones, b => b.name == bone).Find(right ? EnemyWeaponDefinition.MainSocket : EnemyWeaponDefinition.OffSocket);
+                    var socket = EditorTools.SettingsPanelBuilder.FindChildByName(System.Array.Find(smr.bones, b => b.name == bone), right ? EnemyWeaponDefinition.MainSocket : EnemyWeaponDefinition.OffSocket);
                     Quaternion atRest = Quaternion.AngleAxis(right ? -down : down, Vector3.forward) * socket.localRotation;
                     Assert.Less(Quaternion.Angle(atRest, Quaternion.identity), 0.5f, p.name + " " + socket.name);
                 }

@@ -27,10 +27,10 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
                     if (t.name == NpcWalkAnimator.ArmRBoneName) armR = t;
                     if (t.name == NpcWalkAnimator.ArmLBoneName) armL = t;
                 }
-                if (armR == null || armR.Find(EnemyWeaponDefinition.MainSocket) == null) bad.Add(e.prefab.name + ": no Socket_MainHand under Rig_ArmR");
-                if (armL == null || armL.Find(EnemyWeaponDefinition.OffSocket) == null) bad.Add(e.prefab.name + ": no Socket_OffHand under Rig_ArmL");
-                if (armL == null || armL.Find(EnemyWeaponDefinition.ShieldSocket) == null) bad.Add(e.prefab.name + ": no Socket_Shield under Rig_ArmL");
-                if (armR != null && armR.Find("Sword") != null) bad.Add(e.prefab.name + ": baked Rig_ArmR/Sword (D-17)");
+                if (armR == null || FindDeep(armR, EnemyWeaponDefinition.MainSocket) == null) bad.Add(e.prefab.name + ": no Socket_MainHand under Rig_ArmR");
+                if (armL == null || FindDeep(armL, EnemyWeaponDefinition.OffSocket) == null) bad.Add(e.prefab.name + ": no Socket_OffHand under Rig_ArmL");
+                if (armL == null || FindDeep(armL, EnemyWeaponDefinition.ShieldSocket) == null) bad.Add(e.prefab.name + ": no Socket_Shield under Rig_ArmL");
+                if (armR != null && FindDeep(armR, "Sword") != null) bad.Add(e.prefab.name + ": baked Rig_ArmR/Sword (D-17)");
                 if (e.mainHand == null) { bad.Add(e.prefab.name + ": no mainHand weapon"); continue; }
                 bool visible = e.mainHand.prefab != null && EnemySwordVisual.FindBladeRenderer(e.mainHand.prefab.transform) != null;
                 if (e.definition.naturalWeapon == visible && e.prefab.name != Ronin7.EditorTools.EnemyPrefabBaker.JuggernautBody) // Juggernaut: meshless Club, the club is sculpted into the body
@@ -164,13 +164,14 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             var smr = go.GetComponentInChildren<SkinnedMeshRenderer>(true);
             int bi = smr != null ? System.Array.IndexOf(smr.bones, armL) : -1;
             if (bi < 0) return pts;
+            int fi = System.Array.FindIndex(smr.bones, b => b.name == "Rig_ForearmL"); // P13-16 split rigs
             var baked = new Mesh();
             smr.BakeMesh(baked, false); // already metric for these rigs; useScale=true double-scales
             var verts = baked.vertices;
             var w = smr.sharedMesh.boneWeights;
             Object.DestroyImmediate(baked);
             for (int i = 0; i < verts.Length; i++)
-                if ((w[i].boneIndex0 == bi && w[i].weight0 > 0.6f) || (w[i].boneIndex1 == bi && w[i].weight1 > 0.6f))
+                if ((w[i].boneIndex0 == bi || w[i].boneIndex0 == fi ? w[i].weight0 : 0f) + (w[i].boneIndex1 == bi || w[i].boneIndex1 == fi ? w[i].weight1 : 0f) > 0.6f)
                     pts.Add(smr.transform.position + smr.transform.rotation * verts[i]);
             if (pts.Count == 0) return pts;
             float minY = float.MaxValue, maxY = float.MinValue;

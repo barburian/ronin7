@@ -1,0 +1,257 @@
+using System.Collections.Generic;
+using System.Linq;
+using Ronin7.EditorTools;
+using Ronin7.World;
+using UnityEditor;
+using UnityEngine;
+
+namespace Ronin7.Editor.Art
+{
+    /// <summary>
+    /// P13-16: gives a 6-bone enemy body elbows, knees, ankles, hips, neck and head by SPLITTING its weights along each
+    /// limb (a body whose arms or legs are smeared gets those cleaned first, see <see cref="Body"/>), and bakes face/muscle blend shapes into the same new mesh. The old bones keep their
+    /// names, indices 0-5 and poses; the source mesh asset is untouched, so <see cref="Revert"/> restores the old rig.
+    /// </summary>
+    public static class EnemyRigSplitter
+    {
+        public const string Hips = "Rig_Hips", Neck = "Rig_Neck", Head = "Rig_Head", ForearmL = "Rig_ForearmL", ForearmR = "Rig_ForearmR",
+            ShinL = "Rig_ShinL", ShinR = "Rig_ShinR", FootL = "Rig_FootL", FootR = "Rig_FootR";
+
+        /// <summary>One smooth push on a blend shape: full at <see cref="at"/>, zero at <see cref="radius"/> (mesh units).</summary>
+        internal struct Bump
+        {
+            public string shape; public Vector3 at, push; public float radius; public bool mirror;
+            public Bump(string shape, Vector3 at, float radius, Vector3 push, bool mirror = false)
+            { this.shape = shape; this.at = at; this.radius = radius; this.push = push; this.mirror = mirror; }
+        }
+
+        /// <summary>Per-body numbers. Heights are shares of the body height from the soles, bands are full blend widths as shares of it.</summary>
+        internal class Body
+        {
+            public string mesh; // the 6-bone source mesh
+            public float elbow = 0.5f; // share of the way from the shoulder joint to the hand
+            public float knee = 0.27f, ankle = 0.06f, waist = 0.52f, neck = 0.83f, head = 0.87f;
+            public float elbowBand = 0.08f, kneeBand = 0.1f, ankleBand = 0.04f, waistBand = 0.1f, neckBand = 0.04f, headBand = 0.04f;
+            public float chinTilt = 30f; // degrees the neck/head cuts drop towards the front, so the chin goes with the head
+            /// <summary><see cref="ArmWeightCleaner.Solve"/> cut and trust, run first when the arms carry torso weight (the monk's forearms
+            /// were 15-20% torso, which breaks at the elbow with 2 bones). 0 keeps the source arm weights.</summary>
+            public float armCut, armTrust = 0.3f;
+            /// <summary>0 keeps the source leg weights. Bone heat can smear both legs over each other and the torso (the monk's knee was
+            /// 35% own leg, 42% other leg): then legs own everything below legFull, nothing above legNone, left and right by side.</summary>
+            public float legFull, legNone, crotchBand = 0.02f;
+            /// <summary>Height of the lip line; 0 keeps the source jaw weights (Blender-weighted bodies have none).</summary>
+            public float mouth, mouthBand = 0.012f;
+            public float neckHalfWidth = 0.055f; // past this far from the middle, collars and pauldrons stay with the chest
+            public Bump[] bumps = { };
+        }
+
+        internal static readonly Dictionary<string, Body> Bodies = new Dictionary<string, Body>
+        {
+            ["Stance_Monk"] = new Body { mesh = "Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Stance_Monk_Skinned.asset",
+                armCut = 0.12f, elbow = 0.43f, knee = 0.27f, ankle = 0.07f, legFull = 0.38f, legNone = 0.5f, waist = 0.57f, neck = 0.832f, neckBand = 0.025f, head = 0.865f, headBand = 0.03f, chinTilt = 35f, mouth = 0.8805f,
+                bumps = new[]
+                {
+                    new Bump("BrowDown", new Vector3(0.014f, 0.431f, 0.078f), 0.022f, new Vector3(-0.002f, -0.006f, 0.001f), true),
+                    new Bump("BrowUp", new Vector3(0.016f, 0.434f, 0.077f), 0.025f, new Vector3(0f, 0.006f, 0f), true),
+                    new Bump("Snarl", new Vector3(0.015f, 0.392f, 0.07f), 0.018f, new Vector3(0.001f, 0.005f, 0.002f), true),
+                    new Bump("Snarl", new Vector3(0.03f, 0.405f, 0.06f), 0.022f, new Vector3(0f, 0.004f, 0.003f), true),
+                    new Bump("Squint", new Vector3(0.021f, 0.417f, 0.07f), 0.013f, new Vector3(0f, 0.003f, 0.001f), true),
+                    new Bump("Squint", new Vector3(0.021f, 0.431f, 0.073f), 0.012f, new Vector3(0f, -0.003f, 0f), true),
+                    // Biceps and triceps; the forearms are under bracers.
+                    new Bump("FlexR", new Vector3(0.154f, 0.193f, 0.035f), 0.036f, new Vector3(0f, 0f, 0.007f)),
+                    new Bump("FlexR", new Vector3(0.158f, 0.195f, -0.025f), 0.036f, new Vector3(0f, 0f, -0.004f)),
+                    new Bump("FlexL", new Vector3(-0.154f, 0.193f, 0.035f), 0.036f, new Vector3(0f, 0f, 0.007f)),
+                    new Bump("FlexL", new Vector3(-0.158f, 0.195f, -0.025f), 0.036f, new Vector3(0f, 0f, -0.004f)),
+                },
+            },
+        };
+
+        /// <summary>Splits the baked enemy prefab in place. Repeatable: it always starts from the source mesh.</summary>
+        public static void Apply(string name)
+        {
+            string path = "Assets/Ronin7/Prefabs/Roguelike/Enemies/" + name + ".prefab";
+            GameObject root = PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                Split(root, name);
+                PrefabUtility.SaveAsPrefabAsset(root, path);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+        }
+
+        internal static void Split(GameObject root, string name)
+        {
+            Body body = Bodies[name];
+            Revert(root, name);
+            var smr = root.GetComponentInChildren<SkinnedMeshRenderer>(true);
+            Mesh source = smr.sharedMesh;
+            Vector3[] v = source.vertices;
+            var bones = smr.bones.ToList();
+            var binds = source.bindposes.ToList();
+            Matrix4x4 meshToWorld = bones[0].localToWorldMatrix * binds[0];
+            BoneWeight[] solved = body.armCut > 0f
+                ? ArmWeightCleaner.Solve(source, smr.bones.Select(t => t.name).ToArray(), body.armCut, body.armTrust) : source.boneWeights;
+            float[][] w = solved.Select(b =>
+            {
+                var x = new float[16];
+                x[b.boneIndex0] += b.weight0; x[b.boneIndex1] += b.weight1; x[b.boneIndex2] += b.weight2; x[b.boneIndex3] += b.weight3;
+                return x;
+            }).ToArray();
+            float height = source.bounds.size.y, soles = source.bounds.min.y;
+
+            if (body.legNone > 0f)
+                for (int i = 0; i < v.Length; i++)
+                {
+                    float sum = w[i][NpcRigSolver.BoneBody] + w[i][NpcRigSolver.BoneLegL] + w[i][NpcRigSolver.BoneLegR];
+                    float leg = sum * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(body.legNone, body.legFull, (v[i].y - soles) / height));
+                    leg *= Mathf.SmoothStep(0f, 1f, Mathf.Abs(v[i].x) / (body.crotchBand * height)); // the hips hold the crotch: left, hips and right on one vertex would be 3 bones
+                    w[i][NpcRigSolver.BoneBody] = sum - leg;
+                    w[i][NpcRigSolver.BoneLegL] = v[i].x < 0f ? leg : 0f;
+                    w[i][NpcRigSolver.BoneLegR] = v[i].x < 0f ? 0f : leg;
+                }
+
+            int Index(string bone) => bones.FindIndex(t => t.name == bone);
+            Vector3 Joint(int bone) => binds[bone].inverse.GetColumn(3);
+            // Middle of what the bone owns in a thin slice at p, across dir.
+            Vector3 Middle(int bone, Vector3 p, Vector3 dir)
+            {
+                Vector3[] near = v.Where((x, i) => w[i][bone] > 0.6f && Mathf.Abs(Vector3.Dot(x - p, dir)) < 0.015f * height).ToArray();
+                if (near.Length == 0) throw new System.InvalidOperationException($"[EnemyRigSplitter] {name}: {bones[bone].name} owns nothing at {p}.");
+                var b = new Bounds(near[0], Vector3.zero);
+                foreach (Vector3 x in near) b.Encapsulate(x);
+                return b.center + dir * Vector3.Dot(p - b.center, dir);
+            }
+            // New bone at the joint; it takes over the parent's weight past the joint along dir.
+            void Add(string from, string bone, string parent, Vector3 joint, Vector3 cut, Vector3 dir, float band, float halfWidth = 9f)
+            {
+                int f = Index(from), n = bones.Count;
+                Transform t = new GameObject(bone).transform;
+                t.SetParent(bones.Find(b => b.name == parent) ?? smr.rootBone, false);
+                t.position = meshToWorld.MultiplyPoint3x4(joint);
+                bones.Add(t);
+                binds.Add(t.worldToLocalMatrix * meshToWorld);
+                for (int i = 0; i < v.Length; i++)
+                {
+                    float moved = w[i][f] * Mathf.SmoothStep(0f, 1f, Vector3.Dot(v[i] - cut, dir) / (band * height) + 0.5f)
+                                          * (1f - Mathf.SmoothStep(0f, 1f, Mathf.Abs(v[i].x - joint.x) / (halfWidth * height) * 3f - 3f)); // gone at 4/3 of it
+                    w[i][n] += moved;
+                    w[i][f] -= moved;
+                }
+            }
+
+            foreach (var (arm, forearm) in new[] { (NpcWalkAnimator.ArmLBoneName, ForearmL), (NpcWalkAnimator.ArmRBoneName, ForearmR) })
+            {
+                int a = Index(arm);
+                Vector3 shoulder = Joint(a);
+                EnemyPrefabBaker.MeasureArm(smr, arm, out Vector3 dir, out var pts); // bone space is unrotated: same axes as the mesh
+                float reach = pts.Max(p => Vector3.Dot(p, dir));
+                Vector3 hand = Vector3.zero;
+                Vector3[] tip = pts.Where(p => Vector3.Dot(p, dir) > reach * 0.85f).ToArray();
+                foreach (Vector3 p in tip) hand += p / tip.Length;
+                Vector3 elbow = Middle(a, shoulder + hand * body.elbow, hand.normalized);
+                Add(arm, forearm, arm, elbow, elbow, hand.normalized, body.elbowBand);
+                Transform bone = bones[bones.Count - 1];
+                foreach (Transform held in bones[a].Cast<Transform>().Where(t => t != bone).ToArray()) held.SetParent(bone, true);
+            }
+            foreach (var (leg, shin, foot) in new[] { (NpcWalkAnimator.LegLBoneName, ShinL, FootL), (NpcWalkAnimator.LegRBoneName, ShinR, FootR) })
+            {
+                int l = Index(leg);
+                Vector3 At(float share) { Vector3 p = Joint(l); p.y = soles + share * height; return Middle(l, p, Vector3.up); }
+                Vector3 knee = At(body.knee), ankle = At(body.ankle);
+                Add(leg, shin, leg, knee, knee, Vector3.down, body.kneeBand);
+                Add(shin, foot, shin, ankle, ankle, Vector3.down, body.ankleBand);
+            }
+            string torso = NpcWalkAnimator.BodyBoneName;
+            Vector3 On(float share) => Middle(0, new Vector3(0f, soles + share * height, 0f), Vector3.up);
+            Vector3 waist = On(body.waist), neck = On(body.neck), head = On(body.head);
+            Vector3 up = Quaternion.AngleAxis(body.chinTilt, Vector3.right) * Vector3.up;
+            Vector3 pelvis = waist; pelvis.y = Joint(Index(NpcWalkAnimator.LegLBoneName)).y;
+            Add(torso, Hips, null, pelvis, waist, Vector3.down, body.waistBand);
+            Add(torso, Neck, torso, neck, neck, up, body.neckBand, body.neckHalfWidth);
+            Add(Neck, Head, Neck, head, head, up, body.headBand);
+            int jaw = Index(NpcWalkAnimator.JawBoneName), skull = Index(Head);
+            bones[jaw].SetParent(bones[skull], true);
+            if (body.mouth > 0f)
+                for (int i = 0; i < v.Length; i++)
+                {
+                    float open = w[i][skull] * Mathf.SmoothStep(0f, 1f, (soles + body.mouth * height - v[i].y) / (body.mouthBand * height) + 0.5f)
+                                             * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.01f, 0.05f, (v[i].z - head.z) / height)); // front of the face only
+                    w[i][jaw] += open;
+                    w[i][skull] -= open;
+                }
+
+            string path = System.IO.Path.GetDirectoryName(body.mesh).Replace('\\', '/') + "/" + name + "_Split.asset";
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (mesh == null) AssetDatabase.CreateAsset(mesh = Object.Instantiate(source), path);
+            else EditorUtility.CopySerialized(source, mesh); // keeps the GUID on a re-run
+            mesh.name = name + "_Split";
+            mesh.bindposes = binds.ToArray();
+            mesh.boneWeights = w.Select(Strongest2).ToArray(); // after the copy: skin data set before it is not carried over
+            AddShapes(mesh, body.bumps);
+            EditorUtility.SetDirty(mesh);
+            AssetDatabase.SaveAssetIfDirty(mesh);
+            smr.sharedMesh = mesh;
+            smr.bones = bones.ToArray();
+        }
+
+        /// <summary>Back to the 6-bone rig and its source mesh (no-op on a body that was never split).</summary>
+        public static void Revert(GameObject root, string name)
+        {
+            var smr = root.GetComponentInChildren<SkinnedMeshRenderer>(true);
+            Transform[] bones = smr.bones;
+            Transform Bone(string n) => bones.FirstOrDefault(t => t.name == n);
+            if (Bone(Hips) == null) return;
+            foreach (var (arm, forearm) in new[] { (NpcWalkAnimator.ArmLBoneName, ForearmL), (NpcWalkAnimator.ArmRBoneName, ForearmR) })
+                foreach (Transform held in Bone(forearm).Cast<Transform>().ToArray()) held.SetParent(Bone(arm), true);
+            Bone(NpcWalkAnimator.JawBoneName).SetParent(Bone(NpcWalkAnimator.BodyBoneName), true);
+            foreach (Transform t in new[] { ForearmL, ForearmR, ShinL, ShinR, Hips, Neck }.Select(Bone).ToArray()) Object.DestroyImmediate(t.gameObject);
+            smr.sharedMesh = AssetDatabase.LoadAssetAtPath<Mesh>(Bodies[name].mesh);
+            smr.bones = bones.Take(NpcRigSolver.BoneCount).ToArray();
+        }
+
+        private static BoneWeight Strongest2(float[] w)
+        {
+            int a = System.Array.IndexOf(w, w.Max()), b = a == 0 ? 1 : 0;
+            for (int k = 0; k < w.Length; k++) if (k != a && w[k] > w[b]) b = k;
+            float sum = w[a] + w[b];
+            return new BoneWeight { boneIndex0 = a, weight0 = w[a] / sum, boneIndex1 = w[b] > 0f ? b : 0, weight1 = w[b] / sum };
+        }
+
+        private static void AddShapes(Mesh mesh, Bump[] bumps)
+        {
+            Vector3[] v = mesh.vertices;
+            mesh.ClearBlendShapes();
+            Vector3[] flat = SmoothNormals(mesh, v);
+            foreach (var shape in bumps.GroupBy(b => b.shape))
+            {
+                var move = new Vector3[v.Length];
+                foreach (Bump b in shape)
+                    for (int side = 0; side < (b.mirror ? 2 : 1); side++)
+                    {
+                        Vector3 flip = new Vector3(side == 0 ? 1f : -1f, 1f, 1f), at = Vector3.Scale(b.at, flip), push = Vector3.Scale(b.push, flip);
+                        for (int i = 0; i < v.Length; i++)
+                        {
+                            float k = Mathf.Clamp01(1f - (v[i] - at).sqrMagnitude / (b.radius * b.radius));
+                            move[i] += push * (k * k);
+                        }
+                    }
+                Vector3[] bent = SmoothNormals(mesh, v.Select((x, i) => x + move[i]).ToArray());
+                mesh.AddBlendShapeFrame(shape.Key, 100f, move, bent.Select((x, i) => x - flat[i]).ToArray(), null);
+            }
+        }
+
+        /// <summary>Normals shared across UV seams, so a shape does not light a seam up.</summary>
+        private static Vector3[] SmoothNormals(Mesh mesh, Vector3[] at)
+        {
+            Vector3[] v = mesh.vertices;
+            var sum = new Dictionary<Vector3, Vector3>();
+            int[] t = mesh.triangles;
+            for (int i = 0; i < t.Length; i += 3)
+            {
+                Vector3 n = Vector3.Cross(at[t[i + 1]] - at[t[i]], at[t[i + 2]] - at[t[i]]);
+                for (int k = 0; k < 3; k++) { sum.TryGetValue(v[t[i + k]], out Vector3 s); sum[v[t[i + k]]] = s + n; }
+            }
+            return v.Select(x => sum.TryGetValue(x, out Vector3 n) ? n.normalized : Vector3.up).ToArray();
+        }
+    }
+}

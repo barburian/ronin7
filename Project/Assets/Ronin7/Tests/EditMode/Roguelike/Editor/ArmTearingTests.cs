@@ -10,6 +10,7 @@ namespace Ronin7.Tests.EditMode
     public class ArmTearingTests
     {
         [TestCase("Samurai-4", 0)]
+        [TestCase("Stance_Monk", 0)]
         [TestCase("Obsidian-Synod_variant_03", 40)] // small hip stretches mid-stride; the torn body had hundreds
         public void AttackPoses_DoNotStretchTheBody(string prefab, int allowed)
         {
@@ -31,21 +32,25 @@ namespace Ronin7.Tests.EditMode
                         armL.localRotation = Quaternion.AngleAxis(p.x * 0.4f, Vector3.right) * al;
                         legL.localRotation = Quaternion.AngleAxis(leg, Vector3.right) * ll;
                         legR.localRotation = Quaternion.AngleAxis(-leg, Vector3.right) * lr;
-                        Vector3[] now = Skin(smr);
-                        int torn = 0;
-                        for (int i = 0; i < tris.Length; i++)
-                        {
-                            int a = tris[i], b = tris[i % 3 == 2 ? i - 2 : i + 1];
-                            float d = (now[a] - now[b]).magnitude;
-                            if (d > 0.06f && d > 3f * Mathf.Max((rest[a] - rest[b]).magnitude, 0.004f)) torn++;
-                        }
-                        Assert.LessOrEqual(torn, allowed, prefab + " stretched edges, arm " + p + ", leg " + leg);
+                        Assert.LessOrEqual(Torn(tris, rest, Skin(smr)), allowed, prefab + " stretched edges, arm " + p + ", leg " + leg);
                     }
             }
             finally { Object.DestroyImmediate(go); }
         }
 
-        private static Vector3[] Skin(SkinnedMeshRenderer smr)
+        internal static int Torn(int[] tris, Vector3[] rest, Vector3[] now)
+        {
+            int torn = 0;
+            for (int i = 0; i < tris.Length; i++)
+            {
+                int a = tris[i], b = tris[i % 3 == 2 ? i - 2 : i + 1];
+                float d = (now[a] - now[b]).magnitude;
+                if (d > 0.06f && d > 3f * Mathf.Max((rest[a] - rest[b]).magnitude, 0.004f)) torn++;
+            }
+            return torn;
+        }
+
+        internal static Vector3[] Skin(SkinnedMeshRenderer smr)
         {
             Matrix4x4[] bind = smr.sharedMesh.bindposes;
             Matrix4x4[] m = smr.bones.Select((b, i) => b.localToWorldMatrix * bind[i]).ToArray();
