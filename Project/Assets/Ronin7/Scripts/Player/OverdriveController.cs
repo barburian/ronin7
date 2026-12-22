@@ -183,12 +183,19 @@ namespace Ronin7.Player
             Burning = false;
         }
 
+        internal const float QuadSize = 0.05f;
+        // TextMesh fontSize 32: at 0.2 "100%" measured 8.2 cm on the 5 cm quad (spilled off both edges); 0.1 = 4.1 x 1.8 cm.
+        internal const float PercentScale = 0.1f;
+
+        /// <summary>Floor, not round: "100%" shows only once TryActivate can succeed (Charge >= 1 by default).</summary>
+        internal static int DisplayPercent(float charge) => Mathf.FloorToInt(charge * 100f + 1e-4f);
+
         private void BuildWristUi()
         {
             var quadGo = GameObject.CreatePrimitive(PrimitiveType.Quad);
             quadGo.name = "OverdriveQuad";
             quadGo.transform.SetParent(transform, false);
-            quadGo.transform.localScale = Vector3.one * 0.05f;
+            quadGo.transform.localScale = Vector3.one * QuadSize;
             var col = quadGo.GetComponent<Collider>();
             if (col != null) Destroy(col);
             quadRenderer = quadGo.GetComponent<Renderer>();
@@ -197,7 +204,7 @@ namespace Ronin7.Player
             var textGo = new GameObject("OverdrivePercent");
             textGo.transform.SetParent(quadGo.transform, false);
             textGo.transform.localPosition = new Vector3(0f, 0f, -0.01f);
-            textGo.transform.localScale = Vector3.one * 0.2f;
+            textGo.transform.localScale = Vector3.one * PercentScale;
             percentText = textGo.AddComponent<TextMesh>();
             percentText.anchor = TextAnchor.MiddleCenter;
             percentText.alignment = TextAlignment.Center;
@@ -226,7 +233,7 @@ namespace Ronin7.Player
             RendererTint.Apply(quadRenderer, tint);
             if (percentText != null)
             {
-                int pct = Mathf.RoundToInt(logic.Charge * 100f);
+                int pct = DisplayPercent(logic.Charge);
                 if (pct != lastDisplayedPercent)
                 {
                     lastDisplayedPercent = pct;

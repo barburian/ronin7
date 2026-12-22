@@ -157,5 +157,33 @@ namespace Ronin7.Tests.EditMode
             logic.Deactivate(); // idempotent, no throw
             Assert.IsFalse(logic.IsActive);
         }
+
+        [Test]
+        public void WristPercent_FloorsSo100MeansReady()
+        {
+            Assert.AreEqual(99, Ronin7.Player.OverdriveController.DisplayPercent(0.995f), "can't activate yet: not 100");
+            Assert.AreEqual(100, Ronin7.Player.OverdriveController.DisplayPercent(1f));
+            Assert.AreEqual(30, Ronin7.Player.OverdriveController.DisplayPercent(0.3f), "float error must not drop a point");
+            Assert.AreEqual(0, Ronin7.Player.OverdriveController.DisplayPercent(0f));
+        }
+
+        [Test]
+        public void WristPercent_100FitsTheQuad()
+        {
+            var quad = new UnityEngine.GameObject("Q");
+            try
+            {
+                quad.transform.localScale = UnityEngine.Vector3.one * Ronin7.Player.OverdriveController.QuadSize;
+                var textGo = new UnityEngine.GameObject("T");
+                textGo.transform.SetParent(quad.transform, false);
+                textGo.transform.localScale = UnityEngine.Vector3.one * Ronin7.Player.OverdriveController.PercentScale;
+                var tm = textGo.AddComponent<UnityEngine.TextMesh>();
+                tm.anchor = UnityEngine.TextAnchor.MiddleCenter; tm.fontSize = 32; // as BuildWristUi
+                tm.font = UnityEngine.Resources.GetBuiltinResource<UnityEngine.Font>("LegacyRuntime.ttf");
+                tm.text = "100%";
+                Assert.LessOrEqual(textGo.GetComponent<UnityEngine.MeshRenderer>().bounds.size.x, Ronin7.Player.OverdriveController.QuadSize);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(quad); }
+        }
     }
 }
