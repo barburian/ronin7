@@ -627,5 +627,15 @@ namespace Ronin7.Tests.EditMode
             UnityEngine.Object.DestroyImmediate(blade);
             UnityEngine.Object.DestroyImmediate(rig);
         }
+
+        [Test]
+        public void MenuSuspend_AfterBeatenBoss_WithGatesUp_SavesTheCheckpoint()
+        {
+            Assert.IsTrue(RunDirector.CheckpointOnSuspend(RoomKind.Boss, true, true, false), "boss beaten, gates up: checkpoint");
+            Assert.IsFalse(RunDirector.CheckpointOnSuspend(RoomKind.Boss, true, true, true), "already saved at the checkpoint");
+            Assert.IsFalse(RunDirector.CheckpointOnSuspend(RoomKind.Boss, true, false, false), "boon offer / sector title: restart the room");
+            Assert.IsFalse(RunDirector.CheckpointOnSuspend(RoomKind.Boss, false, false, false), "boss alive");
+            Assert.IsFalse(RunDirector.CheckpointOnSuspend(RoomKind.Combat, true, true, false), "ordinary room: D-09 restart");
+        }
     }
 }

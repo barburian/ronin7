@@ -295,6 +295,10 @@ namespace Ronin7.Flow
         public void SuspendRun()
         {
             if (!RunState.InRun || EndingRun) return;
+            // A beaten sector boss with the gates up quit through the pause/settings menu (not the CHECKPOINT panel's
+            // own SAVE & QUIT) kept the boss-entry snapshot: resume meant refighting the boss and abandoning paid a depth less.
+            if (CheckpointOnSuspend(RunState.CurrentNode.Kind, lastClearedNode == RunState.NodeIndex, pathChoices != null, RunState.AtCheckpoint))
+                SaveCheckpoint();
             DismissOfferPanel();
             DismissChoicePanel();
             pathChoices = null;
@@ -804,6 +808,11 @@ namespace Ronin7.Flow
 
         /// <summary>SAVE &amp; QUIT at the sector card (A18.10): snapshot the beaten Boss room with the healed HP already
         /// noted by <see cref="ShowSectorCard"/>, so resuming reopens the same sector choice without the fight.</summary>
+        /// <summary>Pure: suspending here should snapshot the sector checkpoint (boss beaten, gates up, not saved yet).
+        /// During the boon offer and the sector title the gates are not up yet: those keep "restart the room" (D-09).</summary>
+        internal static bool CheckpointOnSuspend(RoomKind kind, bool cleared, bool gatesUp, bool atCheckpoint) =>
+            kind == RoomKind.Boss && cleared && gatesUp && !atCheckpoint;
+
         internal void SaveCheckpoint()
         {
             RunState.MarkCheckpoint();
