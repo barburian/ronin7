@@ -42,6 +42,10 @@ namespace Ronin7.Core
         /// run.json without it deserializes to false.</summary>
         public bool unbrokenUsed;
 
+        /// <summary>Assists were on at some point this run, so the summary's ASSISTED RUN label survives a resume.
+        /// APPENDED field (no version bump): a legacy run.json without it deserializes to false.</summary>
+        public bool assisted;
+
         /// <summary>v2: node ids walked this run, start first; <see cref="nodeIndex"/> is the last.</summary>
         public List<int> path = new List<int>();
 

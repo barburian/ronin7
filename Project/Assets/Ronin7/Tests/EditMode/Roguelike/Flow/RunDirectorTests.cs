@@ -637,5 +637,14 @@ namespace Ronin7.Tests.EditMode
             Assert.IsFalse(RunDirector.CheckpointOnSuspend(RoomKind.Boss, false, false, false), "boss alive");
             Assert.IsFalse(RunDirector.CheckpointOnSuspend(RoomKind.Combat, true, true, false), "ordinary room: D-09 restart");
         }
+
+        [Test]
+        public void Snapshot_AssistedFlag_RoundTrips_LegacyLoadsFalse()
+        {
+            var s = new RunSnapshot { assisted = true };
+            Assert.IsTrue(UnityEngine.JsonUtility.FromJson<RunSnapshot>(UnityEngine.JsonUtility.ToJson(s)).assisted);
+            var legacy = UnityEngine.JsonUtility.FromJson<RunSnapshot>("{\"version\":4,\"seed\":7}");
+            Assert.IsFalse(legacy.assisted, "a run.json written before the field reads as unassisted");
+        }
     }
 }

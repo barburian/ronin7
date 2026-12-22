@@ -264,6 +264,7 @@ namespace Ronin7.Flow
             deathBy = null;
             enemiesDefeatedAtRunStart = CampaignStats.EnemiesDefeated - snapshot.runKills;
             RunTally.Reset(); // counts cover the resumed part only
+            RunTally.Assisted = snapshot.assisted; // ...but the ASSISTED RUN label covers the whole run
             EventBus.Publish(new RunStarted(RunState.Seed));
             StartSceneLoad(runArenaScene);
             return true;
@@ -275,6 +276,7 @@ namespace Ronin7.Flow
         {
             var snapshot = RunState.ToSnapshot();
             snapshot.runKills = CampaignStats.EnemiesDefeated - enemiesDefeatedAtRunStart;
+            snapshot.assisted = RunTally.Assisted;
             RunSnapshot.Write(snapshot);
         }
 
@@ -335,7 +337,7 @@ namespace Ronin7.Flow
                 echoes = echoes, boonIds = snapshot.boons.ToArray(), deathBy = RunLog.AbandonedMarker,
                 build = BuildTag(), evt = "end", outcome = RunLog.AbandonedMarker, sector = -1,
                 path = snapshot.path.ToArray(), hitsTaken = snapshot.hitsTaken,
-                difficulty = Difficulty.From(snapshot.difficulty).ToString(),
+                difficulty = Difficulty.From(snapshot.difficulty).ToString(), assisted = snapshot.assisted,
             });
             RunSnapshot.Delete();
         }

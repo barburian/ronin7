@@ -228,7 +228,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Core
 
             RunSnapshot again = RunState.ToSnapshot();
             again.runKills = snapshot.runKills;
-            Assert.AreEqual(File.ReadAllText(Fixture("saves_phase4", "run.json")), JsonUtility.ToJson(again).Replace("\"version\":4", "\"version\":3").Replace(",\"sectorOrder\":[0,1,2],\"checkpoint\":false", "").Replace("\"shrineBoons\":[],", "").Replace(",\"hitsTaken\":0", "").Replace(",\"difficulty\":1", "").Replace(",\"ownedActives\":[\"art.charged_slash\"]", "").Replace("\"weaponArtId\":\"\"", "\"weaponArtId\":\"art.charged_slash\"").Replace("\"offhandArtId\":\"\"", "\"offhandArtId\":\"art.kiai_palm\""), "v3 must round-trip byte-for-byte");
+            Assert.AreEqual(File.ReadAllText(Fixture("saves_phase4", "run.json")), JsonUtility.ToJson(again).Replace("\"version\":4", "\"version\":3").Replace(",\"sectorOrder\":[0,1,2],\"checkpoint\":false", "").Replace("\"shrineBoons\":[],", "").Replace(",\"hitsTaken\":0", "").Replace(",\"assisted\":false", "").Replace(",\"difficulty\":1", "").Replace(",\"ownedActives\":[\"art.charged_slash\"]", "").Replace("\"weaponArtId\":\"\"", "\"weaponArtId\":\"art.charged_slash\"").Replace("\"offhandArtId\":\"\"", "\"offhandArtId\":\"art.kiai_palm\""), "v3 must round-trip byte-for-byte");
         }
 
         // ---- Phase 9 ----
