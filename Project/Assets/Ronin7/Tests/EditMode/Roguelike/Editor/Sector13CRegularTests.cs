@@ -43,6 +43,32 @@ namespace Ronin7.Tests.EditMode
         }
 
         [Test]
+        public void ArmsOutBodies_HangTheirArms_WithTheWeaponStillPointingForward()
+        {
+            int seen = 0;
+            foreach (var guid in UnityEditor.AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Ronin7/Prefabs/Roguelike/Enemies" }))
+            {
+                var p = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(UnityEditor.AssetDatabase.GUIDToAssetPath(guid));
+                if (!p.TryGetComponent(out Enemy e) || !e.ArmsOutBody) continue;
+                seen++;
+                float down = new UnityEditor.SerializedObject(p.GetComponent<World.NpcWalkAnimator>()).FindProperty("armsDownDegrees").floatValue;
+                Assert.Greater(down, 0f, p.name);
+                foreach (bool right in new[] { false, true })
+                {
+                    string bone = right ? World.NpcWalkAnimator.ArmRBoneName : World.NpcWalkAnimator.ArmLBoneName;
+                    var smr = (SkinnedMeshRenderer)e.BodyRenderer;
+                    Assert.IsTrue(EditorTools.EnemyPrefabBaker.MeasureArm(smr, bone, out Vector3 dir, out _), p.name + " " + bone);
+                    Assert.That(World.NpcWalkAnimator.ArmElevation(dir, right) - down, Is.InRange(-85f, -72f), p.name + " " + bone + " rest elevation");
+                    // The socket undoes the roll, so a held weapon is body-aligned at rest.
+                    var socket = System.Array.Find(smr.bones, b => b.name == bone).Find(right ? EnemyWeaponDefinition.MainSocket : EnemyWeaponDefinition.OffSocket);
+                    Quaternion atRest = Quaternion.AngleAxis(right ? -down : down, Vector3.forward) * socket.localRotation;
+                    Assert.Less(Quaternion.Angle(atRest, Quaternion.identity), 0.5f, p.name + " " + socket.name);
+                }
+            }
+            Assert.GreaterOrEqual(seen, 9);
+        }
+
+        [Test]
         public void TeachHints_FitTheHudLine()
         {
             go = new GameObject("Hints");

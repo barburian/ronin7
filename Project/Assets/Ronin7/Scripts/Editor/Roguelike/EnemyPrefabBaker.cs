@@ -1010,14 +1010,23 @@ namespace Ronin7.EditorTools
             if (MeasureArm(smr, NpcWalkAnimator.ArmRBoneName, out Vector3 r, out _)) { elev += NpcWalkAnimator.ArmElevation(r, true); n++; }
             if (n == 0) return;
             var so = new SerializedObject(walk);
-            so.FindProperty("armsDownDegrees").floatValue = NpcWalkAnimator.ArmsDownFor(elev / n, NpcWalkAnimator.DefaultArmsDownDegrees);
+            var enemy = root.GetComponent<Enemy>();
+            bool armsOut = enemy != null && new SerializedObject(enemy).FindProperty("armsOutBody").boolValue;
+            so.FindProperty("armsDownDegrees").floatValue = armsOut
+                ? ArmsOutRoll(elev / n)
+                : NpcWalkAnimator.ArmsDownFor(elev / n, NpcWalkAnimator.DefaultArmsDownDegrees);
             so.ApplyModifiedPropertiesWithoutUndo();
             Debug.Log($"[EnemyPrefabBaker] {root.name}: arm elevation {elev / n:F0} deg -> arms-down {so.FindProperty("armsDownDegrees").floatValue}");
         }
 
+        /// <summary>P13-13: arms-out bodies (CLAUDE.md arm-tearing rule) are modelled with the arms held clear of the body, yet measure at or
+        /// below HangingArmElevation, so ArmsDownFor left them out like a scarecrow's. Rolls them to a natural hang; past -80 the hands enter the hips.</summary>
+        internal const float ArmsOutHangElevation = -80f;
+        internal static float ArmsOutRoll(float elevation) => Mathf.Round(Mathf.Clamp(elevation - ArmsOutHangElevation, 0f, 30f));
+
         /// <summary>Direction (unit) of an arm and the vertices it mostly drives, in its bone's space.
         /// Rig bones are unrotated, so bone space has the same axes as the body.</summary>
-        private static bool MeasureArm(SkinnedMeshRenderer smr, string boneName, out Vector3 dir, out System.Collections.Generic.List<Vector3> pts)
+        internal static bool MeasureArm(SkinnedMeshRenderer smr, string boneName, out Vector3 dir, out System.Collections.Generic.List<Vector3> pts)
         {
             dir = Vector3.zero; pts = null;
             int bi = System.Array.FindIndex(smr.bones, t => t != null && t.name == boneName);
