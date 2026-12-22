@@ -1,6 +1,6 @@
 namespace Ronin7.Core
 {
-    public enum SectorMechanic { None, SteamVents, ScanBeam, Pollen, Cold, Bones, Crystals, Bounty, Tide }
+    public enum SectorMechanic { None, SteamVents, ScanBeam, Pollen, Cold, Bones, Crystals, Bounty, Tide, Molten }
 
     public enum VentPhase { Idle, Warn, Burst }
 
@@ -49,6 +49,12 @@ namespace Ronin7.Core
         public const float TideStartDelay = 4f, TideWarn = 2.5f, TideFlood = 5f, TideCalm = 2f;
         public const float TideFirstShock = 0.5f, TideShock = 1f, TideDamage = 5f;
 
+        // Molten cracks: MoltenPerWave floor plates crack for MoltenWarn s, then stay lava for the rest of the fight. A body on
+        // lava burns every MoltenTick s. At most MoltenShare of the floor, and never more than MoltenMax plates (draw count).
+        public const int MoltenPerWave = 2, MoltenMax = 16;
+        public const float MoltenStartDelay = 5f, MoltenInterval = 8f, MoltenWarn = 2.5f, MoltenShare = 0.4f, MoltenPlate = 2.7f;
+        public const float MoltenTick = 0.75f, MoltenDamage = 6f, MoltenSpawnRadius = 2f;
+
         public static SectorMechanic For(SectorId sector) => sector switch
         {
             SectorId.Rust => SectorMechanic.SteamVents,
@@ -59,6 +65,7 @@ namespace Ronin7.Core
             SectorId.NinefoldMines => SectorMechanic.Crystals,
             SectorId.Velorum => SectorMechanic.Bounty,
             SectorId.Tide => SectorMechanic.Tide,
+            SectorId.ObsidianThrone => SectorMechanic.Molten,
             _ => SectorMechanic.None,
         };
 
@@ -100,6 +107,61 @@ namespace Ronin7.Core
         /// the hit for <paramref name="burst"/> s, then Idle (spent).</summary>
         public static VentPhase Fuse(float since, float warn, float burst) =>
             since < warn ? VentPhase.Warn : since < warn + burst ? VentPhase.Burst : VentPhase.Idle;
+
+        // The molten floor is an n x n grid of plates (n <= 8) held as one bit per plate: bit z * n + x, row 0 in the south.
+        public static int MoltenGrid(float half) => System.Math.Min(8, (int)(2f * half / MoltenPlate + 0.5f));
+
+        public static int MoltenCap(int n) => System.Math.Min(MoltenMax, (int)(MoltenShare * n * n));
+
+        /// <summary>Plates that never turn: the north row (the exit gates) and those within MoltenSpawnRadius of the centre,
+        /// where the player arrives. The reward panel needs none: it opens in front of the player once the hazards are gone.</summary>
+        public static ulong MoltenKept(int n, float half)
+        {
+            ulong kept = 0;
+            float size = 2f * half / n;
+            for (int i = 0; i < n * n; i++)
+            {
+                float x = System.Math.Max(0f, System.Math.Abs((i % n + 0.5f) * size - half) - size * 0.5f);
+                float z = System.Math.Max(0f, System.Math.Abs((i / n + 0.5f) * size - half) - size * 0.5f);
+                if (i / n == n - 1 || x * x + z * z < MoltenSpawnRadius * MoltenSpawnRadius) kept |= 1UL << i;
+            }
+            return kept;
+        }
+
+        /// <summary>A random plate that may turn next, or -1. Never a kept or blocked one (lava or a solid prop), nor one that
+        /// would cut the free floor in two (plates touching at a corner do not count as connected).</summary>
+        public static int MoltenPick(ulong kept, ulong blocked, int n, ref RunRng rng)
+        {
+            int count = n * n, start = (int)(rng.NextFloat() * count), regions = Regions(~blocked, n);
+            for (int i = 0; i < count; i++)
+            {
+                int cell = (start + i) % count;
+                ulong bit = 1UL << cell;
+                if (((kept | blocked) & bit) == 0 && Regions(~(blocked | bit), n) == regions) return cell;
+            }
+            return -1;
+        }
+
+        /// <summary>How many separate areas the free plates form.</summary>
+        internal static int Regions(ulong free, int n)
+        {
+            ulong all = n == 8 ? ulong.MaxValue : (1UL << (n * n)) - 1, west = 0;
+            for (int z = 0; z < n; z++) west |= 1UL << (z * n);
+            ulong east = west << (n - 1);
+            free &= all;
+            int regions = 0;
+            for (; free != 0; regions++)
+            {
+                ulong area = free & (~free + 1), last = 0; // lowest free plate, grown until it stops
+                while (area != last)
+                {
+                    last = area;
+                    area |= ((area & ~east) << 1 | (area & ~west) >> 1 | area << n | area >> n) & free;
+                }
+                free &= ~area;
+            }
+            return regions;
+        }
 
         /// <summary>True once a crystal struck <paramref name="since"/> s ago has blown and grown back.</summary>
         public static bool CrystalBack(float since) => since >= CrystalFuse + CrystalFlash + CrystalRegrow;

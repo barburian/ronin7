@@ -7,7 +7,7 @@ using Rules = Ronin7.Core.SectorMechanicRules;
 
 namespace Ronin7.World
 {
-    /// <summary>The 13C mechanics (P13-13): bounty light, charged tide. Same rules as the rest of the class.</summary>
+    /// <summary>The 13C mechanics (P13-13): bounty light, charged tide, molten cracks. Same rules as the rest of the class.</summary>
     public partial class SectorHazards
     {
         // bounty: one marker that follows the lit enemy
@@ -167,6 +167,101 @@ namespace Ronin7.World
                 arcs[i].localPosition = new Vector3(Mathf.Sin(a) * halfExtent * 0.3f, 0.02f, ((i + 0.5f) / Arcs - 0.5f) * halfExtent * 1.8f);
                 arcs[i].localRotation = Quaternion.Euler(0f, a * 57f, 0f);
             }
+        }
+
+        // molten: a pool of MoltenCap plates, used in order; they never cool
+        private Renderer[] slabs;
+        private Renderer[][] veins;
+        private int grid, livePlates, hotPlates;
+        private ulong kept, solid, taken, lava;
+        private float nextWave = Rules.MoltenStartDelay, nextBurn;
+        private float[] plateHot;
+        private int[] plateCell;
+        private RunRng moltenRng;
+
+        internal ulong LavaPlates => lava;
+        internal ulong CrackedPlates => taken & ~lava;
+
+        private float PlateSize => 2f * halfExtent / grid;
+
+        private Vector3 PlateCentre(int cell) =>
+            new((cell % grid + 0.5f) * PlateSize - halfExtent, 0f, (cell / grid + 0.5f) * PlateSize - halfExtent);
+
+        private void BuildMolten(RunRng rng)
+        {
+            moltenRng = rng;
+            grid = Rules.MoltenGrid(halfExtent);
+            kept = Rules.MoltenKept(grid, halfExtent);
+            int cap = Rules.MoltenCap(grid);
+            slabs = new Renderer[cap];
+            veins = new Renderer[cap][];
+            plateHot = new float[cap];
+            plateCell = new int[cap];
+            float size = PlateSize;
+            for (int i = 0; i < cap; i++)
+            {
+                slabs[i] = Part(PrimitiveType.Cube, transform, Vector3.zero, new Vector3(size * 0.96f, 0.012f, size * 0.96f), Res("LavaCrust"));
+                veins[i] = new Renderer[3];
+                for (int v = 0; v < 3; v++) // three cracks from one point off the middle, in plate units
+                {
+                    Quaternion yaw = Quaternion.Euler(0f, 25f + v * 125f, 0f);
+                    veins[i][v] = Part(PrimitiveType.Cube, slabs[i].transform, new Vector3(0.05f, 0.6f, -0.04f) + yaw * new Vector3(0f, 0f, 0.2f),
+                        new Vector3(0.05f, 0.6f, 0.44f), Res("LavaWarn"));
+                    veins[i][v].transform.localRotation = yaw;
+                }
+                slabs[i].gameObject.SetActive(false);
+            }
+        }
+
+        private void TickMolten(float t, Vector3 head, IReadOnlyList<Health> targets)
+        {
+            if (t >= nextWave && livePlates < slabs.Length)
+            {
+                if (livePlates == 0) solid = SolidPlates(); // not in Build: the room shell loads a frame later
+                nextWave = t + Rules.MoltenInterval;
+                for (int i = 0; i < Rules.MoltenPerWave && livePlates < slabs.Length; i++) CrackPlate(t);
+            }
+            for (; hotPlates < livePlates && t >= plateHot[hotPlates]; hotPlates++) // oldest first
+            {
+                lava |= 1UL << plateCell[hotPlates];
+                slabs[hotPlates].sharedMaterial = Res("Lava");
+                foreach (Renderer r in veins[hotPlates]) r.sharedMaterial = Res("LavaCrust");
+            }
+            if (t < nextBurn) return;
+            nextBurn = t + Rules.MoltenTick;
+            for (int h = targets.Count - 1; h >= 0; h--) // backwards: ApplyDamage may disable a Health
+                if (h < targets.Count && Body(targets[h], head, out Vector3 at) && OnLava(at)) Damage(targets[h], Rules.MoltenDamage);
+        }
+
+        private void CrackPlate(float t)
+        {
+            int cell = Rules.MoltenPick(kept, solid | taken, grid, ref moltenRng);
+            if (cell < 0) return;
+            taken |= 1UL << cell;
+            plateCell[livePlates] = cell;
+            plateHot[livePlates] = t + Rules.MoltenWarn;
+            slabs[livePlates].transform.localPosition = PlateCentre(cell) + Vector3.up * 0.012f;
+            slabs[livePlates].transform.localRotation = Quaternion.Euler(0f, (cell & 3) * 90f, 0f);
+            slabs[livePlates].gameObject.SetActive(true);
+            livePlates++;
+        }
+
+        private bool OnLava(Vector3 at)
+        {
+            int x = Mathf.FloorToInt((at.x + halfExtent) / PlateSize), z = Mathf.FloorToInt((at.z + halfExtent) / PlateSize);
+            return x >= 0 && z >= 0 && x < grid && z < grid && (lava >> (z * grid + x) & 1) != 0;
+        }
+
+        /// <summary>Plates with a solid prop on them: the player cannot cross those, so they count as closed floor.</summary>
+        private ulong SolidPlates()
+        {
+            ulong mask = 0;
+            float inset = PlateSize * 0.5f - 0.35f; // clear of the walls
+            for (int i = 0; i < grid * grid; i++)
+                foreach (Collider c in Physics.OverlapBox(transform.TransformPoint(PlateCentre(i) + Vector3.up * 0.8f),
+                             new Vector3(inset, 0.5f, inset), transform.rotation, ~0, QueryTriggerInteraction.Ignore))
+                    if (c.attachedRigidbody == null && c.GetComponentInParent<Health>() == null) { mask |= 1UL << i; break; }
+            return mask;
         }
 
         /// <summary>A living player or enemy, and where it stands (arena-local; the player by the head).</summary>

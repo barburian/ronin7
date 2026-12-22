@@ -121,6 +121,77 @@ namespace Ronin7.Tests.EditMode
             Assert.AreEqual(one, dry.Current);
         }
 
+        private static int Count(ulong mask) { int n = 0; for (; mask != 0; mask &= mask - 1) n++; return n; }
+
+        [Test]
+        public void MoltenPlates_StayUnder40Percent_OffTheKeptSpots_AndNeverCutTheFloor([Values(5.5f, 8f, 11f)] float half)
+        {
+            int n = Rules.MoltenGrid(half);
+            float size = 2f * half / n;
+            ulong kept = Rules.MoltenKept(n, half);
+            Assert.AreEqual(0.4f * n * n, Mathf.Max(0.4f * n * n, Rules.MoltenCap(n)));
+            for (uint seed = 1; seed <= 200; seed++)
+            {
+                var rng = new RunRng(seed);
+                ulong props = seed % 4 == 0 ? 1UL << (n + 1) | 1UL << (2 * n - 2) : 0; // pillars in two corners
+                ulong taken = 0;
+                for (int i = 0; i < Rules.MoltenCap(n); i++)
+                {
+                    int cell = Rules.MoltenPick(kept, props | taken, n, ref rng);
+                    if (cell < 0) break;
+                    ulong bit = 1UL << cell;
+                    Assert.AreEqual(0UL, (kept | props | taken) & bit);
+                    taken |= bit;
+                    Assert.AreEqual(1, Rules.Regions(~(taken | props), n), $"seed {seed}: the free floor is one piece");
+                    var c = new Vector2((cell % n + 0.5f) * size - half, (cell / n + 0.5f) * size - half);
+                    Assert.Less(c.y + size * 0.5f, half - ArenaGeometryBuilder.GateDepth, "clear of the gates");
+                    Assert.Greater(c.magnitude, Rules.MoltenSpawnRadius);
+                }
+                Assert.GreaterOrEqual(Count(taken), half > 6f ? Rules.MoltenCap(n) : 3, $"seed {seed}");
+            }
+        }
+
+        [Test]
+        public void MoltenRegions_CountsSeparateAreas()
+        {
+            Assert.AreEqual(1, Rules.Regions(~0UL, 8));
+            Assert.AreEqual(2, Rules.Regions(~(0xFFUL << 24), 8), "a full row of lava cuts it in two");
+            Assert.AreEqual(2, Rules.Regions(0b10_01UL, 2), "corners do not connect");
+        }
+
+        [Test]
+        public void Molten_CracksFirst_ThenBurnsWhoeverStandsOnIt_ForGood()
+        {
+            SectorHazards h = Spawn(SectorId.ObsidianThrone);
+            AssertAllMaterialsLoaded(h);
+            Health player = Body<CharacterController>("Player");
+            Health on = Body<Enemy>("On"), off = Body<Enemy>("Off");
+            var head = new Vector3(0f, 1.6f, 0f);
+            h.Tick(Rules.MoltenStartDelay - 0.1f, head, targets);
+            Assert.AreEqual(0UL, h.CrackedPlates);
+            h.Tick(Rules.MoltenStartDelay, head, targets);
+            Assert.AreEqual(Rules.MoltenPerWave, Count(h.CrackedPlates));
+            int n = Rules.MoltenGrid(Half), cell = 0;
+            while ((h.CrackedPlates >> cell & 1) == 0) cell++;
+            float size = 2f * Half / n;
+            on.transform.position = new Vector3((cell % n + 0.5f) * size - Half, 0f, (cell / n + 0.5f) * size - Half);
+            head = on.transform.position + Vector3.up * 1.6f;
+
+            Assert.GreaterOrEqual(Rules.MoltenWarn, 2f);
+            float t = Rules.MoltenStartDelay, hot = t + Rules.MoltenWarn;
+            for (; t < hot - 0.05f; t += 0.05f) h.Tick(t, head, targets);
+            Assert.AreEqual(100f, player.Current, "only cracks so far");
+            for (; t < hot + 1.6f; t += 0.05f) h.Tick(t, head, targets);
+            Assert.Less(player.Current, 100f);
+            Assert.GreaterOrEqual(player.Current, 100f - 3 * Rules.MoltenDamage);
+            Assert.AreEqual(player.Current, on.Current);
+            Assert.AreEqual(100f, off.Current, "the middle never turns");
+            ulong first = h.LavaPlates;
+            for (; t < 60f; t += 0.05f) h.Tick(t, new Vector3(0f, 1.6f, 0f), targets);
+            Assert.AreEqual(first, h.LavaPlates & first, "lava stays");
+            Assert.LessOrEqual(Count(h.LavaPlates), 0.4f * n * n);
+        }
+
         [Test]
         public void PlayerDeath_StopsTheHazards_AnEnemyDeathDoesNot()
         {

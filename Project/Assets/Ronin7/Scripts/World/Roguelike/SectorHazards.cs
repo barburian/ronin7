@@ -90,7 +90,8 @@ namespace Ronin7.World
             else if (kind == Kind.Bones) BuildBones();
             else if (kind == Kind.Crystals) BuildCrystals(ref rng);
             else if (kind == Kind.Bounty) BuildBounty(rng);
-            else BuildTide();
+            else if (kind == Kind.Tide) BuildTide();
+            else BuildMolten(rng);
         }
 
         internal Vector3 Centre(int i) => centres[i];
@@ -335,7 +336,8 @@ namespace Ronin7.World
             else if (kind == Kind.Bones) TickBones(t, head, targets);
             else if (kind == Kind.Crystals) TickCrystals(t, head, targets);
             else if (kind == Kind.Bounty) TickBounty(t, targets);
-            else TickTide(t, head, targets);
+            else if (kind == Kind.Tide) TickTide(t, head, targets);
+            else TickMolten(t, head, targets);
             lastT = t;
         }
 
