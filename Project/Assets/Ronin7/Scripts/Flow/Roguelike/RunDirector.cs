@@ -244,7 +244,7 @@ namespace Ronin7.Flow
         }
 
         /// <summary>Rebuilds RunState from the saved snapshot and reloads its current node from the
-        /// start. A stale/invalid snapshot is deleted and false is returned (caller starts fresh).</summary>
+        /// start. A stale/invalid snapshot is banked as a loss, deleted, and false is returned (caller starts fresh).</summary>
         private bool TryResumeRun()
         {
             if (RunState.InRun) return false;
@@ -252,7 +252,7 @@ namespace Ronin7.Flow
             if (snapshot == null) return false;
             if (!RunState.Restore(snapshot))
             {
-                RunSnapshot.Delete();
+                BankAndDeleteSavedRun(); // BUG-25 rule: a discarded run still banks its loss (was a bare Delete)
                 return false;
             }
             ClearEndingLatch();

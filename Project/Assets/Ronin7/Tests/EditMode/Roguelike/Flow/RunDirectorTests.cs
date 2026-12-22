@@ -646,5 +646,44 @@ namespace Ronin7.Tests.EditMode
             var legacy = UnityEngine.JsonUtility.FromJson<RunSnapshot>("{\"version\":4,\"seed\":7}");
             Assert.IsFalse(legacy.assisted, "a run.json written before the field reads as unassisted");
         }
+
+        [Test]
+        public void Resume_SnapshotThatFailsToRebuild_BanksItsLoss_ThenDeletes()
+        {
+            var dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "ronin7_badresume_" + Guid.NewGuid().ToString("N"));
+            System.IO.Directory.CreateDirectory(dir);
+            SaveSystem.DirectoryOverride = dir;
+            RunLog.DirectoryOverride = dir;
+            MetaProgression.ResetForTests();
+            MetaProgression.Load();
+            var go = new GameObject("RunDirector");
+            var director = go.AddComponent<RunDirector>();
+            try
+            {
+                RunState.Begin(5u);
+                var snapshot = RunState.ToSnapshot();
+                RunState.Reset();
+                snapshot.nodeIndex = 999; // passes the version check, can't be replayed on this seed's map
+                RunSnapshot.Write(snapshot);
+                int before = MetaProgression.Echoes;
+                int expected = RunDirector.SavedRunEchoes(snapshot);
+
+                var resume = typeof(RunDirector).GetMethod("TryResumeRun", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.IsFalse((bool)resume.Invoke(director, null));
+
+                Assert.Greater(expected, 0);
+                Assert.AreEqual(before + expected, MetaProgression.Echoes, "the lost run's Echoes are banked, not silently dropped");
+                Assert.IsNull(RunSnapshot.Read(), "and the snapshot never prompts again");
+            }
+            finally
+            {
+                RunState.Reset();
+                UnityEngine.Object.DestroyImmediate(go);
+                SaveSystem.DirectoryOverride = null;
+                RunLog.DirectoryOverride = null;
+                MetaProgression.Reset();
+                try { System.IO.Directory.Delete(dir, true); } catch { }
+            }
+        }
     }
 }
