@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ronin7.Combat::Ronin7.Combat.BoonDefinition
   id: boon_grant_unbroken
   displayName: Unbroken
-  description: Unlocks Unbroken for this run.
+  description: '{trigger}, once per run: a killing blow leaves you at 1 HP.'
   rarity: 2
   effect: 6
   magnitude: 0

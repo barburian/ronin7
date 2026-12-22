@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ronin7.Combat::Ronin7.Combat.BoonDefinition
   id: boon_skill_blade_throw
   displayName: Blade Throw
-  description: 'Skill: throw your blade, squeeze to recall it.'
+  description: '{trigger} and pick it, then throw your blade. Squeeze GRIP to recall it.'
   rarity: 1
   effect: 42
   magnitude: 0

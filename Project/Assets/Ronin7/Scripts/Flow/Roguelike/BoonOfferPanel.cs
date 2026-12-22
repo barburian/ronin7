@@ -268,6 +268,6 @@ namespace Ronin7.Flow
         /// unit-testable without building the panel; the overflow fix itself (A7.9) is the description
         /// label's own rect + ellipsis overflow, not this method's job.</summary>
         internal static string FormatChoiceDescription(BoonDefinition def) =>
-            def == null ? string.Empty : def.description;
+            def == null ? string.Empty : SkillText.Resolve(def.description, def.abilityId, GameSettings.Active.LeftHanded);
     }
 }

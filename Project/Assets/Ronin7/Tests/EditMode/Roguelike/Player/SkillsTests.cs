@@ -137,12 +137,12 @@ namespace Ronin7.Tests.EditMode
         }
 
         [Test]
-        public void Zanshin_ExpiresAfter0_6Real()
+        public void Zanshin_ExpiresAfter1_5Real()
         {
             var z = new ZanshinLogic();
             z.TryTrigger(0f, 1f);
-            Assert.IsFalse(z.Expired(0.59f));
-            Assert.IsTrue(z.Expired(0.6f));
+            Assert.IsFalse(z.Expired(1.49f));
+            Assert.IsTrue(z.Expired(1.5f));
         }
 
         [Test]
@@ -156,7 +156,7 @@ namespace Ronin7.Tests.EditMode
                 TimeScaleArbiter.SetRequest(TimeScaleChannel.DeflectSlowMo, 0.25f);
                 Assert.AreEqual(0.25f, TimeScaleArbiter.EffectiveScale, 1e-5f);
                 TimeScaleArbiter.ClearRequest(TimeScaleChannel.DeflectSlowMo); // deflect ends first: Zanshin keeps holding
-                Assert.AreEqual(0.4f, TimeScaleArbiter.EffectiveScale, 1e-5f);
+                Assert.AreEqual(ZanshinLogic.Scale, TimeScaleArbiter.EffectiveScale, 1e-5f);
                 TimeScaleArbiter.ClearRequest(TimeScaleChannel.Zanshin);
                 Assert.AreEqual(0.5f, TimeScaleArbiter.EffectiveScale, 1e-5f);
             }
@@ -169,7 +169,7 @@ namespace Ronin7.Tests.EditMode
             TimeScaleArbiter.ResetForTests();
             var z = a.AddComponent<ZanshinController>(); // EditMode: no lifecycle callbacks run on their own
             z.OnPerfectParry(new PerfectParry(Vector3.zero, b, 1f));
-            Assert.AreEqual(0.4f, TimeScaleArbiter.EffectiveScale, 1e-5f);
+            Assert.AreEqual(ZanshinLogic.Scale, TimeScaleArbiter.EffectiveScale, 1e-5f);
             typeof(ZanshinController).GetMethod("OnDisable", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(z, null);
             Assert.AreEqual(1f, TimeScaleArbiter.EffectiveScale, 1e-5f);
         }
@@ -452,8 +452,8 @@ namespace Ronin7.Tests.EditMode
         [Test]
         public void Mirror_AllyDamage_ScalesWithDepthAndBoons()
         {
-            Assert.AreEqual(8f, MirrorSummonController.AllyDamage(1f, 1f), 1e-5f);
-            Assert.AreEqual(8f * 1.5f * 1.2f, MirrorSummonController.AllyDamage(1.5f, 1.2f), 1e-4f);
+            Assert.AreEqual(14f, MirrorSummonController.AllyDamage(1f, 1f), 1e-5f);
+            Assert.AreEqual(14f * 1.5f * 1.2f, MirrorSummonController.AllyDamage(1.5f, 1.2f), 1e-4f);
         }
 
         [Test]

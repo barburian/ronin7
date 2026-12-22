@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ronin7.Combat::Ronin7.Combat.BoonDefinition
   id: boon_grant_weakpoint_sight
   displayName: Weakpoint Sight
-  description: Unlocks Weakpoint Sight for this run.
+  description: '{trigger} to mark enemies: head hits deal +60%. Hold again to turn it off.'
   rarity: 2
   effect: 6
   magnitude: 0

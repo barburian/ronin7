@@ -63,6 +63,7 @@ namespace Ronin7.Audio.Vfx
         private static readonly Color32 BoonEpic = new Color32(255, 50, 180, 255);   // magenta, per the roadmap
         private static readonly Color32 BoonDuo = new Color32(255, 194, 74, 255);
         private const int BoonBurst = 24;
+        private static readonly Color32 GhostCyan = new Color32(120, 225, 255, 255);
 
         /// <summary>Test hook: combat events handled since the last <see cref="Subscribe"/> — proves
         /// the controller is subscribed (and stays unsubscribed after <see cref="Unsubscribe"/>).</summary>
@@ -290,6 +291,9 @@ namespace Ronin7.Audio.Vfx
             {
                 case SkillVfx.Riposte: Emit(streak, e.Point, 8, RedTint, 0.045f); break;            // red edge glint
                 case SkillVfx.Iaido: Emit(streak, e.Point, 6, WhiteTint, 0.07f); break;             // white flash line
+                case SkillVfx.GhostSummon: Emit(ring, e.Point + Vector3.up * 0.05f, 1, GhostCyan, 1.2f); Emit(wisp, e.Point + Vector3.up * 0.9f, 24); break;
+                case SkillVfx.Zanshin: Emit(ring, e.Point, 1, GhostCyan, RingSize * 3f); Emit(wisp, e.Point, 30, GhostCyan); break;
+                case SkillVfx.GhostStrike: Emit(streak, e.Point, 10, GhostCyan, 0.06f); Emit(wisp, e.Point, 8); break;
                 case SkillVfx.ChargedSlash: // same width, range and time as the damage front (ChargedSlashController)
                     slashWave?.Play(e.Point, e.Direction, ChargeLogic.WaveHalfWidth, ChargeLogic.WaveHalfWidth, 1.3f,
                         ChargeLogic.Range, ChargeLogic.WaveSeconds, Time.unscaledTime, GameSettings.Active.ReduceFlashes);

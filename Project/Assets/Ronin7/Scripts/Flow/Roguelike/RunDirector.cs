@@ -548,7 +548,7 @@ namespace Ronin7.Flow
             for (int i = 0; i < options.Count; i++)
             {
                 var b = options[i];
-                choicePanel.SetOption(i, BoonOfferPanel.FormatChoiceTitle(b), BoonOfferPanel.RarityColor(b.rarity), b.description, "+50% POWER", true);
+                choicePanel.SetOption(i, BoonOfferPanel.FormatChoiceTitle(b), BoonOfferPanel.RarityColor(b.rarity), BoonOfferPanel.FormatChoiceDescription(b), "+50% POWER", true);
             }
         }
 
@@ -637,7 +637,7 @@ namespace Ronin7.Flow
             panelMode = PanelMode.Treasure;
             choicePanel.ChoiceSelected += OnChoicePanelSelected;
             choicePanel.SetOption(0, BoonOfferPanel.FormatChoiceTitle(treasureBoon), BoonOfferPanel.RarityColor(treasureBoon.rarity),
-                treasureBoon.description, "TAKE", true);
+                BoonOfferPanel.FormatChoiceDescription(treasureBoon), "TAKE", true);
         }
 
         private void TakeTreasure()
@@ -1138,7 +1138,7 @@ namespace Ronin7.Flow
             {
                 var b = shopStock[i];
                 int price = ShopPrice(b.rarity);
-                choicePanel.SetOption(i, BoonOfferPanel.FormatChoiceTitle(b), BoonOfferPanel.RarityColor(b.rarity), b.description,
+                choicePanel.SetOption(i, BoonOfferPanel.FormatChoiceTitle(b), BoonOfferPanel.RarityColor(b.rarity), BoonOfferPanel.FormatChoiceDescription(b),
                     shopSold[i] ? "SOLD" : RunHudPanel.ShardGlyph + " " + price, !shopSold[i] && shards >= price);
             }
             // BUG-30 for the shop too: at full HP MEND would take 40 Shards and heal nothing, so it says so and is disabled.

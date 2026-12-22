@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ronin7.Combat::Ronin7.Combat.BoonDefinition
   id: boon_zanshin
   displayName: Zanshin
-  description: Unlocks Zanshin for this run.
+  description: '{trigger}: time slows for 1.5 s. 5 s cooldown.'
   rarity: 2
   effect: 6
   magnitude: 0

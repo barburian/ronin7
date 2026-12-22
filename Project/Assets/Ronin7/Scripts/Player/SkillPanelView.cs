@@ -105,7 +105,7 @@ namespace Ronin7.Player
                 if (!RunState.HasGrantedAbility(p.Id)) continue;
                 float k = p.Id == procId ? PassiveProcLogic.Envelope(Time.unscaledTime - procAt) : 0f;
                 if (k > 0f) sb.Append("<color=#FFFFFF><size=").Append(Mathf.RoundToInt(60f + 24f * k)).Append("%>");
-                sb.Append(p.Label);
+                sb.Append(p.Label).Append(": ").Append(SkillText.Trigger(p.Id, GameSettings.Active.LeftHanded));
                 if (k > 0f) sb.Append("</size></color>");
                 sb.Append('\n');
             }

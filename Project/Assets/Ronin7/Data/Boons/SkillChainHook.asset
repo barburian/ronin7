@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ronin7.Combat::Ronin7.Combat.BoonDefinition
   id: boon_skill_chain_hook
   displayName: Chain Hook
-  description: 'Skill: point at an enemy and yank it toward you.'
+  description: '{trigger} and pick it, then point your off hand at an enemy and yank it to you.'
   rarity: 1
   effect: 42
   magnitude: 0

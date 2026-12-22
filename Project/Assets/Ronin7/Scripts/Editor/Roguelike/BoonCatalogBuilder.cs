@@ -164,35 +164,35 @@ namespace Ronin7.EditorTools
             new BoonSpec
             {
                 AssetName = "GrantWeakpointSight", Id = BoonId.GrantWeakpointSight,
-                DisplayName = "Weakpoint Sight", Description = "Unlocks Weakpoint Sight for this run.",
+                DisplayName = "Weakpoint Sight", Description = "{trigger} to mark enemies: head hits deal +60%. Hold again to turn it off.",
                 Rarity = BoonRarity.Epic, Effect = BoonEffectKind.GrantAbility,
                 Magnitude = 0f, AbilityId = AbilityId.WeakpointSight, MaxStacks = 1,
             },
             new BoonSpec
             {
                 AssetName = "GrantOverdrive", Id = BoonId.GrantOverdrive,
-                DisplayName = "Overdrive", Description = "Unlocks Overdrive for this run.",
+                DisplayName = "Overdrive", Description = "{trigger} after 5 hits: time slows and you hit 50% harder for about 3 s.",
                 Rarity = BoonRarity.Epic, Effect = BoonEffectKind.GrantAbility,
                 Magnitude = 0f, AbilityId = AbilityId.Overdrive, MaxStacks = 1, Tags = BoonTag.Ability,
             },
             new BoonSpec
             {
                 AssetName = "GrantPhaseStep", Id = BoonId.GrantPhaseStep,
-                DisplayName = "Phase Step", Description = "Unlocks Phase Step for this run.",
+                DisplayName = "Phase Step", Description = "{trigger} to blink up to 4 m. 2.5 s cooldown.",
                 Rarity = BoonRarity.Epic, Effect = BoonEffectKind.GrantAbility,
                 Magnitude = 0f, AbilityId = AbilityId.PhaseStep, MaxStacks = 1, Tags = BoonTag.Ability,
             },
             new BoonSpec
             {
                 AssetName = "GrantUnbroken", Id = BoonId.GrantUnbroken,
-                DisplayName = "Unbroken", Description = "Unlocks Unbroken for this run.",
+                DisplayName = "Unbroken", Description = "{trigger}, once per run: a killing blow leaves you at 1 HP.",
                 Rarity = BoonRarity.Epic, Effect = BoonEffectKind.GrantAbility,
                 Magnitude = 0f, AbilityId = AbilityId.Unbroken, MaxStacks = 1,
             },
             new BoonSpec
             {
                 AssetName = "GrantMirror", Id = BoonId.GrantMirror,
-                DisplayName = "Mirror", Description = "Unlocks Mirror for this run.",
+                DisplayName = "Mirror", Description = "{trigger}: a ghost swordsman fights beside you for 15 s. 30 s cooldown.",
                 Rarity = BoonRarity.Epic, Effect = BoonEffectKind.GrantAbility,
                 Magnitude = 0f, AbilityId = AbilityId.Mirror, MaxStacks = 1, Tags = BoonTag.Ability,
             },
@@ -202,13 +202,13 @@ namespace Ronin7.EditorTools
             // Kensei (parry)
             B("IronWall", BoonId.IronWall, "Iron Dojo Wall", "Perfect-parry window +0.02 s per stack.", BoonRarity.Common, BoonTag.Parry, BoonEffectKind.ParryWindow, 0.1667f, 2),
             B("LongStagger", BoonId.LongStagger, "Long Stagger", "+20% enemy stagger duration per stack.", BoonRarity.Common, BoonTag.Parry, BoonEffectKind.StaggerDuration, 0.2f, 2),
-            B("Riposte", BoonId.Riposte, "Riposte", "Unlocks Riposte: the hit after a perfect parry deals bonus damage. Extra stacks +25%.", BoonRarity.Rare, BoonTag.Parry,
+            B("Riposte", BoonId.Riposte, "Riposte", "{trigger}, then hit within 1.2 s: +75% damage. Extra stacks +25%.", BoonRarity.Rare, BoonTag.Parry,
                 BoonEffectKind.GrantAbility, 0f, 2, AbilityId.Riposte, BoonEffectKind.RiposteDamage, 0.25f),
             B("Counterweight", BoonId.Counterweight, "Counterweight", "Heal 4 HP on every perfect parry.", BoonRarity.Rare, BoonTag.Parry, BoonEffectKind.HealOnPerfectParry, 4f, 2),
-            B("Zanshin", BoonId.Zanshin, "Zanshin", "Unlocks Zanshin for this run.", BoonRarity.Epic, BoonTag.Parry, BoonEffectKind.GrantAbility, 0f, 1, AbilityId.Zanshin),
+            B("Zanshin", BoonId.Zanshin, "Zanshin", "{trigger}: time slows for 1.5 s. 5 s cooldown.", BoonRarity.Epic, BoonTag.Parry, BoonEffectKind.GrantAbility, 0f, 1, AbilityId.Zanshin),
 
             // Executioner (pack)
-            B("QuickDraw", BoonId.QuickDraw, "Quick Draw", "Snap-draw your katana (hand over 4.5 m/s): the first hit within 0.6 s deals x2.5 damage. Re-sheathe to re-arm.", BoonRarity.Rare, BoonTag.Executioner, BoonEffectKind.GrantAbility, 0f, 1, AbilityId.QuickDraw),
+            B("QuickDraw", BoonId.QuickDraw, "Quick Draw", "{trigger} from the hip: the first hit within 0.6 s deals x2.5. Sheathe to re-arm.", BoonRarity.Rare, BoonTag.Executioner, BoonEffectKind.GrantAbility, 0f, 1, AbilityId.QuickDraw),
             B("HeavyHand", BoonId.HeavyHand, "Heavy Hand", "+25% posture damage per stack.", BoonRarity.Common, BoonTag.Executioner, BoonEffectKind.PostureDamage, 0.25f, 3),
             B("Guillotine", BoonId.Guillotine, "Guillotine", "Posture breaks deal triple bonus damage.", BoonRarity.Rare, BoonTag.Executioner, BoonEffectKind.PostureBreakBonus, 2f, 1),
             B("Headhunter", BoonId.Headhunter, "Drovis Bounty", "+25% precision-hit damage per stack.", BoonRarity.Common, BoonTag.Executioner, BoonEffectKind.Precision, 0.25f, 3),
@@ -258,14 +258,14 @@ namespace Ronin7.EditorTools
 
             // P10-01b skill cards (A16.7): Rare; the first pick is the guaranteed offer, the other appears from sector 2.
             // Spirit Blade / Shield Bash Wave / Rapid Lash cards are added at P10-04 (additive). Untagged: no archetype affinity or Duo gating.
-            S("SkillChargedSlash", BoonId.SkillChargedSlash, "Charged Slash", "Skill: hold the blade overhead, then slash down for a heavy hit.", SkillTable.ChargedSlash),
-            S("SkillBladeThrow", BoonId.SkillBladeThrow, "Blade Throw", "Skill: throw your blade, squeeze to recall it.", SkillTable.BladeThrow),
-            S("SkillKiaiPalm", BoonId.SkillKiaiPalm, "Kiai Palm", "Skill: shove your empty off palm forward for a shockwave.", SkillTable.KiaiPalm),
-            S("SkillSpiritBlade", BoonId.SkillSpiritBlade, "Spirit Blade", "Skill: tap your holstered katana; it guards you and parries one hit.", SkillTable.SpiritBlade),
-            S("SkillChainHook", BoonId.SkillChainHook, "Chain Hook", "Skill: point at an enemy and yank it toward you.", SkillTable.ChainHook),
-            S("SkillShieldBashWave", BoonId.SkillShieldBashWave, "Shield Bash Wave", "Skill: punch your shield forward for a staggering shockwave.", SkillTable.ShieldBashWave),
-            S("SkillRapidLash", BoonId.SkillRapidLash, "Rapid Lash", "Skill: crack the whip twice, fast; it then cracks every 0.2 s for 5 s.", SkillTable.RapidLash),
-            S("SkillElementImbue", BoonId.SkillElementImbue, "Element Imbue", "Skill: imbue your whip with an element you own.", SkillTable.ElementImbue),
+            S("SkillChargedSlash", BoonId.SkillChargedSlash, "Charged Slash", "{trigger} and pick it, hold the blade overhead, then cut down for a heavy hit.", SkillTable.ChargedSlash),
+            S("SkillBladeThrow", BoonId.SkillBladeThrow, "Blade Throw", "{trigger} and pick it, then throw your blade. Squeeze GRIP to recall it.", SkillTable.BladeThrow),
+            S("SkillKiaiPalm", BoonId.SkillKiaiPalm, "Kiai Palm", "{trigger} and pick it, then shove your empty off hand forward for a shockwave.", SkillTable.KiaiPalm),
+            S("SkillSpiritBlade", BoonId.SkillSpiritBlade, "Spirit Blade", "{trigger} and pick it, then tap your holstered katana: it parries one hit for you.", SkillTable.SpiritBlade),
+            S("SkillChainHook", BoonId.SkillChainHook, "Chain Hook", "{trigger} and pick it, then point your off hand at an enemy and yank it to you.", SkillTable.ChainHook),
+            S("SkillShieldBashWave", BoonId.SkillShieldBashWave, "Shield Bash Wave", "{trigger} and pick it, then punch your shield forward for a staggering shockwave.", SkillTable.ShieldBashWave),
+            S("SkillRapidLash", BoonId.SkillRapidLash, "Rapid Lash", "{trigger} and pick it, then crack the whip twice, fast: it cracks by itself for 5 s.", SkillTable.RapidLash),
+            S("SkillElementImbue", BoonId.SkillElementImbue, "Element Imbue", "{trigger} and pick it, then sweep your off hand along the whip to add your element.", SkillTable.ElementImbue),
         };
 
         private static BoonSpec S(string asset, string id, string name, string desc, string skillId) => new BoonSpec

@@ -18,6 +18,9 @@ namespace Ronin7.Core
         public const string ChargedSlash = "vfx.charged_slash";
         public const string ShieldBash = "vfx.shield_bash";
         public const string WindWall = "vfx.wind_wall";
+        public const string GhostSummon = "vfx.ghost_summon"; // P13-15 Mirror: appears and leaves
+        public const string GhostStrike = "vfx.ghost_strike";
+        public const string Zanshin = "vfx.zanshin";
         public readonly string Id;
         public readonly Vector3 Point;
         public readonly Vector3 Direction;

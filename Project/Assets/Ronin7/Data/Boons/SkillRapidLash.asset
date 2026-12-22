@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ronin7.Combat::Ronin7.Combat.BoonDefinition
   id: boon_skill_rapid_lash
   displayName: Rapid Lash
-  description: 'Skill: crack the whip twice, fast; it then cracks every 0.2 s for
-    5 s.'
+  description: '{trigger} and pick it, then crack the whip twice, fast: it cracks by itself for 5 s.'
   rarity: 1
   effect: 42
   magnitude: 0

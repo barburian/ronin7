@@ -22,7 +22,7 @@ namespace Ronin7.Core
         /// each weakness kind in a save. Appended.</summary>
         WeaknessTeach,
 
-        /// <summary><c>Ronin7.Player.ZanshinController</c> (P4-04 S3): 0.4x for 0.6 s real time after a
+        /// <summary><c>Ronin7.Player.ZanshinController</c> (P4-04 S3): 0.3x for 1.5 s real time after a
         /// perfect parry. Appended.</summary>
         Zanshin,
 

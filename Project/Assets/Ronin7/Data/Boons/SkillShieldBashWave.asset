@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ronin7.Combat::Ronin7.Combat.BoonDefinition
   id: boon_skill_shield_bash_wave
   displayName: Shield Bash Wave
-  description: 'Skill: punch your shield forward for a staggering shockwave.'
+  description: '{trigger} and pick it, then punch your shield forward for a staggering shockwave.'
   rarity: 1
   effect: 42
   magnitude: 0

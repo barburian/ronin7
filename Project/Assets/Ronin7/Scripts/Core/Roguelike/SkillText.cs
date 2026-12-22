@@ -37,6 +37,28 @@ namespace Ronin7.Core
             }
         }
 
+        /// <summary>P13-15: the button or moment that fires an ability or skill, as the player reads it. The one place
+        /// that names it (cards, skill panel, P13-15b pop-up). Null for an unknown id.</summary>
+        public static string Trigger(string abilityId, bool leftHanded)
+        {
+            switch (abilityId)
+            {
+                case AbilityId.Mirror: return leftHanded ? "Hold Y" : "Hold B"; // B is the panel button when left-handed (MirrorSummonController)
+                case AbilityId.Overdrive: return "Hold A";
+                case AbilityId.WeakpointSight: return "Hold X";
+                case AbilityId.PhaseStep: return "Tap B";
+                case AbilityId.Unbroken: return "Automatic";
+                case AbilityId.Zanshin:
+                case AbilityId.Riposte: return "Perfect parry";
+                case AbilityId.QuickDraw: return "Fast draw";
+                default: return Gesture(abilityId) == null ? null : leftHanded ? "Press B" : "Press Y"; // skills are picked on the panel
+            }
+        }
+
+        /// <summary>P13-15: fills the <c>{trigger}</c> token of a card text for the current hand.</summary>
+        public static string Resolve(string text, string abilityId, bool leftHanded) =>
+            text?.Replace("{trigger}", Trigger(abilityId, leftHanded));
+
         /// <summary>The panel's buttons, on the hand that wears it (the off hand).</summary>
         public static string Controls(bool leftHanded) => leftHanded
             ? "RIGHT STICK: choose\nRIGHT TRIGGER: use it\nB: close"
@@ -58,11 +80,12 @@ namespace Ronin7.Core
             return cooldownLabels[s < 1 ? 1 : s > 99 ? 99 : s];
         }
 
-        /// <summary>Granted passive abilities shown read-only under the actives.</summary>
+        /// <summary>Granted passive and hold-button abilities shown read-only under the actives.</summary>
         public static readonly (string Id, string Label)[] Passives =
         {
             (AbilityId.Riposte, "Riposte"), (AbilityId.QuickDraw, "Quick Draw"), (AbilityId.Zanshin, "Zanshin"),
             (AbilityId.WeakpointSight, "Weakpoint Sight"), (AbilityId.Mirror, "Mirror Summon"),
+            (AbilityId.Overdrive, "Overdrive"), (AbilityId.Unbroken, "Unbroken"),
         };
     }
 }

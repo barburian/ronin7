@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ronin7.Combat::Ronin7.Combat.BoonDefinition
   id: boon_skill_kiai_palm
   displayName: Kiai Palm
-  description: 'Skill: shove your empty off palm forward for a shockwave.'
+  description: '{trigger} and pick it, then shove your empty off hand forward for a shockwave.'
   rarity: 1
   effect: 42
   magnitude: 0

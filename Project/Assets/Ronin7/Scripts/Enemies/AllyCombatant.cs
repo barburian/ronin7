@@ -16,11 +16,11 @@ namespace Ronin7.Enemies
     public class AllyCombatant : MonoBehaviour
     {
         [Header("Combat")]
-        [SerializeField] private float moveSpeed = 1.4f;
+        [SerializeField] private float moveSpeed = 3.5f;
         [SerializeField] private float attackRange = 1.6f;
-        [SerializeField] private float damagePerHit = 8f;
-        [SerializeField] private float attackInterval = 1.4f;
-        [SerializeField] private float retargetInterval = 1f;
+        [SerializeField] private float damagePerHit = 14f;
+        [SerializeField] private float attackInterval = 1f;
+        [SerializeField] private float retargetInterval = 0.3f;
 
         [Header("Refs")]
         [SerializeField] private Renderer bodyRenderer;
@@ -30,8 +30,16 @@ namespace Ronin7.Enemies
         private float timeSinceLastAttack;
         private float timeSinceLastRetarget;
 
-        /// <summary>P4-04: per-hit damage (Mirror scales it by depth and the boon multiplier).</summary>
-        public void Configure(float dmg) => damagePerHit = dmg;
+        private Transform bladeArm;
+
+        /// <summary>P4-04: per-hit damage (Mirror scales it by depth and the boon multiplier).
+        /// P13-15: <paramref name="arm"/> is the sword arm that chops on every hit.</summary>
+        public void Configure(float dmg, Transform arm = null) { damagePerHit = dmg; bladeArm = arm; }
+
+        /// <summary>Pure (P13-15): sword-arm pitch in degrees: raised at rest, chops down on the hit, back up by 0.5 s.</summary>
+        internal static float SwingPitch(float sinceHit) => sinceHit < 0.12f
+            ? Mathf.Lerp(-110f, 35f, sinceHit / 0.12f)
+            : Mathf.Lerp(35f, -110f, (sinceHit - 0.2f) / 0.3f);
 
         public float DamagePerHit => damagePerHit;
 
@@ -41,11 +49,14 @@ namespace Ronin7.Enemies
         private void Awake()
         {
             groundY = transform.position.y;
+            timeSinceLastAttack = attackInterval; // first hit lands on arrival
+            timeSinceLastRetarget = retargetInterval;
         }
 
         private void Update()
         {
             TickCombat(Time.deltaTime);
+            if (bladeArm != null) bladeArm.localRotation = Quaternion.Euler(SwingPitch(timeSinceLastAttack), 0f, 0f);
         }
 
         /// <summary>Main combat loop: retarget, move, attack. Call from Update or tests.</summary>
@@ -129,6 +140,7 @@ namespace Ronin7.Enemies
 
             Vector3 dir = (currentTarget.transform.position - transform.position).normalized;
             currentTarget.ApplyDamage(new DamageInfo(damagePerHit, currentTarget.transform.position, dir, gameObject));
+            EventBus.Publish(new SkillVfx(SkillVfx.GhostStrike, currentTarget.transform.position + Vector3.up * 1.2f - dir * 0.3f, dir));
         }
     }
 }

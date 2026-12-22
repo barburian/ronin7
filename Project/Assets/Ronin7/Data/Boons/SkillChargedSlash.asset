@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ronin7.Combat::Ronin7.Combat.BoonDefinition
   id: boon_skill_charged_slash
   displayName: Charged Slash
-  description: 'Skill: hold the blade overhead, then slash down for a heavy hit.'
+  description: '{trigger} and pick it, hold the blade overhead, then cut down for a heavy hit.'
   rarity: 1
   effect: 42
   magnitude: 0

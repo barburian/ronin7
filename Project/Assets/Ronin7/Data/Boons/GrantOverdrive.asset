@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ronin7.Combat::Ronin7.Combat.BoonDefinition
   id: boon_grant_overdrive
   displayName: Overdrive
-  description: Unlocks Overdrive for this run.
+  description: '{trigger} after 5 hits: time slows and you hit 50% harder for about 3 s.'
   rarity: 2
   effect: 6
   magnitude: 0

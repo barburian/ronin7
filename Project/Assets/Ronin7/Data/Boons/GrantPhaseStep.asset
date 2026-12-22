@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ronin7.Combat::Ronin7.Combat.BoonDefinition
   id: boon_grant_phase_step
   displayName: Phase Step
-  description: Unlocks Phase Step for this run.
+  description: '{trigger} to blink up to 4 m. 2.5 s cooldown.'
   rarity: 2
   effect: 6
   magnitude: 0

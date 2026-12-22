@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ronin7.Combat::Ronin7.Combat.BoonDefinition
   id: boon_skill_element_imbue
   displayName: Element Imbue
-  description: 'Skill: imbue your whip with an element you own.'
+  description: '{trigger} and pick it, then sweep your off hand along the whip to add your element.'
   rarity: 1
   effect: 42
   magnitude: 0

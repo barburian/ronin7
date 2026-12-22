@@ -8,7 +8,7 @@ namespace Ronin7.Player
     /// <see cref="RealSeconds"/> real seconds, at most once per <see cref="Cooldown"/> s (AbilityHaste scales it).</summary>
     public class ZanshinLogic
     {
-        public const float Scale = 0.4f, RealSeconds = 0.6f, Cooldown = 5f;
+        public const float Scale = 0.3f, RealSeconds = 1.5f, Cooldown = 5f;
 
         private SkillCooldown cooldown;
         private float endAt = -1f;
@@ -68,12 +68,16 @@ namespace Ronin7.Player
             if (logic.Expired(Time.unscaledTime)) Release();
         }
 
-        internal void OnPerfectParry(PerfectParry _)
+        internal void OnPerfectParry(PerfectParry e)
         {
             if (mods == null) mods = GetComponentInParent<PlayerCombatModifiers>();
             if (!logic.TryTrigger(Time.unscaledTime, SkillRig.CooldownScale(mods))) return;
             PassiveProcs.Notify(AbilityId.Zanshin);
             TimeScaleArbiter.SetRequest(TimeScaleChannel.Zanshin, ComfortOptions.SlowMoScale(ZanshinLogic.Scale, GameSettings.Active.SlowMoFloor));
+            // P13-15 cue: a blue burst in the world at the parry (never head-locked), and both hands buzz.
+            EventBus.Publish(new SkillVfx(SkillVfx.Zanshin, e.Point, Vector3.zero));
+            Haptics.Pulse(UnityEngine.XR.XRNode.LeftHand, 0.7f, 0.2f);
+            Haptics.Pulse(UnityEngine.XR.XRNode.RightHand, 0.7f, 0.2f);
         }
 
         private void Release()

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ronin7.Combat::Ronin7.Combat.BoonDefinition
   id: boon_grant_mirror
   displayName: Mirror
-  description: Unlocks Mirror for this run.
+  description: '{trigger}: a ghost swordsman fights beside you for 15 s. 30 s cooldown.'
   rarity: 2
   effect: 6
   magnitude: 0
