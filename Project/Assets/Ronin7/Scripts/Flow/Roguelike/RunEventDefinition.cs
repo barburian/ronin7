@@ -115,5 +115,15 @@ namespace Ronin7.Flow
             if (o.HealFraction > 0f) newCurrent = Mathf.Min(newMax, newCurrent + o.HealFraction * newMax);
             if (o.Damage > 0f) newCurrent = Mathf.Max(1f, newCurrent - o.Damage);
         }
+
+        /// <summary>Whole HP the heal part of <paramref name="o"/> adds on the HUD (ceil rounding, like the Forge's MEND label);
+        /// 0 when already full, so the result line doesn't claim a heal that didn't happen. Pure.</summary>
+        internal static int HealGain(float current, float max, in RunEventOutcome o)
+        {
+            if (o.HealFraction <= 0f) return 0;
+            float newMax = Mathf.Max(1f, max + o.MaxHealthDelta);
+            float c = Mathf.Min(current, newMax);
+            return Mathf.CeilToInt(Mathf.Min(newMax, c + o.HealFraction * newMax)) - Mathf.CeilToInt(c);
+        }
     }
 }

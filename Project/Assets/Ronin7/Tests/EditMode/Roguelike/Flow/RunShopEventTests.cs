@@ -178,5 +178,16 @@ namespace Ronin7.Tests.EditMode
             Assert.IsTrue(RunDirector.ShopMendUseful(40f, 100f));
             Assert.IsTrue(RunDirector.ShopMendUseful(99f, 100f), "+1 HP still counts");
         }
+
+        [Test]
+        public void EventHeal_ResultShowsRealGain_ZeroWhenFull()
+        {
+            var heal30 = new RunEventOutcome { HealFraction = 0.3f };
+            Assert.AreEqual(0, RunEventResolver.HealGain(100f, 100f, heal30), "full HP: nothing to claim");
+            Assert.AreEqual(10, RunEventResolver.HealGain(90f, 100f, heal30), "capped at max");
+            Assert.AreEqual(30, RunEventResolver.HealGain(40f, 100f, heal30));
+            Assert.AreEqual(0, RunEventResolver.HealGain(40f, 100f, new RunEventOutcome()), "no heal part");
+            Assert.AreEqual(33, RunEventResolver.HealGain(40f, 100f, new RunEventOutcome { HealFraction = 0.3f, MaxHealthDelta = 10f }), "scales on the new max, like ApplyHealth");
+        }
     }
 }

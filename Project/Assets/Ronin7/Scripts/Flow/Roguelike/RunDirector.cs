@@ -1211,6 +1211,7 @@ namespace Ronin7.Flow
                 parts.Add((o.MaxHealthDelta > 0f ? "+" : "") + o.MaxHealthDelta + " max HP");
             }
             var health = VRRig.Instance != null ? VRRig.Instance.GetComponent<Health>() : null;
+            int healGain = health != null ? RunEventResolver.HealGain(health.Current, health.Max, o) : -1;
             if (health != null && (o.MaxHealthDelta != 0f || o.HealFraction > 0f || o.Damage > 0f))
             {
                 RunEventResolver.ApplyHealth(health.Current, health.Max, o, out float newMax, out float newCurrent);
@@ -1218,7 +1219,8 @@ namespace Ronin7.Flow
                 health.SetCurrent(newCurrent);
                 RunState.NotePlayerHealth(health.Current);
             }
-            if (o.HealFraction > 0f) parts.Add("healed " + Mathf.RoundToInt(o.HealFraction * 100f) + "%");
+            if (o.HealFraction > 0f)
+                parts.Add(healGain < 0 ? "healed " + Mathf.RoundToInt(o.HealFraction * 100f) + "%" : healGain > 0 ? "+" + healGain + " HP" : "HP already full");
             if (o.Damage > 0f) parts.Add("-" + o.Damage + " HP");
             foreach (var rarity in o.Boons)
             {
