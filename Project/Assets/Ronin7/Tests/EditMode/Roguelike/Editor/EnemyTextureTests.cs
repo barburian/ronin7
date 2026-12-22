@@ -10,14 +10,14 @@ namespace Ronin7.Tests.EditMode
     public class EnemyTextureTests
     {
         private const string MatFolder = "Assets/Ronin7/Prefabs/Roguelike/Enemies/Materials";
-        private static readonly string[] AlbedoOnly = { "Kerrax", "Ronin-7_Edition_Clone", "Stance_Monk_Rigged", "Bone_Caller_Rigged", "Sapper_Rigged", "Kaelen_Rigged", "Aldric_Rigged", "Sever2_Rigged" }; // P13-09: the ArmsOut bodies too
+        private static readonly string[] AlbedoOnly = { "Kerrax", "Ronin-7_Edition_Clone", "Stance_Monk_Rigged", "Bone_Caller_Rigged", "Sapper_Rigged", "Kaelen_Rigged", "Aldric_Rigged", "Sever2_Rigged", "Collector_Rigged" }; // P13-09: the ArmsOut bodies too
 
         [Test]
         public void EveryEnemyMaterial_UsesExtractedCompressedTextures()
         {
             var paths = AssetDatabase.FindAssets("t:Material", new[] { MatFolder })
                 .Select(AssetDatabase.GUIDToAssetPath).Where(p => p.EndsWith("_Enemy.mat")).ToArray();
-            Assert.AreEqual(26, paths.Length, "expected the 26 RL_ enemy materials"); // P8-06: + Duelist, Juggernaut, Leaper, BannerCommander; P13-09: + StanceMonk, BoneCaller, Sapper, Kaelen, Aldric, Sever
+            Assert.AreEqual(27, paths.Length, "expected the 27 RL_ enemy materials"); // P13-13: + Collector; P8-06: + Duelist, Juggernaut, Leaper, BannerCommander; P13-09: + StanceMonk, BoneCaller, Sapper, Kaelen, Aldric, Sever
             foreach (var p in paths)
             {
                 var mat = AssetDatabase.LoadAssetAtPath<Material>(p);

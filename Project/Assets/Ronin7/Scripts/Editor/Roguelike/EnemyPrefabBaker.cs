@@ -429,6 +429,31 @@ namespace Ronin7.EditorTools
             Debug.Log("[EnemyPrefabBaker] 13B regulars baked\n" + report);
         }
 
+        // ---- P13-13: the 13C regulars (A18.6), one additive bake each ----
+        internal const string CollectorBody = "Collector";
+
+        /// <summary>P13-13 (additive, idempotent): the Collector only: body, archetype, RL_ definition, spawn-table entry.</summary>
+        public static void BakeCollector() => BakeSector13CRegular(CollectorBody, typeof(CollectorEnemy), RlDef("Collector", d =>
+        {
+            d.maxHealth = 55f; d.moveSpeed = 2f; d.acceleration = 6f; d.deceleration = 8f; d.turnRateDegrees = 300f;
+            d.attackRange = 1.7f; d.telegraphTime = 0.8f; d.activeTime = 0.6f; d.recoverTime = 0.8f;
+            d.staggerTime = 1.2f; d.attackCooldown = 1f; d.damage = 8f; // light hit: the theft is the threat
+            d.weakness = WeaknessKind.Recovery; d.resistMultiplier = 0.5f; d.exploitMultiplier = 2f;
+            d.postureMaxFraction = 0.5f; d.materialClass = MaterialClass.Organic;
+        }), "Baton", 6, 2, 2);
+
+        private static void BakeSector13CRegular(string body, System.Type type, EnemyDefinition def, string weapon, int weight, int minDepth, int maxPerRoom)
+        {
+            var report = new StringBuilder();
+            BakeOne(ArmsOutFolder, body + "_Rigged", report, outName: body);
+            PatchOne(body, type, false);
+            var table = AssetDatabase.LoadAssetAtPath<EnemySpawnTable>(SpawnTablePath);
+            UpsertEntry(table, body, def, weight, minDepth, maxPerRoom, e => { e.fixedKit = true; e.mainHand = EnemyWeaponBuilder.Load(weapon); e.offHand = null; });
+            EditorUtility.SetDirty(table);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[EnemyPrefabBaker] 13C regular baked\n" + report);
+        }
+
         // P13-09: 13B boss prefab name -> (ArmsOut rigged source, archetype). Baked like the regulars (fitted sockets, held kit).
         private static readonly (string body, string source, System.Type type)[] Sector13BBosses =
         {

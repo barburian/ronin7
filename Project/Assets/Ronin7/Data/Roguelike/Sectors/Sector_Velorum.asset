@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7e2ff78f0d7d3c40a2f2282f63bff6a, type: 3}
+  m_Name: Sector_Velorum
+  m_EditorClassIdentifier: Ronin7.World::Ronin7.World.SectorDefinition
+  id: 6
+  boss: {fileID: 0}
+  roster:
+  - definition: {fileID: 11400000, guid: 6bbf99e55409fe04ebc122e194a697c2, type: 2}
+    minDepth: 0
+  - definition: {fileID: 11400000, guid: 1c2202d68a9bf454d867f38b46404b0e, type: 2}
+    minDepth: 0
+  - definition: {fileID: 11400000, guid: 0263b6f185004814087cbe7a88b652b2, type: 2}
+    minDepth: -1
+  - definition: {fileID: 11400000, guid: d2f6281307aa747498e42d8f767cc848, type: 2}
+    minDepth: -1
+  - definition: {fileID: 11400000, guid: 996265719b7be5b459ded9e1e0337acb, type: 2}
+    minDepth: 0

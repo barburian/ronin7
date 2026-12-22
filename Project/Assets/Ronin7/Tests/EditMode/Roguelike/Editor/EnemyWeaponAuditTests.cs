@@ -262,13 +262,14 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
                 string want = e.prefab.name == "Humanoid_Automaton" || e.prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.JuggernautBody ? (e.prefab.name == "Humanoid_Automaton" ? "EW_HeavyAxe" : "EW_Club") // P8-06 Juggernaut: meshless Club
                     : e.prefab.name == "Iron_Dojo_Warden-Cadre" || e.prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.CallerBody ? "EW_Staff"
                     : e.prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.SapperBody ? "EW_Bomb" // P13-09: caster + bomber
+                    : e.prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.CollectorBody ? "EW_Baton" // P13-13
                     : e.prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.BannerBody ? "EW_Banner" : null; // P8-06 Banner Commander
                 Assert.AreEqual(want != null, e.fixedKit, e.prefab.name);
                 if (want == null) continue;
                 found++;
                 for (int i = 0; i < 20; i++) Assert.AreEqual(want, table.RollKit(e, ref rng, 99).main.name, e.prefab.name);
             }
-            Assert.AreEqual(6, found); // Automaton, Warden-Cadre, P8-06 Juggernaut, Banner Commander, P13-09 Bone Caller, Sapper
+            Assert.AreEqual(7, found); // P13-13 Collector; Automaton, Warden-Cadre, P8-06 Juggernaut, Banner Commander, P13-09 Bone Caller, Sapper
         }
     }
 }

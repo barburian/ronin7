@@ -23,6 +23,8 @@ namespace Ronin7.EditorTools
             (SectorId.IronDojo, "RL_Kaelen", new[] { "StanceMonk:0", "ProgramGrunt:0", "Duelist", "BannerCommander", "IronWarden:0" }),
             (SectorId.BoneCanyon, "RL_Aldric", new[] { "BoneCaller", "AshScavenger:0", "Leaper:0", "GraveGuardian:0", "DreamGhost" }),
             (SectorId.NinefoldMines, "RL_Sever", new[] { "Sapper:0", "AshScavenger:0", "DominionTrooper", "Juggernaut", "HumanoidAutomaton:0" }),
+            // P13-13: 13C rosters, added with their regular; their bosses come later.
+            (SectorId.Velorum, null, new[] { "Collector:0", "CoilGanger:0", "DominionTrooper", "BannerCommander", "HumanoidAutomaton:0" }),
         };
 
         [MenuItem("Tools/Space Samurai/Roguelike/Build Sector Definitions (additive)")]
