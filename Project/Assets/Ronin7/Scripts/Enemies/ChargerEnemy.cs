@@ -13,7 +13,7 @@ namespace Ronin7.Enemies
     {
         public const float MinRange = 3f, MaxRange = 5f, LungeLength = 4f, Overshoot = 1f;
         public const float OpeningDashDelay = 2f; // seconds after activation before the guaranteed opening dash
-        const float LungeFraction = 0.35f; // = MeleeAttacker's strike share of Active: the slide ends as the hit resolves
+        internal const float LungeFraction = 0.35f; // = MeleeAttacker's strike share of Active: the slide ends as the hit resolves
 
         [Tooltip("Optional ground streak telegraph (world-space, 2 points).")]
         [SerializeField] private LineRenderer streak;

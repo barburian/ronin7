@@ -123,6 +123,19 @@ namespace Ronin7.EditorTools
             ("Bomb", new Vector3(0f, 0f, 0.08f), 1f, true, new[] {
                 new Part("Blade", PrimitiveType.Sphere, M.Grip, new Vector3(0f, 0f, 0.08f), new Vector3(0.16f, 0.16f, 0.16f)),
                 new Part("Fuse", PrimitiveType.Cylinder, M.Brass, new Vector3(0f, 0.1f, 0.08f), new Vector3(0.02f, 0.03f, 0.02f)) }),
+            // 2026-12-22 replacements (fixed kits, never rolled): Rust Jackal, Slag Hauler, Chain Marshal.
+            ("TwinBlade", new Vector3(0f, 0f, 0.52f), 1f, false, new[] {
+                new Part("Grip", PrimitiveType.Cube, M.Grip, Vector3.zero, new Vector3(0.032f, 0.032f, 0.14f)),
+                new Part("Guard", PrimitiveType.Cube, M.Brass, new Vector3(0f, 0f, 0.08f), new Vector3(0.07f, 0.02f, 0.02f)),
+                new Part("Blade", PrimitiveType.Cube, M.Steel, new Vector3(0f, 0f, 0.305f), new Vector3(0.045f, 0.012f, 0.43f)) }),
+            ("Hammer", new Vector3(0f, 0f, 0.9f), 1f, false, new[] {
+                new Part("Haft", PrimitiveType.Cylinder, M.Grip, new Vector3(0f, 0f, 0.3f), new Vector3(0.045f, 0.5f, 0.045f), Roll),
+                new Part("Blade", PrimitiveType.Cube, M.Steel, new Vector3(0f, 0f, 0.8f), new Vector3(0.17f, 0.34f, 0.18f)),
+                new Part("Band", PrimitiveType.Cube, M.Brass, new Vector3(0f, 0f, 0.8f), new Vector3(0.18f, 0.06f, 0.19f)) }),
+            ("Glaive", new Vector3(0f, 0.04f, 1.42f), 1.15f, false, new[] {
+                new Part("Shaft", PrimitiveType.Cylinder, M.Grip, new Vector3(0f, 0f, 0.35f), new Vector3(0.032f, 0.75f, 0.032f), Roll),
+                new Part("Collar", PrimitiveType.Cylinder, M.Brass, new Vector3(0f, 0f, 1.06f), new Vector3(0.06f, 0.03f, 0.06f), Roll),
+                new Part("Blade", PrimitiveType.Cube, M.Steel, new Vector3(0f, 0.03f, 1.26f), new Vector3(0.014f, 0.09f, 0.36f), new Vector3(-6f, 0f, 0f)) }),
         };
 
         /// <summary>Fallback kit per trash body (main, off), used when the table has no roll list. Natural bodies get claws.</summary>
@@ -155,9 +168,9 @@ namespace Ronin7.EditorTools
         };
 
         // P8-03 melee strike: windup multiplier on the body's telegraph; dodge = unparryable (a blade parry won't stop it).
-        private static Strike Hit(StrikeDirection d, float windup, bool dodge = false) => new Strike
+        private static Strike Hit(StrikeDirection d, float windup, bool dodge = false, float recovery = 1f) => new Strike
         {
-            direction = d, windup = windup, active = 1f, recovery = 1f, unparryable = dodge,
+            direction = d, windup = windup, active = 1f, recovery = recovery, unparryable = dodge,
         };
 
         /// <summary>P8-03: each weapon's moveset (the approved table), rewritten on every compose. Ranged weapons carry
@@ -176,6 +189,13 @@ namespace Ronin7.EditorTools
             "Baton" => new[] { Pat("Baton strike", 2, Hit(StrikeDirection.Overhead, 1f)) },
             "Shield" => new[] { Pat("Shield bash", 1, Hit(StrikeDirection.Thrust, 0.7f, dodge: true)) },
             "Club" => PatternsFor("HeavyAxe"),
+            // A short recovery on every cut but the last keeps a combo moving; the full one after it is the opening.
+            "TwinBlade" => new[] { Pat("Two-cut", 2, Hit(StrikeDirection.Right, 0.8f, recovery: 0.3f), Hit(StrikeDirection.Left, 0.55f)),
+                                   Pat("Slash", 1, Hit(StrikeDirection.Left, 0.9f)) },
+            "Hammer" => new[] { Pat("Side swings", 2, Hit(StrikeDirection.Left, 1.2f, recovery: 0.5f), Hit(StrikeDirection.Right, 1f)),
+                                Pat("Overhead slam", 1, Hit(StrikeDirection.Overhead, 1.6f, dodge: true, recovery: 1.5f)) },
+            "Glaive" => new[] { Pat("Three-hit chain", 2, Hit(StrikeDirection.Left, 1f, recovery: 0.35f), Hit(StrikeDirection.Right, 0.65f, recovery: 0.35f), Hit(StrikeDirection.Thrust, 0.8f)),
+                                Pat("Low sweep", 1, Hit(StrikeDirection.Low, 1.3f, dodge: true)) },
             "Claws" => new[] { Pat("Swipe", 2, Hit(StrikeDirection.Right, 1f)),
                                Pat("Double swipe", 1, Hit(StrikeDirection.Left, 0.8f), Hit(StrikeDirection.Right, 0.8f)) },
             "Bow" => new[] { Pat("Aimed", 2, Shot(1.5f, 1f, 8f, 6f, 0.1f)), Pat("Snap", 1, Shot(0.8f, 1f, 10f, 3f, 0.1f)) },
@@ -277,6 +297,8 @@ namespace Ronin7.EditorTools
                 if (def == null) { def = ScriptableObject.CreateInstance<EnemyWeaponDefinition>(); AssetDatabase.CreateAsset(def, defPath); }
                 def.tip = spec.tip;
                 def.edgeBase = spec.name == "HeavyAxe" ? new Vector3(0f, 0.2f, 0.58f) // along the head's top (striking) edge, not floating beside the haft
+                    : spec.name == "Hammer" ? new Vector3(0f, 0f, 0.7f) // the head
+                    : spec.name == "Glaive" ? new Vector3(0f, 0.04f, 1.08f) // the blade
                     : spec.name == "Banner" ? new Vector3(0f, 0.3f, 0f) // along the pole, above the fist
                     : new Vector3(spec.tip.x, spec.tip.y, Mathf.Min(spec.tip.z, 0.12f));
                 var gen = Fits.TryGetValue(spec.name, out var fit) ? AssetDatabase.LoadAssetAtPath<GameObject>(GenFolder + "/" + spec.name + ".prefab") : null;

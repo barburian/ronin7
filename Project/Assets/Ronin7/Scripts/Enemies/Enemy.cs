@@ -47,6 +47,8 @@ namespace Ronin7.Enemies
         private float arenaHalfExtent; // 0 = unbounded (set via Configure(def, halfExtent))
         private Vector3 displaceVel;
         private float displaceLeft;
+        /// <summary>A timed <see cref="Displace"/> is running; an instant step would cancel it.</summary>
+        protected bool Sliding => displaceLeft > 0f;
         private bool displaceForced; // a player skill's pull or push: runs on through a stagger, and the enemy can't walk against it
         private Vector3 displaceEnd;
         private int chainDone;
@@ -361,9 +363,12 @@ namespace Ronin7.Enemies
 
         // Bosses carry momentum into the windup (braking at a heavy decel) instead of stopping dead;
         // stagger and death still stop at once. Everyone else keeps the old "ramp up from a standstill".
+        /// <summary>Regulars that run into their windup as bosses do.</summary>
+        protected virtual bool CoastsIntoWindup => false;
+
         private void CoastOrStop()
         {
-            if (!IsBoss || chaseSpeed <= 0f || state == State.Stagger || state == State.Dead) { chaseSpeed = 0f; return; }
+            if (!(IsBoss || CoastsIntoWindup) || chaseSpeed <= 0f || state == State.Stagger || state == State.Dead) { chaseSpeed = 0f; return; }
             float dt = Time.deltaTime;
             chaseSpeed = MovementSmoothing.StepSpeed(chaseSpeed, 0f, definition.acceleration,
                 definition.deceleration * MovementSmoothing.BossBrakeScale, dt);

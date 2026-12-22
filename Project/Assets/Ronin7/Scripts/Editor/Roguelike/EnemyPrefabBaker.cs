@@ -470,6 +470,60 @@ namespace Ronin7.EditorTools
             d.postureMaxFraction = 0.5f; d.materialClass = MaterialClass.Armored;
         }), "Sword", 6, 2, 2);
 
+        // ---- 2026-12-22 playtest: the three replacements for the Coil Ganger, Juggernaut and Humanoid Automaton ----
+        internal const string JackalBody = "Rust_Jackal", HaulerBody = "Slag_Hauler", MarshalBody = "Chain_Marshal";
+
+        /// <summary>Additive, idempotent: the common rusher. His ears count in the mesh height, so he is baked 6% taller.</summary>
+        public static void BakeRustJackal()
+        {
+            EnemyWeaponBuilder.BuildWeapons("TwinBlade");
+            BakeSector13CRegular(JackalBody, typeof(JackalEnemy), RlDef("RustJackal", d =>
+            {
+                d.maxHealth = 45f; d.moveSpeed = 2.2f; d.acceleration = 6f; d.deceleration = 8f; d.turnRateDegrees = 300f;
+                d.attackRange = 1.7f; d.telegraphTime = 0.9f; d.activeTime = 0.6f; d.recoverTime = 0.9f;
+                d.staggerTime = 1.2f; d.attackCooldown = 0.9f; d.damage = 10f;
+                d.weakness = WeaknessKind.Recovery; d.resistMultiplier = 0.5f; d.exploitMultiplier = 2f;
+                d.postureMaxFraction = 0.5f; d.materialClass = MaterialClass.Organic;
+            }), "TwinBlade", 12, 0, 0, source: "Rust_Jackal_B_Rigged", off: "TwinBlade", height: TargetEnemyHeight * 1.06f);
+        }
+
+        /// <summary>Additive, idempotent: the heavy.</summary>
+        public static void BakeSlagHauler()
+        {
+            EnemyWeaponBuilder.BuildWeapons("Hammer");
+            BakeSector13CRegular(HaulerBody, typeof(Enemy), RlDef("SlagHauler", d =>
+            {
+                d.maxHealth = 110f; d.moveSpeed = 1.3f; d.acceleration = 3f; d.deceleration = 5f; d.turnRateDegrees = 180f;
+                d.attackRange = 1.8f; d.telegraphTime = 1f; d.activeTime = 0.7f; d.recoverTime = 1.1f;
+                d.staggerTime = 1.6f; d.attackCooldown = 1.3f; d.damage = 16f;
+                d.weakness = WeaknessKind.Recovery; d.resistMultiplier = 0.5f; d.exploitMultiplier = 2f;
+                d.postureMaxFraction = 0.6f; d.materialClass = MaterialClass.Organic;
+            }), "Hammer", 6, 2, 2);
+        }
+
+        /// <summary>Additive, idempotent: the elite.</summary>
+        public static void BakeChainMarshal()
+        {
+            EnemyWeaponBuilder.BuildWeapons("Glaive");
+            BakeSector13CRegular(MarshalBody, typeof(Enemy), RlDef("ChainMarshal", d =>
+            {
+                d.maxHealth = 120f; d.moveSpeed = 1.6f; d.acceleration = 5f; d.deceleration = 8f; d.turnRateDegrees = 240f;
+                d.attackRange = 2f; d.telegraphTime = 0.9f; d.activeTime = 0.6f; d.recoverTime = 1f;
+                d.staggerTime = 1.6f; d.attackCooldown = 1.1f; d.damage = 14f;
+                d.weakness = WeaknessKind.Alternating; d.resistMultiplier = 0.4f; d.exploitMultiplier = 1.5f;
+                d.postureMaxFraction = 0.6f; d.materialClass = MaterialClass.Armored;
+            }), "Glaive", 8, 2, 0, elite: true);
+        }
+
+        /// <summary>Steps as long as the straight legs really sweep, so planted feet stay put (the 0.65 m default slides them).</summary>
+        private static void FitStride(GameObject root)
+        {
+            var so = new SerializedObject(root.GetComponent<NpcWalkAnimator>());
+            float leg = SettingsPanelBuilder.FindChildByName(root.transform, NpcWalkAnimator.LegLBoneName).position.y - root.transform.position.y;
+            so.FindProperty("strideLength").floatValue = 2f * leg * Mathf.Sin(so.FindProperty("legSwingDegrees").floatValue * Mathf.Deg2Rad);
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         /// <summary>Glass Knight after the shatter: its own material with the red glass burnt to dark grey (glow lines kept).</summary>
         private static Material EnsureExposedMaterial(Material glass)
         {
@@ -515,13 +569,14 @@ namespace Ronin7.EditorTools
             return lr;
         }
 
-        private static void BakeSector13CRegular(string body, System.Type type, EnemyDefinition def, string weapon, int weight, int minDepth, int maxPerRoom)
+        private static void BakeSector13CRegular(string body, System.Type type, EnemyDefinition def, string weapon, int weight, int minDepth, int maxPerRoom,
+                                                 string source = null, string off = null, float height = TargetEnemyHeight, bool elite = false)
         {
             var report = new StringBuilder();
-            BakeOne(ArmsOutFolder, body + "_Rigged", report, outName: body);
+            BakeOne(ArmsOutFolder, source ?? body + "_Rigged", report, height, body);
             PatchOne(body, type, false);
             var table = AssetDatabase.LoadAssetAtPath<EnemySpawnTable>(SpawnTablePath);
-            UpsertEntry(table, body, def, weight, minDepth, maxPerRoom, e => { e.fixedKit = true; e.mainHand = EnemyWeaponBuilder.Load(weapon); e.offHand = null; });
+            UpsertEntry(table, body, def, weight, minDepth, maxPerRoom, e => { e.fixedKit = true; e.mainHand = EnemyWeaponBuilder.Load(weapon); e.offHand = EnemyWeaponBuilder.Load(off); e.eliteOnly = elite; });
             EditorUtility.SetDirty(table);
             AssetDatabase.SaveAssets();
             Debug.Log("[EnemyPrefabBaker] 13C regular baked\n" + report);
@@ -862,7 +917,11 @@ namespace Ronin7.EditorTools
                 else if (type == typeof(DiverEnemy)) SettingsPanelBuilder.SetRef(eso, "ripple", EnsureRipple(root));
                 else if (type == typeof(GlassKnightEnemy)) SettingsPanelBuilder.SetRef(eso, "exposedMaterial", EnsureExposedMaterial(enemy.BodyRenderer.sharedMaterial));
                 else if (type == typeof(BrokerEnemy)) SettingsPanelBuilder.SetRef(eso, "meleeKit", AssetDatabase.LoadAssetAtPath<EnemyWeaponDefinition>("Assets/Ronin7/Data/Roguelike/Weapons/EW_Baton.asset"));
-                if (name == DiverBody || name == GlassKnightBody || name == "Vane" || name == MaelgornBody || name == "Broker") SettingsPanelBuilder.FindChildByName(root.transform, EnemyWeaponDefinition.MainSocket).localPosition += SpreadHandGrip;
+                if (name == DiverBody || name == GlassKnightBody || name == "Vane" || name == MaelgornBody || name == "Broker"
+                    || name == JackalBody || name == HaulerBody || name == MarshalBody) SettingsPanelBuilder.FindChildByName(root.transform, EnemyWeaponDefinition.MainSocket).localPosition += SpreadHandGrip;
+                if (name == JackalBody) SettingsPanelBuilder.FindChildByName(root.transform, EnemyWeaponDefinition.OffSocket).localPosition += Vector3.Scale(SpreadHandGrip, new Vector3(-1f, 1f, 1f)); // his second blade
+                if (name == JackalBody || name == HaulerBody || name == MarshalBody) FitStride(root);
+                if (name == MarshalBody) WireWeakMarks(root, eso, ArtBounds(root), name); // BakeOne just rebuilt the prefab: no old marks
                 eso.ApplyModifiedPropertiesWithoutUndo();
                 if (hover) BakeHover(root);
                 PrefabUtility.SaveAsPrefabAsset(root, path);
@@ -949,6 +1008,8 @@ namespace Ronin7.EditorTools
             ("Program_Operative_Grunt", "Cube", "Rig_Body", new Vector3(-0.22f, 0.8f, 0f),   new Vector3(0.2f, 0.07f, 0.2f)),   // [0] left shoulder (Alternating)
             ("Program_Operative_Grunt", "Cube", "Rig_Body", new Vector3(0.22f, 0.8f, 0f),    new Vector3(0.2f, 0.07f, 0.2f)),   // [1] right shoulder
             ("Humanoid_Automaton",      "Cube", "Rig_Body", new Vector3(0f, 0.62f, -0.32f),  new Vector3(0.4f, 0.45f, 0.04f)),  // back plate (Backstab): body hides it from the front
+            (MarshalBody,               "Cube", "Rig_Body", new Vector3(-0.25f, 0.84f, 0f),  new Vector3(0.2f, 0.06f, 0.2f)),   // shoulders (Alternating), wired by PatchOne
+            (MarshalBody,               "Cube", "Rig_Body", new Vector3(0.25f, 0.84f, 0f),   new Vector3(0.2f, 0.06f, 0.2f)),
             ("Redaction_Construct",     "Cube", "Rig_Body", new Vector3(0f, 0.6f, 0.3f),     new Vector3(0.6f, 0.05f, 0.04f)),  // chest crack (PostureOnly): grows with posture
         };
 
@@ -972,6 +1033,18 @@ namespace Ronin7.EditorTools
                 finally { PrefabUtility.UnloadPrefabContents(root); }
             }
             ApplyArchetypeMarks();
+        }
+
+        private static void WireWeakMarks(GameObject root, SerializedObject enemy, Bounds b, string prefab)
+        {
+            var weak = enemy.FindProperty("weakMarks");
+            weak.arraySize = 0;
+            foreach (var w in WeakMarkSpecs)
+            {
+                if (w.prefab != prefab) continue;
+                int i = weak.arraySize++;
+                weak.GetArrayElementAtIndex(i).objectReferenceValue = BuildMark(root, b, WeakMarkName + i, w.mesh, w.bone, w.pos, w.size, Vector3.zero);
+            }
         }
 
         /// <summary>P4-00b (additive, idempotent): (re)builds each archetype's <see cref="MarkName"/> child on the
@@ -999,14 +1072,7 @@ namespace Ronin7.EditorTools
                     so.FindProperty("archetypeColor").colorValue = m.color;
 
                     // BUG-39 weak-point markers for this prefab (empty array for the rest).
-                    var weak = so.FindProperty("weakMarks");
-                    weak.arraySize = 0;
-                    foreach (var w in WeakMarkSpecs)
-                    {
-                        if (w.prefab != m.prefab) continue;
-                        int i = weak.arraySize++;
-                        weak.GetArrayElementAtIndex(i).objectReferenceValue = BuildMark(root, b, WeakMarkName + i, w.mesh, w.bone, w.pos, w.size, Vector3.zero);
-                    }
+                    WireWeakMarks(root, so, b, m.prefab);
                     so.ApplyModifiedPropertiesWithoutUndo();
                     PrefabUtility.SaveAsPrefabAsset(root, path);
                 }
