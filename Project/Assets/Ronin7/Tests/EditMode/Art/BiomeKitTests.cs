@@ -16,10 +16,11 @@ namespace Ronin7.Tests.EditMode.Art
     /// </summary>
     public class BiomeKitTests
     {
-        private static readonly string[] Kits = { "Program", "Rust", "Garden", "IronDojo", "BoneCanyon" };
+        private static readonly string[] Kits = { "Program", "Rust", "Garden", "IronDojo", "BoneCanyon", "NinefoldMines" };
         private static BiomeKit Kit(string name) =>
             name == "Rust" ? BiomeKitBuilder.Rust : name == "Garden" ? BiomeKitBuilder.Garden
             : name == "IronDojo" ? BiomeKitBuilder.IronDojo : name == "BoneCanyon" ? BiomeKitBuilder.BoneCanyon
+            : name == "NinefoldMines" ? BiomeKitBuilder.NinefoldMines
             : BiomeKitBuilder.Program;
 
         private static IEnumerable<(KitPiece piece, GameObject prefab)> Prefabs(BiomeKit kit)
@@ -154,14 +155,25 @@ namespace Ronin7.Tests.EditMode.Art
             Assert.That(LitShare(BiomeKitBuilder.BoneCanyonTrimPng()), Is.InRange(0.005f, 0.05f));
         }
 
-        private static float LitShare(byte[] png)
+        /// <summary>P13-08 Ninefold Mines base maps: only the violet crystal veins pass the crystal mask; the granite floor
+        /// never glows, and the warm lamp mask finds nothing (the veins are violet, not amber).</summary>
+        [Test]
+        public void NinefoldMines_ProceduralBaseMaps_OnlyCrystalVeinsGlow()
         {
+            Assert.AreEqual(0f, LitShare(BiomeKitBuilder.NinefoldFloorPng(), BiomeKitBuilder.CrystalMask));
+            Assert.That(LitShare(BiomeKitBuilder.NinefoldTrimPng(), BiomeKitBuilder.CrystalMask), Is.InRange(0.005f, 0.06f));
+            Assert.AreEqual(0f, LitShare(BiomeKitBuilder.NinefoldTrimPng()));
+        }
+
+        private static float LitShare(byte[] png, System.Func<Color, Color> mask = null)
+        {
+            mask ??= BiomeKitBuilder.LampMask;
             var t = new Texture2D(2, 2);
             Assert.IsTrue(t.LoadImage(png));
             Assert.AreEqual(512, t.width);
             var px = t.GetPixels();
             int hit = 0;
-            foreach (var c in px) if (BiomeKitBuilder.LampMask(c).maxColorComponent > 0) hit++;
+            foreach (var c in px) if (mask(c).maxColorComponent > 0) hit++;
             Object.DestroyImmediate(t);
             return hit / (float)px.Length;
         }

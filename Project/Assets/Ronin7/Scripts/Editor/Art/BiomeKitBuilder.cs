@@ -337,6 +337,72 @@ namespace Ronin7.Editor.Art
             Build(BoneCanyon);
         }
 
+        private const string NinefoldRoot = "Assets/Ronin7/Art/Biomes/NinefoldMines";
+        private const string VioletNeonMat = "Assets/Ronin7/Art/Materials/Mat_CyberNeon_Violet.mat";
+
+        /// <summary>Ninefold Mines (P13-08, A18.4 violet crystal mine): dark granite floor, rough-hewn rock walls with glowing
+        /// violet crystal veins (the trim's only emission, <see cref="CrystalMask"/>) and protruding violet shards, timber-capped
+        /// rock pillars, violet neon. Credit-free base maps (<see cref="NinefoldFloorPng"/>, <see cref="NinefoldTrimPng"/>).
+        /// Hero = procedural crystal-cluster placeholder. Underground: dim cool sun, violet fixtures.</summary>
+        public static readonly BiomeKit NinefoldMines = new BiomeKit
+        {
+            Name = "NinefoldMines",
+            Root = NinefoldRoot,
+            SlotMaterials = new[]
+            {
+                NinefoldRoot + "/Materials/NinefoldMines_GraniteFloor.mat",
+                NinefoldRoot + "/Materials/NinefoldMines_VeinRock.mat",
+                VioletNeonMat,
+                NinefoldRoot + "/Materials/NinefoldMines_Decals.mat",
+            },
+            MaskedEmission = true,
+            TrimMask = CrystalMask,
+            EmissionTint = Color.white * 2f,
+            DecalColor = new Color(0.8f, 0.35f, 1f) * 1.2f,
+            DecalBase = new Color(0.75f, 0.5f, 1f, 1f),
+            DecalAtlas = DecalAtlasPng,
+            Smoothness = 0.3f, Metallic = 0.1f,
+            Light = new Color(0.72f, 0.45f, 1f), Sun = new Color(0.62f, 0.58f, 0.85f), SunIntensity = 0.6f,
+            Pieces = new[]
+            {
+                new KitPiece { Name = "Floor_A", Size = new Vector3(2, 0.1f, 2), MaxTris = 300, Build = m => Slabs(m, 0) },
+                new KitPiece { Name = "Floor_B", Size = new Vector3(2, 0.1f, 2), MaxTris = 300, Build = m => Slabs(m, 1) },
+                new KitPiece { Name = "Floor_C", Size = new Vector3(2, 0.1f, 2), MaxTris = 300, Build = m => Slabs(m, 2) },
+                new KitPiece { Name = "Wall_Straight", Size = new Vector3(4, 4.5f, 0.5f), MaxTris = 700, Occluder = true,
+                    Build = m => MineWall(m, false) },
+                new KitPiece { Name = "Wall_Corner", Size = new Vector3(4, 4.5f, 4), MaxTris = 1400, Occluder = true,
+                    Colliders = new[] { B(-2, 0, -2, 2, 4.5f, -1.5f), B(-2, 0, -2, -1.5f, 4.5f, 2) },
+                    Build = m => Corner(m, k => MineWall(k, false)) },
+                new KitPiece { Name = "Wall_Door", Size = new Vector3(4, 4.5f, 0.5f), MaxTris = 700, Occluder = true,
+                    Colliders = new[] { B(-2, 0, -0.25f, -1, 4.5f, 0.25f), B(1, 0, -0.25f, 2, 4.5f, 0.25f), B(-1, 3, -0.25f, 1, 4.5f, 0.25f) },
+                    Build = m => MineWall(m, true) },
+                new KitPiece { Name = "Pillar", Size = new Vector3(0.9f, 4.5f, 0.9f), MaxTris = 500, Occluder = true, Build = MinePillar },
+                new KitPiece { Name = "RoofRing_Segment", Size = new Vector3(4, 0.15f, 1.5f), MaxTris = 400, Build = RoofSegment },
+                new KitPiece { Name = "LightBar", Size = new Vector3(1.5f, 0.06f, 0.11f), MaxTris = 100,
+                    Mount = new Vector3(0, 0, 0.2f), Build = LightBar },
+                new KitPiece { Name = "HoloGlyph", Size = new Vector3(1, 1.5f, 0.04f), MaxTris = 100, Build = HoloGlyph },
+                // HERO: a violet crystal-cluster placeholder until an image->3D Raw/.../selected.glb exists (same prefab path).
+                new KitPiece { Name = "Hero_CrystalCluster", Size = new Vector3(3, 3, 3), MaxTris = 700, HeroDiameter = 3f,
+                    SourceModel = NinefoldRoot + "/Raw/NinefoldMines_Hero_CrystalCluster_AI_Assets/selected.glb", Build = CrystalClusterPlaceholder },
+            },
+        };
+
+        [MenuItem("Tools/Space Samurai/Art/Build Biome Kit/Ninefold Mines", priority = 20)]
+        public static void BuildNinefoldMines()
+        {
+            EditorUtil.EnsureFolder(NinefoldRoot + "/Materials");
+            EditorUtil.EnsureFolder(NinefoldRoot + "/Textures");
+            ProceduralLitMat(NinefoldMines.SlotMaterials[(int)KitSlot.Floor], NinefoldRoot + "/Textures/NinefoldMines_GraniteFloor.png", NinefoldFloorPng());
+            ProceduralLitMat(NinefoldMines.SlotMaterials[(int)KitSlot.Trim], NinefoldRoot + "/Textures/NinefoldMines_VeinRock.png", NinefoldTrimPng());
+            if (AssetDatabase.LoadAssetAtPath<Material>(VioletNeonMat) == null) AssetDatabase.CopyAsset(NeonMat, VioletNeonMat);
+            var violet = AssetDatabase.LoadAssetAtPath<Material>(VioletNeonMat);
+            violet.SetColor("_BaseColor", new Color(0.05f, 0.02f, 0.08f));
+            violet.SetColor("_EmissionColor", new Color(0.9f, 0.22f, 1.6f)); // brighter blows out to pale lavender under bloom
+            violet.SetColor("_FresnelColor", new Color(0.45f, 0.11f, 0.8f));
+            EditorUtility.SetDirty(violet);
+            Build(NinefoldMines);
+        }
+
         [MenuItem("Tools/Space Samurai/Art/Build Biome Kit/Garden", priority = 20)]
         public static void BuildGarden()
         {
@@ -1003,6 +1069,107 @@ namespace Ronin7.Editor.Art
             var c = band == 0 ? new Color(0.71f, 0.51f, 0.35f) : band == 1 ? new Color(0.84f, 0.74f, 0.6f) : new Color(0.63f, 0.37f, 0.27f);
             float g = 0.88f + 0.12f * Hash(x / 2, y);
             return new Color32((byte)(255 * c.r * g), (byte)(255 * c.g * g), (byte)(255 * c.b * g), 255);
+        });
+
+        // ---------------- Ninefold Mines pieces + procedural base maps ----------------
+
+        /// <summary>4 x 4.5 m hewn mine wall, z in [-0.25, 0.25], face +Z: back slab + five bands of three rock blocks standing
+        /// proud by different depths, three slanted violet crystal shards in the seams (door: blocks split around the 2 x 3 m
+        /// opening).</summary>
+        private static void MineWall(KitMesh m, bool door)
+        {
+            const float Z0 = -0.25f, Band = 0.9f;
+            float[] split = { -0.6f, 0.7f, -1.1f, 0.2f, -0.2f, 1.0f, -0.9f, 0.5f, 0.1f, 1.2f };
+            float[] front = { 0.25f, 0.08f, 0.17f, 0.04f, 0.21f, 0.12f, 0.02f, 0.19f, 0.1f, 0.24f, 0.06f, 0.15f, 0.22f, 0.03f, 0.13f };
+            var t = KitSlot.Trim;
+            void Block(float x0, float x1, float y0, float y1, float z, Vector2 off)
+            {
+                if (!door || y0 >= 3f) { m.Box(V(x0, y0, Z0), V(x1, y1, z), t, RackTile, off); return; }
+                if (x0 < -1) m.Box(V(x0, y0, Z0), V(Mathf.Min(x1, -1), y1, z), t, RackTile, off);
+                if (x1 > 1) m.Box(V(Mathf.Max(x0, 1), y0, Z0), V(x1, y1, z), t, RackTile, off);
+                if (y1 > 3f && x1 > -1 && x0 < 1) m.Box(V(Mathf.Max(x0, -1), 3f, Z0), V(Mathf.Min(x1, 1), y1, z), t, RackTile, off);
+            }
+            for (int k = 0; k < 5; k++)
+            {
+                float y0 = k * Band, y1 = y0 + Band, a = split[2 * k], b = split[2 * k + 1];
+                var off = new Vector2(0.29f * k, 0);
+                Block(-2, a, y0, y1, front[3 * k], off);
+                Block(a, b, y0, y1, front[3 * k + 1], off);
+                Block(b, 2, y0, y1, front[3 * k + 2], off);
+            }
+            // crystal shards, rotated in the wall plane only (z extent stays inside the wall)
+            foreach (var (x, y, deg) in new[] { (-1.5f, 1.1f, 25f), (1.45f, 2.3f, -30f), (-0.3f, 3.7f, 15f) })
+            {
+                m.Xf = Matrix4x4.TRS(V(x, y, 0), Quaternion.Euler(0, 0, deg), Vector3.one);
+                m.Box(V(-0.06f, -0.3f, 0.05f), V(0.06f, 0.3f, 0.2f), KitSlot.Neon, RackTile);
+                m.Box(V(-0.04f, 0.3f, 0.08f), V(0.04f, 0.42f, 0.17f), KitSlot.Neon, RackTile);
+            }
+            m.Xf = Matrix4x4.identity;
+        }
+
+        /// <summary>Rock pillar: boulder footing, hewn shaft, timber-style cap, violet crystal shards on each face.</summary>
+        private static void MinePillar(KitMesh m)
+        {
+            m.Prism(Chamfered(0.45f, 0.15f), 0, 0.5f, KitSlot.Trim, 2);
+            m.Prism(Chamfered(0.28f, 0.06f), 0.5f, 4.2f, KitSlot.Trim, 2);
+            m.Prism(Chamfered(0.45f, 0.08f), 4.2f, 4.5f, KitSlot.Floor, 2);
+            for (int i = 0; i < 4; i++)
+            {
+                m.Xf = Matrix4x4.Rotate(Quaternion.Euler(0, 90 * i, 0));
+                m.Box(V(-0.05f, 0.6f + 0.4f * i, 0.26f), V(0.05f, 1.4f + 0.4f * i, 0.36f), KitSlot.Neon, RackTile);
+            }
+            m.Xf = Matrix4x4.identity;
+        }
+
+        /// <summary>3 m violet crystal cluster (one material, as a hero must): nine upright crystals, each a shaft + narrower tip,
+        /// the outer ones touching the 3 x 3 m footprint edges.</summary>
+        private static void CrystalClusterPlaceholder(KitMesh m)
+        {
+            var c = KitSlot.Neon;
+            foreach (var (x, z, h, H) in new[]
+            {
+                (0f, 0f, 0.45f, 3f), (0.9f, 0.3f, 0.3f, 2f), (-0.85f, -0.4f, 0.35f, 2.3f), (0.3f, -1f, 0.25f, 1.5f),
+                (-0.4f, 1f, 0.28f, 1.7f), (1.25f, -0.6f, 0.25f, 1.2f), (-1.2f, 0.6f, 0.3f, 1.4f), (0.6f, 1.2f, 0.3f, 1.1f),
+                (-0.3f, -1.25f, 0.25f, 1f),
+            })
+            {
+                m.Xf = Matrix4x4.Translate(V(x, 0, z));
+                m.Prism(Chamfered(h, h * 0.4f), 0, H * 0.75f, c, 1);
+                m.Prism(Chamfered(h * 0.55f, h * 0.22f), H * 0.75f, H, c, 1);
+            }
+            m.Xf = Matrix4x4.identity;
+        }
+
+        /// <summary>Ninefold trim emission mask: only the saturated violet crystal pixels (blue-dominant, low green) glow.</summary>
+        public static Color CrystalMask(Color c) =>
+            c.b > 0.8f && c.r > 0.5f && c.g < 0.5f ? new Color(c.r, c.g, c.b, 1) : Color.black;
+
+        /// <summary>512² = one 2 m floor tile: dark blue-grey granite with mottling and black hairline cracks; no violet, so it
+        /// never passes <see cref="CrystalMask"/>.</summary>
+        public static byte[] NinefoldFloorPng() => Png(512, (x, y) =>
+        {
+            float crack = Mathf.Abs(Mathf.Sin(x * 0.027f + 1.9f * Mathf.Sin(y * 0.021f)) - 0.6f * Mathf.Sin(y * 0.037f + 2f));
+            if (crack < 0.012f) return new Color32(18, 17, 22, 255);
+            float g = 0.75f + 0.15f * Mathf.Sin(x * 0.011f - y * 0.014f) + 0.1f * Hash(x, y);
+            return new Color32((byte)(78 * g), (byte)(80 * g), (byte)(92 * g), 255);
+        });
+
+        /// <summary>512² = one 2 x 4.5 m wall tile: dark mottled rock with chisel streaks and two slanted, tapering, broken
+        /// violet crystal veins that pass <see cref="CrystalMask"/> (the wall's only glow).</summary>
+        public static byte[] NinefoldTrimPng() => Png(512, (x, y) =>
+        {
+            for (int n = 0; n < 2; n++)
+            {
+                if (Hash(x / 48, 7 + n) < 0.3f) continue; // gaps: the vein breaks up into fractured runs
+                float vy = 150 + n * 230 + (x - 256) * (n == 0 ? 0.35f : -0.25f) + 40f * Mathf.Sin(x * 0.011f + n * 3f) + 6f * Mathf.Sin(x * 0.05f + n);
+                float w = 1.6f + 1.6f * Mathf.Sin(x * 0.03f + n * 1.7f), d = Mathf.Abs(y - vy);
+                if (d < w * 0.4f) return new Color32(245, 120, 255, 255);
+                if (d < w) return new Color32(170, 60, 240, 255);
+            }
+            float streak = 0.92f + 0.08f * Mathf.Sin(x * 0.4f + 3f * Mathf.Sin(y * 0.05f));
+            float mottle = 0.12f * Mathf.Sin(x * 0.05f + 2f * Mathf.Sin(y * 0.03f)) * Mathf.Sin(y * 0.045f + x * 0.01f);
+            float g = (0.82f + mottle + 0.12f * Hash(x / 2, y / 2)) * streak;
+            return new Color32((byte)(70 * g), (byte)(66 * g), (byte)(78 * g), 255);
         });
 
         private static byte[] Png(int size, Func<int, int, Color32> px)
