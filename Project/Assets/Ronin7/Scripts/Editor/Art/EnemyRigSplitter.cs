@@ -211,6 +211,19 @@ namespace Ronin7.Editor.Art
                     new Bump("Squint", new Vector3(0.018f, 0.438f, 0.059f), 0.011f, new Vector3(0f, -0.002f, 0f), true),
                 },
             },
+            // Coat, belly and boots are one welded shell: upper body only. A grinning, tusked face.
+            ["Voll_variant_01"] = new Body { mesh = "Assets/Ronin7/Art/Generated/Characters3D/Diversity/Voll/Rigged/Voll_variant_01_Skinned.asset",
+                armCut = 0.15f, armSmooth = 8, elbow = 0.5f, waist = 0.5f, waistBand = 0.2f, oldLegs = true, neck = 0.825f, neckBand = 0.09f, head = 0.89f, headBand = 0.09f, chinTilt = 34f, mouth = 0.862f, mouthBand = 0.03f, neckHalfWidth = 0.101f, dropJaw = true,
+                bumps = new[]
+                {
+                    new Bump("BrowDown", new Vector3(0.022f, 0.437f, 0.183f), 0.028f, new Vector3(-0.003f, -0.008f, 0.001f), true),
+                    new Bump("BrowUp", new Vector3(0.035f, 0.445f, 0.177f), 0.03f, new Vector3(0f, 0.008f, 0f), true),
+                    new Bump("Snarl", new Vector3(0.018f, 0.396f, 0.204f), 0.022f, new Vector3(0.001f, 0.007f, 0.002f), true),
+                    new Bump("Snarl", new Vector3(0.042f, 0.408f, 0.19f), 0.026f, new Vector3(0f, 0.005f, 0.003f), true),
+                    new Bump("Squint", new Vector3(0.037f, 0.414f, 0.177f), 0.016f, new Vector3(0f, 0.005f, 0.001f), true),
+                    new Bump("Squint", new Vector3(0.037f, 0.434f, 0.171f), 0.015f, new Vector3(0f, -0.005f, 0f), true),
+                },
+            },
             // Glitching block body: no face, loose blocks at the hips move whole.
             ["Redaction_Construct"] = new Body { mesh = "Assets/Ronin7/Art/Generated/Characters3D/Enemies/Rigged/Redaction_Construct_Skinned.asset",
                 armCut = 0.08f, armSmooth = 12, elbow = 0.35f, elbowBand = 0.16f, knee = 0.28f, legFull = 0.32f, legNone = 0.45f, crotchBand = 0.003f, waist = 0.6f, neck = 0.81f, neckBand = 0.03f, head = 0.845f, headBand = 0.03f, chinTilt = 20f, neckHalfWidth = 0.065f, ankle = 0.08f, ankleBand = 0.06f, dropJaw = true, stiffHangers = true,

@@ -104,7 +104,7 @@ namespace Ronin7.Tests.EditMode
         [TestCase("Chain_Marshal", "Glaive", StrikeDirection.Left)] [TestCase("Chain_Marshal", "Glaive", StrikeDirection.Right)] [TestCase("Chain_Marshal", "Glaive", StrikeDirection.Thrust)] [TestCase("Chain_Marshal", "Glaive", StrikeDirection.Low)]
         [TestCase("Ash-World_Scavenger", "Spear", StrikeDirection.Thrust)] [TestCase("Ash-World_Scavenger", "Spear", StrikeDirection.Low)]
         [TestCase("Bone_Caller", "Staff", StrikeDirection.Thrust)] [TestCase("Iron_Dojo_Warden-Cadre", "Staff", StrikeDirection.Thrust)]
-        [TestCase("Obsidian-Synod_variant_03", "Claws", StrikeDirection.Left)] [TestCase("Obsidian-Synod_variant_03", "Claws", StrikeDirection.Right)]
+        [TestCase("Voll_variant_01", "Banner", StrikeDirection.Thrust)] [TestCase("Obsidian-Synod_variant_03", "Claws", StrikeDirection.Left)] [TestCase("Obsidian-Synod_variant_03", "Claws", StrikeDirection.Right)]
         public void WhileAParryIsPossible_TheDrawnBladeIsWithin10CmOfTheGameBlade(string bodyName, string weapon, StrikeDirection direction)
         {
             const BindingFlags F = BindingFlags.Instance | BindingFlags.NonPublic;
@@ -160,6 +160,29 @@ namespace Ronin7.Tests.EditMode
             Quaternion game = motion.Bone("Rig_ArmL").localRotation;
             for (int i = 0; i < 40; i++) motion.Tick(1f / 72f);
             Assert.AreEqual(still, Quaternion.Angle(game, motion.Bone("Rig_ArmL").localRotation) < 0.1f);
+        }
+
+        [Test]
+        public void UpperBodySplit_LeavesTheLegsToTheWalkAnimator()
+        {
+            RigMotion motion = Make("Voll_variant_01");
+            var walk = go.GetComponent<NpcWalkAnimator>();
+            Transform leg = motion.Bone("Rig_LegL"), root = motion.Bone("Rig_Root");
+            float widest = 0f;
+            for (int i = 0; i < 144; i++)
+            {
+                go.transform.position += go.transform.forward * (1.2f / 72f);
+                motion.Restore();
+                walk.Tick(1f / 72f);
+                Quaternion game = leg.localRotation;
+                Vector3 at = root.localPosition;
+                motion.Tick(1f / 72f);
+                Assert.AreEqual(game, leg.localRotation);
+                Assert.AreEqual(at, root.localPosition);
+                Assert.AreEqual(Quaternion.identity, motion.Bone("Rig_ShinL").localRotation);
+                widest = Mathf.Max(widest, Quaternion.Angle(game, Quaternion.identity));
+            }
+            Assert.That(widest, Is.InRange(25f, 32.1f));
         }
 
         [Test]

@@ -116,7 +116,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             int seen = 0;
             foreach (var e in table.trash)
             {
-                if (e.definition.naturalWeapon) continue;
+                if (e.definition.naturalWeapon || e.fixedKit && e.offHand == null) continue; // a fixed kit without a shield never rolls one
                 foreach (var kit in table.kits)
                 {
                     if (kit.off == null || !kit.off.forearm) continue;
