@@ -225,6 +225,74 @@ namespace Ronin7.Tests.EditMode
             Assert.AreEqual(p, Enemy.ClampToArena(p, 8f));
         }
 
+        private static Cover Piece(Vector3 at)
+        {
+            var c = new GameObject("cover").AddComponent<Cover>();
+            c.transform.position = at; c.Radius = 0.85f;
+            if (!Cover.Active.Contains(c)) Cover.Active.Add(c); // OnEnable does not run in EditMode
+            return c;
+        }
+
+        private static void Remove(Cover c) { Cover.Active.Remove(c); Object.DestroyImmediate(c.gameObject); }
+
+        [Test]
+        public void Diver_SurfacesClearOfCover([Values(1f, 1.3f, 1.8f, 2.4f)] float gap)
+        {
+            Vector3 player = Vector3.zero, from = new Vector3(0f, 0f, 5f);
+            Assert.AreEqual(DiverEnemy.SurfacePoint(from, player, 1.8f, 8f), DiverEnemy.ClearSurfacePoint(from, player, 1.8f, 8f), "no cover: as before");
+            var c = Piece(new Vector3(0f, 0f, gap));
+            try
+            {
+                Vector3 p = DiverEnemy.ClearSurfacePoint(from, player, 1.8f, 8f);
+                Assert.IsFalse(Cover.Between(p, player));
+                Assert.GreaterOrEqual(Vector3.Distance(p, c.transform.position), 0.85f + 0.4f - 1e-3f);
+                Assert.AreEqual(1.8f, Vector3.Distance(p, player), 1e-3f);
+            }
+            finally { Remove(c); }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Diver_RisingBehindAPiece_ComesUpWithoutTheStrike(bool blocked)
+        {
+            var d = NewEnemy<DiverEnemy>(out _);
+            AimAtPlayer(d, out GameObject player);
+            var c = blocked ? Piece(new Vector3(0f, 0f, 2f)) : null;
+            try
+            {
+                d.SetPhase(DiverEnemy.Phase.Lock, 0f);
+                Call(d, "OnChaseTick");
+                Assert.AreEqual(DiverEnemy.Phase.Rise, d.Dive);
+                Assert.AreEqual(blocked ? Enemy.PosePhase.None : Enemy.PosePhase.Windup, ((Enemy)d).Phase);
+            }
+            finally { if (c != null) Remove(c); Object.DestroyImmediate(player); }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ChainFollowUp_BehindAPiece_IsDropped_WithTheNormalCooldown(bool blocked)
+        {
+            var e = NewEnemy<Enemy>(out _);
+            AimAtPlayer(e, out GameObject player);
+            var c = blocked ? Piece(new Vector3(0f, 0f, 2f)) : null;
+            try
+            {
+                typeof(Enemy).GetField("chainDeadline", Bf).SetValue(e, Time.time + 10f);
+                Call(e, "OnChaseTick");
+                Assert.AreEqual(blocked ? Enemy.PosePhase.None : Enemy.PosePhase.Windup, e.Phase);
+                Assert.AreEqual(float.NegativeInfinity, typeof(Enemy).GetField("chainDeadline", Bf).GetValue(e));
+                if (blocked) Assert.AreEqual(Time.time + e.NextCooldown(), (float)typeof(Enemy).GetField("nextAttackTime", Bf).GetValue(e), 1e-3f);
+            }
+            finally { if (c != null) Remove(c); Object.DestroyImmediate(player); }
+        }
+
+        private static void AimAtPlayer(Enemy e, out GameObject player)
+        {
+            player = new GameObject("player");
+            player.transform.position = new Vector3(0f, 0f, 4f);
+            typeof(MeleeAttacker).GetField("target", Bf).SetValue(e, player.AddComponent<Health>());
+        }
+
         [Test]
         public void Diver_Under_IsUntouchableExceptByStatusTicks()
         {

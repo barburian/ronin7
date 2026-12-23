@@ -465,7 +465,8 @@ namespace Ronin7.Enemies
         }
 
         // Room cover: bodies are not physics, so they steer and slide around it here.
-        private const float BodyRadius = 0.4f, CoverPushSpeed = 12f; // faster than any walk; a spawn or blink that lands inside eases out
+        protected const float BodyRadius = 0.4f;
+        private const float CoverPushSpeed = 12f; // faster than any walk; a spawn or blink that lands inside eases out
         private bool aroundCover;
         private Vector3 wayPoint;
         protected override Vector3 FacePoint => aroundCover && state == State.Chase ? wayPoint : base.FacePoint;
@@ -549,9 +550,20 @@ namespace Ronin7.Enemies
             else openingLeft = bossTotalHealth * OpeningShare;
         }
 
+        private bool FollowUpBlocked => !NextStrike().Ranged && Cover.Between(transform.position, target.transform.position);
+
+        /// <summary>Ends a chain or combo early, with the cooldown its last hit would have started.</summary>
+        internal void DropChain()
+        {
+            Strikes?.BreakCombo();
+            nextAttackTime = Time.time + NextCooldown() + comboCut;
+            chainDone = 0; comboCut = 0f; chainDeadline = float.NegativeInfinity;
+        }
+
         protected override void OnChaseTick()
         {
-            if (Time.time <= chainDeadline) { BeginAttack(); chainDeadline = float.NegativeInfinity; return; } // next hit of a chain (clear AFTER: OnBeginAttack keeps chainDone while the deadline is live)
+            if (Time.time <= chainDeadline && FollowUpBlocked) DropChain(); // the player got behind a piece between two hits: walk round
+            else if (Time.time <= chainDeadline) { BeginAttack(); chainDeadline = float.NegativeInfinity; return; } // next hit of a chain (clear AFTER: OnBeginAttack keeps chainDone while the deadline is live)
             Vector3 to = target.transform.position - transform.position;
             to.y = 0f;
             float dist = to.magnitude;

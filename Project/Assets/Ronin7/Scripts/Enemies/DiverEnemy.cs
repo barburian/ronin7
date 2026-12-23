@@ -46,6 +46,21 @@ namespace Ronin7.Enemies
             return ClampToArena(p, halfExtent);
         }
 
+        /// <summary><see cref="SurfacePoint"/>, turned round the player in 30 degree steps (nearest side first) until no cover
+        /// stands on it or between it and the player. The plain point when every side is blocked.</summary>
+        public static Vector3 ClearSurfacePoint(Vector3 from, Vector3 player, float distance, float halfExtent)
+        {
+            Vector3 plain = SurfacePoint(from, player, distance, halfExtent);
+            for (int i = 0; i < 12; i++)
+            {
+                float turn = (i + 1) / 2 * (i % 2 == 0 ? -30f : 30f);
+                Vector3 p = player + Quaternion.Euler(0f, turn, 0f) * (plain - player);
+                p.y = from.y;
+                if (ClampToArena(p, halfExtent) == p && Cover.PushOut(p, BodyRadius) == p && !Cover.Between(p, player)) return p;
+            }
+            return plain;
+        }
+
         protected override void Awake()
         {
             base.Awake();
@@ -76,7 +91,7 @@ namespace Ronin7.Enemies
                     if (done) SetPhase(Phase.Track, TrackSeconds);
                     break;
                 case Phase.Track:
-                    Vector3 to = SurfacePoint(transform.position, target.transform.position, Definition.attackRange, ArenaHalfExtent);
+                    Vector3 to = ClearSurfacePoint(transform.position, target.transform.position, Definition.attackRange, ArenaHalfExtent);
                     Displace(Vector3.MoveTowards(transform.position, to, TrackSpeed * Time.deltaTime) - transform.position, 0f);
                     if (!done) break;
                     SetPhase(Phase.Lock, LockSeconds);
@@ -89,7 +104,8 @@ namespace Ronin7.Enemies
                     SetPhase(Phase.Rise, RiseSeconds);
                     MarkBlinked();
                     SnapFacePlayer();
-                    BeginAttack(); // its own telegraph runs while it rises; parryable
+                    // Its own telegraph runs while it rises; parryable. Behind a piece it only comes up.
+                    if (!Cover.Between(transform.position, target.transform.position)) BeginAttack();
                     break;
             }
         }
@@ -118,7 +134,7 @@ namespace Ronin7.Enemies
             if (target == null) return;
             Vector3 d = transform.position - target.transform.position; d.y = 0f;
             if (d.sqrMagnitude < ComfortRadius * ComfortRadius)
-                Displace(SurfacePoint(transform.position, target.transform.position, Definition.attackRange, ArenaHalfExtent) - transform.position, 0f);
+                Displace(ClearSurfacePoint(transform.position, target.transform.position, Definition.attackRange, ArenaHalfExtent) - transform.position, 0f);
         }
 
         /// <summary>Stands it on the floor again; every way out of a dive ends here.</summary>
@@ -135,7 +151,7 @@ namespace Ronin7.Enemies
         {
             base.BeforeStateTick();
             if (Dive == Phase.None) return;
-            if (Dive == Phase.Rise && state == State.Windup)
+            if (Dive == Phase.Rise && (state == State.Windup || state == State.Chase))
             {
                 Sink((phaseEnd - Time.time) / RiseSeconds);
                 if (Time.time >= phaseEnd) EndDive();
