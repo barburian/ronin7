@@ -1909,6 +1909,7 @@ Added 2026-12-22 (user): enemies "move like wood puppets", the movement feels sl
 - [x] Final Aldric fighting on with an almost empty bar: not a bug. The video shows a thin sliver left while the player fights Scavengers (20:40 to 20:44); the next hits kill him.
 - Baseline: EditMode **2518/0/0**, PlayMode **23/23** at `d7556aa0`. Arena render (seed 2026, enemies spawned): Quest 55 draws / 29 SetPass, PC 100 / 52, PASS.
 - Playtest fixes after 0.18.4 (`93084672` to `22d227a9`): EditMode **2523/0/0**, PlayMode **23/23** at `22d227a9`.
+- Enemy weapons, step 1 (`b6f53b32`, `2e742657`): 20 armed bodies with closed fists, new katana. EditMode **2545/0/0**, PlayMode **23/23** at `2e742657`. Quest 94 draws / 32 SetPass with 4 armed enemies. Open: new models for dagger, spear, baton, hammer, glaive, bomb; Kerrax and Ronin-7 Edition; Stance Monk and Broker grips.
 
 ## PHASE 14 — Dialogue and voice (any time)
 - Lines written with personality for the existing narrative hooks (P6-04 `KesslerRunLines`, `RunVoice`) and new ones (sector intros, skill unlocks).

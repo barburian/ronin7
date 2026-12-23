@@ -5,7 +5,7 @@ description: "Run Ronin7's EditMode test gate (and PlayMode when asked) correctl
 
 # Test gate
 
-**Baseline** (keep in sync with `Project/Docs/Roguelike-Roadmap.md`): EditMode **2523/0/0**, PlayMode **23/23**
+**Baseline** (keep in sync with `Project/Docs/Roguelike-Roadmap.md`): EditMode **2545/0/0**, PlayMode **23/23**
 (2026-12-23, both run at `05aad1c4`). The gate passes only if it's all green with **0 skips**, and the count has
 not dropped below the baseline without a reason.
 
@@ -52,5 +52,5 @@ PlayMode runs rewrite `ProjectSettings/QualitySettings.asset` (antiAliasing 0 ->
 
 ## Report
 
-`EditMode X/Y/Z (pass/fail/skip) vs baseline 2523/0/0`, the failing test names with first error line,
+`EditMode X/Y/Z (pass/fail/skip) vs baseline 2545/0/0`, the failing test names with first error line,
 and which path ran it (MCP or batch). If the count rose, say so: the baseline needs bumping.
