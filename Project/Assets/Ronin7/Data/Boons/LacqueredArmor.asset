@@ -14,12 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ronin7.Combat::Ronin7.Combat.BoonDefinition
   id: boon_lacquered_armor
   displayName: Lacquered Armor
-  description: -8% damage taken per stack.
+  description: The first enemy hit in each room deals no damage.
   rarity: 0
-  effect: 12
-  magnitude: 0.08
+  effect: 49
+  magnitude: 1
   abilityId: 
-  maxStacks: 3
+  maxStacks: 1
   tags: 64
   requiresTags: []
   hasSecondary: 0

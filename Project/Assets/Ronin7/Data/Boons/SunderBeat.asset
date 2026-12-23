@@ -14,12 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ronin7.Combat::Ronin7.Combat.BoonDefinition
   id: boon_sunder_beat
   displayName: Sunder Beat
-  description: +8% parry-flow bonus per stack.
+  description: A perfect parry throws the attacker back 2 m and staggers enemies
+    near where it lands.
   rarity: 1
-  effect: 3
-  magnitude: 0.08
+  effect: 44
+  magnitude: 2
   abilityId: 
-  maxStacks: 3
+  maxStacks: 1
   tags: 1
   requiresTags: []
   hasSecondary: 0

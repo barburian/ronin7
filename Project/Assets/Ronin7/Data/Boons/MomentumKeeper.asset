@@ -14,12 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ronin7.Combat::Ronin7.Combat.BoonDefinition
   id: boon_momentum_keeper
   displayName: Momentum Keeper
-  description: Combo window +0.4 s per stack.
+  description: A kill keeps your combo alive for 5 s.
   rarity: 0
-  effect: 18
-  magnitude: 0.4
+  effect: 46
+  magnitude: 5
   abilityId: 
-  maxStacks: 2
+  maxStacks: 1
   tags: 2
   requiresTags: []
   hasSecondary: 0

@@ -111,6 +111,9 @@ namespace Ronin7.Combat
         /// would be a lie).</summary>
         public HitBonus QuickDrawBonus;
 
+        /// <summary>Whetstone: like Quick Draw, on top of both caps, so "double damage" stays true next to other damage boons.</summary>
+        public HitBonus FirstHitBonus;
+
         /// <summary>P12-02 relics (Duelist's Ribbon, First Blood, Giant's Knuckle, Crowd Drum, Third Stroke): multiplied INSIDE the
         /// boon group, so its 2x cap also limits them.</summary>
         public HitBonus RelicBonus;
@@ -127,6 +130,7 @@ namespace Ronin7.Combat
             float riposte = 1f, draw = 1f, relic = 1f;
             if (RiposteBonus != null) { riposte = RiposteBonus(victim, out float p); postureScale *= p; }
             if (QuickDrawBonus != null) { draw = QuickDrawBonus(victim, out float p); postureScale *= p; }
+            if (FirstHitBonus != null) { draw *= FirstHitBonus(victim, out float p); postureScale *= p; }
             if (RelicBonus != null) { relic = RelicBonus(victim, out float p); postureScale *= p; }
             if (riposte > 1f) { LastRiposteVictim = victim; LastRiposteFrame = Time.frameCount; } // P4-05 Thunder Riposte
             return Mathf.Min(ParryFlowMultiplier * ComboMultiplier * OverdriveMultiplier, MaxDamageMultiplier)
@@ -136,6 +140,9 @@ namespace Ronin7.Combat
         /// <summary>P4-05: the victim and frame of the last riposte-boosted hit (Thunder Riposte reads them).</summary>
         public GameObject LastRiposteVictim { get; private set; }
         public int LastRiposteFrame { get; private set; } = -1;
+
+        /// <summary>Iron Dojo Wall: game time from which the next automatic parry is ready.</summary>
+        public float AutoParryReadyAt { get; set; }
 
         /// <summary>P4-05 Last Stand: set by RunBoonProcs while the boon is held and HP is under 30%.</summary>
         public bool LastStandActive { get; set; }

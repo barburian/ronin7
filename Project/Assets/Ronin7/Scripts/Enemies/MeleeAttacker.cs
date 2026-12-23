@@ -722,12 +722,18 @@ namespace Ronin7.Enemies
 
         private float TargetBoon(BoonEffectKind kind)
         {
+            var mods = TargetMods();
+            return mods != null ? mods.Boon(kind) : 0f;
+        }
+
+        protected PlayerCombatModifiers TargetMods()
+        {
             if (target != modsTarget || targetMods == null)
             {
                 modsTarget = target;
                 targetMods = target != null ? target.GetComponentInParent<PlayerCombatModifiers>() : null;
             }
-            return targetMods != null ? targetMods.Boon(kind) : 0f;
+            return targetMods;
         }
 
         /// <summary>Test/system hook: force this enemy into Stagger as if its swing had just been
@@ -740,10 +746,14 @@ namespace Ronin7.Enemies
         /// <summary>A15.9: a posture break or drone death can shorten a held stagger; the lasso re-applies it when this drops.</summary>
         public bool IsStaggered => state == State.Stagger;
 
+        /// <summary>Iron Dojo Wall: parries a strike that is about to land; true when it did.</summary>
+        protected virtual bool TryAutoParry() => false;
+
         protected void LandHit()
         {
             // i-frames (Phase Step): no damage lands, so no PlayerHit (haptics, parry-streak reset).
             if (target == null || !target.IsAlive || target.IsInvulnerable) return;
+            if (TryAutoParry()) return; // Iron Dojo Wall
             // P10-04a Spirit Blade: a guard eats one parryable strike; a raised shield stops the red ones (no damage, no PlayerHit).
             if (IncomingGuard.TryBlock(gameObject, target.transform.position, DodgeEyes.IsDodge(strike))) return;
             Vector3 dir = (target.transform.position - transform.position).normalized;

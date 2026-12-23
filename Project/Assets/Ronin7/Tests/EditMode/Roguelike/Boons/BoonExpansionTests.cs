@@ -209,8 +209,9 @@ namespace Ronin7.Tests.EditMode.Roguelike.Boons
         public void Reversal_SameTargetReversedSwing_AdvancesCombo()
         {
             var s = ComboMomentumController.RegisterHit(default, 7, 0f, 1f, 10);
-            Assert.AreEqual(2, ComboMomentumController.RegisterHit(s, 7, 0.2f, 1f, 10, true).Count);
-            Assert.AreEqual(0, ComboMomentumController.RegisterHit(s, 7, 0.2f, 1f, 10, false).Count);
+            Assert.AreEqual(2, ComboMomentumController.RegisterHit(s, 7, 0.2f, 1f, 10, 1).Count);
+            Assert.AreEqual(3, ComboMomentumController.RegisterHit(s, 7, 0.2f, 1f, 10, 2).Count, "the boon: two hits");
+            Assert.AreEqual(0, ComboMomentumController.RegisterHit(s, 7, 0.2f, 1f, 10, 0).Count);
             Assert.IsTrue(ComboMomentumController.IsReversal(Vector3.right, Vector3.left));
             Assert.IsFalse(ComboMomentumController.IsReversal(Vector3.right, Vector3.right));
             Assert.IsFalse(ComboMomentumController.IsReversal(Vector3.zero, Vector3.left));

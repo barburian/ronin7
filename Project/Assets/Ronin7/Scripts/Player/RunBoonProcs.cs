@@ -25,6 +25,8 @@ namespace Ronin7.Player
         public const float ClashPosture = 25f;
         public const float WhirlwindWindow = 0.15f;
         public const float LineSeconds = 0.12f;
+        public const int RallyParries = 3;
+        public const float ShoveSeconds = 0.25f, ShoveStaggerRadius = 1.5f;
         private const int MaxLinePoints = 8;
 
         [SerializeField] private PlayerCombatModifiers mods;
@@ -45,6 +47,10 @@ namespace Ronin7.Player
         private Health lastVictim;
         private float lastVictimAmount, lastVictimTime = -1f;
         private bool lastVictimBonused;
+
+        private int perfectRow;
+        private int perfectFrame = -1;
+        private int wardsUsed; // per room: the rig is rebuilt on every load
 
         // ---- pure helpers (EditMode-tested) ----
 
@@ -77,6 +83,10 @@ namespace Ronin7.Player
             EventBus.Subscribe<PerfectParry>(OnPerfectParry);
             EventBus.Subscribe<BladeClash>(OnClash);
             EventBus.Subscribe<AbilityActivated>(OnAbility);
+            EventBus.Subscribe<SwordDeflected>(OnParry);
+            EventBus.Subscribe<PlayerHit>(OnPlayerHit);
+            if (mods != null) mods.FirstHitBonus = FirstHit;
+            IncomingGuard.BoonWard = Ward;
         }
 
         private void OnDisable()
@@ -86,8 +96,12 @@ namespace Ronin7.Player
             EventBus.Unsubscribe<PerfectParry>(OnPerfectParry);
             EventBus.Unsubscribe<BladeClash>(OnClash);
             EventBus.Unsubscribe<AbilityActivated>(OnAbility);
+            EventBus.Unsubscribe<SwordDeflected>(OnParry);
+            EventBus.Unsubscribe<PlayerHit>(OnPlayerHit);
             bleedCount = 0;
-            if (mods != null) mods.LastStandActive = false;
+            if (mods != null) { mods.LastStandActive = false; mods.FirstHitBonus = null; }
+            // Only our own ward: the next room's rig may already have set its own.
+            if (IncomingGuard.BoonWard != null && IncomingGuard.BoonWard.Target == (object)this) IncomingGuard.BoonWard = null;
         }
 
         private float B(BoonEffectKind k) => mods != null ? mods.Boon(k) : 0f;
@@ -217,6 +231,7 @@ namespace Ronin7.Player
         private void OnDied(EntityDied e)
         {
             if (e.Entity == null || !e.Entity.TryGetComponent<Health>(out var h)) return;
+            if (e.Killer == gameObject && IsEnemy(h)) SkillCooldown.Credit += B(BoonEffectKind.CooldownOnKill); // Quickened
             int i = FindBleed(h);
             if (i < 0) return;
             RemoveBleed(i);
@@ -228,6 +243,55 @@ namespace Ronin7.Player
         {
             float heal = B(BoonEffectKind.HealOnPerfectParry);
             if (heal > 0f && health != null && health.IsAlive) health.Heal(heal);
+
+            // Flow Initiate
+            perfectFrame = Time.frameCount;
+            float rally = B(BoonEffectKind.ParryRally);
+            if (rally > 0f && ++perfectRow >= RallyParries)
+            {
+                perfectRow = 0;
+                if (RelicProcs.StaggerNear(e.Point, rally, e.Attacker)) Pulse(0.6f);
+            }
+
+            // Sunder Beat
+            float shove = B(BoonEffectKind.ParryShove);
+            if (shove <= 0f || e.Attacker == null) return;
+            Vector3 landing = e.Attacker.transform.position;
+            if (e.Attacker.TryGetComponent<Enemy>(out var attacker) && !attacker.IsBossBody)
+            {
+                Vector3 back = -attacker.transform.forward; // it faces the player it strikes
+                back.y = 0f;
+                back = back.normalized * shove;
+                landing = Enemy.ClampToArena(landing + back, attacker.ArenaHalfExtent);
+                attacker.Displace(back, ShoveSeconds, forced: true); // forced: the parry's own stagger would stop the slide
+            }
+            if (RelicProcs.StaggerNear(landing, ShoveStaggerRadius, e.Attacker)) Pulse(0.6f);
+        }
+
+        /// <summary>Every parry; a perfect one publishes PerfectParry first, in the same frame.</summary>
+        private void OnParry(SwordDeflected e)
+        {
+            if (perfectFrame != Time.frameCount) perfectRow = 0;
+        }
+
+        private void OnPlayerHit(PlayerHit e) => perfectRow = 0;
+
+        /// <summary>Whetstone.</summary>
+        private float FirstHit(GameObject victim, out float postureScale)
+        {
+            postureScale = 1f;
+            float bonus = B(BoonEffectKind.FirstHitBonus);
+            return bonus > 0f && victim != null && victim.TryGetComponent<Enemy>(out var enemy) && !enemy.IsBossBody
+                && victim.TryGetComponent<Health>(out var h) && h.Current >= h.Max ? 1f + bonus : 1f;
+        }
+
+        /// <summary>Lacquered Armor.</summary>
+        private bool Ward(GameObject attacker)
+        {
+            if (wardsUsed >= Mathf.CeilToInt(B(BoonEffectKind.RoomWard))) return false;
+            wardsUsed++;
+            Pulse(0.7f);
+            return true;
         }
 
         private void OnClash(BladeClash e)

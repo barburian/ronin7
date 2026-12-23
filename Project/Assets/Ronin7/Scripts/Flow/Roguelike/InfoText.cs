@@ -86,6 +86,15 @@ namespace Ronin7.Flow
                 case BoonEffectKind.RiposteDamage: return "riposte +" + Pct(RiposteLogic.DamageScale - 1.25f + Mathf.Max(0.25f, sum));
                 case BoonEffectKind.PhaseCharges: return Signed(sum, " Phase Step charge");
                 case BoonEffectKind.ParryStreakTimeout: return Signed(sum, " s streak time");
+                case BoonEffectKind.ParryRally: return N(sum) + " m stagger ring";
+                case BoonEffectKind.ParryShove: return N(sum) + " m push";
+                case BoonEffectKind.ComboReversal: return N(Mathf.Round(sum)) + " combo hits per reversed swing";
+                case BoonEffectKind.ComboWave: return "a wave for " + Pct(sum) + " of the hit";
+                case BoonEffectKind.ComboKeepOnKill: return N(sum) + " s of combo per kill";
+                case BoonEffectKind.FirstHitBonus: return "x" + N(1f + sum) + " on the first hit";
+                case BoonEffectKind.CooldownOnKill: return "-" + N(sum) + " s per kill";
+                case BoonEffectKind.RoomWard: return Mathf.CeilToInt(sum) + " free hit(s) per room";
+                case BoonEffectKind.AutoParry: return "one parry every " + N(Enemies.Enemy.AutoParrySeconds / sum) + " s";
                 default: return null;
             }
         }
@@ -98,6 +107,15 @@ namespace Ronin7.Flow
                 case BoonEffectKind.ParryFlowBonus: return "Each parry in a row makes your hits stronger.";
                 case BoonEffectKind.ComboBonus:
                 case BoonEffectKind.ComboWindow: return "Keep landing hits to build the combo.";
+                case BoonEffectKind.ComboReversal: return "Cut back the way you came. Hits on different enemies build the combo too.";
+                case BoonEffectKind.ComboWave: return "Hits on different enemies count, and so do reversed swings with Reversal.";
+                case BoonEffectKind.ComboKeepOnKill: return "Fires on every kill.";
+                case BoonEffectKind.ParryRally: return "Getting hit or a parry that is not perfect starts the count again.";
+                case BoonEffectKind.ParryShove: return "Fires on a perfect parry. Bosses are not pushed.";
+                case BoonEffectKind.FirstHitBonus: return "Fires on blade hits.";
+                case BoonEffectKind.CooldownOnKill: return "Fires on every kill.";
+                case BoonEffectKind.RoomWard: return "Fires on the first strike or bolt that gets through.";
+                case BoonEffectKind.AutoParry: return "Keep your blade up between you and the enemy.";
                 case BoonEffectKind.ReviveOnce: return "Fires on the first killing blow.";
                 case BoonEffectKind.PostureDamage: return "Fires on every blade hit; fills the enemy's posture bar faster.";
                 case BoonEffectKind.Precision: return "Fires on hits to the head or a weak point.";
@@ -143,8 +161,12 @@ namespace Ronin7.Flow
                 case BoonEffectKind.PostureDamage: return "Guillotine.";
                 case BoonEffectKind.PostureBreakBonus: return "posture damage, like Heavy Hand.";
                 case BoonEffectKind.Precision: return "Weakpoint Sight.";
-                case BoonEffectKind.ComboBonus: return "Momentum Keeper.";
-                case BoonEffectKind.ComboWindow: return "Follow Through and Reversal.";
+                case BoonEffectKind.ComboReversal: return "Follow Through and Momentum Keeper.";
+                case BoonEffectKind.ComboWave: return "Reversal and Momentum Keeper.";
+                case BoonEffectKind.ComboKeepOnKill: return "Follow Through and Reversal.";
+                case BoonEffectKind.CooldownOnKill: return "Zanshin and every skill on the skill panel.";
+                case BoonEffectKind.ParryRally:
+                case BoonEffectKind.ParryShove: return "other parry boons.";
                 case BoonEffectKind.ParryFlowBonus: return "other parry boons.";
                 default: return null;
             }
@@ -166,9 +188,9 @@ namespace Ronin7.Flow
             {
                 case AbilityId.Mirror:
                     return "A ghost fights beside you for " + N(MirrorSummonController.ActiveSeconds) + " s.\nCooldown: " + N(MirrorSummonController.CooldownSeconds)
-                        + " s\n" + How + trigger + " for 0.4 s.\n" + With + "Shadow Twin, Quickened.";
+                        + " s\n" + How + trigger + " for 0.4 s.\n" + With + "Shadow Twin.";
                 case AbilityId.Overdrive:
-                    return "Time slows and your hits deal +50% for about 3 s.\nCharge: 5 hits\n" + How + trigger + " for 0.4 s once charged.\n" + With + "Overclock, Quickened.";
+                    return "Time slows and your hits deal +50% for about 3 s.\nCharge: 5 hits\n" + How + trigger + " for 0.4 s once charged.\n" + With + "Overclock.";
                 case AbilityId.WeakpointSight:
                     return "Marks enemies within 15 m. Head hits deal +60%.\nNo cooldown\n" + How + trigger + " for 0.6 s to turn it on or off.\n" + With + "Drovis Bounty.";
                 case AbilityId.PhaseStep:
@@ -177,10 +199,10 @@ namespace Ronin7.Flow
                     return "A killing blow leaves you at 1 HP.\nOnce per run\n" + Auto + "Fires on the killing blow.";
                 case AbilityId.Zanshin:
                     return "Time slows to " + Pct(ZanshinLogic.Scale) + " for " + N(ZanshinLogic.RealSeconds) + " s.\nCooldown: " + N(ZanshinLogic.Cooldown)
-                        + " s\n" + Auto + trigger + ": meet the strike at the last moment.\n" + With + "Iron Dojo Wall, Riposte.";
+                        + " s\n" + Auto + trigger + ": meet the strike at the last moment.\n" + With + "Riposte.";
                 case AbilityId.Riposte:
                     return "Your next hit deals +" + Pct(RiposteLogic.DamageScale - 1f) + " and x" + N(RiposteLogic.PostureScale) + " posture damage.\n" + Auto + trigger
-                        + ", then hit within " + N(RiposteLogic.Window) + " s.\n" + With + "Iron Dojo Wall, Thunder Riposte.";
+                        + ", then hit within " + N(RiposteLogic.Window) + " s.\n" + With + "Thunder Riposte.";
                 case AbilityId.QuickDraw:
                     return "The first hit within " + N(QuickDrawLogic.HitWindow) + " s of a fast draw deals x" + N(QuickDrawLogic.DamageScale) + ".\n" + Auto
                         + trigger + ": pull the sheathed weapon out quickly. Sheathe it to re-arm.";

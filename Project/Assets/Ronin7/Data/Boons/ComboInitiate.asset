@@ -14,16 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ronin7.Combat::Ronin7.Combat.BoonDefinition
   id: boon_combo_initiate
   displayName: Reversal
-  description: +3% combo bonus per stack; a reversed swing on the same target keeps
-    the combo.
+  description: A reversed swing counts as two combo hits, even on the same enemy.
   rarity: 0
-  effect: 4
-  magnitude: 0.03
+  effect: 38
+  magnitude: 2
   abilityId: 
-  maxStacks: 3
+  maxStacks: 1
   tags: 2
   requiresTags: []
-  hasSecondary: 1
-  secondaryEffect: 38
-  secondaryMagnitude: 1
+  hasSecondary: 0
+  secondaryEffect: 0
+  secondaryMagnitude: 0
   icon: {fileID: 21300000, guid: 85d620089daf129478a607898cd3250d, type: 3}

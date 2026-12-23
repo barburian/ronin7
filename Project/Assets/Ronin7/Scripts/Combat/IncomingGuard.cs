@@ -17,12 +17,16 @@ namespace Ronin7.Combat
         /// <summary>P12-02 Paper Ward: (attacker) -> true if this strike or bolt is eaten. Asked last, so a real guard goes first.</summary>
         public static Func<GameObject, bool> Ward;
 
+        /// <summary>Lacquered Armor: its own slot, so it stacks with Paper Ward.</summary>
+        public static Func<GameObject, bool> BoonWard;
+
         /// <summary>Unparryable strikes (Juggernaut slam, EW_Club) get past every guard but a raised shield (user 2026-12-21).</summary>
         public static bool TryBlock(GameObject attacker, Vector3 point, bool unparryable) =>
             (unparryable ? RedShield != null && RedShield(attacker) : Handler != null && Handler(attacker, point))
-            || Ward != null && Ward(attacker);
+            || Ward != null && Ward(attacker)
+            || BoonWard != null && BoonWard(attacker);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetOnDomainReload() { Handler = null; RedShield = null; Ward = null; }
+        private static void ResetOnDomainReload() { Handler = null; RedShield = null; Ward = null; BoonWard = null; }
     }
 }

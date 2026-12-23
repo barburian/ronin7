@@ -19,6 +19,7 @@ namespace Ronin7.Enemies
 
         // Radius (m) of the capsule around the enemy blade that the player's blade must touch to parry. Was 0.12.
         internal const float ParryRadius = 0.2f;
+        public const float AutoParryRadius = 0.6f, AutoParrySeconds = 10f; // Iron Dojo Wall
 
         [SerializeField] private bool debugLogs = false;
 
@@ -615,18 +616,35 @@ namespace Ronin7.Enemies
 
         protected override void TryDetectParry()
         {
-            if (!CurrentStrike.Parryable) return; // P8-03: ranged and DODGE strikes ignore a blade parry
-            if (bladeTip == null || weapon == null) return;
+            var blade = PlayerBladeWithin(ParryRadius);
+            if (blade != null) Deflect(bladeTip.position, blade);
+        }
+
+        protected override bool TryAutoParry()
+        {
+            var mods = TargetMods();
+            float power = mods != null ? mods.Boon(BoonEffectKind.AutoParry) : 0f;
+            if (power <= 0f || Time.time < mods.AutoParryReadyAt) return false;
+            var blade = PlayerBladeWithin(AutoParryRadius);
+            if (blade == null) return false;
+            mods.AutoParryReadyAt = Time.time + AutoParrySeconds / power;
+            Deflect(bladeTip.position, blade);
+            return true;
+        }
+
+        private BladeDamager PlayerBladeWithin(float radius)
+        {
+            if (!CurrentStrike.Parryable) return null; // P8-03: ranged and DODGE strikes ignore a blade parry
+            if (bladeTip == null || weapon == null) return null;
 
             int n = Physics.OverlapCapsuleNonAlloc(ParryCapsuleStart, bladeTip.position,
-                ParryRadius, _bladeHits, Layers.BladeMask, QueryTriggerInteraction.Collide);
+                radius, _bladeHits, Layers.BladeMask, QueryTriggerInteraction.Collide);
             for (int i = 0; i < n; i++)
             {
                 var blade = _bladeHits[i].GetComponentInParent<BladeDamager>();
-                if (blade == null || !blade.CanParry) continue; // A15.4: a non-parrying blade is skipped, keep looking
-                Deflect(bladeTip.position, blade);
-                return;
+                if (blade != null && blade.CanParry) return blade; // A15.4: a non-parrying blade is skipped, keep looking
             }
+            return null;
         }
 
         /// <summary>P8-03: blade only - the composed weapon's edgeBase (the arm pivot for prefab-baked kits).</summary>

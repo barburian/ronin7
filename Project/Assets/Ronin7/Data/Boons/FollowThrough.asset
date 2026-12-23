@@ -14,12 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ronin7.Combat::Ronin7.Combat.BoonDefinition
   id: boon_follow_through
   displayName: Follow Through
-  description: +8% combo bonus per stack.
+  description: Every 5th combo hit sends out a blade wave for 60% of its damage.
   rarity: 1
-  effect: 4
-  magnitude: 0.08
+  effect: 45
+  magnitude: 0.6
   abilityId: 
-  maxStacks: 3
+  maxStacks: 1
   tags: 2
   requiresTags: []
   hasSecondary: 0

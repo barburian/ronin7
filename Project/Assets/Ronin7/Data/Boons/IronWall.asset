@@ -14,12 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ronin7.Combat::Ronin7.Combat.BoonDefinition
   id: boon_iron_wall
   displayName: Iron Dojo Wall
-  description: Perfect-parry window +0.02 s per stack.
+  description: Once every 10 s, a strike about to hit you is parried if your blade
+    is close to it. Not red strikes.
   rarity: 0
-  effect: 10
-  magnitude: 0.1667
+  effect: 50
+  magnitude: 1
   abilityId: 
-  maxStacks: 2
+  maxStacks: 1
   tags: 1
   requiresTags: []
   hasSecondary: 0

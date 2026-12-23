@@ -107,21 +107,27 @@ namespace Ronin7.Player
             if (RunState.HasRelic(RelicId.ThirdStroke) && ++perfectRow >= A(RelicId.ThirdStroke)) { perfectRow = 0; thirdStrokeReady = true; }
 
             float radius = A(RelicId.TempleBell);
-            if (radius <= 0f) return;
+            if (radius > 0f && StaggerNear(e.Point, radius, e.Attacker)) Pulse(0.6f);
+        }
+
+        /// <summary>Staggers every living enemy within <paramref name="radius"/> (flat) but <paramref name="except"/>; true if any was.
+        /// Shared with the boon procs.</summary>
+        internal static bool StaggerNear(Vector3 point, float radius, GameObject except)
+        {
             bool any = false;
             var all = Health.Active;
             for (int i = 0; i < all.Count; i++)
             {
                 var h = all[i];
-                if (h == null || !h.IsAlive || h.gameObject == e.Attacker || !h.TryGetComponent<Enemy>(out var other)
+                if (h == null || !h.IsAlive || h.gameObject == except || !h.TryGetComponent<Enemy>(out var other)
                     || other.Submerged || other.IsStaggered) continue; // staggered: a boss phase swap holds its own, longer stagger
-                Vector3 to = h.transform.position - e.Point;
+                Vector3 to = h.transform.position - point;
                 to.y = 0f;
                 if (to.sqrMagnitude > radius * radius) continue;
                 other.ForceStagger();
                 any = true;
             }
-            if (any) Pulse(0.6f);
+            return any;
         }
 
         /// <summary>Every parry, perfect or not (a perfect one publishes PerfectParry first, in the same frame).</summary>

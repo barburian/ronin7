@@ -14,12 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ronin7.Combat::Ronin7.Combat.BoonDefinition
   id: boon_quickened
   displayName: Quickened
-  description: -12% ability cooldowns per stack.
+  description: Each kill takes 3 s off your skill cooldowns.
   rarity: 0
-  effect: 13
-  magnitude: 0.12
+  effect: 48
+  magnitude: 3
   abilityId: 
-  maxStacks: 3
+  maxStacks: 1
   tags: 32
   requiresTags: []
   hasSecondary: 0

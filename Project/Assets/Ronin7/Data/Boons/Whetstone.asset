@@ -14,12 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ronin7.Combat::Ronin7.Combat.BoonDefinition
   id: boon_whetstone
   displayName: Salvager's Whetstone
-  description: +8% blade damage per stack.
+  description: Your first hit on a full-health enemy deals double damage. Not on
+    bosses.
   rarity: 0
-  effect: 0
-  magnitude: 0.08
+  effect: 47
+  magnitude: 1
   abilityId: 
-  maxStacks: 3
+  maxStacks: 1
   tags: 0
   requiresTags: []
   hasSecondary: 0

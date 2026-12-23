@@ -69,16 +69,8 @@ namespace Ronin7.EditorTools
                 Magnitude = 0.05f, AbilityId = null, MaxStacks = 8,
                 HasSecondary = true, SecondaryEffect = BoonEffectKind.PostureDamage, SecondaryMagnitude = 0.05f, // P4-05 retune
             },
-            new BoonSpec
-            {
-                AssetName = "Whetstone", Id = BoonId.Whetstone,
-                DisplayName = "Salvager's Whetstone", Description = "+8% blade damage per stack.",
-                Rarity = BoonRarity.Common, Effect = BoonEffectKind.BladeDamageMultiplier,
-                // A plain in-run damage Common, not tied to any meta upgrade — normal 3-stack headroom
-                // is enough, and a slightly higher per-stack rate than KeenEdge keeps it worth taking
-                // even though KeenEdge can out-stack it over a long run.
-                Magnitude = 0.08f, AbilityId = null, MaxStacks = 3,
-            },
+            // 0.18.3 swaps: one stack each; 1.5x magnitude (tempered) must stay an upgrade.
+            B("Whetstone", BoonId.Whetstone, "Salvager's Whetstone", "Your first hit on a full-health enemy deals double damage. Not on bosses.", BoonRarity.Common, BoonTag.None, BoonEffectKind.FirstHitBonus, 1f, 1),
             new BoonSpec
             {
                 AssetName = "Ironskin", Id = BoonId.Ironskin,
@@ -108,46 +100,13 @@ namespace Ronin7.EditorTools
                 // against depth-14 trash HP pools.
                 Magnitude = 3f, AbilityId = null, MaxStacks = 3,
             },
-            new BoonSpec
-            {
-                AssetName = "FlowInitiate", Id = BoonId.FlowInitiate,
-                DisplayName = "Flow Initiate", Description = "+3% parry-flow bonus per stack; the parry streak lasts 3 s longer.",
-                Rarity = BoonRarity.Common, Effect = BoonEffectKind.ParryFlowBonus,
-                // Small nudge to ParryFlowController's per-stack bonus (base 0.08 — see PerStackBonus
-                // there); a Common should not out-value SunderBeat, the Rare version of this same effect.
-                Magnitude = 0.03f, AbilityId = null, MaxStacks = 3, Tags = BoonTag.Parry,
-                HasSecondary = true, SecondaryEffect = BoonEffectKind.ParryStreakTimeout, SecondaryMagnitude = 3f, // P4-05 retune
-            },
-            new BoonSpec
-            {
-                AssetName = "ComboInitiate", Id = BoonId.ComboInitiate,
-                DisplayName = "Reversal", Description = "+3% combo bonus per stack; a reversed swing on the same target keeps the combo.",
-                Rarity = BoonRarity.Common, Effect = BoonEffectKind.ComboBonus,
-                // Mirrors FlowInitiate's reasoning for ComboMomentumController's per-stack bonus.
-                // P4-05/BUG-20: renamed Reversal (id kept for save compatibility).
-                Magnitude = 0.03f, AbilityId = null, MaxStacks = 3, Tags = BoonTag.Flow,
-                HasSecondary = true, SecondaryEffect = BoonEffectKind.ComboReversal, SecondaryMagnitude = 1f,
-            },
+            B("FlowInitiate", BoonId.FlowInitiate, "Flow Initiate", "Every 3rd perfect parry in a row staggers enemies within 3 m.", BoonRarity.Common, BoonTag.Parry, BoonEffectKind.ParryRally, 3f, 1),
+            // P4-05/BUG-20: renamed Reversal (id kept for save compatibility).
+            B("ComboInitiate", BoonId.ComboInitiate, "Reversal", "A reversed swing counts as two combo hits, even on the same enemy.", BoonRarity.Common, BoonTag.Flow, BoonEffectKind.ComboReversal, 2f, 1),
 
             // ---- Rare (3) — noticeably stronger than the Common tier. ----
-            new BoonSpec
-            {
-                AssetName = "SunderBeat", Id = BoonId.SunderBeat,
-                DisplayName = "Sunder Beat", Description = "+8% parry-flow bonus per stack.",
-                Rarity = BoonRarity.Rare, Effect = BoonEffectKind.ParryFlowBonus, Tags = BoonTag.Parry,
-                // Named for the shipped perfect-parry streak mechanic it amplifies (see
-                // MeleeAttacker/ParryFlowController's own "Sunder Beat" comments) — roughly 2.5x
-                // FlowInitiate's per-stack rate, appropriate for the Rare tier.
-                Magnitude = 0.08f, AbilityId = null, MaxStacks = 3,
-            },
-            new BoonSpec
-            {
-                AssetName = "FollowThrough", Id = BoonId.FollowThrough,
-                DisplayName = "Follow Through", Description = "+8% combo bonus per stack.",
-                Rarity = BoonRarity.Rare, Effect = BoonEffectKind.ComboBonus, Tags = BoonTag.Flow,
-                // Rare-tier combo counterpart to SunderBeat, same reasoning.
-                Magnitude = 0.08f, AbilityId = null, MaxStacks = 3,
-            },
+            B("SunderBeat", BoonId.SunderBeat, "Sunder Beat", "A perfect parry throws the attacker back 2 m and staggers enemies near where it lands.", BoonRarity.Rare, BoonTag.Parry, BoonEffectKind.ParryShove, 2f, 1),
+            B("FollowThrough", BoonId.FollowThrough, "Follow Through", "Every 5th combo hit sends out a blade wave for 60% of its damage.", BoonRarity.Rare, BoonTag.Flow, BoonEffectKind.ComboWave, 0.6f, 1),
             new BoonSpec
             {
                 AssetName = "SecondWind", Id = BoonId.SecondWind,
@@ -200,7 +159,7 @@ namespace Ronin7.EditorTools
             // (formerly packs; all offered since R8); elemental tags also own the S8 Imbue element (RunDirector.ElementsFor). ----
 
             // Kensei (parry)
-            B("IronWall", BoonId.IronWall, "Iron Dojo Wall", "Perfect-parry window +0.02 s per stack.", BoonRarity.Common, BoonTag.Parry, BoonEffectKind.ParryWindow, 0.1667f, 2),
+            B("IronWall", BoonId.IronWall, "Iron Dojo Wall", "Once every 10 s, a strike about to hit you is parried if your blade is close to it. Not red strikes.", BoonRarity.Common, BoonTag.Parry, BoonEffectKind.AutoParry, 1f, 1),
             B("LongStagger", BoonId.LongStagger, "Long Stagger", "+20% enemy stagger duration per stack.", BoonRarity.Common, BoonTag.Parry, BoonEffectKind.StaggerDuration, 0.2f, 2),
             B("Riposte", BoonId.Riposte, "Riposte", "{trigger}, then hit within 1.2 s: +75% damage. Extra stacks +25%.", BoonRarity.Rare, BoonTag.Parry,
                 BoonEffectKind.GrantAbility, 0f, 2, AbilityId.Riposte, BoonEffectKind.RiposteDamage, 0.25f),
@@ -214,7 +173,7 @@ namespace Ronin7.EditorTools
             B("Headhunter", BoonId.Headhunter, "Drovis Bounty", "+25% precision-hit damage per stack.", BoonRarity.Common, BoonTag.Executioner, BoonEffectKind.Precision, 0.25f, 3),
 
             // Dancer (flow)
-            B("MomentumKeeper", BoonId.MomentumKeeper, "Momentum Keeper", "Combo window +0.4 s per stack.", BoonRarity.Common, BoonTag.Flow, BoonEffectKind.ComboWindow, 0.4f, 2),
+            B("MomentumKeeper", BoonId.MomentumKeeper, "Momentum Keeper", "A kill keeps your combo alive for 5 s.", BoonRarity.Common, BoonTag.Flow, BoonEffectKind.ComboKeepOnKill, 5f, 1),
             B("Whirlwind", BoonId.Whirlwind, "Whirlwind", "Hitting a second enemy within 0.15 s deals +30% to both.", BoonRarity.Rare, BoonTag.Flow, BoonEffectKind.MultiHitBonus, 0.3f, 1),
 
             // Hemorrhage (Bleed pack)
@@ -228,14 +187,14 @@ namespace Ronin7.EditorTools
             B("Thunderclap", BoonId.Thunderclap, "Thunderclap", "Blade clashes shock enemies within 2.5 m for 20 damage and posture.", BoonRarity.Rare, BoonTag.Storm, BoonEffectKind.ClashShock, 20f, 1),
 
             // Shadow (ability)
-            B("Quickened", BoonId.Quickened, "Quickened", "-12% ability cooldowns per stack.", BoonRarity.Common, BoonTag.Ability, BoonEffectKind.AbilityHaste, 0.12f, 3),
+            B("Quickened", BoonId.Quickened, "Quickened", "Each kill takes 3 s off your skill cooldowns.", BoonRarity.Common, BoonTag.Ability, BoonEffectKind.CooldownOnKill, 3f, 1),
             B("Afterimage", BoonId.Afterimage, "Afterimage", "+1 Phase Step charge per stack.", BoonRarity.Rare, BoonTag.Ability, BoonEffectKind.PhaseCharges, 1f, 2, AbilityId.PhaseStep),
             B("Overclock", BoonId.Overclock, "Overclock", "Overdrive charges 50% faster; hits during Overdrive heal 1 HP.", BoonRarity.Rare, BoonTag.Ability,
                 BoonEffectKind.OverdriveCharge, 0.5f, 1, AbilityId.Overdrive, BoonEffectKind.OverdriveLifesteal, 1f),
             B("EchoTwin", BoonId.EchoTwin, "Shadow Twin", "Mirror twin lasts 10 s longer.", BoonRarity.Rare, BoonTag.Ability, BoonEffectKind.MirrorDuration, 10f, 1, AbilityId.Mirror),
 
             // Bulwark
-            B("LacqueredArmor", BoonId.LacqueredArmor, "Lacquered Armor", "-8% damage taken per stack.", BoonRarity.Common, BoonTag.Bulwark, BoonEffectKind.DamageReduction, 0.08f, 3),
+            B("LacqueredArmor", BoonId.LacqueredArmor, "Lacquered Armor", "The first enemy hit in each room deals no damage.", BoonRarity.Common, BoonTag.Bulwark, BoonEffectKind.RoomWard, 1f, 1),
             B("LastStand", BoonId.LastStand, "Last Stand", "Below 30% HP: +35% damage and -15% damage taken.", BoonRarity.Rare, BoonTag.Bulwark, BoonEffectKind.LastStand, 0.35f, 1),
 
             // Curses (a strong upside paid for by a negative secondary)

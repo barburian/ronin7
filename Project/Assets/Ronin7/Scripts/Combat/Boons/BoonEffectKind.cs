@@ -100,7 +100,7 @@ namespace Ronin7.Combat
         ComboBleed,
         /// <summary>magnitude 0.25 => a Phase Step up to 0.25 s before an enemy's strike counts as a perfect parry (Ghost Step).</summary>
         GhostStep,
-        /// <summary>magnitude 1 => a swing-direction reversal on the same target advances the combo (Reversal).</summary>
+        /// <summary>magnitude 2 => a reversed swing counts as 2 combo hits, also on the same target (Reversal).</summary>
         ComboReversal,
         /// <summary>magnitude 3 => parry-streak idle timeout +3 s (Flow Initiate secondary).</summary>
         ParryStreakTimeout,
@@ -110,6 +110,24 @@ namespace Ronin7.Combat
         RiposteDamage,
         /// <summary>P10-01b: a skill card. abilityId = the Art id (Ronin7.Core.SkillTable); picking it calls RunState.GrantActive
         /// (consumer: RunDirector.GrantBoon). Offered only per SkillTable rules (BoonOfferPicker.IsOfferable).</summary>
-        GrantSkill
+        GrantSkill,
+
+        // ---- 0.18.3 boon swaps. ----
+        /// <summary>magnitude 3 => every 3rd perfect parry in a row staggers enemies within 3 m (Flow Initiate).</summary>
+        ParryRally,
+        /// <summary>magnitude 2 => a perfect parry pushes the attacker back 2 m and staggers enemies near where it lands (Sunder Beat).</summary>
+        ParryShove,
+        /// <summary>magnitude 0.6 => every 5th combo hit sends a blade wave for 60% of that hit (Follow Through).</summary>
+        ComboWave,
+        /// <summary>magnitude 5 => a kill keeps the combo alive for 5 s (Momentum Keeper).</summary>
+        ComboKeepOnKill,
+        /// <summary>magnitude 1 => a hit on a full-health enemy does +100%, never on a boss (Whetstone). Outside the 2x boon cap.</summary>
+        FirstHitBonus,
+        /// <summary>magnitude 3 => each kill takes 3 s off running skill cooldowns (Quickened).</summary>
+        CooldownOnKill,
+        /// <summary>magnitude 1 => the first enemy hit in each room deals no damage; tempered 1.5 rounds up to 2 (Lacquered Armor).</summary>
+        RoomWard,
+        /// <summary>magnitude 1 => once every 10 s / magnitude, a parryable strike about to land is parried if the player's blade is near it (Iron Dojo Wall).</summary>
+        AutoParry
     }
 }

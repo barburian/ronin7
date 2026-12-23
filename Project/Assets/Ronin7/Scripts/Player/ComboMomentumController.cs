@@ -45,25 +45,53 @@ namespace Ronin7.Player
         private ComboState state;
         private Vector3 lastVelocity; // P4-05 Reversal
 
-        // P4-05: Momentum Keeper widens the window (read at use time; boons land after Awake).
-        private float Window => comboWindowSeconds + (combatModifiers != null ? Mathf.Max(0f, combatModifiers.Boon(BoonEffectKind.ComboWindow)) : 0f);
+        internal const int WaveHits = 5; // Follow Through
+        private readonly BladeWave wave = new BladeWave();
+        private int waveHits;
+        private float lastDamage; // of the blade hit whose SwordImpact comes next; 0 = it did none
+        private float keepUntil = float.NegativeInfinity; // Momentum Keeper
+
+        private float Boon(BoonEffectKind kind) => combatModifiers != null ? Mathf.Max(0f, combatModifiers.Boon(kind)) : 0f;
+
+        // Read at use time; boons land after Awake. Momentum Keeper stretches it to the end of the kill's 5 s.
+        private float Window => Mathf.Max(comboWindowSeconds + Boon(BoonEffectKind.ComboWindow), keepUntil - state.LastHitTime);
 
         private void Awake()
         {
             if (combatModifiers == null) combatModifiers = GetComponent<PlayerCombatModifiers>();
         }
 
-        private void OnEnable() => EventBus.Subscribe<SwordImpact>(OnSwordImpact);
+        private void OnEnable()
+        {
+            EventBus.Subscribe<SwordImpact>(OnSwordImpact);
+            EventBus.Subscribe<EntityDamaged>(OnDamaged);
+            EventBus.Subscribe<EntityDied>(OnDied);
+        }
 
         private void OnDisable()
         {
             EventBus.Unsubscribe<SwordImpact>(OnSwordImpact);
+            EventBus.Unsubscribe<EntityDamaged>(OnDamaged);
+            EventBus.Unsubscribe<EntityDied>(OnDied);
+            wave.Cancel();
             state = default;
             ApplyMultiplier();
         }
 
+        private void OnDamaged(EntityDamaged e)
+        {
+            if (e.Info.Source == gameObject && e.Info.Type == DamageType.Melee) lastDamage = e.Info.Amount;
+        }
+
+        private void OnDied(EntityDied e)
+        {
+            float keep = Boon(BoonEffectKind.ComboKeepOnKill);
+            if (keep > 0f && e.Killer == gameObject) keepUntil = Time.time + keep;
+        }
+
         private void Update()
         {
+            wave.Tick(Time.unscaledTime, gameObject);
             if (state.Count == 0) return;
             if (Time.time - state.LastHitTime >= Window)
             {
@@ -74,13 +102,23 @@ namespace Ronin7.Player
 
         private void OnSwordImpact(SwordImpact e)
         {
+            float damage = lastDamage;
+            lastDamage = 0f;
             if (e.FeedbackOnly) return; // R5: the Whip body neither builds nor resets the combo
             int targetId = e.Victim != null ? e.Victim.GetEntityId().GetHashCode() : 0;
-            bool reversal = combatModifiers != null && combatModifiers.Boon(BoonEffectKind.ComboReversal) > 0f
-                            && IsReversal(lastVelocity, e.Velocity);
+            int reversal = IsReversal(lastVelocity, e.Velocity) ? Mathf.RoundToInt(Boon(BoonEffectKind.ComboReversal)) : 0;
             lastVelocity = e.Velocity;
             state = RegisterHit(state, targetId, Time.time, Window, maxCombo, reversal);
             ApplyMultiplier();
+
+            // Follow Through: its own count, since the combo stops at maxCombo. A count of 1 is always a fresh chain's single hit.
+            float fraction = Boon(BoonEffectKind.ComboWave);
+            if (fraction <= 0f || state.Count == 0) return;
+            waveHits += state.Count == 1 ? 1 : Mathf.Max(1, reversal);
+            var cam = Camera.main;
+            if (waveHits < WaveHits || damage <= 0f || cam == null) return;
+            waveHits = 0;
+            wave.Launch(cam.transform, cam.transform.forward, fraction * damage, e.Speed, e.Velocity, true);
         }
 
         private void ApplyMultiplier()
@@ -92,16 +130,16 @@ namespace Ronin7.Player
 
         /// <summary>Pure combo-chain transition. See the class doc for the locked-in scheme.</summary>
         internal static ComboState RegisterHit(ComboState prev, int targetId, float now, float window, int maxCombo)
-            => RegisterHit(prev, targetId, now, window, maxCombo, false);
+            => RegisterHit(prev, targetId, now, window, maxCombo, 0);
 
-        /// <summary>P4-05 Reversal (BUG-20): with <paramref name="reversal"/>, a same-target hit whose swing
-        /// reversed direction advances the chain instead of resetting it, so combos work on a lone boss.</summary>
-        internal static ComboState RegisterHit(ComboState prev, int targetId, float now, float window, int maxCombo, bool reversal)
+        /// <summary>P4-05 Reversal (BUG-20): <paramref name="reversalHits"/> > 0 = the swing reversed direction: it adds that many
+        /// hits and never resets on the same target, so combos work on a lone boss.</summary>
+        internal static ComboState RegisterHit(ComboState prev, int targetId, float now, float window, int maxCombo, int reversalHits)
         {
             bool freshOrExpired = prev.Count == 0 || now - prev.LastHitTime >= window;
             if (freshOrExpired) return new ComboState(1, targetId, now);
-            if (targetId == prev.LastTargetId && !reversal) return new ComboState(0, targetId, now);
-            return new ComboState(Mathf.Min(prev.Count + 1, maxCombo), targetId, now);
+            if (targetId == prev.LastTargetId && reversalHits <= 0) return new ComboState(0, targetId, now);
+            return new ComboState(Mathf.Min(prev.Count + Mathf.Max(1, reversalHits), maxCombo), targetId, now);
         }
 
         /// <summary>P4-05: the swing turned back on itself (velocities more than 90 degrees apart). Zero = unknown = no.</summary>
