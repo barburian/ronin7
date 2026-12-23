@@ -1892,7 +1892,16 @@ Added 2026-12-22 (user): enemies "move like wood puppets", the movement feels sl
 - [x] Exit doors rise on the wall the player faces, when clear, and dim before they can fill the view (`4c79ada9`).
 - [x] The refresh rate is logged again after 5 s (`155e815c`).
 - **Built 2026-12-23: 0.18.2 / Android code 25.** Quest release APK 0 errors, 209.6 MB, same signing certificate, installed on the Quest 3S as an update, not launched by Claude. Windows 0 errors, not launched. The version lines in `ProjectSettings.asset` are uncommitted, for the user.
-- Baseline: EditMode **2424/0/0**, PlayMode **23/23** at `155e815c`. **OWED by the user:** section 0 of `Playtest-v0.18.1.md` in the headset.
+- Baseline: EditMode **2424/0/0**, PlayMode **23/23** at `155e815c`. **Played by the user 2026-12-23: no sickness at all.**
+
+**0.18.3 phase 2, fights and progress (2026-12-23), code only, not built:**
+- [x] Bosses (`db9d4b77`): one opening takes at most 1/14 of a boss's health, then it guards until its next strike; at each phase change it breaks free, blinks away and changes pattern; two-phase bosses get a third act. Cause: hits on a staggered boss kept re-staggering it. A bot that never misses needed 32-55 s at 1/12; not measured again at 1/14.
+- [x] Relics (`7a2537f8`): buying equips into a free slot; the START panel warns about empty slots while relics are owned.
+- [x] Variety (`8a932798`): one enemy takes at most about a third of a room (worst case 5 of 12); six sectors got one more regular. A new run's seed is picked to open on sectors not played in the last 3 runs; same seed = same run.
+- [x] Weakness (`87a1897a`): gold arrow over the side to hit (Sever and Vane had no mark), and a call-out at the first resisted hit of each kind per run.
+- [ ] Boons: replacements for the small-percentage ones proposed, waiting for the user's OK.
+- [x] Final Aldric fighting on with an almost empty bar: not a bug. The video shows a thin sliver left while the player fights Scavengers (20:40 to 20:44); the next hits kill him.
+- Baseline: EditMode **2436/0/0**, PlayMode **23/23** at `87a1897a`. Arena render: Quest 82 draws / 43 SetPass, PC 114 / 56, PASS.
 
 ## PHASE 14 — Dialogue and voice (any time)
 - Lines written with personality for the existing narrative hooks (P6-04 `KesslerRunLines`, `RunVoice`) and new ones (sector intros, skill unlocks).

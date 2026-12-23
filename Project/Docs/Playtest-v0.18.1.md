@@ -15,6 +15,15 @@ Each run draws 3 of the 9 sectors, so you need several runs to see everything. V
 - [ ] Doors appear where you are looking, never on top of you, and do not flash colour as you walk in
 - [ ] After the session, keep the headset plugged in: the log now says the real refresh rate (90 or 72)
 
+## 0b. Fights and progress, new in 0.18.3 (needs a new build)
+- [ ] Bosses: does a fight last about 45 to 90 seconds? Too long for the Warden or the Ronin-7 Edition?
+- [ ] After a good opening the boss guards (blue-grey glow) until its next strike. Clear, or does it feel like your hits stopped working?
+- [ ] When a boss breaks free and blinks away: exciting or confusing? Can you find it again right away?
+- [ ] Buy a relic: it is equipped straight away. Empty a slot: START warns you in amber
+- [ ] Rooms feel more mixed, and a new run opens on a sector you did not just play
+- [ ] Grunt, Chain Marshal, Sever, Vane: a gold arrow floats over the shoulder to hit next. Do you follow it without thinking?
+- [ ] First resisted hit of each kind: a short gold call-out ("WAIT FOR THE GOLD GLOW"). Helpful, or in the way?
+
 ## 1. Must pass
 - [ ] The app starts, shows version 0.18.1, and your older save still loads: Echoes and unlocks intact
 - [ ] Frame rate holds in late rooms and boss fights (OVR Metrics: 90 FPS, at most 1% stale frames, GPU 10 ms or less). Tightest in the editor: Rust boss, Velorum boss
