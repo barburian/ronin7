@@ -37,7 +37,20 @@ namespace Ronin7.Flow
             public Button button;
         }
 
+        /// <summary>P12-03: one relic button; a click buys it, then equips it or takes it off.</summary>
+        internal struct RelicSlot
+        {
+            public Relic relic;
+            public TMP_Text label;
+            public Button button;
+        }
+
         internal Row[] rows;
+        internal RelicSlot[] relics = System.Array.Empty<RelicSlot>();
+        internal GameObject[] relicPages = System.Array.Empty<GameObject>();
+        internal int relicPage;
+        internal TMP_Text relicTitle;
+        internal Button relicPageButton;
         internal HeatSlot[] heat = System.Array.Empty<HeatSlot>(); // empty until heat unlocks (first win)
         internal TMP_Text heatTitle;
         internal Button dailyButton;
@@ -63,6 +76,13 @@ namespace Ronin7.Flow
                 string id = l.id;
                 l.button.onClick.AddListener(() => Buy(id)); // A15.13: buy-only, WeaponSelectPanel picks
             }
+            foreach (var s in relics)
+            {
+                string id = s.relic.Id;
+                s.button.onClick.AddListener(() => ClickRelic(id));
+            }
+            if (relicPageButton != null) relicPageButton.onClick.AddListener(() => ShowRelicPage(relicPage + 1));
+            ShowRelicPage(0);
             foreach (var h in heat)
             {
                 HeatRank r = h.rank;
@@ -98,6 +118,32 @@ namespace Ronin7.Flow
             for (int i = 0; i < pages.Length; i++) pages[i].SetActive(i == t);
             for (int i = 0; i < tabs.Length; i++) tabs[i].image.color = i == t ? TabActive : TabIdle;
         }
+
+        internal void ClickRelic(string id)
+        {
+            if (!MetaProgression.IsRelicOwned(id)) { AfterBuy(MetaProgression.TryBuyRelic(id), id); return; }
+            if (MetaProgression.TryToggleRelic(id)) Haptics.Pulse(XRNode.RightHand, 0.4f, 0.06f);
+            Refresh();
+        }
+
+        internal void ShowRelicPage(int page)
+        {
+            if (relicPages.Length == 0) return;
+            relicPage = page % relicPages.Length;
+            for (int i = 0; i < relicPages.Length; i++) relicPages[i].SetActive(i == relicPage);
+            relicPageButton.GetComponentInChildren<TMP_Text>().text = "PAGE " + (relicPage + 1) + "/" + relicPages.Length;
+        }
+
+        internal static string RelicState(Relic relic) =>
+            MetaProgression.IsRelicEquipped(relic.Id) ? "● EQUIPPED"
+            : !MetaProgression.RelicOffered(relic.Id) ? "NEEDS A PARRY"
+            : MetaProgression.IsRelicOwned(relic.Id) ? "OWNED" : "LOCKED ♦ " + relic.Price;
+
+        /// <summary>An equipped relic can always come off; the rest need a free slot (owned) or the Echoes (locked).</summary>
+        internal static bool RelicInteractable(Relic relic) =>
+            MetaProgression.IsRelicEquipped(relic.Id)
+            || MetaProgression.RelicOffered(relic.Id) && (MetaProgression.IsRelicOwned(relic.Id)
+                ? MetaProgression.EquippedRelics.Count < RelicTable.MaxEquipped : MetaProgression.Echoes >= relic.Price);
 
         internal static string OwnedText(string name, bool owned, bool selected, int cost) =>
             name + "\n" + (!owned ? "♦ " + cost : selected ? "● EQUIPPED" : "OWNED");
@@ -161,6 +207,14 @@ namespace Ronin7.Flow
                 l.button.interactable = LoadoutInteractable(unlocked, MetaProgression.Echoes, l.cost) && MetaProgression.RunsWon >= MetaProgression.WinsRequired(l.id);
                 InfoPopup.Set(l.button.gameObject, l.name, InfoText.Weapon(l.id));
             }
+            foreach (var s in relics)
+            {
+                string state = RelicState(s.relic);
+                s.label.text = s.relic.Name + "  <color=" + (MetaProgression.IsRelicEquipped(s.relic.Id) ? "#80FFB0" : "#FFD966") + ">" + state + "</color>";
+                s.button.interactable = RelicInteractable(s.relic);
+                InfoPopup.Set(s.button.gameObject, s.relic.Name, InfoText.Relic(s.relic, state));
+            }
+            if (relicTitle != null) relicTitle.text = MetaProgression.EquippedRelics.Count + " OF " + RelicTable.MaxEquipped + " EQUIPPED FOR THE NEXT RUN";
             if (heat.Length == 0) return;
             bool saved = RunEntryOptions.HasSavedRun();
             int total = 0;

@@ -248,6 +248,11 @@ namespace Ronin7.Flow
                 + (level > 0 ? "\nNow: " + At(level) : "") + (level < max ? "\nNext level: " + At(level + 1) : "");
         }
 
+        /// <summary>P12-03: a relic's effect, with its state when shown at the Shrine.</summary>
+        public static string Relic(Relic relic, string state = null) =>
+            relic.Text + "\n" + Auto + "Counts from the start of a run while equipped; carry up to " + RelicTable.MaxEquipped + "."
+            + (state != null ? "\n<color=#FFD966>" + state + "</color>" : "");
+
         public static string HeatInfo(HeatRank r, int rank)
         {
             string what;

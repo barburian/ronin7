@@ -52,8 +52,9 @@ namespace Ronin7.Flow
             return panel;
         }
 
-        /// <summary>P13-15b: the boons held this run, two columns right of the buttons; point at one for its info pop-up.</summary>
-        private static void BuildOwnedBoons(RectTransform parent)
+        /// <summary>P13-15b: the boons held this run, two columns right of the buttons; point at one for its info pop-up.
+        /// P12-03: the run's relics sit above them.</summary>
+        internal static void BuildOwnedBoons(RectTransform parent)
         {
             var catalog = RunDirector.Instance != null ? RunDirector.Instance.Catalog : null;
             var owned = new List<BoonDefinition>();
@@ -63,15 +64,28 @@ namespace Ronin7.Flow
                     var def = catalog.Find(id);
                     if (def != null) owned.Add(def);
                 }
-            AddRow(parent, owned.Count > 0 ? "YOUR BOONS" : "NO BOONS YET", UiKit.Cyan, new Vector2(ListX, 285f), new Vector2(540f, 44f), TextAlignmentOptions.Center);
+            float relicHeight = 0f;
+            if (RunState.Relics.Count > 0)
+            {
+                AddRow(parent, "YOUR RELICS", UiKit.Cyan, new Vector2(ListX, 285f), new Vector2(540f, 44f), TextAlignmentOptions.Center);
+                for (int i = 0; i < RunState.Relics.Count; i++)
+                {
+                    var relic = RelicTable.Find(RunState.Relics[i]);
+                    var row = AddRow(parent, relic.Name, new Color(1f, 0.85f, 0.4f), new Vector2(ListX + (i % 2 == 0 ? -135f : 135f), 235f - i / 2 * 48f),
+                        new Vector2(262f, 48f), TextAlignmentOptions.Left);
+                    InfoPopup.Set(row, relic.Name, InfoText.Relic(relic));
+                }
+                relicHeight = 60f + (RunState.Relics.Count + 1) / 2 * 48f;
+            }
+            AddRow(parent, owned.Count > 0 ? "YOUR BOONS" : "NO BOONS YET", UiKit.Cyan, new Vector2(ListX, 285f - relicHeight), new Vector2(540f, 44f), TextAlignmentOptions.Center);
             int rows = Mathf.CeilToInt(owned.Count / 2f);
-            float pitch = Mathf.Min(48f, 660f / Mathf.Max(1, rows)); // shrinks past 26 boons, so every boon fits
+            float pitch = Mathf.Min(48f, (660f - relicHeight) / Mathf.Max(1, rows)); // shrinks past 26 boons (20 with three relics), so every boon fits
             for (int i = 0; i < owned.Count; i++)
             {
                 var b = owned[i];
                 int n = RunState.BoonCount(b.id);
                 var row = AddRow(parent, n > 1 ? b.displayName + " x" + n : b.displayName, BoonOfferPanel.RarityColor(b.rarity),
-                    new Vector2(ListX + (i % 2 == 0 ? -135f : 135f), 235f - i / 2 * pitch), new Vector2(262f, pitch), TextAlignmentOptions.Left);
+                    new Vector2(ListX + (i % 2 == 0 ? -135f : 135f), 235f - relicHeight - i / 2 * pitch), new Vector2(262f, pitch), TextAlignmentOptions.Left);
                 InfoPopup.Set(row, b.displayName, InfoText.Boon(b, n, RunState.TemperLevel(b.id)));
             }
         }

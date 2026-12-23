@@ -35,7 +35,8 @@ namespace Ronin7.Flow
             "RUSTED FORGE", "NO SECOND CHANCES", "UNFORGIVING GUARD", "ESCORTED BOSSES",
         };
 
-        private static readonly string[] TabNames = { "UPGRADES", "ARMORY", "HEAT" };
+        private static readonly string[] TabNames = { "UPGRADES", "ARMORY", "HEAT", "RELICS" };
+        private const int RelicsPerPage = 10;
 
         /// <param name="requireEventSystem">Tests pass false: an EventSystem cannot register itself in edit mode.</param>
         public static MetaShopPanel Build(Camera targetCamera, bool requireEventSystem = true)
@@ -57,13 +58,14 @@ namespace Ronin7.Flow
             panel.pages = new GameObject[TabNames.Length];
             for (int i = 0; i < TabNames.Length; i++)
             {
-                panel.tabs[i] = MakeButton(rt, TabNames[i], new Vector2(-320f + i * 320f, 260f), new Vector2(300f, 70f)); // three tabs
+                panel.tabs[i] = MakeButton(rt, TabNames[i], new Vector2(-360f + i * 240f, 260f), new Vector2(225f, 70f)); // four tabs
                 panel.tabs[i].GetComponentInChildren<TMP_Text>().fontSize = UiKit.MinBody; // P5-07b: was 22/28 — clamped to the 28 px body minimum
                 panel.pages[i] = MakePage(rt, TabNames[i]);
             }
             var upgrades = (RectTransform)panel.pages[0].transform;
             var armory = (RectTransform)panel.pages[1].transform;
             var heatPage = (RectTransform)panel.pages[2].transform;
+            BuildRelics(panel, (RectTransform)panel.pages[3].transform, accent);
 
             // UPGRADES (P2-01 rows)
             panel.rows = new MetaShopPanel.Row[Upgrades.Length];
@@ -109,6 +111,26 @@ namespace Ronin7.Flow
             panel.closeButton = MakeButton(rt, "CLOSE", new Vector2(0f, -345f), new Vector2(320f, 70f));
             panel.Wire();
             return panel;
+        }
+
+        /// <summary>P12-03 RELICS: two columns of five per page, so name and state stay on one readable line.</summary>
+        private static void BuildRelics(MetaShopPanel panel, RectTransform page, Color accent)
+        {
+            panel.relicTitle = MakeText(page, "", 30, TextAlignmentOptions.Left, new Vector2(-120f, 185f), new Vector2(700f, 50f), accent);
+            panel.relicPageButton = MakeButton(page, "PAGE", new Vector2(365f, 185f), new Vector2(210f, 56f));
+            panel.relicPages = new GameObject[Mathf.CeilToInt(RelicTable.All.Count / (float)RelicsPerPage)];
+            panel.relics = new MetaShopPanel.RelicSlot[RelicTable.All.Count];
+            for (int i = 0; i < panel.relics.Length; i++)
+            {
+                int p = i / RelicsPerPage, cell = i % RelicsPerPage;
+                if (cell == 0) panel.relicPages[p] = MakePage(page, "Relics " + (p + 1));
+                var relic = RelicTable.All[i];
+                var b = MakeButton((RectTransform)panel.relicPages[p].transform, relic.Name,
+                    new Vector2(cell % 2 == 0 ? -238f : 238f, 105f - cell / 2 * 88f), new Vector2(466f, 80f));
+                var label = b.GetComponentInChildren<TMP_Text>();
+                label.fontSize = UiKit.MinBody;
+                panel.relics[i] = new MetaShopPanel.RelicSlot { relic = relic, label = label, button = b };
+            }
         }
 
         private static GameObject MakePage(RectTransform parent, string name)
