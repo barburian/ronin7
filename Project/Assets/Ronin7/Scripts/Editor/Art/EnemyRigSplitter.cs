@@ -126,6 +126,10 @@ namespace Ronin7.Editor.Art
                     new Bump("FlexL", new Vector3(-0.150f, 0.176f, 0.007f), 0.034f, new Vector3(0f, 0f, 0.007f)),
                     new Bump("FlexL", new Vector3(-0.152f, 0.180f, -0.050f), 0.034f, new Vector3(0f, 0f, -0.004f)),
                 } },
+            // Closed helmet, armoured arms.
+            ["Dominion_Trooper"] = new Body { mesh = "Assets/Ronin7/Art/Generated/Characters3D/Enemies/Rigged/Dominion_Trooper_Skinned.asset",
+                armCut = 0.08f, elbow = 0.35f, knee = 0.29f, legFull = 0.3f, legNone = 0.51f, crotchBand = 0.015f, waist = 0.58f, neck = 0.84f, head = 0.865f, headShell = true, kneeBand = 0.1f, ankle = 0.07f, ankleBand = 0.06f, dropJaw = true, stiffHangers = true,
+            },
             // Visible face, armoured arms, modelled in a T-pose.
             ["Program_Operative_Grunt"] = new Body { mesh = "Assets/Ronin7/Art/Generated/Characters3D/Enemies/Rigged/Program_Operative_Grunt_Skinned.asset",
                 armCut = 0.1f, armSmooth = 12, elbow = 0.45f, knee = 0.28f, legFull = 0.32f, legNone = 0.48f, crotchBand = 0.003f, waist = 0.58f, neck = 0.88f, neckBand = 0.03f, head = 0.895f, headBand = 0.03f, chinTilt = 35f, mouth = 0.896f, neckHalfWidth = 0.065f, kneeBand = 0.1f, ankle = 0.07f, ankleBand = 0.06f, dropJaw = true, stiffHangers = true,
