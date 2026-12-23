@@ -24,6 +24,8 @@ namespace Ronin7.World
         [SerializeField] private float bodyMotion = 1f;
         [Tooltip("Upper body only: a coat welded to the legs. NpcWalkAnimator swings the legs as before; no steps, knees, hip turn or pelvis shift.")]
         [SerializeField] private bool oldLegs;
+        [Tooltip("With oldLegs: the body stands on one stump. Its base never swings; the trunk heaves and rolls over it instead.")]
+        [SerializeField] private bool rooted;
 
         private const float FootSnap = 0.9f;   // m; farther behind than this the body was teleported
         private const float FaceRange = 12f;   // m; no face or muscle writes beyond it
@@ -267,6 +269,13 @@ namespace Ronin7.World
             Vector3 chestWant = new Vector3(bend + 3f * Mathf.Clamp(speed, -1f, 2f) + 1.2f * breath + 13f * stagger,
                 side * 34f * chestCoil - 11f * gait + 6f * reel, -2.5f * sway * moving - 4f * shift - Mathf.Clamp(yawRate * 0.03f, -6f, 6f) + 6f * reel);
             if (oldLegs) pelvisWant = hipsWant = Vector3.zero;
+            if (rooted)
+            {
+                // Each haul: the stump sinks and the trunk falls forward between the sways, then rises over the leading side.
+                float haul = moving * (1f - Mathf.Abs(walk.LegSwing));
+                pelvisWant = new Vector3(0f, -0.05f * haul - 0.6f * crouch - 0.07f * stagger, 0.5f * push);
+                chestWant += new Vector3(6f * haul + 1.5f * breath, 0f, 7f * gait);
+            }
             bool fast = strike || windup && p > 0.8f;
             pelvis = Vector3.Lerp(pelvis, pelvisWant, Rate(fast ? 26f : 11f, dt));
             hips = Vector3.Lerp(hips, hipsWant * m, Rate(fast ? 40f : 13f, dt));
@@ -345,6 +354,7 @@ namespace Ronin7.World
             offset = Vector3.Lerp(offset, Vector3.ClampMagnitude(offset, HeldShoulder / scale), hold * alive); // the pelvis alone must not use up the arm's reach
             root.localPosition = gameRootPos + offset;
             for (int i = 0; i < 2 && !oldLegs; i++) SolveLeg(i, scale);
+            if (rooted) bones[(int)B.LegL].localRotation = bones[(int)B.LegR].localRotation = Quaternion.identity; // both rest at identity
 
             float k = alive;
             Set(B.Hips, Quaternion.Euler(hips * k));

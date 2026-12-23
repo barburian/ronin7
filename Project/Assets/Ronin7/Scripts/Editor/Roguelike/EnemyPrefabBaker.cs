@@ -988,7 +988,11 @@ namespace Ronin7.EditorTools
 
         /// <summary>Idempotent: rescales the root so the art is DroneArtHeight tall, lifts Visual_Skinned and
         /// Rig_Root so it floats DroneHoverBottom above the root pivot, and refits the capsule to it.</summary>
-        private static void BakeHover(GameObject root) => FitArt(root, DroneArtHeight, DroneHoverBottom, 0.3f);
+        private static void BakeHover(GameObject root)
+        {
+            FitArt(root, DroneArtHeight, DroneHoverBottom, 0.3f);
+            if (root.GetComponent<HoverMotion>() == null) root.AddComponent<HoverMotion>(); // P13-17
+        }
 
         // P4-00b (BUG-40): one unlit accent primitive + HDR colour per trash archetype, so each reads at 3-8 m
         // in a dark arena. MeleeAttacker.Awake gives it VrUiMaterials.SharedUnlit and the colour via

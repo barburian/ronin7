@@ -53,6 +53,8 @@ namespace Ronin7.Editor.Art
             public float legFull, legNone, crotchBand = 0.02f;
             /// <summary>Upper body only, for a coat welded to the legs: source leg weights, shins and feet carry nothing, RigMotion leaves the legs to NpcWalkAnimator.</summary>
             public bool oldLegs;
+            /// <summary>With <see cref="oldLegs"/>: one stump or root ball instead of legs, RigMotion holds it still.</summary>
+            public bool rooted;
             /// <summary>Height of the lip line; 0 keeps the source jaw weights (Blender-weighted bodies have none).</summary>
             public float mouth, mouthBand = 0.012f;
             /// <summary>Gives the source jaw weights back to the torso: on some bodies they reach the collar and the pauldrons, which would turn with the head.</summary>
@@ -385,6 +387,7 @@ namespace Ronin7.Editor.Art
             smr.bones = bones.ToArray();
             var motion = new SerializedObject(root.AddComponent<RigMotion>());
             motion.FindProperty("oldLegs").boolValue = body.oldLegs;
+            motion.FindProperty("rooted").boolValue = body.rooted;
             motion.ApplyModifiedPropertiesWithoutUndo();
         }
 
