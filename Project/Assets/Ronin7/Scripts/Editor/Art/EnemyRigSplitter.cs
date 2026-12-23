@@ -126,6 +126,19 @@ namespace Ronin7.Editor.Art
                     new Bump("FlexL", new Vector3(-0.150f, 0.176f, 0.007f), 0.034f, new Vector3(0f, 0f, 0.007f)),
                     new Bump("FlexL", new Vector3(-0.152f, 0.180f, -0.050f), 0.034f, new Vector3(0f, 0f, -0.004f)),
                 } },
+            // Visible face, armoured suit, arms close to the body.
+            ["Samurai-4"] = new Body { mesh = "Assets/Ronin7/Art/Generated/Characters3D/Named/Rigged/Samurai-4_Skinned.asset",
+                armCut = 0.12f, elbow = 0.5f, knee = 0.3f, legFull = 0.3f, legNone = 0.52f, crotchBand = 0.02f, waist = 0.6f, neck = 0.86f, neckBand = 0.03f, head = 0.88f, headBand = 0.03f, chinTilt = 35f, mouth = 0.887f, kneeBand = 0.07f, ankle = 0.07f, ankleBand = 0.06f, dropJaw = true, stiffHangers = true,
+                bumps = new[]
+                {
+                    new Bump("BrowDown", new Vector3(0.014f, 0.434f, 0.044f), 0.021f, new Vector3(-0.002f, -0.006f, 0.001f), true),
+                    new Bump("BrowUp", new Vector3(0.016f, 0.443f, 0.043f), 0.019f, new Vector3(0f, 0.006f, 0f), true),
+                    new Bump("Snarl", new Vector3(0.012f, 0.394f, 0.045f), 0.016f, new Vector3(0.001f, 0.005f, 0.002f), true),
+                    new Bump("Snarl", new Vector3(0.027f, 0.402f, 0.036f), 0.02f, new Vector3(0f, 0.004f, 0.003f), true),
+                    new Bump("Squint", new Vector3(0.02f, 0.418f, 0.04f), 0.012f, new Vector3(0f, 0.003f, 0.001f), true),
+                    new Bump("Squint", new Vector3(0.02f, 0.43f, 0.042f), 0.012f, new Vector3(0f, -0.003f, 0f), true),
+                },
+            },
         };
 
         /// <summary>Splits the baked enemy prefab in place. Repeatable: it always starts from the source mesh.</summary>
