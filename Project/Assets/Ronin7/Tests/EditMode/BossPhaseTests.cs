@@ -132,7 +132,7 @@ namespace Ronin7.Tests.EditMode
 
         [Test] public void OneOpening_CostsAtMostItsShare_ThenGuardsUntilTheNextStrike()
         {
-            EnemyDefinition p1 = Def("P1", 700f), p2 = Def("P2", 350f), p3 = Def("P3", 350f);
+            EnemyDefinition p1 = Def("P1", 700f), p2 = Def("P2", 175f), p3 = Def("P3", 175f);
             var e = Spawn(p1, p2, p3);
             Health h = e.GetComponent<Health>();
             var src = new GameObject("src");
@@ -146,7 +146,7 @@ namespace Ronin7.Tests.EditMode
                 Assert.AreEqual(640f, h.Current, 1e-3f);
                 Assert.AreEqual("Stagger", StateOf(e));
                 h.ApplyDamage(new DamageInfo(500f, Vector3.zero, Vector3.forward, src));
-                Assert.AreEqual(600f, h.Current, 1e-3f, "1/14 of 1400 per opening");
+                Assert.AreEqual(600f, h.Current, 1e-3f, "1/10.5 of 1050 per opening");
                 Assert.IsTrue(e.BossGuarded);
                 Assert.AreEqual("Chase", StateOf(e), "breaks out of the stagger");
                 h.ApplyDamage(new DamageInfo(10f, Vector3.zero, Vector3.forward, src));

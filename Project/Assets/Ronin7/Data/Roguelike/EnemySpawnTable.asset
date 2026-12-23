@@ -283,6 +283,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 5b56249b36a0be540b759358d8af6a3b, type: 2}
     addEntry: 0
     addCount: 2
+    shooterEntry: 0
   - prefab: {fileID: 6403530052352506723, guid: 4b65b8a184770224eaaa4992d88f9ea4, type: 3}
     definition: {fileID: 11400000, guid: 29e4c2a45b9fdc847aa622b588a03a27, type: 2}
     sector: 7
@@ -291,6 +292,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: aca01e138a930f140a8643f3f3506fa3, type: 2}
     addEntry: -1
     addCount: 0
+    shooterEntry: 2
   - prefab: {fileID: 8523441831507974538, guid: 79f00d4a8bf9ee7409ad959e482382e1, type: 3}
     definition: {fileID: 11400000, guid: 63e1c56627983474d8abf57958804ce7, type: 2}
     sector: 8
@@ -300,6 +302,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 7cbdd0e7f107819499aed555822d4531, type: 2}
     addEntry: 20
     addCount: 1
+    shooterEntry: 2
   - prefab: {fileID: 1816807278762028371, guid: 0310e6e225bb2e840843213fb1e21aa9, type: 3}
     definition: {fileID: 11400000, guid: b957e7f670bec0942b4689551ca40e0e, type: 2}
     sector: 0
@@ -308,6 +311,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 0fb82ab16a255e44a94cabe022cc3cde, type: 2}
     addEntry: 0
     addCount: 2
+    shooterEntry: 0
   - prefab: {fileID: 6061466016174437034, guid: 0ba0c4c780bc30d4394eccfc426274ce, type: 3}
     definition: {fileID: 11400000, guid: 31d4e044198982a4daa1f9926efc113e, type: 2}
     sector: 1
@@ -316,6 +320,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: e934b7d3bcb4fe843aeb41899c708fd4, type: 2}
     addEntry: -1
     addCount: 0
+    shooterEntry: 3
   - prefab: {fileID: 5463943896842281819, guid: e1db3bd5294a1d74fa8b9440d6f85dcd, type: 3}
     definition: {fileID: 11400000, guid: fba1dd75388c05d4895b4653e1fa58ab, type: 2}
     sector: 3
@@ -324,6 +329,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 2e5e711ed3aad954696fbce3a909b780, type: 2}
     addEntry: 15
     addCount: 2
+    shooterEntry: 2
   - prefab: {fileID: 5707826604471729344, guid: 6d035baa71390d34d966630d02693224, type: 3}
     definition: {fileID: 11400000, guid: b28ca0647f455994eb30b8a9f4e78b98, type: 2}
     sector: 4
@@ -332,6 +338,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: b9b8457942625be4283fce60e609f72f, type: 2}
     addEntry: 0
     addCount: 2
+    shooterEntry: 0
   - prefab: {fileID: 66922792112397002, guid: da314f28a5c99564fab1ad4aa31802ac, type: 3}
     definition: {fileID: 11400000, guid: f7a83710daaadba49922da6082dd9325, type: 2}
     sector: 5
@@ -340,6 +347,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 9db301479e0633542bda33046e27a35d, type: 2}
     addEntry: 17
     addCount: 2
+    shooterEntry: 17
   - prefab: {fileID: 857073187040407402, guid: e12d21a22fb6dc74eb03c2af171c7dff, type: 3}
     definition: {fileID: 11400000, guid: b8caac1c9fe347740806b07226c4f443, type: 2}
     sector: 6
@@ -348,6 +356,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: d363b0e036b86a94dba2fdc675b3b127, type: 2}
     addEntry: 18
     addCount: 2
+    shooterEntry: 2
   sectors:
   - {fileID: 11400000, guid: f45e59941e58a334589b054211646837, type: 2}
   - {fileID: 11400000, guid: 3b4f721cf411557439bb1e2c71e556e1, type: 2}

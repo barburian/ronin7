@@ -104,6 +104,10 @@ namespace Ronin7.Tests.EditMode
                 Assert.Greater(boss.phases.Length, 0, id + " boss needs a second phase");
                 if (boss.addEntry >= 0)
                     Assert.IsNotNull(sheet.RosterMinDepth(table.trash[boss.addEntry].definition, 0), id + " boss adds a type outside its roster");
+                EnemySpawnTable.Entry shooter = table.trash[boss.shooterEntry];
+                Assert.IsNotNull(sheet.RosterMinDepth(shooter.definition, 0), id + " boss shooters outside its roster");
+                var rng = new Ronin7.Core.RunRng(7u);
+                for (int i = 0; i < 20; i++) Assert.IsTrue(table.RollRangedKit(shooter, ref rng).main.ranged, id + " shooters shoot");
             }
         }
 
@@ -111,7 +115,7 @@ namespace Ronin7.Tests.EditMode
         public void EveryBoss_AtEveryPosition_HasTargetHealthAndTheSameBaseDamage()
         {
             var table = Table();
-            float[] target = { 1200f, 1800f, 3000f };
+            float[] target = { 900f, 1350f, 2250f };
             foreach (var boss in table.bosses)
             {
                 var defs = new System.Collections.Generic.List<EnemyDefinition> { boss.definition };

@@ -46,6 +46,7 @@ namespace Ronin7.EditorTools
             public string RlName;
             public int Sector;
             public string[] Phases;  // P3-07: RL names of the later phases, in order
+            public string ShooterRl; // trash RL name that shoots during the fight (start + every phase change)
             public string AddRl;     // P3-07: trash RL name called at the first phase change (null = none)
             public int AddCount;
             public string MainHand;  // P13-09: held kit composed onto the fitted socket at spawn (null = baked kit)
@@ -74,24 +75,24 @@ namespace Ronin7.EditorTools
         // the Warden Silent Garden; P13-13: Vane The Tide, Maelgorn the Obsidian Throne.
         private static readonly BossSpec[] BossSpecs =
         {
-            new BossSpec { PrefabName = "The-Warden",    DefinitionName = "Ch8Warden", RlName = "Warden",          Sector = (int)SectorId.SilentGarden,
+            new BossSpec { PrefabName = "The-Warden",    DefinitionName = "Ch8Warden", RlName = "Warden",          Sector = (int)SectorId.SilentGarden, ShooterRl = "AshScavenger",
                            Phases = new[] { "Warden_P2" }, AddRl = "AshScavenger", AddCount = 2 },   // P2 at 50%: 2 Scavengers (a Silent Garden roster type)
-            new BossSpec { PrefabName = "Vane",           DefinitionName = "Ch9Vane", RlName = "VaneWraith",        Sector = (int)SectorId.Tide,
+            new BossSpec { PrefabName = "Vane",           DefinitionName = "Ch9Vane", RlName = "VaneWraith",        Sector = (int)SectorId.Tide, ShooterRl = "DominionTrooper",
                            Phases = new[] { "VaneWraith_P2" }, MainHand = "Sword" },                                     // P2 blinks behind the player
-            new BossSpec { PrefabName = EnemyPrefabBaker.MaelgornBody, DefinitionName = "Ch16MaelgornPhase1", RlName = "Maelgorn", Sector = (int)SectorId.ObsidianThrone,
+            new BossSpec { PrefabName = EnemyPrefabBaker.MaelgornBody, DefinitionName = "Ch16MaelgornPhase1", RlName = "Maelgorn", Sector = (int)SectorId.ObsidianThrone, ShooterRl = "DominionTrooper",
                            Phases = new[] { "Maelgorn_P2", "Maelgorn_P3" }, AddRl = "GlassKnight", AddCount = 1, MainHand = "Sword" }, // P2 + 1 Glass Knight (his roster)
-            new BossSpec { PrefabName = "Kerrax",         DefinitionName = "Ch4Kerrax", RlName = "Kerrax",             Sector = (int)SectorId.Rust,
+            new BossSpec { PrefabName = "Kerrax",         DefinitionName = "Ch4Kerrax", RlName = "Kerrax",             Sector = (int)SectorId.Rust, ShooterRl = "AshScavenger",
                            Phases = new[] { "Kerrax_P2" }, AddRl = "AshScavenger", AddCount = 2 },   // charger; P2 enrages and calls 2 Ash Scavengers
-            new BossSpec { PrefabName = "Ronin-7_Edition_Clone", DefinitionName = "Ch12Edition", RlName = "Edition", Sector = (int)SectorId.Program,
+            new BossSpec { PrefabName = "Ronin-7_Edition_Clone", DefinitionName = "Ch12Edition", RlName = "Edition", Sector = (int)SectorId.Program, ShooterRl = "ProgramGrunt",
                            Phases = new[] { "Edition_P2" } },                                        // guarding duelist; P2 strikes twice
             // P13-09 (13B): arms-out bodies baked like the regulars (sockets fitted), so the sword is a held kit.
-            new BossSpec { PrefabName = "Kaelen",         DefinitionName = "Ch6Kaelen", RlName = "Kaelen",            Sector = (int)SectorId.IronDojo,
+            new BossSpec { PrefabName = "Kaelen",         DefinitionName = "Ch6Kaelen", RlName = "Kaelen",            Sector = (int)SectorId.IronDojo, ShooterRl = "DominionTrooper",
                            Phases = new[] { "Kaelen_P2" }, AddRl = "StanceMonk", AddCount = 2, MainHand = "Sword" }, // stance guard; P2 two-strike chains + 2 Stance Monks
-            new BossSpec { PrefabName = "Aldric",         DefinitionName = "Ch11Aldric", RlName = "Aldric",           Sector = (int)SectorId.BoneCanyon,
+            new BossSpec { PrefabName = "Aldric",         DefinitionName = "Ch11Aldric", RlName = "Aldric",           Sector = (int)SectorId.BoneCanyon, ShooterRl = "AshScavenger",
                            Phases = new[] { "Aldric_P2" }, AddRl = "AshScavenger", AddCount = 2, MainHand = "Sword" }, // bone caller; P2 faster swings + 2 Ash Scavengers he can raise
-            new BossSpec { PrefabName = "Sever",          DefinitionName = "Ch10Sever", RlName = "Sever",             Sector = (int)SectorId.NinefoldMines,
+            new BossSpec { PrefabName = "Sever",          DefinitionName = "Ch10Sever", RlName = "Sever",             Sector = (int)SectorId.NinefoldMines, ShooterRl = "Sapper",
                            Phases = new[] { "Sever_P2" }, AddRl = "Sapper", AddCount = 2, MainHand = "Sword" }, // feinting blinker; P2 blinks behind + 2 Sappers
-            new BossSpec { PrefabName = "Broker",         DefinitionName = "Ch2Bodyguard", RlName = "Broker",         Sector = (int)SectorId.Velorum,
+            new BossSpec { PrefabName = "Broker",         DefinitionName = "Ch2Bodyguard", RlName = "Broker",         Sector = (int)SectorId.Velorum, ShooterRl = "DominionTrooper",
                            Phases = new[] { "Broker_P2" }, AddRl = "Collector", AddCount = 2, MainHand = "Blaster" }, // shoots from 5-7 m; P2 draws a baton (BrokerEnemy) + 2 Collectors
         };
 
@@ -356,6 +357,7 @@ namespace Ronin7.EditorTools
                 mainHand = spec.MainHand != null ? EnemyWeaponBuilder.Load(spec.MainHand)
                          : spec.PrefabName == EnemyPrefabBaker.ClawedBoss ? EnemyWeaponBuilder.Load("Claws") : null,
                 phases = phases.ToArray(), addEntry = addEntry, addCount = addEntry >= 0 ? spec.AddCount : 0,
+                shooterEntry = spec.ShooterRl != null ? trashIndexOf(spec.ShooterRl) : -1,
             };
         }
 

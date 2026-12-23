@@ -269,7 +269,7 @@ namespace Ronin7.Tests.PlayMode
                 new EnemySpawnTable.BossEntry
                 {
                     prefab = BuildEnemyPrefabSource("BossPrefab"), definition = MakeDefinition(), sector = sector,
-                    phases = new[] { MakeDefinition() }, addEntry = 0, addCount = 2,
+                    phases = new[] { MakeDefinition() }, addEntry = 0, addCount = 2, shooterEntry = 0,
                 },
             };
 
@@ -278,16 +278,17 @@ namespace Ronin7.Tests.PlayMode
             EventBus.Subscribe(onCleared);
 
             RunArenaController controller = CreateController(MakeEmptyRoomLibrary(), table);
-            yield return null; // Start(): boss queued + 2 adds reserved, all inactive
+            yield return null; // Start(): boss + first shooters queued, the rest reserved, all inactive
+            int s = RunScaling.BossShooters(sector);
 
             Health[] all = controller.GetComponentsInChildren<Health>(true);
-            Assert.AreEqual(3, all.Length, "boss + 2 pre-instantiated adds");
-            int ActiveAlive() => System.Array.FindAll(all, h => h.gameObject.activeSelf && h.IsAlive).Length;
+            Assert.AreEqual(1 + 3 * s + 2, all.Length, "boss, shooters for the start and both phase changes, 2 adds");
+            int ActiveAlive() => System.Array.FindAll(all, h => h != null && h.gameObject.activeSelf && h.IsAlive).Length;
             void Kill(Health h) => h.ApplyDamage(new DamageInfo(9999f, Vector3.zero, Vector3.forward, null));
 
             yield return new WaitForSeconds(1.4f);
-            Assert.AreEqual(1, ActiveAlive(), "only the boss activates; adds wait for the phase change");
-            Health boss = System.Array.Find(all, h => h.gameObject.activeSelf);
+            Assert.AreEqual(1 + s, ActiveAlive(), "the boss and its first shooters; the rest wait for the phase changes");
+            Health boss = System.Array.Find(all, h => h.gameObject.activeSelf && h.name.StartsWith("BossPrefab"));
             FieldInfo defField = typeof(Enemy).GetField("definition", BindingFlags.NonPublic | BindingFlags.Instance);
             var phase1 = (EnemyDefinition)defField.GetValue(boss.GetComponent<Enemy>());
             Assert.AreEqual(RunScaling.BossTargetHealth(sector) / 3f, boss.Max, 1e-3f, "two authored phases become three equal acts");
@@ -298,15 +299,17 @@ namespace Ronin7.Tests.PlayMode
             Assert.AreNotSame(phase1, phase2);
 
             yield return new WaitForSeconds(1.4f);
-            Assert.AreEqual(3, ActiveAlive(), "boss + 2 adds");
+            Assert.AreEqual(RunScaling.MaxConcurrentEnemies, ActiveAlive(), "adds fill the room up to the cap");
             Assert.LessOrEqual(ActiveAlive(), RunScaling.MaxConcurrentEnemies);
 
-            foreach (Health h in all) if (h != boss && h.IsAlive) Kill(h);
-            Assert.IsFalse(controller.IsCleared);
             Kill(boss);
             Assert.IsTrue(boss.IsAlive, "the second act ends in a third");
             Kill(boss);
             Assert.IsFalse(boss.IsAlive);
+            Assert.IsFalse(controller.IsCleared, "adds on the floor still fight");
+            yield return new WaitForSeconds(1.4f);
+            Assert.AreEqual(RunScaling.MaxConcurrentEnemies - 1, ActiveAlive(), "nobody new comes once the boss is dead");
+            foreach (Health h in all) if (h != null && h.gameObject.activeSelf && h.IsAlive) Kill(h);
             Assert.IsTrue(controller.IsCleared);
             Assert.AreEqual(1, roomClearedCount);
 

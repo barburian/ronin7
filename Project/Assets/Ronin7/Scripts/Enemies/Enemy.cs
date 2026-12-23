@@ -353,7 +353,7 @@ namespace Ronin7.Enemies
 
         // ---- 0.18.3 boss openings: bosses were staggered again and again until they died (4 to 22 s) ----
         /// <summary>Most of a boss's total health (all phases) that one of its attack cycles can cost it.</summary>
-        internal const float OpeningShare = 1f / 14f;
+        internal const float OpeningShare = 1f / 10.5f; // 0.18.5: boss health went to 75%, so this keeps the damage per opening and drops a quarter of the openings
         /// <summary>Damage that still gets through while it guards.</summary>
         internal const float GuardedScale = 0.1f;
         /// <summary>The guard drops by itself after this long, in case the boss cannot reach the player to strike.</summary>

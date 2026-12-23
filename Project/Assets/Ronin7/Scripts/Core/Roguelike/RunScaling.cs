@@ -34,13 +34,16 @@ namespace Ronin7.Core
             return baseMultiplier * KindDamageFactor(kind);
         }
 
-        private static readonly float[] BossHealthBySector = { 1200f, 1800f, 3000f }; // the length comes from Enemy.OpeningShare, not from more health here
+        private static readonly float[] BossHealthBySector = { 900f, 1350f, 2250f }; // the length comes from Enemy.OpeningShare, so change both together
         private static readonly float[] BossDamageBySector = { 0.9f, 1.1f, 1.3f };
 
         /// <summary>P1-10 (BUG-10): total boss HP by sector (replaces the depth multiplier for Boss
         /// nodes). Out-of-range sectors clamp to the nearest band. Until Maelgorn's phases land
         /// (P3-07) the whole total sits on his single definition.</summary>
         public static float BossTargetHealth(int sector) => BossHealthBySector[Mathf.Clamp(sector, 0, BossHealthBySector.Length - 1)];
+
+        /// <summary>Ranged enemies that join a boss fight at its start and again at every phase change.</summary>
+        public static int BossShooters(int sector) => sector <= 0 ? 1 : 2;
 
         /// <summary>P1-10: damage multiplier on the boss's base damage, by sector (clamped).</summary>
         public static float BossDamageMultiplier(int sector) => BossDamageBySector[Mathf.Clamp(sector, 0, BossDamageBySector.Length - 1)];

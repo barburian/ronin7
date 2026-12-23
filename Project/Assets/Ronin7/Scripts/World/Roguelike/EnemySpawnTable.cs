@@ -44,6 +44,8 @@ namespace Ronin7.World
             [Tooltip("P3-07: trash[] index of the adds called at the first phase change (-1 = none).")]
             public int addEntry = -1;
             public int addCount;
+            [Tooltip("Index into trash[] of the body that shoots during this boss fight: at the start and at every phase change (-1 = none).")]
+            public int shooterEntry = -1;
         }
 
         /// <summary>P8-02b: one rollable weapon loadout (main + optional off-hand).</summary>
@@ -69,6 +71,15 @@ namespace Ronin7.World
             int n = rng.NextInt(melee);
             foreach (Kit k in kits) if ((k.main == null || !k.main.ranged) && n-- == 0) return k;
             return kits[0];
+        }
+
+        /// <summary>A boss's shooters: the entry's own kit when that shoots, else uniform over the ranged <see cref="kits"/>.</summary>
+        public Kit RollRangedKit(Entry e, ref Ronin7.Core.RunRng rng)
+        {
+            var own = new Kit { main = e.mainHand, off = e.offHand };
+            if (e.fixedKit || kits == null) return own;
+            Kit[] ranged = System.Array.FindAll(kits, k => k.main != null && k.main.ranged);
+            return ranged.Length > 0 ? ranged[rng.NextInt(ranged.Length)] : own;
         }
 
         public Entry[] trash;

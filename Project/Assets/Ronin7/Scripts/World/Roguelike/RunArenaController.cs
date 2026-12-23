@@ -50,7 +50,8 @@ namespace Ronin7.World
         // P3-07: the boss, its adds (instantiated inactive in Start like every other enemy — A5.5: never
         // Instantiate inside the blade-contact frame that triggers the phase change) and its north-wall bar.
         private Health boss;
-        private readonly List<QueuedEnemy> reservedAdds = new();
+        private readonly Queue<List<QueuedEnemy>> reservedAdds = new(); // one group per boss phase change
+        private bool bossDown; // not IsAlive: that is false while a phase change is running
         private float[] bossPhaseHealth; // scaled HP per phase, in order
         private int bossPhase;
         private Transform bossBarFill;
@@ -128,7 +129,7 @@ namespace Ronin7.World
             deadClones.Clear();
         }
 
-        /// <summary>P3-07: the first phase change releases the boss's adds through the normal wave path.</summary>
+        /// <summary>P3-07: every phase change releases its group of adds.</summary>
         private void OnBossPhaseChanged(BossPhaseChanged e)
         {
             if (boss == null || e.Boss != boss.gameObject) return;
@@ -136,17 +137,38 @@ namespace Ronin7.World
             SpawnAdds();
         }
 
-        /// <summary>P3-07: moves the pre-instantiated adds into the queue as extra waves (<= WaveSize each) and releases it
-        /// via <see cref="ActivateNextWave"/> → <see cref="ActivateFront"/>, so the
+        /// <summary>P3-07: moves this phase's pre-instantiated adds into the queue and releases them
+        /// via <see cref="ReleaseWaves"/> → <see cref="ActivateFront"/>, so the
         /// <see cref="RunScaling.MaxConcurrentEnemies"/> cap, telegraphs and clear logic all apply.</summary>
         private void SpawnAdds()
         {
             if (reservedAdds.Count == 0) return;
-            queued.AddRange(reservedAdds);
-            waves.AddRange(WaveComposer.SplitWaves(reservedAdds.Count, WaveSize)); // waves <= WaveSize so none strand behind the release cap
-            reservedAdds.Clear();
-            if (WaveDue(aliveCount, pending.Count, waves.Count - nextWave)) ActivateNextWave();
+            List<QueuedEnemy> adds = reservedAdds.Dequeue();
+            queued.AddRange(adds);
+            foreach (QueuedEnemy _ in adds) waves.Add(1);
+            ReleaseWaves();
             EventBus.Publish(new RoomProgress(Remaining));
+        }
+
+        /// <summary>Boss fight: adds come one by one whenever there is room under the cap, so shooters are always about.
+        /// Any other room (or after the boss): the next wave once at most one enemy is left.</summary>
+        private void ReleaseWaves()
+        {
+            if (boss != null && !bossDown)
+                while (nextWave < waves.Count && ReleaseCount(aliveCount + pending.Count, queued.Count, RunScaling.MaxConcurrentEnemies) >= waves[nextWave]) ActivateNextWave();
+            else if (WaveDue(aliveCount, pending.Count, waves.Count - nextWave)) ActivateNextWave();
+        }
+
+        /// <summary>The boss is dead: whoever is on the floor still fights, nobody new comes.</summary>
+        private void DropWaitingAdds()
+        {
+            foreach (QueuedEnemy q in queued)
+            {
+                if (q.Definition != null) deadClones.Add(q.Definition);
+                if (q.Health != null) Destroy(q.Health.gameObject);
+            }
+            queued.Clear();
+            nextWave = waves.Count;
         }
 
         /// <summary>P2-04: raise one arch per choice on the wall the player faces (after the reward is resolved).</summary>
@@ -381,7 +403,7 @@ namespace Ronin7.World
 
         private Vector3 ResolveExclusionCentre() => ExclusionCentre(transform);
 
-        private void SpawnEnemy(SpawnRequest request, RunNode node)
+        private void SpawnEnemy(SpawnRequest request, RunNode node, bool shooter = false)
         {
             ResolveEntry(request, out GameObject prefab, out EnemyDefinition definitionAsset);
 
@@ -409,7 +431,7 @@ namespace Ronin7.World
             if (!request.IsBoss && enemy != null)
             {
                 RunRng kitRng = RunRng.ForNode(runSeed ^ 0x4B17u, node.Index * 31 + queued.Count);
-                EnemySpawnTable.Kit kit = spawnTable.RollKit(spawnTable.trash[request.EntryIndex], ref kitRng, rangedThisRoom);
+                EnemySpawnTable.Kit kit = shooter ? spawnTable.RollRangedKit(spawnTable.trash[request.EntryIndex], ref kitRng) : spawnTable.RollKit(spawnTable.trash[request.EntryIndex], ref kitRng, rangedThisRoom);
                 if (kit.main != null)
                 {
                     if (kit.main.ranged) rangedThisRoom++;
@@ -490,20 +512,36 @@ namespace Ronin7.World
             return hp;
         }
 
-        /// <summary>P3-07: instantiates the boss entry's adds now (inactive, under the fade) and holds them
-        /// out of the queue until the first <see cref="BossPhaseChanged"/>.</summary>
+        /// <summary>P3-07: instantiates the whole fight's adds now (inactive, under the fade). The first shooters stay in the
+        /// queue and start with the boss; the rest wait, one group per <see cref="BossPhaseChanged"/>: shooters every
+        /// time, the entry's own adds with the first.</summary>
         private void ReserveBossAdds(SpawnRequest bossRequest, RunNode node)
         {
             // Only a multi-phase boss that just spawned (a single-phase boss never changes phase, so no adds).
             if (bossPhaseHealth == null || queued.Count == 0 || queued[queued.Count - 1].Health != boss || reservedAdds.Count > 0) return;
             EnemySpawnTable.BossEntry entry = spawnTable.bosses[bossRequest.EntryIndex];
-            if (entry.addEntry < 0 || spawnTable.trash == null || entry.addEntry >= spawnTable.trash.Length) return;
-            int before = queued.Count;
-            int addCount = entry.addCount + RunState.HeatRankOf(HeatRank.EscortedBosses); // P4-09 Escorted Bosses
-            for (int i = 0; i < addCount; i++)
-                SpawnEnemy(new SpawnRequest(entry.addEntry, bossRequest.Position, isBoss: false), node);
-            reservedAdds.AddRange(queued.GetRange(before, queued.Count - before));
-            queued.RemoveRange(before, queued.Count - before);
+            bool shooters = InTrash(entry.shooterEntry);
+            if (shooters) AddShooters();
+            for (int phase = 1; phase < bossPhaseHealth.Length; phase++)
+            {
+                int before = queued.Count;
+                if (shooters) AddShooters();
+                if (phase == 1 && InTrash(entry.addEntry))
+                {
+                    int addCount = entry.addCount + RunState.HeatRankOf(HeatRank.EscortedBosses); // P4-09 Escorted Bosses
+                    for (int i = 0; i < addCount; i++)
+                        SpawnEnemy(new SpawnRequest(entry.addEntry, bossRequest.Position, isBoss: false), node);
+                }
+                reservedAdds.Enqueue(queued.GetRange(before, queued.Count - before));
+                queued.RemoveRange(before, queued.Count - before);
+            }
+
+            bool InTrash(int index) => spawnTable.trash != null && index >= 0 && index < spawnTable.trash.Length;
+            void AddShooters()
+            {
+                for (int i = 0; i < RunScaling.BossShooters(node.Sector); i++)
+                    SpawnEnemy(new SpawnRequest(entry.shooterEntry, bossRequest.Position, isBoss: false), node, shooter: true);
+            }
         }
 
         private void ResolveEntry(SpawnRequest request, out GameObject prefab, out EnemyDefinition definitionAsset)
@@ -926,8 +964,9 @@ namespace Ronin7.World
             if (definition != null) deadClones.Add(definition); // A5.7 — no orphaned runtime clone (destroyed at the clear)
             if (phases != null) foreach (EnemyDefinition p in phases) if (p != null) Destroy(p); // P3-07: every phase clone too
             if (health == boss && bossBarFill != null) bossBarFill.parent.gameObject.SetActive(false);
+            if (health == boss) { bossDown = true; DropWaitingAdds(); }
 
-            if (WaveDue(aliveCount, pending.Count, waves.Count - nextWave)) ActivateNextWave();
+            ReleaseWaves();
 
             EventBus.Publish(new RoomProgress(Remaining));
             if (Remaining <= 0) CheckStrays();
