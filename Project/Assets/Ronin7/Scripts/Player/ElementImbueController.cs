@@ -16,7 +16,7 @@ namespace Ronin7.Player
         private float until = -1f, readyAt = float.NegativeInfinity, cdScale = 1f; // until: game time; readyAt: unscaled time
 
         /// <summary>Seconds until castable (<paramref name="now"/> unscaled): the full cooldown while the buff runs.</summary>
-        public float ReadyIn(float now) => float.IsPositiveInfinity(readyAt) ? Cooldown * cdScale : Mathf.Max(0f, readyAt - now);
+        public float ReadyIn(float now) => float.IsPositiveInfinity(readyAt) ? Cooldown * cdScale : Mathf.Max(0f, readyAt - now - SkillCooldown.Credit);
 
         /// <summary>Where <paramref name="p"/> projects onto the blade (0 = base, 1 = tip) and its distance to it.</summary>
         public static float Along(Vector3 p, Vector3 bladeBase, Vector3 tip, out float distance)
@@ -48,7 +48,7 @@ namespace Ronin7.Player
         {
             if (until < 0f || now < until) return false;
             until = -1f;
-            readyAt = unscaledNow + Cooldown * cdScale;
+            readyAt = unscaledNow + Cooldown * cdScale + SkillCooldown.Credit;
             return true;
         }
 
@@ -125,7 +125,7 @@ namespace Ronin7.Player
             if (element == ImbueElement.None) { noElement = true; Haptics.Pulse(HandednessRig.OffHand(GameSettings.Active.LeftHanded), 0.15f, 0.03f); return; }
             last = element;
             mods.Imbued = element;
-            logic.Begin(Time.time, SkillRig.CooldownScale(mods));
+            logic.Begin(Time.time, SkillRig.CastCooldownScale(mods));
             fired = true;
             Color rim = element == ImbueElement.Bleed ? BleedRim : StormRim;
             for (int i = 0; i < swordRenderers.Length; i++)

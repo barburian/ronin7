@@ -98,7 +98,7 @@ namespace Ronin7.Player
             if (v.magnitude < KiaiLogic.MinSpeed) return;
             Transform head = rig.Head != null ? rig.Head : transform;
             if (!KiaiLogic.IsForward(v, head.forward)) { sideways = true; return; }
-            if (!logic.TryFire(v.magnitude, now, SkillRig.CooldownScale(mods))) return;
+            if (!logic.TryFire(v.magnitude, now, SkillRig.CastCooldownScale(mods))) return;
             fired = true;
             Fire(head, now);
         }

@@ -202,7 +202,7 @@ namespace Ronin7.Player
             phase = Phase.Idle;
             holster.SuppressResheathe = false;
             if (mods == null) mods = GetComponentInParent<PlayerCombatModifiers>();
-            cooldown.Start(Time.unscaledTime, ThrowLogic.Cooldown * SkillRig.CooldownScale(mods)); // A16.5: cooldown starts when the throw ends
+            cooldown.Start(Time.unscaledTime, ThrowLogic.Cooldown * SkillRig.CastCooldownScale(mods)); // A16.5: cooldown starts when the throw ends
         }
     }
 }

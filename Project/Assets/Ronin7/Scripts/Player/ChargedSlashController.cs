@@ -149,7 +149,7 @@ namespace Ronin7.Player
             }
             else if (!overhead) cooldownLogged = false;
 
-            switch (logic.Tick(now, overhead, down, SkillRig.CooldownScale(mods)))
+            switch (logic.Tick(now, overhead, down, SkillRig.CastCooldownScale(mods)))
             {
                 case ChargeLogic.Result.Fired:
                     Fire();

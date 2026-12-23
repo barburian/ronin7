@@ -111,6 +111,10 @@ namespace Ronin7.Combat
         /// would be a lie).</summary>
         public HitBonus QuickDrawBonus;
 
+        /// <summary>P12-02 relics (Duelist's Ribbon, First Blood, Giant's Knuckle, Crowd Drum, Third Stroke): multiplied INSIDE the
+        /// boon group, so its 2x cap also limits them.</summary>
+        public HitBonus RelicBonus;
+
         /// <summary>Posture scale of the blade hit currently being applied; <see cref="BladeDamager"/> sets it
         /// around <c>Health.ApplyDamage</c> and <c>PostureMeter</c> reads it synchronously. 1 otherwise.</summary>
         public float HitPostureScale { get; set; } = 1f;
@@ -120,12 +124,13 @@ namespace Ronin7.Combat
         public float DamageMultiplierFor(GameObject victim, out float postureScale)
         {
             postureScale = 1f;
-            float riposte = 1f, draw = 1f;
+            float riposte = 1f, draw = 1f, relic = 1f;
             if (RiposteBonus != null) { riposte = RiposteBonus(victim, out float p); postureScale *= p; }
             if (QuickDrawBonus != null) { draw = QuickDrawBonus(victim, out float p); postureScale *= p; }
+            if (RelicBonus != null) { relic = RelicBonus(victim, out float p); postureScale *= p; }
             if (riposte > 1f) { LastRiposteVictim = victim; LastRiposteFrame = Time.frameCount; } // P4-05 Thunder Riposte
             return Mathf.Min(ParryFlowMultiplier * ComboMultiplier * OverdriveMultiplier, MaxDamageMultiplier)
-                   * Mathf.Min(BoonMultiplier * riposte * LastStandScale, MaxBoonMultiplier) * draw;
+                   * Mathf.Min(BoonMultiplier * riposte * relic * LastStandScale, MaxBoonMultiplier) * draw;
         }
 
         /// <summary>P4-05: the victim and frame of the last riposte-boosted hit (Thunder Riposte reads them).</summary>

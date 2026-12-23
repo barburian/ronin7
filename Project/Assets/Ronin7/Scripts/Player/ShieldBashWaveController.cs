@@ -122,7 +122,7 @@ namespace Ronin7.Player
             if (v.magnitude < ShieldBashLogic.MinSpeed) return;
             Transform head = rig.Head != null ? rig.Head : transform;
             if (!ShieldBashLogic.IsForward(v, head.forward)) { sideways = true; return; }
-            if (!logic.TryFire(v.magnitude, now, SkillRig.CooldownScale(mods))) return;
+            if (!logic.TryFire(v.magnitude, now, SkillRig.CastCooldownScale(mods))) return;
             fired = true;
             Fire(offHand, head.forward);
         }

@@ -67,6 +67,13 @@ namespace Ronin7.Player
         public static float CooldownScale(PlayerCombatModifiers mods) =>
             PlayerCombatModifiers.CooldownScale(mods != null ? mods.Boon(BoonEffectKind.AbilityHaste) : 0f);
 
+        /// <summary><see cref="CooldownScale"/> for a cast skill: 0 when P12-02 Echoing Scroll spares this cast. It rolls on every call,
+        /// and only the call of the frame that casts counts, so the chance per cast stays exact.</summary>
+        public static float CastCooldownScale(PlayerCombatModifiers mods) => CastCooldownScale(mods, UnityEngine.Random.value);
+
+        internal static float CastCooldownScale(PlayerCombatModifiers mods, float roll) =>
+            roll < RunState.RelicValue(RelicId.EchoingScroll) ? 0f : CooldownScale(mods);
+
         /// <summary>Hand velocity in real m/s. HandVelocityTracker divides by the (slow-mo scaled)
         /// fixedDeltaTime, so it reads 1/timeScale too fast under slow-mo; 0 while paused.</summary>
         public static Vector3 RealVelocity(HandVelocityTracker t) =>

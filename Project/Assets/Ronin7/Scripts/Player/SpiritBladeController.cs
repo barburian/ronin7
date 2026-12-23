@@ -190,7 +190,7 @@ namespace Ronin7.Player
             var grabber = offHand.GetComponent<Grabber>();
             if (mods == null) mods = GetComponentInParent<PlayerCombatModifiers>();
             float dist = SpiritBladeLogic.HiltDistance(offHand.position, grab.transform.position, grab.transform.forward);
-            var tap = logic.Sample(dist, grabber != null && (grabber.GripHeld || grabber.Held != null), now, SkillRig.CooldownScale(mods));
+            var tap = logic.Sample(dist, grabber != null && (grabber.GripHeld || grabber.Held != null), now, SkillRig.CastCooldownScale(mods));
             if (tap != SpiritBladeLogic.Tap.None) enteredOnce = true;
             if (tap == SpiritBladeLogic.Tap.Gripped) gripped = true;
             if (tap != SpiritBladeLogic.Tap.Cast) return;

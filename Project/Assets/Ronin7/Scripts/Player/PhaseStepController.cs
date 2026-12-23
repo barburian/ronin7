@@ -99,7 +99,8 @@ namespace Ronin7.Player
         private void Update()
         {
             // Read at use time (onLoaded pushes boons after Awake).
-            float cooldown = cooldownSeconds * PlayerCombatModifiers.CooldownScale(Boon(BoonEffectKind.AbilityHaste));
+            float cooldown = cooldownSeconds * PlayerCombatModifiers.CooldownScale(Boon(BoonEffectKind.AbilityHaste)
+                - RunState.RelicValue(RelicId.QuicksilverVial)); // P12-02: no relic changes the dash
             int max = MaxCharges(Boon(BoonEffectKind.PhaseCharges));
             if (charges < 0) charges = max;
             TickCharges(ref charges, ref rechargeRemaining, Time.unscaledDeltaTime, max, cooldown);

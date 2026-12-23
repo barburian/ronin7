@@ -363,7 +363,8 @@ namespace Ronin7.Flow
         {
             int heat = 0;
             foreach (int r in snapshot.heatRanks) heat += r;
-            return ApplyHeatEchoes(RunScaling.EchoResult(RunSnapshot.DepthOf(snapshot), false), heat);
+            float jar = snapshot.relics != null && snapshot.relics.Contains(RelicId.EchoJar) ? RelicTable.Find(RelicId.EchoJar).A : 0f; // P12-02
+            return ApplyHeatEchoes(ApplyEchoGain(RunScaling.EchoResult(RunSnapshot.DepthOf(snapshot), false), jar), heat);
         }
 
         private static uint GenerateSeed() => (uint)UnityEngine.Random.Range(1, int.MaxValue);
@@ -391,6 +392,7 @@ namespace Ronin7.Flow
 
             int rerollLevel = MetaProgression.UpgradeLevel(MetaUpgradeId.RerollTokens);
             if (rerollLevel > 0) RunState.AddRerollToken(rerollLevel);
+            RunState.GrantRelicStart(); // P12-02
         }
 
         /// <summary>Grants up to <paramref name="level"/> stacks of a meta-upgrade boon, clamped to the
@@ -1141,7 +1143,7 @@ namespace Ronin7.Flow
             for (int i = 0; i < shopStock.Count; i++)
             {
                 var b = shopStock[i];
-                int price = ShopPrice(b.rarity);
+                int price = RelicTable.ShopPrice(ShopPrice(b.rarity));
                 choicePanel.SetOption(i, BoonOfferPanel.FormatChoiceTitle(b), BoonOfferPanel.RarityColor(b.rarity), BoonOfferPanel.FormatChoiceDescription(b),
                     shopSold[i] ? "SOLD" : RunHudPanel.ShardGlyph + " " + price, !shopSold[i] && shards >= price);
                 choicePanel.SetInfo(i, b);
@@ -1149,14 +1151,15 @@ namespace Ronin7.Flow
             // BUG-30 for the shop too: at full HP MEND would take 40 Shards and heal nothing, so it says so and is disabled.
             var health = VRRig.Instance != null ? VRRig.Instance.GetComponent<Health>() : null;
             bool useful = health != null && ShopMendUseful(health.Current, health.Max);
-            choicePanel.SetFooter(0, mendSold ? "MEND · SOLD" : !useful ? "MEND · " + ForgeHpFull : "MEND 25% · " + RunHudPanel.ShardGlyph + " " + MendPrice,
-                true, !mendSold && useful && shards >= MendPrice);
+            int mend = RelicTable.ShopPrice(MendPrice);
+            choicePanel.SetFooter(0, mendSold ? "MEND · SOLD" : !useful ? "MEND · " + ForgeHpFull : "MEND 25% · " + RunHudPanel.ShardGlyph + " " + mend,
+                true, !mendSold && useful && shards >= mend);
         }
 
         private void BuyShopBoon(int index)
         {
             if (shopStock == null || index < 0 || index >= shopStock.Count || shopSold[index]) return;
-            if (!RunState.TrySpendShards(ShopPrice(shopStock[index].rarity))) return;
+            if (!RunState.TrySpendShards(RelicTable.ShopPrice(ShopPrice(shopStock[index].rarity)))) return;
             shopSold[index] = true;
             GrantBoon(shopStock[index]);
             RefreshShop();
@@ -1165,7 +1168,7 @@ namespace Ronin7.Flow
         private void BuyMend()
         {
             var health = VRRig.Instance != null ? VRRig.Instance.GetComponent<Health>() : null;
-            if (mendSold || health == null || !ShopMendUseful(health.Current, health.Max) || !RunState.TrySpendShards(MendPrice)) return;
+            if (mendSold || health == null || !ShopMendUseful(health.Current, health.Max) || !RunState.TrySpendShards(RelicTable.ShopPrice(MendPrice))) return;
             mendSold = true;
             health.SetCurrent(MendResult(health.Current, health.Max));
             RunState.NotePlayerHealth(health.Current);
@@ -1422,7 +1425,7 @@ namespace Ronin7.Flow
             // checkpoint save, so abandoning at the sector card pays the same as Save & Quit then ABANDON.
             int depth = LossDepth(RunState.Depth, RunState.CurrentNode.Kind == RoomKind.Boss && (RunState.AtCheckpoint || lastClearedNode == RunState.NodeIndex));
             // P4-11 (D-11): Echoes are paid once, here, from the result; Shards are dropped with the run.
-            int echoes = RunEchoResult(won, depth, boonInventory.Bonus(BoonEffectKind.EchoGain), RunState.HeatTotal);
+            int echoes = RunEchoResult(won, depth, boonInventory.Bonus(BoonEffectKind.EchoGain) + RunState.RelicValue(RelicId.EchoJar), RunState.HeatTotal);
             bool firstRun = MetaProgression.RunsCompleted == 0; // P6-04: read before NoteRunEnded counts this run
             MetaProgression.AddEchoes(echoes);
             MetaProgression.NoteRunEnded(won ? RunMapGenerator.TotalNodes : depth, won, RunState.HitsTaken, RunState.Difficulty);
@@ -1624,6 +1627,20 @@ namespace Ronin7.Flow
             for (int k = 0; k < PlayerCombatModifiers.BoonKindCount; k++)
                 modifiers.SetBoon((BoonEffectKind)k, inventory.Bonus((BoonEffectKind)k));
             modifiers.OwnedElements = ElementsFor(inventory.OwnedTags);
+            // P12-02: relics on existing stats, under the same caps (haste 40%, perfect window +0.04 s).
+            modifiers.SetBoon(BoonEffectKind.AbilityHaste, inventory.Bonus(BoonEffectKind.AbilityHaste) + RunState.RelicValue(RelicId.QuicksilverVial));
+            modifiers.SetBoon(BoonEffectKind.ParryWindow, inventory.Bonus(BoonEffectKind.ParryWindow)
+                + RunState.RelicValue(RelicId.PolishedTsuba) / PerfectParryWindow);
+        }
+
+        /// <summary>Same as the private const in MeleeAttacker (pinned by RelicEffectTests): the ParryWindow stat is a fraction of it.</summary>
+        internal const float PerfectParryWindow = 0.12f;
+
+        /// <summary>P12-02 Rice Bowl: heals on entering a room. Not when resuming at a CHECKPOINT: that room is already beaten,
+        /// and Save and Quit there would heal again and again.</summary>
+        internal static void HealOnRoomEntry(Health health)
+        {
+            if (!RunState.AtCheckpoint) health.Heal(RunState.RelicValue(RelicId.RiceBowl) * health.Max);
         }
 
         /// <summary>P4-05: owning a Bleed / Storm boon owns that S8 Imbue element.</summary>
@@ -1695,6 +1712,7 @@ namespace Ronin7.Flow
             // every damage/parry-flow/combo boon silently does nothing on the arena rig.
             RigCombatSetup.Wire(VRRig.Instance.gameObject, weapons, RunState.LoadoutId); // P11-01a
             PushBoonStats(modifiers, boonInventory);
+            if (RunState.Relics.Count > 0 && !modifiers.TryGetComponent<RelicProcs>(out _)) modifiers.gameObject.AddComponent<RelicProcs>(); // P12-02
 
             var health = VRRig.Instance.GetComponent<Health>();
             if (health != null)
@@ -1712,6 +1730,7 @@ namespace Ronin7.Flow
                 if (maxAdd != 0f || maxPct != 0f) health.Configure(BoonMaxHealth(health.Max, maxAdd, maxPct));
                 if (RunState.PlayerHealth >= 0f)
                     health.SetCurrent(RunState.CarryOverHealth(RunState.PlayerHealth, health.Max));
+                HealOnRoomEntry(health);
 
                 // A6.1/A6.2: chain, never clobber and never null. UnbrokenWard (or any other death
                 // interceptor) may already have registered itself in OnEnable, which runs before this

@@ -336,6 +336,8 @@ namespace Ronin7.Enemies
 
         /// <summary>A15.9: the Whip lasso cannot grab this. Later boss phases are unflagged clones, so the phase list counts too.</summary>
         public bool IsEliteOrBoss => Submerged || IsBoss || (definition != null && (definition.isElite || definition.isBoss));
+        /// <summary>P12-02: a boss in any phase (Headsman's Cord spares it).</summary>
+        public bool IsBossBody => IsBoss || (definition != null && definition.isBoss);
         /// <summary>P13-13 Diver: under the floor, so no aimed skill (lasso, homing, hook, spirit blade) may pick it.</summary>
         public virtual bool Submerged => false;
 

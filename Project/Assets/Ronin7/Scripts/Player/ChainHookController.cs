@@ -133,7 +133,7 @@ namespace Ronin7.Player
             latched.Displace(pull, seconds, forced: true);
             latched.ForceStagger();
             if (mods == null) mods = GetComponentInParent<PlayerCombatModifiers>();
-            cooldown.Start(now + seconds, cooldownSeconds * SkillRig.CooldownScale(mods)); // A16.5: cooldown starts when the pull ends
+            cooldown.Start(now + seconds, cooldownSeconds * SkillRig.CastCooldownScale(mods)); // A16.5: cooldown starts when the pull ends
             fired = true;
             Haptics.Pulse(HandednessRig.OffHand(GameSettings.Active.LeftHanded), 1f, 0.12f);
             EventBus.Publish(new AbilityActivated(ArtId.ChainHook));

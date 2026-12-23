@@ -17,7 +17,7 @@ namespace Ronin7.Player
 
         public int Cracks { get; private set; }
 
-        public float ReadyIn(float now) => float.IsPositiveInfinity(readyAt) ? Cooldown * cdScale : Mathf.Max(0f, readyAt - now);
+        public float ReadyIn(float now) => float.IsPositiveInfinity(readyAt) ? Cooldown * cdScale : Mathf.Max(0f, readyAt - now - SkillCooldown.Credit);
 
         /// <summary>Feed the main-hand real speed (m/s) every frame (unscaled <paramref name="now"/>). A snap is a peak above
         /// <see cref="SnapSpeed"/>; it re-arms only after speed drops below <see cref="RearmSpeed"/>. True on the second snap inside the window while armed and ready.</summary>
@@ -44,7 +44,7 @@ namespace Ronin7.Player
         {
             if (until < 0f || gameNow < until) return false;
             until = -1f;
-            readyAt = unscaledNow + Cooldown * cdScale;
+            readyAt = unscaledNow + Cooldown * cdScale + SkillCooldown.Credit;
             return true;
         }
     }
@@ -72,7 +72,7 @@ namespace Ronin7.Player
         private void Fire()
         {
             if (mods == null) mods = GetComponentInParent<PlayerCombatModifiers>();
-            logic.Begin(Time.time, SkillRig.CooldownScale(mods));
+            logic.Begin(Time.time, SkillRig.CastCooldownScale(mods));
             WhipController.CrackCooldownOverride = RapidLashLogic.CrackCooldown;
             fired = true;
             EventBus.Publish(new AbilityActivated(ArtId.RapidLash));
