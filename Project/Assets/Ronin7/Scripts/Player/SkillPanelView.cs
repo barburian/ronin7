@@ -113,7 +113,7 @@ namespace Ronin7.Player
                 sb.Append("</color>\n");
             }
             if (logic.HighlightIndex >= 0 && logic.HighlightIndex < logic.Skills.Count) // what the highlighted skill asks for, before it is picked
-                sb.Append("<size=50%><color=#FFE680>").Append(SkillText.Gesture(logic.Skills[logic.HighlightIndex].Id)).Append("</color></size>\n");
+                sb.Append("<size=50%><color=#FFE680>").Append(SkillText.Gesture(logic.Skills[logic.HighlightIndex].Id, GameSettings.Active.LeftHanded)).Append("</color></size>\n");
             sb.Append("<size=50%><color=#80D8FF>").Append(SkillText.Controls(GameSettings.Active.LeftHanded)).Append("</color></size>\n");
             sb.Append("<size=60%><color=#B8A878>");
             int row = logic.Skills.Count;

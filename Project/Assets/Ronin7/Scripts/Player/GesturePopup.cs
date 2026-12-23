@@ -65,7 +65,7 @@ namespace Ronin7.Player
             if (hand == null) return;
             need = SkillPanelLogic.HandNeedOf(id);
             tips = GameSettings.Active.GestureTips;
-            gesture = tips ? "<b>" + SkillText.Name(id) + "</b>\n<size=70%>" + SkillText.Gesture(id) + "</size>" : null;
+            gesture = tips ? "<b>" + SkillText.Name(id) + "</b>\n<size=70%>" + SkillText.Gesture(id, GameSettings.Active.LeftHanded) + "</size>" : null;
             poses = PosesFor(id);
             lastPrompt = "?"; // sentinel: forces the first text build
             // Hand state sources: off-hand Grabber (held item) and the rig's PolearmShieldGear (which item is the shield).

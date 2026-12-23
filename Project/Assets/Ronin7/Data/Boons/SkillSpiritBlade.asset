@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ronin7.Combat::Ronin7.Combat.BoonDefinition
   id: boon_skill_spirit_blade
   displayName: Spirit Blade
-  description: '{trigger} and pick it, then tap your holstered katana: it parries one hit for you.'
+  description: '{trigger} and pick it, put your off-hand blade away, then tap it on your hip: it flies out, fights for 5 s and parries one hit.'
   rarity: 1
   effect: 42
   magnitude: 0

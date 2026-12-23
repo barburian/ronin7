@@ -73,8 +73,8 @@ namespace Ronin7.Flow
                 case BoonId.HollowOath: return "Double Epic boons, -20% max HP";
                 case BoonId.SkillChargedSlash: return "One heavy overhead cut";
                 case BoonId.SkillBladeThrow: return "Throw your blade, then recall it";
-                case BoonId.SkillKiaiPalm: return "Shockwave from your empty hand";
-                case BoonId.SkillSpiritBlade: return "Your sheathed katana parries one hit";
+                case BoonId.SkillKiaiPalm: return "A wind wall pushes enemies and bolts back";
+                case BoonId.SkillSpiritBlade: return "Your sheathed blade flies out and fights";
                 case BoonId.SkillShieldBashWave: return "Shield punch sends a shockwave";
                 case BoonId.SkillRapidLash: return "The whip cracks by itself for 5 s";
                 case BoonId.SkillChainHook: return "Yank an enemy to you";
@@ -269,7 +269,7 @@ namespace Ronin7.Flow
                     return "The first hit within " + N(QuickDrawLogic.HitWindow) + " s of a fast draw deals x" + N(QuickDrawLogic.DamageScale) + ".\n" + Auto
                         + trigger + ": pull the sheathed weapon out quickly. Sheathe it to re-arm.";
             }
-            string gesture = SkillText.Gesture(id);
+            string gesture = SkillText.Gesture(id, Left);
             if (gesture == null) return null;
             string what;
             float cooldown;
@@ -277,8 +277,8 @@ namespace Ronin7.Flow
             {
                 case SkillTable.ChargedSlash: what = "A wave flies " + N(ChargeLogic.Range) + " m and deals " + Pct(ChargeLogic.DamageFraction) + " of a full hit."; cooldown = ChargeLogic.Cooldown; break;
                 case SkillTable.BladeThrow: what = "The blade flies at an enemy within " + N(ThrowLogic.HomingRange) + " m and cuts through."; cooldown = ThrowLogic.Cooldown; break;
-                case SkillTable.KiaiPalm: what = "A wind wall goes " + N(KiaiLogic.Range) + " m: " + N(KiaiLogic.Posture) + " posture damage, pushes enemies " + N(KiaiLogic.Shove) + " m, turns bolts away."; cooldown = KiaiLogic.Cooldown; break;
-                case SkillTable.SpiritBlade: what = "The katana fights by itself for " + N(SpiritBladeLogic.GuardSeconds) + " s, " + Pct(SpiritBladeLogic.DamageFraction) + " of a full hit per cut, and parries one strike."; cooldown = SpiritBladeLogic.Cooldown; break;
+                case SkillTable.KiaiPalm: what = "A wind wall goes " + N(KiaiLogic.Range) + " m: " + N(KiaiLogic.Posture) + " posture damage, pushes enemies " + N(KiaiLogic.Shove) + " m, turns bolts back."; cooldown = KiaiLogic.Cooldown; break;
+                case SkillTable.SpiritBlade: what = "The blade on your hip flies out and fights by itself for " + N(SpiritBladeLogic.GuardSeconds) + " s, " + Pct(SpiritBladeLogic.DamageFraction) + " of a full hit per cut, and it parries one strike."; cooldown = SpiritBladeLogic.Cooldown; break;
                 case SkillTable.ChainHook: what = "Pulls the nearest enemy to " + N(ChainLogic.Standoff) + " m in front of you."; cooldown = ChainHookController.CooldownSeconds; break;
                 case SkillTable.ShieldBashWave: what = "Staggers every enemy within " + N(ShieldBashLogic.Range) + " m in front of you. No damage."; cooldown = ShieldBashLogic.Cooldown; break;
                 case SkillTable.ElementImbue: what = "Your weapon carries an element for " + N(ImbueLogic.Duration) + " s."; cooldown = ImbueLogic.Cooldown; break;
@@ -295,7 +295,7 @@ namespace Ronin7.Flow
             switch (id)
             {
                 case WeaponId.Katana: return "8 to 40 damage per cut; faster swings hit harder. Can parry.\n" + draw + "Hold GRIP to draw it, then swing." + SkillsOf(id);
-                case WeaponId.TwinWakizashi: return "4.8 to 24 damage per cut, one blade in each hand. Can parry.\n" + draw + "Hold GRIP with each hand to draw, then swing." + SkillsOf(id);
+                case WeaponId.TwinWakizashi: return "4.8 to 24 damage per cut, one blade in each hand. Can parry.\n" + draw + "Hold GRIP with each hand to draw, then swing. Let go to put a blade away: both skills need your " + (Left ? "right" : "left") + " hand empty." + SkillsOf(id);
                 case WeaponId.PolearmShield: return "30 damage per thrust, 6 to 20 per swing. The shield blocks.\n" + draw + "Thrust with one hand, raise the shield with the other." + SkillsOf(id);
                 case WeaponId.Whip: return "25 damage per crack at range. Cannot parry.\n" + draw + "Flick to crack it." + SkillsOf(id);
                 default: return null;

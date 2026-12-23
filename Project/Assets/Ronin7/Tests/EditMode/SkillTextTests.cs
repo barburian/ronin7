@@ -34,6 +34,17 @@ namespace Ronin7.Tests.EditMode
             }
         }
 
+        /// <summary>0.18.5: both hands hold a blade, so both skills first say which one to put away.</summary>
+        [Test]
+        public void DoubleKatanaSkills_NameTheBladeToPutAway()
+        {
+            foreach (string id in SkillTable.ForWeapon(WeaponId.TwinWakizashi))
+            {
+                StringAssert.Contains("your left blade", SkillText.Gesture(id, false), id);
+                StringAssert.Contains("your right blade", SkillText.Gesture(id, true), id);
+            }
+        }
+
         /// <summary>P13-15: a card that gives an ability or skill must say what fires it, for both hands.</summary>
         [Test]
         public void EveryAbilityCardNamesItsTrigger()

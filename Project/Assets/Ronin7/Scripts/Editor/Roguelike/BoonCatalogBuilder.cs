@@ -219,8 +219,8 @@ namespace Ronin7.EditorTools
             // Spirit Blade / Shield Bash Wave / Rapid Lash cards are added at P10-04 (additive). Untagged: no archetype affinity or Duo gating.
             S("SkillChargedSlash", BoonId.SkillChargedSlash, "Charged Slash", "{trigger} and pick it, hold the blade overhead, then cut down for a heavy hit.", SkillTable.ChargedSlash),
             S("SkillBladeThrow", BoonId.SkillBladeThrow, "Blade Throw", "{trigger} and pick it, then throw your blade. Squeeze GRIP to recall it.", SkillTable.BladeThrow),
-            S("SkillKiaiPalm", BoonId.SkillKiaiPalm, "Kiai Palm", "{trigger} and pick it, then shove your empty off hand forward for a shockwave.", SkillTable.KiaiPalm),
-            S("SkillSpiritBlade", BoonId.SkillSpiritBlade, "Spirit Blade", "{trigger} and pick it, then tap your holstered katana: it parries one hit for you.", SkillTable.SpiritBlade),
+            S("SkillKiaiPalm", BoonId.SkillKiaiPalm, "Kiai Palm", "{trigger} and pick it, put your off-hand blade away, then shove that hand forward: a wind wall pushes enemies and turns bolts back.", SkillTable.KiaiPalm),
+            S("SkillSpiritBlade", BoonId.SkillSpiritBlade, "Spirit Blade", "{trigger} and pick it, put your off-hand blade away, then tap it on your hip: it flies out, fights for 5 s and parries one hit.", SkillTable.SpiritBlade),
             S("SkillChainHook", BoonId.SkillChainHook, "Chain Hook", "{trigger} and pick it, then point your off hand at an enemy and yank it to you.", SkillTable.ChainHook),
             S("SkillShieldBashWave", BoonId.SkillShieldBashWave, "Shield Bash Wave", "{trigger} and pick it, then punch your shield forward for a staggering shockwave.", SkillTable.ShieldBashWave),
             S("SkillRapidLash", BoonId.SkillRapidLash, "Rapid Lash", "{trigger} and pick it, then crack the whip twice, fast: it cracks by itself for 5 s.", SkillTable.RapidLash),

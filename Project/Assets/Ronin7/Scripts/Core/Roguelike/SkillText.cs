@@ -21,14 +21,14 @@ namespace Ronin7.Core
         }
 
         /// <summary>What to do, as numbered steps, ending with the button to press or "No button" (user, 2026-11-11: the old one-liners were not clear); null for an unknown id.</summary>
-        public static string Gesture(string skillId)
+        public static string Gesture(string skillId, bool leftHanded = false)
         {
             switch (skillId)
             {
                 case SkillTable.ChargedSlash: return "1. Hold the blade above your head\n2. Cut down hard\nNo button";
                 case SkillTable.BladeThrow: return "1. Swing the blade\n2. Let go of GRIP mid-swing\n3. Squeeze GRIP to call it back";
-                case SkillTable.KiaiPalm: return "1. Empty your other hand\n2. Shove the open palm forward\nNo button";
-                case SkillTable.SpiritBlade: return "1. Empty your other hand\n2. Tap the hilt of your holstered katana\nNo button";
+                case SkillTable.KiaiPalm: return PutAway(leftHanded) + "2. Shove that open hand forward\nNo button";
+                case SkillTable.SpiritBlade: return PutAway(leftHanded) + "2. Tap its handle on your hip, hand open\nNo button";
                 case SkillTable.ChainHook: return "1. Hold your other hand out\n2. The chain pins the nearest enemy\n3. Yank the hand back\nNo button";
                 case SkillTable.ShieldBashWave: return "1. Hold the shield\n2. Punch it forward hard\nNo button";
                 case SkillTable.ElementImbue: return "1. Empty your other hand\n2. Sweep it along the blade, hilt to tip\nNo button";
@@ -36,6 +36,9 @@ namespace Ronin7.Core
                 default: return null;
             }
         }
+
+        // Both Double Katana skills need the off hand empty; a released blade goes back to the hip by itself (KatanaHolster).
+        private static string PutAway(bool leftHanded) => "1. Let go of GRIP: your " + (leftHanded ? "right" : "left") + " blade goes back to your hip\n";
 
         /// <summary>P13-15: the button or moment that fires an ability or skill, as the player reads it. The one place
         /// that names it (cards, skill panel, P13-15b pop-up). Null for an unknown id.</summary>
