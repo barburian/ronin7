@@ -126,6 +126,19 @@ namespace Ronin7.Editor.Art
                     new Bump("FlexL", new Vector3(-0.150f, 0.176f, 0.007f), 0.034f, new Vector3(0f, 0f, 0.007f)),
                     new Bump("FlexL", new Vector3(-0.152f, 0.180f, -0.050f), 0.034f, new Vector3(0f, 0f, -0.004f)),
                 } },
+            // Visible face, armoured arms, modelled in a T-pose.
+            ["Program_Operative_Grunt"] = new Body { mesh = "Assets/Ronin7/Art/Generated/Characters3D/Enemies/Rigged/Program_Operative_Grunt_Skinned.asset",
+                armCut = 0.1f, armSmooth = 12, elbow = 0.45f, knee = 0.28f, legFull = 0.32f, legNone = 0.48f, crotchBand = 0.003f, waist = 0.58f, neck = 0.88f, neckBand = 0.03f, head = 0.895f, headBand = 0.03f, chinTilt = 35f, mouth = 0.896f, neckHalfWidth = 0.065f, kneeBand = 0.1f, ankle = 0.07f, ankleBand = 0.06f, dropJaw = true, stiffHangers = true,
+                bumps = new[]
+                {
+                    new Bump("BrowDown", new Vector3(0.015f, 0.45f, 0.061f), 0.021f, new Vector3(-0.002f, -0.006f, 0.001f), true),
+                    new Bump("BrowUp", new Vector3(0.017f, 0.458f, 0.06f), 0.019f, new Vector3(0f, 0.006f, 0f), true),
+                    new Bump("Snarl", new Vector3(0.012f, 0.403f, 0.061f), 0.016f, new Vector3(0.001f, 0.005f, 0.002f), true),
+                    new Bump("Snarl", new Vector3(0.027f, 0.412f, 0.05f), 0.02f, new Vector3(0f, 0.004f, 0.003f), true),
+                    new Bump("Squint", new Vector3(0.02f, 0.431f, 0.056f), 0.012f, new Vector3(0f, 0.003f, 0.001f), true),
+                    new Bump("Squint", new Vector3(0.02f, 0.443f, 0.058f), 0.012f, new Vector3(0f, -0.003f, 0f), true),
+                },
+            },
             // Visible face, armoured suit, arms close to the body.
             ["Samurai-4"] = new Body { mesh = "Assets/Ronin7/Art/Generated/Characters3D/Named/Rigged/Samurai-4_Skinned.asset",
                 armCut = 0.12f, elbow = 0.5f, knee = 0.3f, legFull = 0.3f, legNone = 0.52f, crotchBand = 0.02f, waist = 0.6f, neck = 0.86f, neckBand = 0.03f, head = 0.88f, headBand = 0.03f, chinTilt = 35f, mouth = 0.887f, kneeBand = 0.07f, ankle = 0.07f, ankleBand = 0.06f, dropJaw = true, stiffHangers = true,
