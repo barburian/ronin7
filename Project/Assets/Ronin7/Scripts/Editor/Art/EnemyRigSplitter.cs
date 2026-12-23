@@ -36,12 +36,14 @@ namespace Ronin7.Editor.Art
             /// <summary><see cref="ArmWeightCleaner.Solve"/> cut and trust, run first when the arms carry torso weight (the monk's forearms
             /// were 15-20% torso, which breaks at the elbow with 2 bones). 0 keeps the source arm weights.</summary>
             public float armCut, armTrust = 0.3f;
+            public int armSmooth = 4; // more passes spread a shoulder blend that still tears over a wider strip
             /// <summary>0 keeps the source leg weights. Bone heat can smear both legs over each other and the torso (the monk's knee was
             /// 35% own leg, 42% other leg): then legs own everything below legFull, nothing above legNone, left and right by side.</summary>
             public float legFull, legNone, crotchBand = 0.02f;
             /// <summary>Height of the lip line; 0 keeps the source jaw weights (Blender-weighted bodies have none).</summary>
             public float mouth, mouthBand = 0.012f;
             public float neckHalfWidth = 0.055f; // past this far from the middle, collars and pauldrons stay with the chest
+            public float neckYield; // arm share at which the neck takes nothing: chest, arm and neck on one vertex would be 3 bones. 0 = off
             public Bump[] bumps = { };
         }
 
@@ -64,7 +66,7 @@ namespace Ronin7.Editor.Art
                     new Bump("FlexL", new Vector3(-0.158f, 0.195f, -0.025f), 0.036f, new Vector3(0f, 0f, -0.004f)),
                 },
             },
-            // Closed helmets and armoured arms: no face or flex shapes.
+            // P13-17 batch 1. Gas mask or closed helmets and armoured arms: no face or flex shapes. The neck cut lies flat and reaches wide, so hoses and neck guards turn with the head.
             ["Collector"] = new Body { mesh = "Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Collector_Skinned.asset",
                 armCut = 0.11f, elbow = 0.42f, knee = 0.283f, ankle = 0.063f, legFull = 0.38f, legNone = 0.5f, waist = 0.57f, neck = 0.815f, neckBand = 0.025f, head = 0.84f, headBand = 0.025f, chinTilt = 15f, neckHalfWidth = 0.058f },
             ["Glass_Knight"] = new Body { mesh = "Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Glass_Knight_Skinned.asset",
@@ -95,7 +97,7 @@ namespace Ronin7.Editor.Art
             var binds = source.bindposes.ToList();
             Matrix4x4 meshToWorld = bones[0].localToWorldMatrix * binds[0];
             BoneWeight[] solved = body.armCut > 0f
-                ? ArmWeightCleaner.Solve(source, smr.bones.Select(t => t.name).ToArray(), body.armCut, body.armTrust) : source.boneWeights;
+                ? ArmWeightCleaner.Solve(source, smr.bones.Select(t => t.name).ToArray(), body.armCut, body.armTrust, body.armSmooth) : source.boneWeights;
             float[][] w = solved.Select(b =>
             {
                 var x = new float[16];
@@ -139,6 +141,8 @@ namespace Ronin7.Editor.Art
                 {
                     float moved = w[i][f] * Mathf.SmoothStep(0f, 1f, Vector3.Dot(v[i] - cut, dir) / (band * height) + 0.5f)
                                           * (1f - Mathf.SmoothStep(0f, 1f, Mathf.Abs(v[i].x - joint.x) / (halfWidth * height) * 3f - 3f)); // gone at 4/3 of it
+                    if (bone == Neck && body.neckYield > 0f)
+                        moved *= 1f - Mathf.SmoothStep(0f, 1f, (w[i][NpcRigSolver.BoneArmL] + w[i][NpcRigSolver.BoneArmR]) / body.neckYield);
                     w[i][n] += moved;
                     w[i][f] -= moved;
                 }
