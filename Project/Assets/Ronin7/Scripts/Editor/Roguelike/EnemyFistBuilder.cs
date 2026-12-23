@@ -47,8 +47,9 @@ namespace Ronin7.EditorTools
                 var original = AssetDatabase.LoadAssetAtPath<Mesh>(src.mesh);
                 var mesh = UnityEngine.Object.Instantiate(original);
                 mesh.name = body + "_Fist";
-                Close(mesh, smr, main, true);
-                Close(mesh, smr, off, false);
+                float drop = body == "Broker" ? 0f : WristTilt; // his blaster's barrel is square to the handle, so a dropped handle aims it at the floor
+                Close(mesh, smr, main, true, drop);
+                Close(mesh, smr, off, false, drop);
                 SmoothNormals(mesh, original);
 
                 EditorUtil.EnsureFolder(Folder);
@@ -73,7 +74,7 @@ namespace Ronin7.EditorTools
         }
 
         /// <summary>One hand, worked in its forearm bone's space.</summary>
-        private static void Close(Mesh mesh, SkinnedMeshRenderer smr, Transform socket, bool right)
+        private static void Close(Mesh mesh, SkinnedMeshRenderer smr, Transform socket, bool right, float drop)
         {
             Transform bone = socket.parent;
             int b = Array.IndexOf(smr.bones, bone);
@@ -101,7 +102,7 @@ namespace Ronin7.EditorTools
                 }
 
             var fist = Curl(points.ToArray(), links, socket.localPosition.normalized, socket.localRotation * Vector3.forward,
-                bone.InverseTransformDirection(Vector3.up), bone.lossyScale.x, right);
+                bone.InverseTransformDirection(Vector3.up), bone.lossyScale.x, right, drop);
             var back = bind.inverse;
             for (int i = 0; i < verts.Length; i++) if (index[i] >= 0) verts[i] = back.MultiplyPoint3x4(fist.points[index[i]]);
             mesh.vertices = verts;
@@ -111,8 +112,8 @@ namespace Ronin7.EditorTools
 
         /// <summary>Pure: bends an open five-finger hand round a handle. Finds the fingers as the far ends of the surface (distance along the
         /// skin from the elbow), wraps each one round the handle by its own length, lays the thumb across, then turns the wrist until the
-        /// handle points along <paramref name="forward"/> and drops it by up to <see cref="WristTilt"/>. <paramref name="scale"/> = metres per unit.</summary>
-        internal static (Vector3[] points, Vector3 grip, Vector3 axis) Curl(Vector3[] v, HashSet<int>[] links, Vector3 arm, Vector3 forward, Vector3 up, float scale, bool right)
+        /// handle points along <paramref name="forward"/> and lowers it <paramref name="drop"/> degrees, bending the wrist <see cref="WristTilt"/> at most. <paramref name="scale"/> = metres per unit.</summary>
+        internal static (Vector3[] points, Vector3 grip, Vector3 axis) Curl(Vector3[] v, HashSet<int>[] links, Vector3 arm, Vector3 forward, Vector3 up, float scale, bool right, float drop = WristTilt)
         {
             int n = v.Length;
             float m = 1f / scale; // one metre
@@ -245,7 +246,7 @@ namespace Ronin7.EditorTools
             // Wrist: roll the forearm until the handle points forward, then lower it.
             Vector3 flat = Vector3.ProjectOnPlane(forward, x).normalized;
             float roll = Vector3.SignedAngle(z, flat, x);
-            Vector3 rolled = Quaternion.AngleAxis(roll, x) * z, down = forward * Mathf.Cos(WristTilt * Mathf.Deg2Rad) - up * Mathf.Sin(WristTilt * Mathf.Deg2Rad);
+            Vector3 rolled = Quaternion.AngleAxis(roll, x) * z, down = forward * Mathf.Cos(drop * Mathf.Deg2Rad) - up * Mathf.Sin(drop * Mathf.Deg2Rad);
             Vector3 tiltAxis = Vector3.Cross(rolled, down).normalized; float tilt = Mathf.Min(Vector3.Angle(rolled, down), WristTilt);
             Vector3 Turn(Vector3 p, float kr, float kt) => wrist + Quaternion.AngleAxis(tilt * kt, tiltAxis) * (Quaternion.AngleAxis(roll * kr, x) * (p - wrist));
             var result = (Vector3[])v.Clone();

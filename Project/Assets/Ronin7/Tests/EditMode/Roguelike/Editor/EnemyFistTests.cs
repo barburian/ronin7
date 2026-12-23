@@ -18,6 +18,14 @@ namespace Ronin7.Tests.EditMode
             Assert.Less((fit - new Vector3(0.1f, -0.3f, 0.2f)).magnitude, 1e-3f);
         }
 
+        [Test]
+        public void Broker_HoldsHisHandleLevel_SoTheBlasterDoesNotAimAtTheFloor()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Ronin7/Prefabs/Roguelike/Enemies/Broker.prefab");
+            var socket = SettingsPanelBuilder.FindChildByName(prefab.transform, EnemyWeaponDefinition.MainSocket);
+            Assert.Less(Vector3.Angle(socket.forward, prefab.transform.forward), 3f);
+        }
+
         [TestCaseSource(typeof(EnemyFistBuilder), nameof(EnemyFistBuilder.Bodies))]
         public void ArmedBody_BothHandsCloseRoundTheHandle(string body)
         {
