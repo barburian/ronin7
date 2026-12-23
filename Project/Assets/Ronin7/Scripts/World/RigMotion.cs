@@ -22,6 +22,8 @@ namespace Ronin7.World
         [SerializeField] private float stanceWidth = 0.85f;
         [Tooltip("Scales chest, hip, arm and head motion. Lower for heavy or stiff bodies.")]
         [SerializeField] private float bodyMotion = 1f;
+        [Tooltip("Upper body only: a coat welded to the legs. NpcWalkAnimator swings the legs as before; no steps, knees, hip turn or pelvis shift.")]
+        [SerializeField] private bool oldLegs;
 
         private const float FootSnap = 0.9f;   // m; farther behind than this the body was teleported
         private const float FaceRange = 12f;   // m; no face or muscle writes beyond it
@@ -55,6 +57,7 @@ namespace Ronin7.World
         private bool applied;
 
         private MeleeAttacker melee;
+        private NpcWalkAnimator walk;
         private Health health;
         private SkinnedMeshRenderer skin;
         private readonly int[] shapeIndex = new int[6];
@@ -86,10 +89,11 @@ namespace Ronin7.World
         {
             melee = GetComponent<MeleeAttacker>();
             health = GetComponent<Health>();
-            var walk = GetComponent<NpcWalkAnimator>();
+            walk = GetComponent<NpcWalkAnimator>();
             for (int i = 0; i < bones.Length; i++) bones[i] = NpcWalkAnimator.FindDeep(transform, Names[i]);
             if (melee == null || walk == null || Array.IndexOf(bones, null) >= 0) { enabled = false; return; }
             walk.GaitOwned = true;
+            walk.KeepsLegs = oldLegs;
             freeArm = walk.FreeArmShare;
             foreach (var s in GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (skin == null || s.name == "Visual_Skinned") skin = s;
             for (int i = 0; i < ShapeNames.Length; i++) shapeIndex[i] = skin != null ? skin.sharedMesh.GetBlendShapeIndex(ShapeNames[i]) : -1;
@@ -219,7 +223,7 @@ namespace Ronin7.World
 
             Vector3 forward = Quaternion.Euler(0f, lastYaw, 0f) * Vector3.forward;
             float ahead = Vector3.Dot(feet[0].pos - feet[1].pos, forward) / stepLength;
-            gait = Mathf.Lerp(gait, Mathf.Clamp(ahead, -1f, 1f) * moving, Rate(14f, dt));
+            gait = Mathf.Lerp(gait, oldLegs ? -walk.LegSwing : Mathf.Clamp(ahead, -1f, 1f) * moving, Rate(14f, dt));
 
             // One signed coil drives hips and chest: + = right shoulder back. A right-to-left backhand coils the other way.
             float side = melee.PoseDirection == StrikeDirection.Right ? -1f : melee.PoseDirection == StrikeDirection.Aim ? 0f : 1f;
@@ -252,7 +256,7 @@ namespace Ronin7.World
             else if (guard) { crouch = 0.03f * (1f - moving); elbowWant = 38f; }
             float m = bodyMotion;
             float breath = Mathf.Sin(clock * 2.1f), shift = Mathf.Sin(clock * 0.8f) * (1f - moving) * (windup || strike ? 0f : 1f);
-            float sway = feet[0].Stepping ? 1f : feet[1].Stepping ? -1f : 0f; // weight over the planted foot
+            float sway = oldLegs ? 0f : feet[0].Stepping ? 1f : feet[1].Stepping ? -1f : 0f; // weight over the planted foot
             float speed = Vector3.Dot(velocity, forward);
             float reel = Mathf.Sin(clock * 5f) * stagger;
 
@@ -262,6 +266,7 @@ namespace Ronin7.World
             // The game's own torso twist only knows one side, so the chest target is absolute and that part is taken off.
             Vector3 chestWant = new Vector3(bend + 3f * Mathf.Clamp(speed, -1f, 2f) + 1.2f * breath + 13f * stagger,
                 side * 34f * chestCoil - 11f * gait + 6f * reel, -2.5f * sway * moving - 4f * shift - Mathf.Clamp(yawRate * 0.03f, -6f, 6f) + 6f * reel);
+            if (oldLegs) pelvisWant = hipsWant = Vector3.zero;
             bool fast = strike || windup && p > 0.8f;
             pelvis = Vector3.Lerp(pelvis, pelvisWant, Rate(fast ? 26f : 11f, dt));
             hips = Vector3.Lerp(hips, hipsWant * m, Rate(fast ? 40f : 13f, dt));
@@ -327,7 +332,7 @@ namespace Ronin7.World
             // Legs first: how far must the pelvis sink so both feet reach?
             Vector3 offset = pelvis * (alive / scale);
             float need = 0f;
-            for (int i = 0; i < 2; i++)
+            for (int i = 0; i < 2 && !oldLegs; i++)
             {
                 Vector3 hipRest = bones[(int)B.LegL + i].localPosition + offset;
                 Vector3 to = root.InverseTransformPoint(Ankle(i, scale, out _)) - hipRest;
@@ -339,7 +344,7 @@ namespace Ronin7.World
             offset.y -= drop * alive;
             offset = Vector3.Lerp(offset, Vector3.ClampMagnitude(offset, HeldShoulder / scale), hold * alive); // the pelvis alone must not use up the arm's reach
             root.localPosition = gameRootPos + offset;
-            for (int i = 0; i < 2; i++) SolveLeg(i, scale);
+            for (int i = 0; i < 2 && !oldLegs; i++) SolveLeg(i, scale);
 
             float k = alive;
             Set(B.Hips, Quaternion.Euler(hips * k));

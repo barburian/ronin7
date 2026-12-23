@@ -56,6 +56,10 @@ namespace Ronin7.World
         internal float Phase => phase; // test seam (P2-11)
         /// <summary>P13-16: a <see cref="RigMotion"/> on this body owns the gait; limbs stay at rest here.</summary>
         internal bool GaitOwned { get; set; }
+        /// <summary>P13-17: the legs and the bob stay here even while a RigMotion owns the rest (a coat welded to the boots).</summary>
+        internal bool KeepsLegs { get; set; }
+        /// <summary>-1..1, + = left leg back.</summary>
+        internal float LegSwing { get; private set; }
 
         // Right arm doubles as the enemy's weapon bone (MeleeAttacker.weapon); while the attacker is
         // posing it we must not overwrite it, then ease back to the walk swing instead of snapping.
@@ -157,11 +161,12 @@ namespace Ronin7.World
             }
 
             // P2-11: rigid hulls (drones) glide; swinging their auto-rigged "legs" would crease the hull.
-            float amp = melee != null && melee.RigidHull || GaitOwned ? 0f : amplitude;
-            float swing = Mathf.Sin(phase) * amp;
+            float amp = melee != null && melee.RigidHull || GaitOwned && !KeepsLegs ? 0f : amplitude;
+            LegSwing = Mathf.Sin(phase) * amp;
+            float swing = GaitOwned ? 0f : LegSwing; // arms
 
-            legL.localRotation = legLRest * Quaternion.AngleAxis(swing * legSwingDegrees, Vector3.right);
-            legR.localRotation = legRRest * Quaternion.AngleAxis(-swing * legSwingDegrees, Vector3.right);
+            legL.localRotation = legLRest * Quaternion.AngleAxis(LegSwing * legSwingDegrees, Vector3.right);
+            legR.localRotation = legRRest * Quaternion.AngleAxis(-LegSwing * legSwingDegrees, Vector3.right);
             if (armL != null)
             {
                 // P8-02c: a shield arm holds its guard; copying the swing tipped the shield ~60 deg back on windup.

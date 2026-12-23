@@ -51,6 +51,8 @@ namespace Ronin7.Editor.Art
             /// <summary>0 keeps the source leg weights. Bone heat can smear both legs over each other and the torso (the monk's knee was
             /// 35% own leg, 42% other leg): then legs own everything below legFull, nothing above legNone, left and right by side.</summary>
             public float legFull, legNone, crotchBand = 0.02f;
+            /// <summary>Upper body only, for a coat welded to the legs: source leg weights, shins and feet carry nothing, RigMotion leaves the legs to NpcWalkAnimator.</summary>
+            public bool oldLegs;
             /// <summary>Height of the lip line; 0 keeps the source jaw weights (Blender-weighted bodies have none).</summary>
             public float mouth, mouthBand = 0.012f;
             /// <summary>Gives the source jaw weights back to the torso: on some bodies they reach the collar and the pauldrons, which would turn with the head.</summary>
@@ -272,7 +274,7 @@ namespace Ronin7.Editor.Art
                 return b.center + dir * Vector3.Dot(p - b.center, dir);
             }
             // New bone at the joint; it takes over the parent's weight past the joint along dir.
-            void Add(string from, string bone, string parent, Vector3 joint, Vector3 cut, Vector3 dir, float band, float halfWidth = 9f)
+            void Add(string from, string bone, string parent, Vector3 joint, Vector3 cut, Vector3 dir, float band, float halfWidth = 9f, bool carries = true)
             {
                 int f = Index(from), n = bones.Count;
                 Transform t = new GameObject(bone).transform;
@@ -280,7 +282,7 @@ namespace Ronin7.Editor.Art
                 t.position = meshToWorld.MultiplyPoint3x4(joint);
                 bones.Add(t);
                 binds.Add(t.worldToLocalMatrix * meshToWorld);
-                for (int i = 0; i < v.Length; i++)
+                for (int i = 0; carries && i < v.Length; i++)
                 {
                     float moved = w[i][f] * Mathf.SmoothStep(0f, 1f, Vector3.Dot(v[i] - cut, dir) / (band * height) + 0.5f)
                                           * (1f - Mathf.SmoothStep(0f, 1f, Mathf.Abs(v[i].x - joint.x) / (halfWidth * height) * 3f - 3f)); // gone at 4/3 of it
@@ -310,8 +312,8 @@ namespace Ronin7.Editor.Art
                 int l = Index(leg);
                 Vector3 At(float share) { Vector3 p = Joint(l); p.y = soles + share * height; return Middle(l, p, Vector3.up); }
                 Vector3 knee = At(body.knee), ankle = At(body.ankle);
-                Add(leg, shin, leg, knee, knee, Vector3.down, body.kneeBand);
-                Add(shin, foot, shin, ankle, ankle, Vector3.down, body.ankleBand);
+                Add(leg, shin, leg, knee, knee, Vector3.down, body.kneeBand, carries: !body.oldLegs);
+                Add(shin, foot, shin, ankle, ankle, Vector3.down, body.ankleBand, carries: !body.oldLegs);
             }
             string torso = NpcWalkAnimator.BodyBoneName;
             Vector3 On(float share) => Middle(0, new Vector3(0f, soles + share * height, 0f), Vector3.up);
@@ -368,7 +370,9 @@ namespace Ronin7.Editor.Art
             AssetDatabase.SaveAssetIfDirty(mesh);
             smr.sharedMesh = mesh;
             smr.bones = bones.ToArray();
-            root.AddComponent<RigMotion>();
+            var motion = new SerializedObject(root.AddComponent<RigMotion>());
+            motion.FindProperty("oldLegs").boolValue = body.oldLegs;
+            motion.ApplyModifiedPropertiesWithoutUndo();
         }
 
         /// <summary>Back to the 6-bone rig and its source mesh (no-op on a body that was never split).</summary>

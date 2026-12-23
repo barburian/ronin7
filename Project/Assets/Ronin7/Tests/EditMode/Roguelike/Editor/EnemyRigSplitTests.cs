@@ -55,6 +55,20 @@ namespace Ronin7.Tests.EditMode
                 var smr = go.GetComponentInChildren<SkinnedMeshRenderer>(true);
                 var bones = smr.bones.ToDictionary(b => b.name);
                 Vector3[] rest = ArmTearingTests.Skin(smr);
+                int[] tris = smr.sharedMesh.triangles;
+                // An upper-body split keeps the shipped legs: NpcWalkAnimator swings them up to 32 degrees each way (legSwingDegrees at full
+                // stride), without knees or hip turn. Its welded coat already tore there, so the upper body must be clean and the rest no worse.
+                bool oldLegs = EnemyRigSplitter.Bodies[name].oldLegs;
+                float thigh = oldLegs ? 32f : 40f, knee = oldLegs ? 0f : 70f, hipTurn = oldLegs ? 0f : 25f;
+                Mesh source = AssetDatabase.LoadAssetAtPath<Mesh>(EnemyRigSplitter.Bodies[name].mesh);
+                if (oldLegs)
+                {
+                    BoneWeight[] w = smr.sharedMesh.boneWeights;
+                    bool OnLeg(int v) => smr.bones[w[v].boneIndex0].name.StartsWith("Rig_Leg") || w[v].weight1 > 0f && smr.bones[w[v].boneIndex1].name.StartsWith("Rig_Leg");
+                    // Every edge that is not on the legs at both ends, as a flat triangle.
+                    tris = Enumerable.Range(0, tris.Length).Select(i => (a: tris[i], b: tris[i % 3 == 2 ? i - 2 : i + 1]))
+                        .Where(e => !OnLeg(e.a) || !OnLeg(e.b)).SelectMany(e => new[] { e.a, e.b, e.b }).ToArray();
+                }
                 void Turn(string bone, float x, float y = 0f, float z = 0f) =>
                     bones[bone].localRotation = Quaternion.Euler(0f, y, z) * Quaternion.AngleAxis(x, Vector3.right);
 
@@ -65,15 +79,25 @@ namespace Ronin7.Tests.EditMode
                         Turn("Rig_ArmL", arm.x * 0.4f);
                         bones[EnemyRigSplitter.ForearmR].localRotation = Quaternion.AngleAxis(110f, RigMotion.ElbowAxis(bones[EnemyRigSplitter.ForearmR]));
                         bones[EnemyRigSplitter.ForearmL].localRotation = Quaternion.AngleAxis(90f, RigMotion.ElbowAxis(bones[EnemyRigSplitter.ForearmL]));
-                        Turn("Rig_LegL", 40f * side);
-                        Turn("Rig_LegR", -40f * side);
-                        Turn(EnemyRigSplitter.ShinL, 70f);
-                        Turn(EnemyRigSplitter.ShinR, 70f);
-                        Turn(EnemyRigSplitter.Hips, 0f, -25f * side);
+                        Turn("Rig_LegL", thigh * side);
+                        Turn("Rig_LegR", -thigh * side);
+                        Turn(EnemyRigSplitter.ShinL, knee);
+                        Turn(EnemyRigSplitter.ShinR, knee);
+                        Turn(EnemyRigSplitter.Hips, 0f, -hipTurn * side);
                         Turn("Rig_Body", 8f, 25f * side);
                         Turn(EnemyRigSplitter.Neck, 0f, 12f * side); // RigMotion looks up to 60 degrees aside, split 0.2 neck, 0.8 head
                         Turn(EnemyRigSplitter.Head, 0f, 48f * side);
-                        Assert.AreEqual(0, ArmTearingTests.Torn(smr.sharedMesh.triangles, rest, ArmTearingTests.Skin(smr)), $"{name}: stretched edges, arm {arm}, side {side}");
+                        Vector3[] now = ArmTearingTests.Skin(smr);
+                        Assert.AreEqual(0, ArmTearingTests.Torn(tris, rest, now), $"{name}: stretched edges, arm {arm}, side {side}");
+                        if (!oldLegs) continue;
+                        Mesh split = smr.sharedMesh;
+                        Transform[] all = smr.bones;
+                        smr.sharedMesh = source;
+                        smr.bones = all.Take(source.bindposes.Length).ToArray();
+                        int shipped = ArmTearingTests.Torn(source.triangles, rest, ArmTearingTests.Skin(smr));
+                        smr.sharedMesh = split;
+                        smr.bones = all;
+                        Assert.LessOrEqual(ArmTearingTests.Torn(split.triangles, rest, now), shipped, $"{name}: more stretched edges than the 6-bone rig, arm {arm}, side {side}");
                     }
             }
             finally { Object.DestroyImmediate(go); }
