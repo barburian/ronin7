@@ -4,6 +4,17 @@ This replaces the v0.16.0, v0.17.0 and relic lists: everything still owed is her
 It closes the open boxes P13-06, P13-14, P13-19 and P12-05 in the roadmap. They stay unticked until you have played.
 Each run draws 3 of the 9 sectors, so you need several runs to see everything. Version 0.18.1, Android code 24.
 
+## 0. Comfort, new in 0.18.2 (test this first)
+- [ ] Settings: which turn style is on? Try snap turn. The video suggested smooth turn
+- [ ] The dark ring: barely there at a walk, clear at a run and when sidestepping, a short pulse on a snap turn. Too strong, too weak, edge too hard?
+- [ ] Vignette off, and strength at 50%: both do what they say, also in the middle of a run
+- [ ] Circle an enemy with the stick for a minute, then run laps for a minute. Any nausea?
+- [ ] Running at 4 m/s: fast enough? Do starting and stopping feel soft, or laggy? Same question for walking
+- [ ] Slide (dash while running) and dash still feel right
+- [ ] Taking a hit: red edges you notice but can see through
+- [ ] Doors appear where you are looking, never on top of you, and do not flash colour as you walk in
+- [ ] After the session, keep the headset plugged in: the log now says the real refresh rate (90 or 72)
+
 ## 1. Must pass
 - [ ] The app starts, shows version 0.18.1, and your older save still loads: Echoes and unlocks intact
 - [ ] Frame rate holds in late rooms and boss fights (OVR Metrics: 90 FPS, at most 1% stale frames, GPU 10 ms or less). Tightest in the editor: Rust boss, Velorum boss
@@ -26,7 +37,6 @@ Each run draws 3 of the 9 sectors, so you need several runs to see everything. V
 - [ ] The menu button pauses; taking the headset off pauses; losing a controller gives no phantom swings; resume works
 - [ ] PC over Link: the Windows build starts and one room plays
 - [ ] Glow looks right (Quest uses a cheaper glow filter)
-- [ ] The comfort ring shows while moving (it did not show in editor captures)
 
 ## 4. How the enemies move
 - [ ] They no longer move like puppets: knees, elbows, head, breathing
