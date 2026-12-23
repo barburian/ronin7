@@ -72,10 +72,7 @@ namespace Ronin7.EditorTools
         // name, tip, reach multiplier, ranged, parts (null = natural/meshless)
         private static readonly (string name, Vector3 tip, float reach, bool ranged, Part[] parts)[] Specs =
         {
-            ("Sword", new Vector3(0f, 0f, 0.875f), 1f, false, new[] {
-                new Part("Handle", PrimitiveType.Cube, M.Grip, Vector3.zero, new Vector3(0.035f, 0.035f, 0.22f)),
-                new Part("Guard", PrimitiveType.Cylinder, M.Brass, new Vector3(0f, 0f, 0.12f), new Vector3(0.08f, 0.01f, 0.08f), Roll),
-                new Part("Blade", PrimitiveType.Cube, M.Steel, new Vector3(0f, 0f, 0.5f), new Vector3(0.045f, 0.012f, 0.75f)) }),
+            ("Sword", new Vector3(0f, 0f, 0.875f), 1f, false, new Part[0]), // mesh: EnemySwordModel
             ("Spear", new Vector3(0f, 0f, 1.47f), 1.25f, false, new[] {
                 new Part("Shaft", PrimitiveType.Cylinder, M.Grip, new Vector3(0f, 0f, 0.45f), new Vector3(0.03f, 0.8f, 0.03f), Roll),
                 new Part("Blade", PrimitiveType.Cube, M.Steel, new Vector3(0f, 0f, 1.36f), new Vector3(0.05f, 0.012f, 0.22f)) }),
@@ -233,6 +230,7 @@ namespace Ronin7.EditorTools
         {
             BuildWeapons();
             EnemyPrefabBaker.ComposeBakedBodies();
+            EnemyFistBuilder.ApplyAll(); // the compose resets the hand sockets
             EnemyPrefabBaker.ComposeClawedBoss();
             foreach (var boss in new[] { "Maelgorn" }) // armed boss keeps the P8-01 baked katana (the Warden is clawed)
             {
@@ -316,7 +314,8 @@ namespace Ronin7.EditorTools
                 {
                     string prefabPath = PrefabFolder + "/EW_" + spec.name + ".prefab";
                     var root = new GameObject("EW_" + spec.name);
-                    if (gen != null) MakeMesh(root.transform, gen, fit, mats[(int)M.Brass]);
+                    if (spec.name == "Sword") EnemySwordModel.Build(root.transform);
+                    else if (gen != null) MakeMesh(root.transform, gen, fit, mats[(int)M.Brass]);
                     else foreach (var p in spec.parts) MakePart(root.transform, p, mats[(int)p.mat]);
                     var built = PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
                     Object.DestroyImmediate(root);

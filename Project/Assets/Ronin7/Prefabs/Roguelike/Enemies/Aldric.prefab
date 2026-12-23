@@ -24,8 +24,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 277305614408166766}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: 0.14780942, w: 0.9890159}
-  m_LocalPosition: {x: 0.08905399, y: -0.15816778, z: 0.062370524}
+  m_LocalRotation: {x: 0.15061085, y: -0.025397478, z: 0.14607516, w: 0.9774116}
+  m_LocalPosition: {x: 0.07279996, y: -0.14672159, z: 0.04703697}
   m_LocalScale: {x: 0.5555556, y: 0.5555556, z: 0.5555556}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -656,6 +656,7 @@ MonoBehaviour:
   bodyMotion: 1
   oldLegs: 0
   rooted: 0
+  armStands: 0
 --- !u!1 &5850880880619835162
 GameObject:
   m_ObjectHideFlags: 0
@@ -937,7 +938,7 @@ SkinnedMeshRenderer:
   m_Quality: 0
   m_UpdateWhenOffscreen: 0
   m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: 4300000, guid: 5561eebde2407be40ab320f3cbab3482, type: 2}
+  m_Mesh: {fileID: 4300000, guid: b7cff3724d8fb2242b4179810c41c276, type: 2}
   m_Bones:
   - {fileID: 6396395073843708254}
   - {fileID: 6698704358336914729}
@@ -984,8 +985,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8182833710600453311}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0.14780942, w: 0.9890159}
-  m_LocalPosition: {x: -0.086331934, y: -0.15922898, z: 0.064123616}
+  m_LocalRotation: {x: 0.19934839, y: 0.02998876, z: -0.14477485, w: 0.9687111}
+  m_LocalPosition: {x: -0.07275183, y: -0.15071122, z: 0.054323338}
   m_LocalScale: {x: 0.5555556, y: 0.5555556, z: 0.5555556}
   m_ConstrainProportionsScale: 0
   m_Children: []

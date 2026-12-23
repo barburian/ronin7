@@ -1,0 +1,8 @@
+fileFormatVersion: 2
+guid: 0cb56b2d9b0626e4b802482cecc1d2fe
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 4300000
+  userData: '{"mesh":"Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Stance_Monk_Split.asset","mainPos":{"x":0.1126469075679779,"y":-0.1472601443529129,"z":0.050485074520111087},"offPos":{"x":-0.114235058426857,"y":-0.14578945934772492,"z":0.05105949938297272},"mainRot":{"x":0.0,"y":0.0,"z":0.19080901145935059,"w":0.9816272258758545},"offRot":{"x":0.0,"y":0.0,"z":-0.19080901145935059,"w":0.9816272258758545}}'
+  assetBundleName: 
+  assetBundleVariant: 

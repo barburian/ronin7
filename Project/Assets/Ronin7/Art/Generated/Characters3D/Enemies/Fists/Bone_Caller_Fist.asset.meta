@@ -1,0 +1,8 @@
+fileFormatVersion: 2
+guid: 30dabdfa6898c244f8a74367c3960d8d
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 4300000
+  userData: '{"mesh":"Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Bone_Caller_Split.asset","mainPos":{"x":0.08823652565479279,"y":-0.17604148387908936,"z":0.04080384224653244},"offPos":{"x":-0.08874455094337464,"y":-0.17604342103004456,"z":0.04265593737363815},"mainRot":{"x":0.0,"y":0.0,"z":0.17364820837974549,"w":0.9848077893257141},"offRot":{"x":0.0,"y":0.0,"z":-0.17364820837974549,"w":0.9848077893257141}}'
+  assetBundleName: 
+  assetBundleVariant: 

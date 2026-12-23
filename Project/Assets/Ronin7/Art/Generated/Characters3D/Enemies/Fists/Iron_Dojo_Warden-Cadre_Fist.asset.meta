@@ -1,0 +1,8 @@
+fileFormatVersion: 2
+guid: 027df4ac926e62b4f8792415752de14e
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 4300000
+  userData: '{"mesh":"Assets/Ronin7/Art/Generated/Characters3D/Enemies/Rigged/Iron_Dojo_Warden-Cadre_Split.asset","mainPos":{"x":0.1242133378982544,"y":-0.10875372588634491,"z":0.05857707932591438},"offPos":{"x":-0.12376613914966583,"y":-0.10831086337566376,"z":0.058337971568107608},"mainRot":{"x":0.0,"y":0.0,"z":0.3338068723678589,"w":0.9426414966583252},"offRot":{"x":0.0,"y":0.0,"z":-0.3338068723678589,"w":0.9426414966583252}}'
+  assetBundleName: 
+  assetBundleVariant: 

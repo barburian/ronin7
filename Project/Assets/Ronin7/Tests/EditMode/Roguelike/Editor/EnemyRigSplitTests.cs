@@ -26,7 +26,16 @@ namespace Ronin7.Tests.EditMode
                 Assert.AreEqual(0f, w.weight2 + w.weight3);
             }
             Vector3[] source = AssetDatabase.LoadAssetAtPath<Mesh>(EnemyRigSplitter.Bodies[name].mesh).vertices;
-            Vector3[] now = ArmTearingTests.Skin(smr);
+            var open = Object.Instantiate(Load(name)); // the rig split is judged on the open hands, before EnemyFistBuilder closed them
+            Vector3[] now;
+            try
+            {
+                smr = open.GetComponentInChildren<SkinnedMeshRenderer>(true);
+                smr.sharedMesh = EditorTools.EnemyFistBuilder.Original(smr.sharedMesh);
+                now = ArmTearingTests.Skin(smr);
+            }
+            finally { Object.DestroyImmediate(open); }
+            smr = Load(name).GetComponentInChildren<SkinnedMeshRenderer>(true);
             Assert.AreEqual(source.Length, now.Length);
             float worst = source.Select((v, i) => (smr.transform.TransformPoint(v) - now[i]).magnitude).Max();
             Assert.Less(worst, 1e-4f, "metres off the 6-bone rest pose");

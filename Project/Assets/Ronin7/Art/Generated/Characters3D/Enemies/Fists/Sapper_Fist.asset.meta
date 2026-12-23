@@ -1,0 +1,8 @@
+fileFormatVersion: 2
+guid: e5a5b26689217ff40a5f8132326a15ab
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 4300000
+  userData: '{"mesh":"Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Sapper_Split.asset","mainPos":{"x":0.09686583280563355,"y":-0.14595457911491395,"z":0.05975896865129471},"offPos":{"x":-0.09290677309036255,"y":-0.14873716235160829,"z":0.06212729960680008},"mainRot":{"x":0.0,"y":0.0,"z":0.20791171491146089,"w":0.9781476259231567},"offRot":{"x":0.0,"y":0.0,"z":-0.20791171491146089,"w":0.9781476259231567}}'
+  assetBundleName: 
+  assetBundleVariant: 

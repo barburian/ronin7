@@ -1,0 +1,8 @@
+fileFormatVersion: 2
+guid: 8e3a1ad9304cbad40a236ed15cc8aa8c
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 4300000
+  userData: '{"mesh":"Assets/Ronin7/Art/Generated/Characters3D/Enemies/Rigged/Dominion_Trooper_Split.asset","mainPos":{"x":0.10830160975456238,"y":-0.11012344062328339,"z":0.07652749866247177},"offPos":{"x":-0.10881084203720093,"y":-0.11150912940502167,"z":0.07677729427814484},"mainRot":{"x":0.0,"y":0.0,"z":0.49242356419563296,"w":0.8703556656837463},"offRot":{"x":0.0,"y":0.0,"z":-0.49242356419563296,"w":0.8703556656837463}}'
+  assetBundleName: 
+  assetBundleVariant: 

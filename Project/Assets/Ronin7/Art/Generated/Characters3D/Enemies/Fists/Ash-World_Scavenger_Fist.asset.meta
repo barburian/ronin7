@@ -1,0 +1,8 @@
+fileFormatVersion: 2
+guid: 132e83b7c455ea640a895124d8492c50
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 4300000
+  userData: '{"mesh":"Assets/Ronin7/Art/Generated/Characters3D/Enemies/Rigged/Ash-World_Scavenger_Split.asset","mainPos":{"x":0.10724806785583496,"y":-0.12814824283123017,"z":0.08953920006752014},"offPos":{"x":-0.029229342937469484,"y":-0.19675873219966889,"z":0.052745118737220767},"mainRot":{"x":0.0,"y":0.0,"z":0.20791171491146089,"w":0.9781476259231567},"offRot":{"x":0.0,"y":0.0,"z":-0.20791171491146089,"w":0.9781476259231567}}'
+  assetBundleName: 
+  assetBundleVariant: 

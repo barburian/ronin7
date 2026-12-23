@@ -1,0 +1,8 @@
+fileFormatVersion: 2
+guid: ed7bd5030e0b4484988d75a84f6181db
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 4300000
+  userData: '{"mesh":"Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Collector_Split.asset","mainPos":{"x":0.1129353865981102,"y":-0.15568286180496217,"z":0.05344381183385849},"offPos":{"x":-0.11385747045278549,"y":-0.15614116191864015,"z":0.048019006848335269},"mainRot":{"x":0.0,"y":0.0,"z":0.23344539105892182,"w":0.972369909286499},"offRot":{"x":0.0,"y":0.0,"z":-0.23344539105892182,"w":0.972369909286499}}'
+  assetBundleName: 
+  assetBundleVariant: 

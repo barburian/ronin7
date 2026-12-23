@@ -1,0 +1,8 @@
+fileFormatVersion: 2
+guid: dc6bde19213a5e64e9d476c00f66542a
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 4300000
+  userData: '{"mesh":"Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Rust_Jackal_Split.asset","mainPos":{"x":0.07281898707151413,"y":-0.11645734310150147,"z":0.06295374035835266},"offPos":{"x":-0.07232367247343064,"y":-0.11762574315071106,"z":0.06079066917300224},"mainRot":{"x":0.0,"y":0.0,"z":0.23344539105892182,"w":0.972369909286499},"offRot":{"x":0.0,"y":0.0,"z":-0.23344539105892182,"w":0.972369909286499}}'
+  assetBundleName: 
+  assetBundleVariant: 
