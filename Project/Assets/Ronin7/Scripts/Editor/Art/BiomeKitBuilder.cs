@@ -24,6 +24,11 @@ namespace Ronin7.Editor.Art
         /// Gets its own material (the one exception to the 4-material cap) and is probe-lit, not lightmapped.</summary>
         public string SourceModel;
         public float HeroDiameter;    // hero: target max dimension (m)
+        /// <summary>Hero models that come with a base map only: surface, and base-map pixel -> glow (null = no glow) times an HDR tint.</summary>
+        public float HeroSmoothness = 0.4f, HeroMetallic;
+        public float HeroYaw;         // hero: turns the model so its best side faces the arena (+Z)
+        public Func<Color, Color> HeroGlow;
+        public Color HeroGlowTint;
         public Action<KitMesh> Build;
     }
 
@@ -248,8 +253,8 @@ namespace Ronin7.Editor.Art
                 new KitPiece { Name = "LightBar", Size = new Vector3(1.5f, 0.06f, 0.11f), MaxTris = 100,
                     Mount = new Vector3(0, 0, 0.2f), Build = LightBar },
                 new KitPiece { Name = "HoloGlyph", Size = new Vector3(1, 1.5f, 0.04f), MaxTris = 100, Build = HoloGlyph },
-                // HERO: a red-neon torii placeholder until an image->3D Raw/.../selected.glb exists (same prefab path).
-                new KitPiece { Name = "Hero_Torii", Size = new Vector3(3.3f, 3.5f, 0.5f), MaxTris = 400, HeroDiameter = 3.5f,
+                // HERO: AI image->3D model; without it the build falls back to a red-neon torii made of blocks (same prefab path).
+                new KitPiece { Name = "Hero_Torii", Size = new Vector3(3.3f, 3.5f, 0.5f), MaxTris = 10000, HeroDiameter = 3.5f, HeroSmoothness = 0.45f, HeroGlow = NeonTubes, HeroGlowTint = new Color(3f, 0.2f, 0.12f),
                     SourceModel = IronDojoRoot + "/Raw/IronDojo_Hero_Torii_AI_Assets/selected.glb", Build = ToriiPlaceholder },
             },
         };
@@ -315,8 +320,8 @@ namespace Ronin7.Editor.Art
                 new KitPiece { Name = "LightBar", Size = new Vector3(1.5f, 0.06f, 0.11f), MaxTris = 100,
                     Mount = new Vector3(0, 0, 0.2f), Build = LightBar },
                 new KitPiece { Name = "HoloGlyph", Size = new Vector3(1, 1.5f, 0.04f), MaxTris = 100, Build = HoloGlyph },
-                // HERO: a bone ribcage placeholder until an image->3D Raw/.../selected.glb exists (same prefab path).
-                new KitPiece { Name = "Hero_Ribcage", Size = new Vector3(3.5f, 2.5f, 1.8f), MaxTris = 900, HeroDiameter = 3.5f,
+                // HERO: AI image->3D model; without it the build falls back to a bone ribcage made of blocks (same prefab path).
+                new KitPiece { Name = "Hero_Ribcage", Size = new Vector3(3.5f, 2.5f, 1.8f), MaxTris = 10000, HeroDiameter = 3.5f, HeroSmoothness = 0.2f, HeroYaw = 90f,
                     SourceModel = BoneCanyonRoot + "/Raw/BoneCanyon_Hero_Ribcage_AI_Assets/selected.glb", Build = RibcagePlaceholder },
             },
         };
@@ -381,8 +386,8 @@ namespace Ronin7.Editor.Art
                 new KitPiece { Name = "LightBar", Size = new Vector3(1.5f, 0.06f, 0.11f), MaxTris = 100,
                     Mount = new Vector3(0, 0, 0.2f), Build = LightBar },
                 new KitPiece { Name = "HoloGlyph", Size = new Vector3(1, 1.5f, 0.04f), MaxTris = 100, Build = HoloGlyph },
-                // HERO: a violet crystal-cluster placeholder until an image->3D Raw/.../selected.glb exists (same prefab path).
-                new KitPiece { Name = "Hero_CrystalCluster", Size = new Vector3(3, 3, 3), MaxTris = 700, HeroDiameter = 3f,
+                // HERO: AI image->3D model; without it the build falls back to a violet crystal-cluster made of blocks (same prefab path).
+                new KitPiece { Name = "Hero_CrystalCluster", Size = new Vector3(3, 3, 3), MaxTris = 10000, HeroDiameter = 3f, HeroSmoothness = 0.7f, HeroGlow = Violet, HeroGlowTint = Color.white * 0.8f,
                     SourceModel = NinefoldRoot + "/Raw/NinefoldMines_Hero_CrystalCluster_AI_Assets/selected.glb", Build = CrystalClusterPlaceholder },
             },
         };
@@ -462,8 +467,8 @@ namespace Ronin7.Editor.Art
             Light = new Color(1f, 0.72f, 0.42f), Sun = new Color(1f, 0.9f, 0.78f), SunIntensity = 1f,
             Pieces = StandardPieces((m, i) => { if (i == 0) FloorPlain(m); else if (i == 1) FloorInset(m); else FloorQuads(m); },
                 VelorumWall, VelorumPillar,
-                // HERO: golden scales placeholder until an image->3D Raw/.../selected.glb exists (same prefab path).
-                new KitPiece { Name = "Hero_AuctionScales", Size = new Vector3(3, 3, 3), MaxTris = 700, HeroDiameter = 3f,
+                // HERO: AI image->3D model; without it the build falls back to a golden scales made of blocks (same prefab path).
+                new KitPiece { Name = "Hero_AuctionScales", Size = new Vector3(3, 3, 3), MaxTris = 10000, HeroDiameter = 3f, HeroSmoothness = 0.6f, HeroMetallic = 0.4f, HeroGlow = Magenta, HeroGlowTint = Color.white * 2f,
                     SourceModel = VelorumRoot + "/Raw/Velorum_Hero_AuctionScales_AI_Assets/selected.glb", Build = ScalesPlaceholder }),
         };
 
@@ -504,8 +509,8 @@ namespace Ronin7.Editor.Art
             Light = new Color(0.4f, 0.72f, 1f), Sun = new Color(0.72f, 0.86f, 1f), SunIntensity = 0.9f,
             Pieces = StandardPieces((m, i) => { if (i == 0) FloorPlain(m); else if (i == 1) FloorInset(m); else FloorQuads(m); },
                 HullWall, HullPillar,
-                // HERO: diving-bell placeholder until an image->3D Raw/.../selected.glb exists (same prefab path).
-                new KitPiece { Name = "Hero_DivingBell", Size = new Vector3(2.6f, 3.2f, 2.6f), MaxTris = 900, HeroDiameter = 3.2f,
+                // HERO: AI image->3D model; without it the build falls back to a diving-bell made of blocks (same prefab path).
+                new KitPiece { Name = "Hero_DivingBell", Size = new Vector3(2.6f, 3.2f, 2.6f), MaxTris = 10000, HeroDiameter = 3.2f, HeroSmoothness = 0.5f, HeroMetallic = 0.3f, HeroGlow = Portholes, HeroGlowTint = Color.white * 1.3f,
                     SourceModel = TideRoot + "/Raw/Tide_Hero_DivingBell_AI_Assets/selected.glb", Build = DivingBellPlaceholder }),
         };
 
@@ -546,8 +551,8 @@ namespace Ronin7.Editor.Art
             Smoothness = 0.7f, Metallic = 0.1f,
             Light = new Color(1f, 0.42f, 0.34f), Sun = new Color(1f, 0.9f, 0.88f), SunIntensity = 1.3f,
             Pieces = StandardPieces(Slabs, ObsidianWall, ObsidianPillar,
-                // HERO: throne placeholder until an image->3D Raw/.../selected.glb exists (same prefab path).
-                new KitPiece { Name = "Hero_Throne", Size = new Vector3(3, 3.4f, 2.6f), MaxTris = 700, HeroDiameter = 3.4f,
+                // HERO: AI image->3D model; without it the build falls back to a throne made of blocks (same prefab path).
+                new KitPiece { Name = "Hero_Throne", Size = new Vector3(3, 3.4f, 2.6f), MaxTris = 10000, HeroDiameter = 3.4f, HeroSmoothness = 0.75f, HeroGlow = Embers, HeroGlowTint = new Color(3f, 1.5f, 1.2f),
                     SourceModel = ThroneRoot + "/Raw/ObsidianThrone_Hero_Throne_AI_Assets/selected.glb", Build = ThronePlaceholder }),
         };
 
@@ -619,6 +624,28 @@ namespace Ronin7.Editor.Art
             AssetDatabase.SaveAssets();
             Debug.Log($"[BiomeKitBuilder] {kit.Name}: {kit.Pieces.Length} prefabs, {totalTris} tris total -> {kit.PrefabDir}");
         }
+
+        /// <summary>Swaps in the six AI hero props of the 13B/13C biomes. Only the hero mesh, material and prefab are written: walls and
+        /// floors keep their lightmap UVs, and the rooms pick the prop up through its prefab.</summary>
+        [MenuItem("Tools/Space Samurai/Art/Build Biome Kit/AI Hero Props Only", priority = 21)]
+        public static void BuildHeroProps()
+        {
+            foreach (var kit in new[] { IronDojo, BoneCanyon, NinefoldMines, Velorum, Tide, ObsidianThrone })
+            {
+                var piece = Array.Find(kit.Pieces, p => p.SourceModel != null);
+                var mesh = SaveHeroMesh(kit, piece, out var mat);
+                SavePrefab(kit, piece, mesh, new[] { mat });
+                Debug.Log($"[BiomeKitBuilder] {kit.Name} {piece.Name}: {mesh.triangles.Length / 3} tris");
+            }
+            AssetDatabase.SaveAssets();
+        }
+
+        private static Color Keep(Color c, bool glows) => glows ? new Color(c.r, c.g, c.b, 1) : Color.black;
+        private static Color NeonTubes(Color c) => Keep(c, c.r > 0.8f && (c.r - Mathf.Max(c.g, c.b) > 0.35f || Mathf.Min(c.g, c.b) > 0.75f)); // tubes were painted white-hot
+        private static Color Violet(Color c) => Keep(c, c.b > 0.6f && c.b - c.g > 0.25f && c.r - c.g > 0.05f);
+        private static Color Magenta(Color c) => Keep(c, c.r > 0.7f && c.b > 0.6f && Mathf.Min(c.r, c.b) - c.g > 0.2f);
+        private static Color Portholes(Color c) => Keep(c, c.b > 0.65f && c.b - c.r > 0.15f && c.g > 0.45f);
+        private static Color Embers(Color c) => Keep(c, c.r > 0.4f && c.r - c.b > 0.22f && c.r - c.g > 0.15f);
 
         // ---------------- pieces (1 unit = 1 m) ----------------
 
@@ -1797,7 +1824,7 @@ namespace Ronin7.Editor.Art
             if (root == null) throw new FileNotFoundException("Hero source model missing", piece.SourceModel);
             var mf = root.GetComponentInChildren<MeshFilter>();
             var src = mf.sharedMesh;
-            var xf = root.transform.worldToLocalMatrix * mf.transform.localToWorldMatrix;
+            var xf = Matrix4x4.Rotate(Quaternion.Euler(0f, piece.HeroYaw, 0f)) * root.transform.worldToLocalMatrix * mf.transform.localToWorldMatrix;
             var v = src.vertices; var n = src.normals; var tg = src.tangents;
             for (int i = 0; i < v.Length; i++) v[i] = xf.MultiplyPoint3x4(v[i]);
             var b = GeometryUtility.CalculateBounds(v, Matrix4x4.identity);
@@ -1832,7 +1859,7 @@ namespace Ronin7.Editor.Art
                 else if (k.Contains("basecolor") || k == "_maintex") baseTex = t;
             }
             string texBase = $"{kit.Root}/Textures/{kit.Name}_{piece.Name}";
-            var albedo = ExtractTexture(baseTex, texBase + "_BaseColor.png", true, null);
+            var albedo = ExtractTexture(baseTex, texBase + "_BaseColor.png", true, null, maxSize: mrTex == null ? 1024 : 2048);
             var normal = ExtractTexture(normalTex, texBase + "_Normal.png", false, null, TextureImporterType.NormalMap);
             var mr = ExtractTexture(mrTex, texBase + "_MetallicSmoothness.png", false, c => new Color(c.b, c.b, c.b, 1 - c.g));
 
@@ -1849,7 +1876,9 @@ namespace Ronin7.Editor.Art
             if (normal != null) mat.EnableKeyword("_NORMALMAP");
             mat.SetTexture("_MetallicGlossMap", mr);
             if (mr != null) mat.EnableKeyword("_METALLICSPECGLOSSMAP");
-            mat.SetFloat("_Smoothness", 1f);
+            mat.SetFloat("_Smoothness", mr != null ? 1f : piece.HeroSmoothness);
+            mat.SetFloat("_Metallic", piece.HeroMetallic); // unused with a metallic map
+            if (piece.HeroGlow != null) MakeEmissive(mat, ExtractTexture(baseTex, texBase + "_Emission.png", true, piece.HeroGlow, maxSize: 512), piece.HeroGlowTint);
             mat.enableInstancing = true;
             EditorUtility.SetDirty(mat);
             return mesh;
@@ -1857,7 +1886,7 @@ namespace Ronin7.Editor.Art
 
         /// <summary>Blits a (possibly non-readable, embedded) texture to a PNG asset; optional per-pixel remap.</summary>
         private static Texture2D ExtractTexture(Texture src, string path, bool srgb, Func<Color, Color> remap,
-            TextureImporterType type = TextureImporterType.Default)
+            TextureImporterType type = TextureImporterType.Default, int maxSize = 2048)
         {
             if (src == null) return null;
             var rt = RenderTexture.GetTemporary(src.width, src.height, 0, RenderTextureFormat.ARGB32,
@@ -1879,6 +1908,7 @@ namespace Ronin7.Editor.Art
             var imp = (TextureImporter)AssetImporter.GetAtPath(path);
             imp.textureType = type;
             imp.sRGBTexture = srgb;
+            imp.maxTextureSize = maxSize;
             imp.SaveAndReimport();
             return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
