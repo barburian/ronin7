@@ -102,6 +102,11 @@ namespace Ronin7.Flow
             yield return null;
             display.TryGetDisplayRefreshRate(out float actual);
             Debug.Log($"[QualityBootstrap] {tier}: display {actual} Hz (requested {rate}), foveation {display.foveatedRenderingLevel:0.00}.");
+
+            // One frame can be too early to see the new rate (it said 72 on 2026-12-23), so read it again once settled.
+            yield return new WaitForSecondsRealtime(5f);
+            display.TryGetDisplayRefreshRate(out actual);
+            Debug.Log($"[QualityBootstrap] after 5 s: display {actual} Hz (requested {rate}).");
         }
     }
 }
