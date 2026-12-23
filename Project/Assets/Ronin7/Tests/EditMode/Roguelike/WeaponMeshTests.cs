@@ -86,6 +86,9 @@ namespace Ronin7.Tests.EditMode
             var back = g.shield.transform.Find("ShieldVisual/" + WeaponMeshFit.BackingName);
             Assert.IsNotNull(back, "backing closes the open back of the dome");
             Assert.IsNull(back.GetComponent<Collider>(), "backing is visual only");
+            Assert.IsFalse(back.GetComponent<Renderer>().enabled, "the black back is not drawn: the shield is see-through");
+            foreach (var r in g.shield.transform.Find("ShieldVisual/" + WeaponMeshFit.MeshName).GetComponentsInChildren<Renderer>(true))
+                Assert.AreEqual(WeaponMeshFit.EnergyMatPath, UnityEditor.AssetDatabase.GetAssetPath(r.sharedMaterial));
             var bb = back.GetComponent<MeshRenderer>().bounds;
             Assert.LessOrEqual(Mathf.Max(bb.size.x, bb.size.y, bb.size.z), 0.6f, "inside the 0.6 m rim");
             Assert.GreaterOrEqual(Mathf.Max(bb.size.x, bb.size.y, bb.size.z), 0.5f);

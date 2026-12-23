@@ -3538,6 +3538,7 @@ MonoBehaviour:
   dashDuration: 0.15
   dashCooldown: 0.6
   runMultiplier: 1.6
+  moveRamp: 16
   crouchEyeOffset: -0.55
   crouchSpeedMultiplier: 0.5
   crouchSmoothTime: 0.15
@@ -11317,7 +11318,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1573400911}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -13452,10 +13453,6 @@ MonoBehaviour:
   musicSlider: {fileID: 512274536}
   ambienceSlider: {fileID: 1727746326}
   returnToMenuButton: {fileID: 1064686372}
-  saveSlotButtons:
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
 --- !u!114 &1907444270
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14591,6 +14588,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 574731801}
     m_Modifications:
+    - target: {fileID: 1848826201274800188, guid: 94e75963c6ae8a448999e0bd0e0613fe, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1848826201274800188, guid: 94e75963c6ae8a448999e0bd0e0613fe, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: e882282f63261184dbc7e4969ea68d34, type: 2}
     - target: {fileID: 2070620453499597443, guid: 94e75963c6ae8a448999e0bd0e0613fe, type: 3}
       propertyPath: m_Name
       value: Mesh_Shield

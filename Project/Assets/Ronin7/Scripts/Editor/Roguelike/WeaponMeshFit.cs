@@ -150,6 +150,30 @@ namespace Ronin7.EditorTools
             return true;
         }
 
+        public const string EnergyMatPath = "Assets/Ronin7/Art/Materials/Shield_Energy.mat";
+
+        /// <summary>See-through energy shield: a raised shield used to hide a third to half of the view behind a flat black back.
+        /// Clear face-on, bright at the rim; the collider is untouched. The backing only closed the solid dome, so it is not drawn. Idempotent.</summary>
+        private static bool EnsureShieldEnergy(Transform visual)
+        {
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(EnergyMatPath);
+            var dome = visual != null ? visual.Find(MeshName) : null;
+            var back = visual != null ? visual.Find(BackingName) : null;
+            if (mat == null || dome == null || back == null) return false;
+            bool changed = back.GetComponent<Renderer>().enabled;
+            back.GetComponent<Renderer>().enabled = false;
+            foreach (var r in dome.GetComponentsInChildren<Renderer>(true))
+            {
+                var slots = r.sharedMaterials;
+                if (System.Array.TrueForAll(slots, m => m == mat)) continue;
+                for (int i = 0; i < slots.Length; i++) slots[i] = mat;
+                r.sharedMaterials = slots;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                changed = true;
+            }
+            return changed;
+        }
+
         /// <summary>Idempotent: replaces the placeholder visuals with the Tripo meshes. True if anything changed.</summary>
         public static bool ApplyTo(PolearmShieldGear gear)
         {
@@ -164,6 +188,7 @@ namespace Ronin7.EditorTools
                 var sv = gear.shield.transform.Find("ShieldVisual");
                 changed |= Swap(gear.shield.transform, new[] { "ShieldVisual/Disc", "ShieldVisual/Boss" }, sv, "Shield", Shield());
                 changed |= EnsureShieldBacking(sv);
+                changed |= EnsureShieldEnergy(sv);
             }
             if (gear.whip != null)
             {
