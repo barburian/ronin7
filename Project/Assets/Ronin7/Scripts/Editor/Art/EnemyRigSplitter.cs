@@ -51,12 +51,13 @@ namespace Ronin7.Editor.Art
             /// <summary>0 keeps the source leg weights. Bone heat can smear both legs over each other and the torso (the monk's knee was
             /// 35% own leg, 42% other leg): then legs own everything below legFull, nothing above legNone, left and right by side.</summary>
             public float legFull, legNone, crotchBand = 0.02f;
-            /// <summary>Upper body only, for a coat welded to the legs: source leg weights, shins and feet carry nothing, RigMotion leaves the legs to NpcWalkAnimator.</summary>
+            /// <summary>Upper body only, for a coat welded to the legs: source leg weights (or <see cref="legNone"/>), shins and feet carry nothing, RigMotion leaves the legs to NpcWalkAnimator.</summary>
             public bool oldLegs;
             /// <summary>With <see cref="oldLegs"/>: one stump or root ball instead of legs, RigMotion holds it still.</summary>
             public bool rooted;
             /// <summary>Height of the lip line; 0 keeps the source jaw weights (Blender-weighted bodies have none).</summary>
             public float mouth, mouthBand = 0.012f;
+            public float jawHalfWidth = 9f; // past this far from the middle the jaw takes nothing, for a collar that turns with the head
             /// <summary>Gives the source jaw weights back to the torso: on some bodies they reach the collar and the pauldrons, which would turn with the head.</summary>
             public bool dropJaw;
             /// <summary>The head is its own shell (neck stump inside a collar): it turns whole, and nothing else turns with it.</summary>
@@ -401,7 +402,8 @@ namespace Ronin7.Editor.Art
                 for (int i = 0; i < v.Length; i++)
                 {
                     float open = w[i][skull] * Mathf.SmoothStep(0f, 1f, (soles + body.mouth * height - v[i].y) / (body.mouthBand * height) + 0.5f)
-                                             * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.01f, 0.05f, (v[i].z - head.z) / height)); // front of the face only
+                                             * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.01f, 0.05f, (v[i].z - head.z) / height)) // front of the face only
+                                             * (1f - Mathf.SmoothStep(0f, 1f, Mathf.Abs(v[i].x) / (body.jawHalfWidth * height) * 3f - 3f));
                     w[i][jaw] += open;
                     w[i][skull] -= open;
                 }
