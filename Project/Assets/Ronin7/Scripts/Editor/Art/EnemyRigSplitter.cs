@@ -67,6 +67,8 @@ namespace Ronin7.Editor.Art
                 },
             },
             // P13-17 batch 1. Gas mask or closed helmets and armoured arms: no face or flex shapes. The neck cut lies flat and reaches wide, so hoses and neck guards turn with the head.
+            ["Sapper"] = new Body { mesh = "Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Sapper_Skinned.asset",
+                armCut = 0.172f, armSmooth = 30, elbow = 0.54f, knee = 0.25f, kneeBand = 0.07f, ankle = 0.08f, ankleBand = 0.08f, legFull = 0.38f, legNone = 0.47f, crotchBand = 0.04f, waist = 0.55f, neck = 0.823f, neckBand = 0.017f, head = 0.847f, headBand = 0.06f, chinTilt = 22f, neckHalfWidth = 0.1f, neckYield = 0.5f },
             ["Diver"] = new Body { mesh = "Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Diver_Skinned.asset",
                 armCut = 0.12f, elbow = 0.45f, knee = 0.285f, ankle = 0.065f, legFull = 0.34f, legNone = 0.47f, crotchBand = 0.03f, waist = 0.57f, neck = 0.825f, neckBand = 0.03f, head = 0.843f, headBand = 0.045f, chinTilt = 8f, neckHalfWidth = 0.074f },
             ["Collector"] = new Body { mesh = "Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Collector_Skinned.asset",
