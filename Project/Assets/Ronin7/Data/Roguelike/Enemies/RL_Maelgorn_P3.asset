@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: RL_Maelgorn_P3
   m_EditorClassIdentifier: Ronin7.Enemies::Ronin7.Enemies.EnemyDefinition
   maxHealth: 300
-  moveSpeed: 1.3599999
+  moveSpeed: 1.85
   attackRange: 1.7
   turnRateDegrees: 150
   acceleration: 2.5

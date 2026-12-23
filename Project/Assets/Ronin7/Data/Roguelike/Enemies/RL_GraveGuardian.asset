@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: RL_GraveGuardian
   m_EditorClassIdentifier: Ronin7.Enemies::Ronin7.Enemies.EnemyDefinition
   maxHealth: 120
-  moveSpeed: 1.3
+  moveSpeed: 1.75
   attackRange: 1.7
   turnRateDegrees: 240
   acceleration: 4

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: RL_Diver
   m_EditorClassIdentifier: Ronin7.Enemies::Ronin7.Enemies.EnemyDefinition
   maxHealth: 60
-  moveSpeed: 1.8
+  moveSpeed: 2.45
   attackRange: 1.8
   turnRateDegrees: 300
   acceleration: 6

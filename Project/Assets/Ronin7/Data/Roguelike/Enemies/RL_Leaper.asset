@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: RL_Leaper
   m_EditorClassIdentifier: Ronin7.Enemies::Ronin7.Enemies.EnemyDefinition
   maxHealth: 55
-  moveSpeed: 2.2
+  moveSpeed: 2.8
   attackRange: 1.6
   turnRateDegrees: 360
   acceleration: 6

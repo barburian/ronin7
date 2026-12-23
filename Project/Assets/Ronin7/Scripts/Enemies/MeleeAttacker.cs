@@ -215,6 +215,15 @@ namespace Ronin7.Enemies
         /// <summary>The strike the next attack uses: a held peek, consumed by <see cref="BeginAttack"/>.</summary>
         protected internal virtual Strike NextStrike() => Strikes != null ? Strikes.Peek : Strike.Chop;
         private float StrikeActive => ActiveTime * strike.active;
+        /// <summary>P13-18: seconds the landed strike is held before Recover starts (it used to stand still for 0.65 x Active).</summary>
+        internal const float StrikeHold = 0.2f;
+        internal static float StrikeEndAt(float active) => Mathf.Min(active, active * StrikeFraction + StrikeHold);
+        // A shot leaves at the end of Active, so ranged strikes keep all of it.
+        private float StrikeEnd => strike.Ranged ? StrikeActive : StrikeEndAt(StrikeActive);
+        /// <summary>P13-18: seconds the shorter hold takes off this strike.</summary>
+        protected float StrikeCut => StrikeActive - StrikeEnd;
+        /// <summary>Windup or Active, plus the part of Recover that was Active before P13-18: the CounterHit window keeps its length.</summary>
+        protected bool AttackOpen => state == State.Windup || state == State.Active || (state == State.Recover && timer < StrikeCut);
         protected float StrikeRecover => RecoverTime * strike.recovery;
 
         /// <summary>P8-02: bind the composed kit. A guard renderer (the shield) becomes the archetype mark. P8-03: the
@@ -353,9 +362,15 @@ namespace Ronin7.Enemies
         /// <summary>0..1 through <see cref="Phase"/> (0 in None and Dead).</summary>
         internal float PhaseProgress => state switch
         {
-            State.Windup => Mathf.Clamp01(timer / telegraph), State.Active => Mathf.Clamp01(timer / StrikeActive),
+            State.Windup => Mathf.Clamp01(timer / telegraph), State.Active => StrikeProgress(timer),
             State.Recover => Mathf.Clamp01(timer / StrikeRecover), State.Stagger => Mathf.Clamp01(timer / staggerLen), _ => 0f,
         };
+        // 0..StrikeFraction up to the hit as before; the shorter hold then runs through the rest, so the follow-through is not cut off.
+        private float StrikeProgress(float t)
+        {
+            float contact = StrikeActive * StrikeFraction;
+            return t <= contact ? Mathf.Clamp01(t / StrikeActive) : Mathf.Lerp(StrikeFraction, 1f, (t - contact) / (StrikeEnd - contact));
+        }
         internal StrikeDirection PoseDirection => strike.direction;
         internal float TorsoTwist => PoseTwistDegrees * bodyDraw;
         internal Transform PoseTip => SwingTrackPoint;
@@ -511,7 +526,7 @@ namespace Ronin7.Enemies
                         strikeResolved = true;
                         if (!deflectedThisSwing && IsInLandHitRange()) LandHit();
                     }
-                    if (timer >= StrikeActive)
+                    if (timer >= StrikeEnd)
                     {
                         OnActiveEnd();
                         Enter(State.Recover);

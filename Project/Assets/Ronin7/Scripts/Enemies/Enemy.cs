@@ -53,6 +53,7 @@ namespace Ronin7.Enemies
         private Vector3 displaceEnd;
         private int chainDone;
         private float chainDeadline = float.NegativeInfinity;
+        private float comboCut; // P13-18: hold time the earlier strikes of a combo saved; paid back as cooldown after the last one
         private const float ChainGrace = 0.5f; // s after Recover begins in which the next chain hit may start
         internal const float ArenaWallMargin = 0.5f;
 
@@ -117,7 +118,7 @@ namespace Ronin7.Enemies
 
         // BUG-39 tells: gold rim while the state-based weakness is open, blue-grey rest rim for guarded kinds.
         protected override bool WeakOpen => definition != null && WeaknessRules.IsOpen(definition.weakness,
-            state == State.Stagger && !IsFlinching, state == State.Windup || state == State.Active,
+            state == State.Stagger && !IsFlinching, AttackOpen,
             state == State.Recover, Time.time - lastBlinkTime < WeaknessRules.BlinkWindow, WeaponId.ParryAvailable(RunState.LoadoutId));
         protected override bool WeakGuarded => definition != null && WeaknessRules.RestsGuarded(definition.weakness, WeaponId.ParryAvailable(RunState.LoadoutId));
 
@@ -398,7 +399,7 @@ namespace Ronin7.Enemies
 
         protected override void OnBeginAttack()
         {
-            if (Time.time > chainDeadline) chainDone = 0; // a broken chain (parry/flinch) starts fresh
+            if (Time.time > chainDeadline) { chainDone = 0; comboCut = 0f; } // a broken chain (parry/flinch) starts fresh
         }
 
         protected override void OnChaseTick()
@@ -548,11 +549,12 @@ namespace Ronin7.Enemies
         protected override void OnActiveEnd()
         {
             if (CurrentStrike.Ranged) FireStrike(CurrentStrike);
-            if (ComboPending) { chainDeadline = Time.time + StrikeRecover + ChainGrace; return; } // P8-03: next strike of the pattern
+            if (ComboPending) { comboCut += StrikeCut; chainDeadline = Time.time + StrikeRecover + ChainGrace; return; } // P8-03: next strike of the pattern
             if (CurrentStrike.Ranged) { nextAttackTime = Time.time + NextCooldown(); return; }
-            if (++chainDone < definition.chainHits) { chainDeadline = Time.time + RecoverTime + ChainGrace; return; }
+            if (++chainDone < definition.chainHits) { comboCut += StrikeCut; chainDeadline = Time.time + RecoverTime + ChainGrace; return; }
             chainDone = 0;
-            nextAttackTime = Time.time + NextCooldown();
+            nextAttackTime = Time.time + NextCooldown() + comboCut;
+            comboCut = 0f;
         }
 
         /// <summary>Every movement write (chase, leap, flinch, anything later) lands before this, so the
@@ -635,7 +637,7 @@ namespace Ronin7.Enemies
             var ctx = new WeaknessContext(t.position, t.forward, srcPos,
                 info.Point, info.Speed, info.Type, isPlayer, isAlly, sight,
                 staggered: staggered,
-                attacking: state == State.Windup || state == State.Active,
+                attacking: AttackOpen,
                 recovering: state == State.Recover,
                 recentlyBlinked: now - lastBlinkTime < WeaknessRules.BlinkWindow,
                 side, lastHitSide, now - lastHitTime,

@@ -222,13 +222,13 @@ namespace Ronin7.EditorTools
             {
                 // P3-04 roster (Roguelike-Roadmap.md): HP / speed / timings / weakness straight from the spec table.
                 case "AshScavenger": // Swarmer: the teaching enemy, no weakness
-                    return d => { d.maxHealth = 30f; d.moveSpeed = 2f; d.telegraphTime = 0.6f; d.activeTime = 0.35f; d.attackCooldown = 0.6f; d.weakness = WeaknessKind.None; };
+                    return d => { d.maxHealth = 30f; d.moveSpeed = 2.7f; d.telegraphTime = 0.6f; d.activeTime = 0.35f; d.attackCooldown = 0.6f; d.weakness = WeaknessKind.None; };
                 case "CoilGanger": // Charger: resisted mid-charge, exploited in recovery
                     return d => { d.maxHealth = 70f; d.telegraphTime = 1f; Weak(d, WeaknessKind.Recovery, 0.5f, 2.5f); };
                 case "DominionTrooper": // Shield trooper
-                    return d => { d.maxHealth = 80f; d.weakness = WeaknessKind.None; d.heavySwingSpeed = 5.5f; }; // P8-05: HeavyBreak comes from a shield kit (Enemy.Equip)
+                    return d => { d.maxHealth = 80f; d.moveSpeed = 2f; d.weakness = WeaknessKind.None; d.heavySwingSpeed = 5.5f; }; // P8-05: HeavyBreak comes from a shield kit (Enemy.Equip)
                 case "ProgramGrunt": // Pattern duelist
-                    return d => { d.maxHealth = 70f; Weak(d, WeaknessKind.Alternating, 0.2f, 1.5f); };
+                    return d => { d.maxHealth = 70f; d.moveSpeed = 1.9f; Weak(d, WeaknessKind.Alternating, 0.2f, 1.5f); };
                 case "HunterDrone": // Ranged gunner (RangedEnemy); a deflected bolt kills (Max x exploit)
                     return d => { d.maxHealth = 35f; Weak(d, WeaknessKind.Reflect, 0.15f, 2f); };
                 case "ScanDrone": // Support (SupportDrone)
@@ -236,59 +236,59 @@ namespace Ronin7.EditorTools
                 case "HumanoidAutomaton": // Armored heavy
                     return d => { d.maxHealth = 160f; d.damage = 18f; d.telegraphTime = 1.2f; d.superArmor = true; Weak(d, WeaknessKind.Backstab, 0.3f, 2.5f); };
                 case "IronWarden": // Parry master (BUG-11 keeps super-armor)
-                    return d => { d.maxHealth = 120f; d.superArmor = true; d.staggerTime = 2f; d.chainHits = 2; Weak(d, WeaknessKind.ParryGate, 0.1f, 2f); };
+                    return d => { d.maxHealth = 120f; d.moveSpeed = 2.15f; d.superArmor = true; d.staggerTime = 2f; d.chainHits = 2; Weak(d, WeaknessKind.ParryGate, 0.1f, 2f); };
                 case "GraveGuardian": // Phaser (BUG-08 stub source)
-                    return d => { d.maxHealth = 120f; d.weakness = WeaknessKind.CounterHit; d.resistMultiplier = 0f; }; // spec: Resisted Idle/Chase (x0)
+                    return d => { d.maxHealth = 120f; d.moveSpeed = 1.75f; d.weakness = WeaknessKind.CounterHit; d.resistMultiplier = 0f; }; // spec: Resisted Idle/Chase (x0)
                 case "RedactionConstruct": // Construct
-                    return d => { d.maxHealth = 180f; d.weakness = WeaknessKind.PostureOnly; d.postureBreakBonusFraction = 0.25f; };
+                    return d => { d.maxHealth = 180f; d.moveSpeed = 1.75f; d.weakness = WeaknessKind.PostureOnly; d.postureBreakBonusFraction = 0.25f; };
                 case "DreamGhost": // Teleporter (BUG-08 stub source)
-                    return d => { d.maxHealth = 90f; d.damage = 12f; d.moveSpeed = 1.4f; d.attackCooldown = 1.0f; Weak(d, WeaknessKind.Blink, 0.15f, 1.75f); };
+                    return d => { d.maxHealth = 90f; d.damage = 12f; d.moveSpeed = 1.9f; d.attackCooldown = 1.0f; Weak(d, WeaknessKind.Blink, 0.15f, 1.75f); };
                 // Bosses. BUG-11: super-armor keeps their windups when hit. Base damage is BossBaseDamage for all (see Overrides).
                 case "Warden":
-                    return d => { d.maxHealth = 450f; d.superArmor = true; d.telegraphTime = 1f; d.weakness = WeaknessKind.Backstab; };
+                    return d => { d.maxHealth = 450f; d.moveSpeed = 1.2f; d.superArmor = true; d.telegraphTime = 1f; d.weakness = WeaknessKind.Backstab; };
                 case "Warden_P2": // P3-07 adds 2 Scan-Drones at the swap
-                    return d => { d.maxHealth = 450f; d.superArmor = true; d.telegraphTime = 1f; d.weakness = WeaknessKind.Backstab; };
+                    return d => { d.maxHealth = 450f; d.moveSpeed = 1.2f; d.superArmor = true; d.telegraphTime = 1f; d.weakness = WeaknessKind.Backstab; };
                 case "VaneWraith": // P3-07 feints: telegraph drawn from 0.6-1.0 s per windup (seeded by the node)
-                    return d => { d.maxHealth = 650f; d.superArmor = true; d.weakness = WeaknessKind.Alternating; d.telegraphTime = 0.6f; d.telegraphMaxTime = 1f; };
+                    return d => { d.maxHealth = 650f; d.moveSpeed = 2f; d.superArmor = true; d.weakness = WeaknessKind.Alternating; d.telegraphTime = 0.6f; d.telegraphMaxTime = 1f; };
                 case "VaneWraith_P2": // BlinkEnemy: blinks only under the Blink weakness; behind the player
-                    return d => { d.maxHealth = 650f; d.superArmor = true; Weak(d, WeaknessKind.Blink, 0.15f, 1.75f); d.blinkBehind = true; };
+                    return d => { d.maxHealth = 650f; d.moveSpeed = 2f; d.superArmor = true; Weak(d, WeaknessKind.Blink, 0.15f, 1.75f); d.blinkBehind = true; };
                 case "Maelgorn":
-                    return d => { d.maxHealth = 300f; d.superArmor = true; d.weakness = WeaknessKind.HeavyBreak; };
+                    return d => { d.maxHealth = 300f; d.moveSpeed = 1.8f; d.superArmor = true; d.weakness = WeaknessKind.HeavyBreak; };
                 case "Maelgorn_P2":
-                    return d => { d.maxHealth = 300f; d.superArmor = true; d.weakness = WeaknessKind.CounterHit; d.resistMultiplier = 0f; };
+                    return d => { d.maxHealth = 300f; d.moveSpeed = 1.8f; d.superArmor = true; d.weakness = WeaknessKind.CounterHit; d.resistMultiplier = 0f; };
                 case "Maelgorn_P3":
-                    return d => { d.maxHealth = 300f; d.superArmor = true; d.chainHits = 2; d.weakness = WeaknessKind.ParryGate; };
+                    return d => { d.maxHealth = 300f; d.moveSpeed = 1.85f; d.superArmor = true; d.chainHits = 2; d.weakness = WeaknessKind.ParryGate; };
                 // P13-03. Full arm swing on both (arms-out bodies, P13-03c).
                 // Kerrax is a ChargerEnemy: the crouch is the telegraph (red = dodge sideways), the recovery after the lunge is the opening.
                 case "Kerrax":
-                    return d => { d.maxHealth = 300f; d.superArmor = true; d.telegraphTime = 1f; Weak(d, WeaknessKind.Recovery, 0.3f, 2.5f); };
+                    return d => { d.maxHealth = 300f; d.moveSpeed = 1.35f; d.superArmor = true; d.telegraphTime = 1f; Weak(d, WeaknessKind.Recovery, 0.3f, 2.5f); };
                 case "Kerrax_P2": // enraged: shorter crouch, shorter pause, faster
-                    return d => { d.maxHealth = 300f; d.superArmor = true; d.telegraphTime = 0.75f; d.attackCooldown = 0.7f; d.moveSpeed = 1.3f; Weak(d, WeaknessKind.Recovery, 0.3f, 2.5f); };
+                    return d => { d.maxHealth = 300f; d.superArmor = true; d.telegraphTime = 0.75f; d.attackCooldown = 0.7f; d.moveSpeed = 1.75f; Weak(d, WeaknessKind.Recovery, 0.3f, 2.5f); };
                 // The Edition is a DuelistEnemy: it guards between swings and ripostes, so parry it or punish the recovery.
                 case "Edition":
-                    return d => { d.maxHealth = 300f; d.superArmor = true; d.telegraphTime = 0.65f; d.moveSpeed = 1.5f; Weak(d, WeaknessKind.Recovery, 0.3f, 2.5f); };
+                    return d => { d.maxHealth = 300f; d.superArmor = true; d.telegraphTime = 0.65f; d.moveSpeed = 2f; Weak(d, WeaknessKind.Recovery, 0.3f, 2.5f); };
                 case "Edition_P2": // the same blade twice: a two-strike chain only a parry opens
-                    return d => { d.maxHealth = 300f; d.superArmor = true; d.telegraphTime = 0.55f; d.moveSpeed = 1.5f; d.chainHits = 2; Weak(d, WeaknessKind.ParryGate, 0.1f, 2f); };
+                    return d => { d.maxHealth = 300f; d.superArmor = true; d.telegraphTime = 0.55f; d.moveSpeed = 2f; d.chainHits = 2; Weak(d, WeaknessKind.ParryGate, 0.1f, 2f); };
                 // P13-09. Kaelen is a StanceMonk: guards high or low between swings (hit the open half); punish the recovery.
                 case "Kaelen":
-                    return d => { d.maxHealth = 300f; d.superArmor = true; d.telegraphTime = 0.8f; d.moveSpeed = 1.5f; Weak(d, WeaknessKind.Recovery, 0.3f, 2.5f); };
+                    return d => { d.maxHealth = 300f; d.superArmor = true; d.telegraphTime = 0.8f; d.moveSpeed = 2f; Weak(d, WeaknessKind.Recovery, 0.3f, 2.5f); };
                 case "Kaelen_P2": // the master's flurry: same guard, two strikes per swing, quicker tell; 2 Stance Monks join
-                    return d => { d.maxHealth = 300f; d.superArmor = true; d.telegraphTime = 0.65f; d.moveSpeed = 1.5f; d.chainHits = 2; Weak(d, WeaknessKind.Recovery, 0.3f, 2.5f); };
+                    return d => { d.maxHealth = 300f; d.superArmor = true; d.telegraphTime = 0.65f; d.moveSpeed = 2f; d.chainHits = 2; Weak(d, WeaknessKind.Recovery, 0.3f, 2.5f); };
                 // P13-09. Aldric is a BoneCaller with a sword: he revives a fallen add at half health (the arms-up channel is the opening); punish the recovery.
                 case "Aldric":
-                    return d => { d.maxHealth = 300f; d.superArmor = true; d.telegraphTime = 1.1f; d.moveSpeed = 1.1f; Weak(d, WeaknessKind.Recovery, 0.3f, 2.5f); };
+                    return d => { d.maxHealth = 300f; d.superArmor = true; d.telegraphTime = 1.1f; d.moveSpeed = 1.5f; Weak(d, WeaknessKind.Recovery, 0.3f, 2.5f); };
                 case "Aldric_P2": // the knight presses: shorter pause between swings; 2 Ash Scavengers join for him to raise
-                    return d => { d.maxHealth = 300f; d.superArmor = true; d.telegraphTime = 1.1f; d.moveSpeed = 1.1f; d.attackCooldown = 0.8f; Weak(d, WeaknessKind.Recovery, 0.3f, 2.5f); };
+                    return d => { d.maxHealth = 300f; d.superArmor = true; d.telegraphTime = 1.1f; d.moveSpeed = 1.5f; d.attackCooldown = 0.8f; Weak(d, WeaknessKind.Recovery, 0.3f, 2.5f); };
                 // P13-09. Sever is a BlinkEnemy: phase 1 feints like the Vane Wraith (telegraph drawn 0.6-1.0 s, alternating weakness),
                 case "Sever":
-                    return d => { d.maxHealth = 300f; d.superArmor = true; d.weakness = WeaknessKind.Alternating; d.telegraphTime = 0.6f; d.telegraphMaxTime = 1f; };
+                    return d => { d.maxHealth = 300f; d.moveSpeed = 2.3f; d.superArmor = true; d.weakness = WeaknessKind.Alternating; d.telegraphTime = 0.6f; d.telegraphMaxTime = 1f; };
                 case "Sever_P2": // phase 2 blinks behind the player under the Blink weakness; 2 Sappers join
-                    return d => { d.maxHealth = 300f; d.superArmor = true; Weak(d, WeaknessKind.Blink, 0.15f, 1.75f); d.blinkBehind = true; };
+                    return d => { d.maxHealth = 300f; d.moveSpeed = 2.3f; d.superArmor = true; Weak(d, WeaknessKind.Blink, 0.15f, 1.75f); d.blinkBehind = true; };
                 // P13-13. The Broker: a volley opens after 1 s (Blaster burst windup x0.8); five bolts batted back empty the phase, melee works too.
                 case "Broker":
-                    return d => { d.maxHealth = 300f; d.superArmor = true; d.telegraphTime = 1.25f; d.attackCooldown = 1.5f; Weak(d, WeaknessKind.Reflect, 1f, 0.2f); };
+                    return d => { d.maxHealth = 300f; d.moveSpeed = 1.5f; d.superArmor = true; d.telegraphTime = 1.25f; d.attackCooldown = 1.5f; Weak(d, WeaknessKind.Reflect, 1f, 0.2f); };
                 case "Broker_P2": // the gun is gone: baton at close range, punish the recovery; 2 Collectors join
-                    return d => { d.maxHealth = 300f; d.superArmor = true; d.telegraphTime = 1f; d.moveSpeed = 1.4f; Weak(d, WeaknessKind.Recovery, 0.3f, 2.5f); };
+                    return d => { d.maxHealth = 300f; d.superArmor = true; d.telegraphTime = 1f; d.moveSpeed = 1.9f; Weak(d, WeaknessKind.Recovery, 0.3f, 2.5f); };
                 default:
                     return d => { };
             }

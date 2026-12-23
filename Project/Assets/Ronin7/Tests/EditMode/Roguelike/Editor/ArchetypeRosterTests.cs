@@ -66,7 +66,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
         public void ArchetypeNumbers_MatchSpec()
         {
             var swarmer = L("AshScavenger");
-            Assert.AreEqual(2f, swarmer.moveSpeed);
+            Assert.AreEqual(2.7f, swarmer.moveSpeed);
             Assert.AreEqual(0.6f, swarmer.telegraphTime);
             Assert.AreEqual(0.35f, swarmer.activeTime);
             Assert.AreEqual(0.6f, swarmer.attackCooldown);

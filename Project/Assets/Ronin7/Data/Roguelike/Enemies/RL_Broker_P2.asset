@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: RL_Broker_P2
   m_EditorClassIdentifier: Ronin7.Enemies::Ronin7.Enemies.EnemyDefinition
   maxHealth: 300
-  moveSpeed: 1.4
+  moveSpeed: 1.9
   attackRange: 1.7
   turnRateDegrees: 150
   acceleration: 2.5

@@ -332,7 +332,7 @@ namespace Ronin7.EditorTools
 
             var duelist = RlDef("Duelist", d =>
             {
-                d.maxHealth = 70f; d.moveSpeed = 1.9f; d.acceleration = 6f; d.deceleration = 8f; d.turnRateDegrees = 360f;
+                d.maxHealth = 70f; d.moveSpeed = 2.55f; d.acceleration = 6f; d.deceleration = 8f; d.turnRateDegrees = 360f;
                 d.attackRange = 1.7f; d.telegraphTime = 0.65f; d.activeTime = 0.6f; d.recoverTime = 0.7f;
                 d.staggerTime = 1.2f; d.attackCooldown = 0.9f; d.damage = 10f;
                 d.weakness = WeaknessKind.Recovery; d.resistMultiplier = 0.3f; d.exploitMultiplier = 2f;
@@ -358,7 +358,7 @@ namespace Ronin7.EditorTools
             EnemyWeaponBuilder.BuildWeapons("Banner"); // only the banner: the other weapon prefabs stay untouched
             var leaper = RlDef("Leaper", d =>
             {
-                d.maxHealth = 55f; d.moveSpeed = 2.2f; d.acceleration = 6f; d.deceleration = 8f; d.turnRateDegrees = 360f;
+                d.maxHealth = 55f; d.moveSpeed = 2.8f; d.acceleration = 6f; d.deceleration = 8f; d.turnRateDegrees = 360f;
                 d.attackRange = 1.6f; d.telegraphTime = 0.55f; d.activeTime = 0.6f; d.recoverTime = 0.9f; // the leap is the warning; recovery is the punish
                 d.staggerTime = 1.2f; d.attackCooldown = 1f; d.damage = 12f;
                 d.weakness = WeaknessKind.Recovery; d.resistMultiplier = 0.3f; d.exploitMultiplier = 2f;
@@ -367,7 +367,7 @@ namespace Ronin7.EditorTools
             });
             var banner = RlDef("BannerCommander", d =>
             {
-                d.maxHealth = 45f; d.moveSpeed = 1.2f; d.acceleration = 3f; d.deceleration = 6f; d.turnRateDegrees = 180f;
+                d.maxHealth = 45f; d.moveSpeed = 1.6f; d.acceleration = 3f; d.deceleration = 6f; d.turnRateDegrees = 180f;
                 d.attackRange = 1.8f; d.telegraphTime = 1f; d.activeTime = 0.7f; d.recoverTime = 1f; // weak in melee: slow jab, long recovery
                 d.staggerTime = 1.4f; d.attackCooldown = 1.6f; d.damage = 6f;
                 d.weakness = WeaknessKind.Recovery; d.resistMultiplier = 0.6f; d.exploitMultiplier = 2f;
@@ -401,7 +401,7 @@ namespace Ronin7.EditorTools
             EnemyWeaponBuilder.BuildWeapons("Bomb");
             var monk = RlDef("StanceMonk", d =>
             {
-                d.maxHealth = 65f; d.moveSpeed = 1.6f; d.acceleration = 5f; d.deceleration = 8f; d.turnRateDegrees = 300f;
+                d.maxHealth = 65f; d.moveSpeed = 2.15f; d.acceleration = 5f; d.deceleration = 8f; d.turnRateDegrees = 300f;
                 d.attackRange = 1.7f; d.telegraphTime = 0.8f; d.activeTime = 0.6f; d.recoverTime = 0.8f;
                 d.staggerTime = 1.2f; d.attackCooldown = 1f; d.damage = 11f;
                 d.weakness = WeaknessKind.Recovery; d.resistMultiplier = 0.3f; d.exploitMultiplier = 2f;
@@ -409,7 +409,7 @@ namespace Ronin7.EditorTools
             });
             var caller = RlDef("BoneCaller", d =>
             {
-                d.maxHealth = 50f; d.moveSpeed = 1.2f; d.acceleration = 3f; d.deceleration = 6f; d.turnRateDegrees = 200f;
+                d.maxHealth = 50f; d.moveSpeed = 1.6f; d.acceleration = 3f; d.deceleration = 6f; d.turnRateDegrees = 200f;
                 d.attackRange = 1.7f; d.telegraphTime = 1f; d.activeTime = 0.7f; d.recoverTime = 1f;
                 d.staggerTime = 1.4f; d.attackCooldown = 1.5f; d.damage = 8f; // a weak caster: the raise is the threat
                 d.weakness = WeaknessKind.Recovery; d.resistMultiplier = 0.5f; d.exploitMultiplier = 2f;
@@ -417,7 +417,7 @@ namespace Ronin7.EditorTools
             });
             var sapper = RlDef("Sapper", d =>
             {
-                d.maxHealth = 50f; d.moveSpeed = 1.4f; d.acceleration = 4f; d.deceleration = 6f; d.turnRateDegrees = 240f;
+                d.maxHealth = 50f; d.moveSpeed = 1.9f; d.acceleration = 4f; d.deceleration = 6f; d.turnRateDegrees = 240f;
                 d.attackRange = 1.7f; d.telegraphTime = 1f; d.activeTime = 0.5f; d.recoverTime = 1f;
                 d.staggerTime = 1.2f; d.attackCooldown = 1.8f; d.damage = 12f;
                 d.weakness = WeaknessKind.Reflect; d.resistMultiplier = 0.5f; d.exploitMultiplier = 2f; // a batted-back bomb hits it hard
@@ -438,7 +438,7 @@ namespace Ronin7.EditorTools
         /// <summary>P13-13 (additive, idempotent): the Collector only: body, archetype, RL_ definition, spawn-table entry.</summary>
         public static void BakeCollector() => BakeSector13CRegular(CollectorBody, typeof(CollectorEnemy), RlDef("Collector", d =>
         {
-            d.maxHealth = 55f; d.moveSpeed = 2f; d.acceleration = 6f; d.deceleration = 8f; d.turnRateDegrees = 300f;
+            d.maxHealth = 55f; d.moveSpeed = 2.7f; d.acceleration = 6f; d.deceleration = 8f; d.turnRateDegrees = 300f;
             d.attackRange = 1.7f; d.telegraphTime = 0.8f; d.activeTime = 0.6f; d.recoverTime = 0.8f;
             d.staggerTime = 1.2f; d.attackCooldown = 1f; d.damage = 8f; // light hit: the theft is the threat
             d.weakness = WeaknessKind.Recovery; d.resistMultiplier = 0.5f; d.exploitMultiplier = 2f;
@@ -453,7 +453,7 @@ namespace Ronin7.EditorTools
         /// <summary>P13-13 (additive, idempotent): the Diver only.</summary>
         public static void BakeDiver() => BakeSector13CRegular(DiverBody, typeof(DiverEnemy), RlDef("Diver", d =>
         {
-            d.maxHealth = 60f; d.moveSpeed = 1.8f; d.acceleration = 6f; d.deceleration = 8f; d.turnRateDegrees = 300f;
+            d.maxHealth = 60f; d.moveSpeed = 2.45f; d.acceleration = 6f; d.deceleration = 8f; d.turnRateDegrees = 300f;
             d.attackRange = 1.8f; d.telegraphTime = 0.9f; d.activeTime = 0.6f; d.recoverTime = 1f;
             d.staggerTime = 1.2f; d.attackCooldown = 1.2f; d.damage = 14f;
             d.weakness = WeaknessKind.Blink; d.exploitMultiplier = 2f; // open for 1 s as it surfaces
@@ -465,7 +465,7 @@ namespace Ronin7.EditorTools
         /// <summary>P13-13 (additive, idempotent): the Glass Knight only.</summary>
         public static void BakeGlassKnight() => BakeSector13CRegular(GlassKnightBody, typeof(GlassKnightEnemy), RlDef("GlassKnight", d =>
         {
-            d.maxHealth = 75f; d.moveSpeed = 1.6f; d.acceleration = 5f; d.deceleration = 8f; d.turnRateDegrees = 240f;
+            d.maxHealth = 75f; d.moveSpeed = 2.15f; d.acceleration = 5f; d.deceleration = 8f; d.turnRateDegrees = 240f;
             d.attackRange = 1.8f; d.telegraphTime = 0.9f; d.activeTime = 0.6f; d.recoverTime = 1f;
             d.staggerTime = 1.6f; d.attackCooldown = 1.2f; d.damage = 14f;
             d.weakness = WeaknessKind.Recovery; // the armour rule replaces it; this only picks the teach line
@@ -481,7 +481,7 @@ namespace Ronin7.EditorTools
             EnemyWeaponBuilder.BuildWeapons("TwinBlade");
             BakeSector13CRegular(JackalBody, typeof(JackalEnemy), RlDef("RustJackal", d =>
             {
-                d.maxHealth = 45f; d.moveSpeed = 2.2f; d.acceleration = 6f; d.deceleration = 8f; d.turnRateDegrees = 300f;
+                d.maxHealth = 45f; d.moveSpeed = 2.8f; d.acceleration = 6f; d.deceleration = 8f; d.turnRateDegrees = 300f;
                 d.attackRange = 1.7f; d.telegraphTime = 0.9f; d.activeTime = 0.6f; d.recoverTime = 0.9f;
                 d.staggerTime = 1.2f; d.attackCooldown = 0.9f; d.damage = 10f;
                 d.weakness = WeaknessKind.Recovery; d.resistMultiplier = 0.5f; d.exploitMultiplier = 2f;
@@ -495,7 +495,7 @@ namespace Ronin7.EditorTools
             EnemyWeaponBuilder.BuildWeapons("Hammer");
             BakeSector13CRegular(HaulerBody, typeof(Enemy), RlDef("SlagHauler", d =>
             {
-                d.maxHealth = 110f; d.moveSpeed = 1.3f; d.acceleration = 3f; d.deceleration = 5f; d.turnRateDegrees = 180f;
+                d.maxHealth = 110f; d.moveSpeed = 1.75f; d.acceleration = 3f; d.deceleration = 5f; d.turnRateDegrees = 180f;
                 d.attackRange = 1.8f; d.telegraphTime = 1f; d.activeTime = 0.7f; d.recoverTime = 1.1f;
                 d.staggerTime = 1.6f; d.attackCooldown = 1.3f; d.damage = 16f;
                 d.weakness = WeaknessKind.Recovery; d.resistMultiplier = 0.5f; d.exploitMultiplier = 2f;
@@ -509,7 +509,7 @@ namespace Ronin7.EditorTools
             EnemyWeaponBuilder.BuildWeapons("Glaive");
             BakeSector13CRegular(MarshalBody, typeof(Enemy), RlDef("ChainMarshal", d =>
             {
-                d.maxHealth = 120f; d.moveSpeed = 1.6f; d.acceleration = 5f; d.deceleration = 8f; d.turnRateDegrees = 240f;
+                d.maxHealth = 120f; d.moveSpeed = 2.15f; d.acceleration = 5f; d.deceleration = 8f; d.turnRateDegrees = 240f;
                 d.attackRange = 2f; d.telegraphTime = 0.9f; d.activeTime = 0.6f; d.recoverTime = 1f;
                 d.staggerTime = 1.6f; d.attackCooldown = 1.1f; d.damage = 14f;
                 d.weakness = WeaknessKind.Alternating; d.resistMultiplier = 0.4f; d.exploitMultiplier = 1.5f;

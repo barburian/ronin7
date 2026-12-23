@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: RL_Sapper
   m_EditorClassIdentifier: Ronin7.Enemies::Ronin7.Enemies.EnemyDefinition
   maxHealth: 50
-  moveSpeed: 1.4
+  moveSpeed: 1.9
   attackRange: 1.7
   turnRateDegrees: 240
   acceleration: 4

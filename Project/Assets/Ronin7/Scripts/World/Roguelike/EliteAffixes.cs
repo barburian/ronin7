@@ -58,6 +58,9 @@ namespace Ronin7.World
         /// <summary>BUG-46: HDR rim multiplier. Was 2, which bloomed elites (white especially) into a strobing blob on Quest.</summary>
         public const float RimIntensity = 1.2f;
 
+        /// <summary>P13-18: m/s; a Swift elite of the fastest walkers would otherwise reach 3.8.</summary>
+        internal const float SwiftMaxSpeed = 3.2f;
+
         /// <summary>Mutates the runtime CLONE only (never pass a shared asset).</summary>
         public static void Apply(EnemyDefinition clone, EliteAffix a)
         {
@@ -69,7 +72,7 @@ namespace Ronin7.World
                     clone.eliteRim = new Color(0.35f, 0.55f, 1f) * RimIntensity; // steel blue
                     break;
                 case EliteAffix.Swift:
-                    clone.moveSpeed *= 1.35f;
+                    clone.moveSpeed = Mathf.Max(clone.moveSpeed, Mathf.Min(clone.moveSpeed * 1.35f, SwiftMaxSpeed));
                     clone.attackCooldown *= 0.7f; // telegraphTime deliberately untouched (fairness)
                     clone.eliteRim = new Color(1f, 0.9f, 0.1f) * RimIntensity; // yellow
                     break;

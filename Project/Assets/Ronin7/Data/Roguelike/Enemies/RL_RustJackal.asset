@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: RL_RustJackal
   m_EditorClassIdentifier: Ronin7.Enemies::Ronin7.Enemies.EnemyDefinition
   maxHealth: 45
-  moveSpeed: 2.2
+  moveSpeed: 2.8
   attackRange: 1.7
   turnRateDegrees: 300
   acceleration: 6
