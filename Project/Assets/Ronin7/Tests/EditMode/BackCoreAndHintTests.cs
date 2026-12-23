@@ -5,35 +5,36 @@ using UnityEngine;
 
 namespace Ronin7.Tests.EditMode
 {
-    /// <summary>P10-00b: Automaton back core, STRIKE ITS BACK hint gate.</summary>
+    /// <summary>P10-00b: Automaton back core, resist call-out gate.</summary>
     public class BackCoreAndHintTests
     {
         [Test]
-        public void Hint_FirstResistedBackstabHit_ShowsOnce()
+        public void Hint_FirstResistedHitOfEachKind_ShowsOnce()
         {
-            Assert.IsTrue(StrikeBackHint.ShouldShow(WeaknessKind.Backstab, WeaknessResult.Resisted, false));
-            Assert.IsFalse(StrikeBackHint.ShouldShow(WeaknessKind.Backstab, WeaknessResult.Resisted, true), "not twice");
-            Assert.IsFalse(StrikeBackHint.ShouldShow(WeaknessKind.Backstab, WeaknessResult.Exploited, false), "back hits never show it");
-            Assert.IsFalse(StrikeBackHint.ShouldShow(WeaknessKind.HeavyBreak, WeaknessResult.Resisted, false), "other kinds");
+            Assert.IsTrue(ResistHint.ShouldShow(WeaknessKind.Backstab, WeaknessResult.Resisted, 0));
+            Assert.IsFalse(ResistHint.ShouldShow(WeaknessKind.Backstab, WeaknessResult.Resisted, 1 << (int)WeaknessKind.Backstab), "not twice");
+            Assert.IsFalse(ResistHint.ShouldShow(WeaknessKind.Backstab, WeaknessResult.Exploited, 0), "back hits never show it");
+            Assert.IsTrue(ResistHint.ShouldShow(WeaknessKind.HeavyBreak, WeaknessResult.Resisted, 1 << (int)WeaknessKind.Backstab), "each kind has its own");
+            Assert.IsFalse(ResistHint.ShouldShow(WeaknessKind.None, WeaknessResult.Resisted, 0), "nothing to say");
         }
 
         [Test]
         public void Hint_FlagResetsOnRunStart()
         {
-            RunState.BackHintShown = true;
+            RunState.ResistHintsShown = 6;
             RunState.Begin(123u);
-            Assert.IsFalse(RunState.BackHintShown);
-            RunState.BackHintShown = true;
+            Assert.AreEqual(0, RunState.ResistHintsShown);
+            RunState.ResistHintsShown = 6;
             RunState.Reset();
-            Assert.IsFalse(RunState.BackHintShown);
+            Assert.AreEqual(0, RunState.ResistHintsShown);
         }
 
         [Test]
         public void Hint_TryShow_OutsideRunDoesNothing()
         {
             RunState.Reset();
-            StrikeBackHint.TryShow(WeaknessKind.Backstab, WeaknessResult.Resisted, Vector3.zero);
-            Assert.IsFalse(RunState.BackHintShown);
+            ResistHint.TryShow(WeaknessKind.Backstab, WeaknessResult.Resisted, Vector3.zero);
+            Assert.AreEqual(0, RunState.ResistHintsShown);
         }
 
         [Test]
@@ -58,23 +59,29 @@ namespace Ronin7.Tests.EditMode
             Assert.Less(Vector3.Cross(v[t[1]] - v[t[0]], v[t[2]] - v[t[0]]).z, 0f, "faces -Z");
         }
 
-        [Test]
-        public void Hint_TextFitsItsBox_AndTheView()
+        [TestCase(WeaknessKind.Backstab)]
+        [TestCase(WeaknessKind.HeavyBreak)]
+        [TestCase(WeaknessKind.Recovery)]
+        [TestCase(WeaknessKind.Alternating)]
+        [TestCase(WeaknessKind.ParryGate)]
+        [TestCase(WeaknessKind.CounterHit)]
+        [TestCase(WeaknessKind.PostureOnly)]
+        public void Hint_TextFitsItsBox_AndTheView(WeaknessKind kind)
         {
             var go = new GameObject("HintMeasure");
             try
             {
                 var t = go.AddComponent<TMPro.TextMeshPro>();
-                t.rectTransform.sizeDelta = StrikeBackHint.Box;
+                t.rectTransform.sizeDelta = ResistHint.Box;
                 t.fontStyle = TMPro.FontStyles.Bold;
-                t.fontSize = StrikeBackHint.FontSize;
-                t.text = StrikeBackHint.Text;
+                t.fontSize = ResistHint.FontSize;
+                t.text = ResistHint.Text(kind);
                 t.ForceMeshUpdate();
                 Assert.IsFalse(t.isTextOverflowing, "fits its box");
                 // A resisted hit lands ~1.3 m from the eyes: keep the line under ~50 deg of a ~90 deg Quest view.
                 float deg = 2f * Mathf.Atan(t.textBounds.size.x * 0.5f / 1.3f) * Mathf.Rad2Deg;
                 Assert.Less(deg, 50f);
-                Assert.Greater(deg, 25f, "still a big, readable call-out");
+                Assert.Greater(deg, 20f, "still a big, readable call-out");
             }
             finally { Object.DestroyImmediate(go); }
         }

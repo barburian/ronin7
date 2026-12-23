@@ -95,7 +95,7 @@ namespace Ronin7.Enemies
         protected static readonly Color IdleRim = Color.black;
         // BUG-39 colour rule: gold = "open now" (Sight, open weakness, Reflect bolts, Linchpin beam),
         // blue-grey = "guarded" (same hue as CombatVfxController's resisted deflect).
-        protected static readonly Color OpenColor = new Color(1f, 0.75f, 0.2f);
+        protected internal static readonly Color OpenColor = new Color(1f, 0.75f, 0.2f);
         protected static readonly Color SightRim = OpenColor * 1.5f;
         protected static readonly Color GuardColor = new Color(0.47f, 0.55f, 0.67f);
         protected static readonly Color GuardRim = GuardColor * 1.6f; // below TelegraphRim (2.5x) so the windup still wins

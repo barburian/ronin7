@@ -175,8 +175,42 @@ namespace Ronin7.Enemies
         private bool fxPulse; // true: first-encounter pulse, false: exploit flare
         private bool crackGold;
 
+        private static Mesh sideArrow;
+        private bool sideMarks;
+
+        /// <summary>Alternating: a gold arrow over each shoulder, pointing down at the side to hit. Replaces the baked slabs (too small to
+        /// notice in a fight) and gives the bosses, which never had any, the same mark.</summary>
+        private void BuildSideArrows()
+        {
+            if (sideArrow == null)
+            {
+                sideArrow = new Mesh { name = "Ronin7_SideArrow", hideFlags = HideFlags.DontSave,
+                    vertices = new[] { new Vector3(0f, -0.5f, 0f), new Vector3(-0.5f, 0.5f, -0.5f), new Vector3(0.5f, 0.5f, -0.5f), new Vector3(0.5f, 0.5f, 0.5f), new Vector3(-0.5f, 0.5f, 0.5f) },
+                    triangles = new[] { 0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 1, 1, 4, 3, 1, 3, 2 } };
+                sideArrow.RecalculateBounds();
+            }
+            if (weakMarks != null) foreach (Renderer old in weakMarks) if (old != null) old.enabled = false;
+            float h = 1.8f;
+            if (bodyRenderer != null) { DodgeEyes.RootBounds(transform, bodyRenderer, out Vector3 c, out Vector3 size); h = c.y + size.y * 0.5f; }
+            weakMarks = new Renderer[2];
+            sideMarks = true;
+            for (int i = 0; i < 2; i++)
+            {
+                var go = new GameObject("SideArrow" + i) { hideFlags = HideFlags.DontSave };
+                go.AddComponent<MeshFilter>().sharedMesh = sideArrow;
+                var r = go.AddComponent<MeshRenderer>();
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                r.receiveShadows = false;
+                go.transform.SetParent(transform, false);
+                go.transform.localPosition = new Vector3((i == 0 ? -0.15f : 0.15f) * h, 0.96f * h, 0f);
+                go.transform.localScale = new Vector3(0.12f, 0.14f, 0.12f) * h;
+                weakMarks[i] = r;
+            }
+        }
+
         private void InitWeakMarks()
         {
+            if (definition.weakness == WeaknessKind.Alternating) BuildSideArrows();
             int n = weakMarks != null ? weakMarks.Length : 0;
             markBaseScale = new Vector3[n + 1];
             for (int i = 0; i < n; i++)
@@ -221,6 +255,7 @@ namespace Ronin7.Enemies
 
             int n = weakMarks != null ? weakMarks.Length : 0;
             float fx = MarkFxScale();
+            if (sideMarks && kind != WeaknessKind.Alternating) { SetMark(0, false); SetMark(1, false); } // a boss phase with another rule
             if (kind == WeaknessKind.Alternating && n >= 2)
             {
                 // Gold on the shoulder opposite the last hit while the alternating window is live.
@@ -760,7 +795,7 @@ namespace Ronin7.Enemies
             if (result == WeaknessResult.Resisted)
             {
                 EventBus.Publish(new HitResisted(info.Point, gameObject));
-                StrikeBackHint.TryShow(kind, result, info.Point);
+                ResistHint.TryShow(kind, result, info.Point);
                 if (kind == WeaknessKind.HeavyBreak && ArchetypeMark != null
                     && !(weakSpot != null && GameSettings.Active.ReduceFlashes)) // P8-05: weak spot stays steady
                 {
