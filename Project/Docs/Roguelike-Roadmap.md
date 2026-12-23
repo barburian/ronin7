@@ -1705,6 +1705,16 @@ Added 2026-11-09 (user): a safe room where the player picks their weapon and fig
 - [x] **P12-03 Shrine:** a relic row or page to buy and equip, with clear LOCKED / OWNED / EQUIPPED states and "2 of 3 equipped", readable at panel distance. Equipped relics are listed with the owned boons on the pause panel. Both use the P13-15b pop-up. *Done 2026-12-23: 9a3d509a. A 4th Shrine tab with two pages of ten. Shrine, pop-up and pause panel (3 relics, 24 boons) rendered at both tiers, nothing clipped (`Backups/phase12/pictures/`).*
 - [x] **P12-04 Test every relic:** an EditMode test each with and without it, plus the edge cases (resume mid-run, room change, two relics on the same hit, boss exemption, 3-slot limit, not enough Echoes). Then one live check per relic in the arena or Training, recorded as a table: expected, measured, noticeable yes/no. Training must still save nothing. *Done 2026-12-23: all 20 PASS, table in `Relic-Check-P12.md`. Crowd Drum 8% -> 12% per enemy (2bb8a170): at most 4 enemies live at once, so its 32% cap was out of reach. EditMode 2402/0/0, PlayMode 23/23. Not measured live: Phase Step with Quicksilver Vial. Headset feel open.*
 - [ ] **P12-05 Exit:** Export Gate, render check of the Shrine and pause panels at both tiers, playtest checklist. More relics and the final numbers are for a later talk with the user.
+  *2026-12-23, code at `08435d55`. **Done:** G1 EditMode 2406/0/0, G2 PlayMode 23/23, G7 only as far as the EditMode save tests cover it, `Playtest-relics.md`. Render check PASS at both tiers, magenta 0, pictures looked at:*
+
+    | Frame | Mobile draws / SetPass / luma | PC draws / SetPass / luma |
+    |---|---|---|
+    | late wave Velorum (Elite, depth 12, 3 enemies, seed 2026), Temple Bell + Crowd Drum + First Blood | 74 / 33 / 0.267 | 118 / 54 / 0.262 |
+    | Shrine relic page and pop-up | luma 0.196-0.250 | 0.195-0.249 |
+    | Pause panel, 3 relics + 24 boons, and pop-up | luma 0.202-0.207 | 0.190-0.196 |
+
+    *Same draws and SetPass as the v0.17.0 frame of that room. Panels: the P12-03 pictures (09:19-09:25); since then only Crowd Drum's number changed. Draws were not measured on the panels. GC: 0 allocations in every `RelicProcs` handler over 3 x 240 live frames with 3 enemies (handlers called directly with 9 combat relics, no real sword swings; one-time allocations on the first calls). Pictures: `Backups/phase12/exit/`, `Backups/phase12/pictures/` (local).*
+    *__Open:__ G3 and G4 builds: none was made, only the P13-19 builds were approved, and those (0.17.0) do not contain relics. The next free version is **0.18.0 / Android code 23**; nothing is bumped yet. **OWED by the user:** go for a build, then G5, G6, G7 on the device, G8, and `Playtest-relics.md`. Box stays open until those pass.*
 
 **Assumptions made while building (open to change):**
 - Shop prices with Rust Heart and Merchant's Seal multiply (x0.9) and round once, a half to the even number (22.5 = 22). MEND counts as a Shop price.
@@ -1868,6 +1878,16 @@ Added 2026-12-22 (user): enemies "move like wood puppets", the movement feels sl
 ## PHASE 14 — Dialogue and voice (any time)
 - Lines written with personality for the existing narrative hooks (P6-04 `KesslerRunLines`, `RunVoice`) and new ones (sector intros, skill unlocks).
 - Voice: edge-tts through the existing VO pipeline, then a light robot chain that keeps the prosody. 3 presets, the user picks.
+
+**Status 2026-12-23: lines and samples done, voice waits for the user.**
+- [x] **Lines** (`08435d55`): 98 in `KesslerRunLines`: run ends, 2 intros per sector, 2 boss intros and the phase lines for all 9 bosses, the 8 skills, first Shrine visit, relic bought and equipped. Read against the current game; 12 lines that said something false were corrected. `RunVoice` remembers the last variant of all 12 outcomes (it had room for 6). Tests: every outcome, sector, boss, phase and skill has a line, none is empty, no boss falls back to another's.
+- [x] **Samples:** 3 presets, 5 clips each: `Backups/phase14/samples/preset-{A,B,C}_{runstart,bossintro,death,victory,combined}.wav` (local; what each preset is: `Backups/phase14/PRESETS.md`). Nobody has listened to them yet.
+- [ ] **Waits for the user:**
+  1. Which preset, A, B or C, and whether it is Kessler's only or goes over every speaker.
+  2. Whether speech comes back at all. Voice and subtitles were removed on purpose (`58cde87e`, pinned by `RunDirectorNoVoiceTests`), so **none of these lines is heard or shown in the game today**.
+  3. Casting for the Edition and Kaelen: neither has a voice in `generate_voice.py`.
+- [ ] **After that:** port the chosen chain into `generate_voice.py` and generate the clips with `--force`. None of the 31 old clips in `Resources/RunVoice` matches the new text: 19 would play old words under a name still in use, 12 have names no line uses (ask before deleting).
+- [ ] **Then wire it** (`Backups/phase14/HANDOFF.md`): run end, sector intro, skill, Shrine and relic hooks; pick between the two boss intros (`RunVoice` always takes the first). Hazard hints in the sector intros are only true from depth 5, because the first sector of a run has no hazards.
 
 ---
 
