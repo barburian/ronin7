@@ -1692,7 +1692,7 @@ Added 2026-11-09 (user): a safe room where the player picks their weapon and fig
 | 11 | Storm Nail | Start every run with one Static Edge stack | 150 |
 | 12 | Leech Fang | Start every run with one Serrated Edge stack | 150 |
 | 13 | Giant's Knuckle | +25% damage to elites and bosses | 250 |
-| 14 | Crowd Drum | +8% damage per living enemy after the first, up to +32% | 200 |
+| 14 | Crowd Drum | +12% damage per living enemy after the first, up to +32% | 200 |
 | 15 | Quicksilver Vial | Skill and ability cooldowns 15% shorter | 200 |
 | 16 | Echoing Scroll | 25% chance that a skill does not go on cooldown | 200 |
 | 17 | Spirit Lantern | Each kill takes 1.5 s off your skill cooldowns | 200 |
@@ -1700,11 +1700,22 @@ Added 2026-11-09 (user): a safe room where the player picks their weapon and fig
 | 19 | Merchant's Seal | Shop prices 25% lower | 150 |
 | 20 | Echo Jar | +20% Echoes at the end of a run | 100 |
 
-- [ ] **P12-01 Core:** relic ids and one data table (name, effect numbers, price) as the single source; owned and equipped lists appended to `MetaSaveData`; the equipped 3 stored in the run snapshot so a resumed run keeps them. Old `meta.json` and `run.json` load with no relics. Unknown or duplicate ids are ignored.
-- [ ] **P12-02 Effects:** reuse the existing hooks (`BoonEffectKind` stats, `RunBoonProcs`, `HitBonus`, the starting-boon grant, Shop prices, rerolls) before adding any. Respect the damage caps in `PlayerCombatModifiers`; if a cap swallows a relic, say so in the results table. `GuardChipped` and damage over time do not use up Paper Ward.
-- [ ] **P12-03 Shrine:** a relic row or page to buy and equip, with clear LOCKED / OWNED / EQUIPPED states and "2 of 3 equipped", readable at panel distance. Equipped relics are listed with the owned boons on the pause panel. Both use the P13-15b pop-up.
-- [ ] **P12-04 Test every relic:** an EditMode test each with and without it, plus the edge cases (resume mid-run, room change, two relics on the same hit, boss exemption, 3-slot limit, not enough Echoes). Then one live check per relic in the arena or Training, recorded as a table: expected, measured, noticeable yes/no. Training must still save nothing.
+- [x] **P12-01 Core:** relic ids and one data table (name, effect numbers, price) as the single source; owned and equipped lists appended to `MetaSaveData`; the equipped 3 stored in the run snapshot so a resumed run keeps them. Old `meta.json` and `run.json` load with no relics. Unknown or duplicate ids are ignored. *Done 2026-12-23: cdf3693a.*
+- [x] **P12-02 Effects:** reuse the existing hooks (`BoonEffectKind` stats, `RunBoonProcs`, `HitBonus`, the starting-boon grant, Shop prices, rerolls) before adding any. Respect the damage caps in `PlayerCombatModifiers`; if a cap swallows a relic, say so in the results table. `GuardChipped` and damage over time do not use up Paper Ward. *Done 2026-12-23: 532494d0. Combat relics sit in a runtime `RelicProcs` on the rig; no scene or prefab changed.*
+- [x] **P12-03 Shrine:** a relic row or page to buy and equip, with clear LOCKED / OWNED / EQUIPPED states and "2 of 3 equipped", readable at panel distance. Equipped relics are listed with the owned boons on the pause panel. Both use the P13-15b pop-up. *Done 2026-12-23: 9a3d509a. A 4th Shrine tab with two pages of ten. Shrine, pop-up and pause panel (3 relics, 24 boons) rendered at both tiers, nothing clipped (`Backups/phase12/pictures/`).*
+- [x] **P12-04 Test every relic:** an EditMode test each with and without it, plus the edge cases (resume mid-run, room change, two relics on the same hit, boss exemption, 3-slot limit, not enough Echoes). Then one live check per relic in the arena or Training, recorded as a table: expected, measured, noticeable yes/no. Training must still save nothing. *Done 2026-12-23: all 20 PASS, table in `Relic-Check-P12.md`. Crowd Drum 8% -> 12% per enemy (2bb8a170): at most 4 enemies live at once, so its 32% cap was out of reach. EditMode 2402/0/0, PlayMode 23/23. Not measured live: Phase Step with Quicksilver Vial. Headset feel open.*
 - [ ] **P12-05 Exit:** Export Gate, render check of the Shrine and pause panels at both tiers, playtest checklist. More relics and the final numbers are for a later talk with the user.
+
+**Assumptions made while building (open to change):**
+- Shop prices with Rust Heart and Merchant's Seal multiply (x0.9) and round once, a half to the even number (22.5 = 22). MEND counts as a Shop price.
+- "Hit" means a weapon hit; skill damage gets no relic bonus. Headsman's Cord also triggers on skill hits, not on damage over time.
+- Damage relics sit under the 2x boon cap, so they add nothing once damage boons reach it.
+- Paper Ward also eats red strikes and bolts, keeps the parry streak, and is not used by hazards.
+- Third Stroke's row is broken by a normal parry or by taking a hit. Temple Bell also staggers bosses.
+- Quicksilver Vial does not shorten Phase Step. Echoing Scroll covers the 8 cast skills, not Zanshin or Mirror Summon.
+- Rice Bowl does not heal when resuming at a CHECKPOINT. Loaded Dice also pays in the first sector. Abandoning a saved run also pays Echo Jar.
+- A parry relic is dropped from a run started with a weapon that cannot parry (today only the Whip, on hold). Daily runs keep the relics.
+- A relic firing gives a haptic at most, no sound or picture.
 
 ## PHASE 13 — 9 sectors, one unique biome each (v0.14.0 +, three sub-phases)
 

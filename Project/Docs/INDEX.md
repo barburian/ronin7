@@ -11,6 +11,7 @@ code is tagged `story-campaign-final`).
 |---|---|
 | `Project/Docs/Roguelike-Design.md` | Authoritative API contract + amendments for the seeded run mode (rooms, boons, weapons, skills, meta-progression, Training). Read before changing run flow or balance. |
 | `Project/Docs/Roguelike-Roadmap.md` | Phase plan P0→P14 with per-phase export gates, bug ledger and decisions. The current test baseline lives here and in `CLAUDE.md`. |
+| `Project/Docs/Relic-Check-P12.md` | Phase 12: each of the 20 relics measured with and without it, caps, edge cases. |
 | `Project/Docs/Playtest-v0.10.0.md` … `v0.17.0.md` | Open playtest checklists for the last builds. |
 | `Project/Docs/Phase0-Orphan-Report.md` | 2026-11-16 list of `Data/*.asset` and voice clips left unreferenced after the campaign purge. List only; nothing auto-deleted. |
 | `Project/Docs/GraphicsRoadmap-GrittyCyber.md` | "Gritty Cyber-Fantasy" graphics direction — VR pipeline settings, the lit-PBR + animated-neon shader family, VFX reuse. Read before adding shaders or re-skinning hero assets. |
