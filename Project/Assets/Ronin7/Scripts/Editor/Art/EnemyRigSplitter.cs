@@ -143,6 +143,24 @@ namespace Ronin7.Editor.Art
                     new Bump("Squint", new Vector3(0.02f, 0.443f, 0.058f), 0.012f, new Vector3(0f, -0.003f, 0f), true),
                 },
             },
+            // Visible face, sleeves. The front and back panels hang from the hips.
+            ["Iron_Dojo_Warden-Cadre"] = new Body { mesh = "Assets/Ronin7/Art/Generated/Characters3D/Enemies/Rigged/Iron_Dojo_Warden-Cadre_Skinned.asset",
+                armCut = 0.1f, elbow = 0.35f, knee = 0.28f, legFull = 0.3f, legNone = 0.48f, crotchBand = 0.01f, waist = 0.62f, neck = 0.85f, head = 0.872f, chinTilt = 35f, headShell = true, mouth = 0.871f, kneeBand = 0.1f, ankle = 0.07f, ankleBand = 0.06f, dropJaw = true, stiffHangers = true,
+                hangs = new[]
+                {
+                    new Hang(new Vector3(-0.055f, -0.3f, 0.066f), new Vector3(0.055f, -0.04f, 0.2f), 0.3f, 0.04f),
+                    new Hang(new Vector3(-0.075f, -0.25f, -0.2f), new Vector3(0.075f, -0.04f, -0.079f), 0.3f, 0.045f),
+                },
+                bumps = new[]
+                {
+                    new Bump("BrowDown", new Vector3(0.016f, 0.424f, 0.05f), 0.021f, new Vector3(-0.002f, -0.006f, 0.001f), true),
+                    new Bump("BrowUp", new Vector3(0.018f, 0.432f, 0.049f), 0.019f, new Vector3(0f, 0.006f, 0f), true),
+                    new Bump("Snarl", new Vector3(0.012f, 0.378f, 0.057f), 0.016f, new Vector3(0.001f, 0.005f, 0.002f), true),
+                    new Bump("Snarl", new Vector3(0.027f, 0.388f, 0.042f), 0.02f, new Vector3(0f, 0.004f, 0.003f), true),
+                    new Bump("Squint", new Vector3(0.02f, 0.407f, 0.045f), 0.012f, new Vector3(0f, 0.003f, 0.001f), true),
+                    new Bump("Squint", new Vector3(0.02f, 0.419f, 0.047f), 0.012f, new Vector3(0f, -0.003f, 0f), true),
+                },
+            },
             // Visible face, armoured suit, arms close to the body.
             ["Samurai-4"] = new Body { mesh = "Assets/Ronin7/Art/Generated/Characters3D/Named/Rigged/Samurai-4_Skinned.asset",
                 armCut = 0.12f, elbow = 0.5f, knee = 0.3f, legFull = 0.3f, legNone = 0.52f, crotchBand = 0.02f, waist = 0.6f, neck = 0.86f, neckBand = 0.03f, head = 0.88f, headBand = 0.03f, chinTilt = 35f, mouth = 0.887f, kneeBand = 0.07f, ankle = 0.07f, ankleBand = 0.06f, dropJaw = true, stiffHangers = true,
