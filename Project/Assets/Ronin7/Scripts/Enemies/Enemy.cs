@@ -736,12 +736,48 @@ namespace Ronin7.Enemies
             {
                 Vector3 p = transform.position;
                 Vector3 kept = KeepInRoom(p, arenaHalfExtent, groundY);
+                if (TakesSpace) kept = KeepInRoom(kept + SpacingPush(kept), arenaHalfExtent, groundY); // before the cover, which has the last word
                 // Drones hover above it; a leap, a pull (forced slide) or a dive passes over or under it.
-                if (!hovering && kept.y < groundY + 0.5f && !Submerged && !(displaceForced && displaceLeft > 0f))
+                if (!hovering && TakesSpace)
                     kept = Vector3.MoveTowards(kept, Cover.PushOut(kept, BodyRadius), CoverPushSpeed * Time.deltaTime);
                 if (kept != p) transform.position = kept;
             }
             base.LateUpdate();
+        }
+
+        // Body spacing. Bosses and the Juggernaut look wider than their capsule, which is the same on every body.
+        private const float WideBodyRadius = 0.6f, SpacingEase = 10f, MaxSpacingSpeed = 3f;
+        internal float SpacingRadius => IsBossBody || (definition != null && definition.groundSlamRadius > 0f) ? WideBodyRadius : BodyRadius;
+        // The higher one stands its ground: a boss never yields to an add, an attacker keeps its reach.
+        private int SpacingRank => IsBossBody ? 2 : state == State.Windup || state == State.Active ? 1 : 0;
+        /// <summary>Alive and on its feet: not in a leap, a pull or a dive.</summary>
+        internal bool TakesSpace => state != State.Dead && !Submerged && transform.position.y < groundY + 0.5f && !(displaceForced && displaceLeft > 0f);
+
+        private Vector3 SpacingPush(Vector3 p)
+        {
+            Vector3 push = Vector3.zero;
+            float r = SpacingRadius;
+            bool passedSelf = false;
+            for (int i = 0; i < Health.Active.Count; i++)
+            {
+                Health h = Health.Active[i];
+                if (h == health) { passedSelf = true; continue; }
+                if (!h.TryGetComponent(out Enemy other) || other.hovering != hovering || !other.TakesSpace) continue;
+                push += PushApart(p, other.transform.position, r, other.SpacingRadius, SpacingRank - other.SpacingRank, passedSelf);
+            }
+            float dt = Time.deltaTime;
+            return Vector3.ClampMagnitude(push * Mathf.Min(1f, SpacingEase * dt), MaxSpacingSpeed * dt);
+        }
+
+        /// <summary>Pure: this body's flat share of the way out of <paramref name="other"/>: nothing when it outranks it, all when
+        /// outranked, else the wider one moves less. <paramref name="first"/> gives two bodies on one spot opposite ways.</summary>
+        internal static Vector3 PushApart(Vector3 p, Vector3 other, float r, float otherR, int rank, bool first)
+        {
+            float x = p.x - other.x, z = p.z - other.z, d = Mathf.Sqrt(x * x + z * z), overlap = r + otherR - d;
+            if (overlap <= 0f || rank > 0) return Vector3.zero;
+            if (d < 1e-4f) { x = first ? 1f : -1f; z = 0f; d = 1f; }
+            float share = rank < 0 ? 1f : otherR * otherR / (r * r + otherR * otherR);
+            return new Vector3(x / d, 0f, z / d) * (overlap * share);
         }
 
         /// <summary>Pure: x/z clamped by <see cref="ClampToArena"/>, y never below the floor. Height above
