@@ -104,6 +104,7 @@ namespace Ronin7.Tests.EditMode
         [TestCase("Chain_Marshal", "Glaive", StrikeDirection.Left)] [TestCase("Chain_Marshal", "Glaive", StrikeDirection.Right)] [TestCase("Chain_Marshal", "Glaive", StrikeDirection.Thrust)] [TestCase("Chain_Marshal", "Glaive", StrikeDirection.Low)]
         [TestCase("Ash-World_Scavenger", "Spear", StrikeDirection.Thrust)] [TestCase("Ash-World_Scavenger", "Spear", StrikeDirection.Low)]
         [TestCase("Bone_Caller", "Staff", StrikeDirection.Thrust)] [TestCase("Iron_Dojo_Warden-Cadre", "Staff", StrikeDirection.Thrust)]
+        [TestCase("Spectral_Grave-Guardian", "Claws", StrikeDirection.Left)] [TestCase("Spectral_Grave-Guardian", "Claws", StrikeDirection.Right)]
         [TestCase("Voll_variant_01", "Banner", StrikeDirection.Thrust)] [TestCase("Obsidian-Synod_variant_03", "Claws", StrikeDirection.Left)] [TestCase("Obsidian-Synod_variant_03", "Claws", StrikeDirection.Right)]
         public void WhileAParryIsPossible_TheDrawnBladeIsWithin10CmOfTheGameBlade(string bodyName, string weapon, StrikeDirection direction)
         {
@@ -183,6 +184,28 @@ namespace Ronin7.Tests.EditMode
                 widest = Mathf.Max(widest, Quaternion.Angle(game, Quaternion.identity));
             }
             Assert.That(widest, Is.InRange(25f, 32.1f));
+        }
+
+        [Test]
+        public void RootedBody_HeavesOverAStillStump()
+        {
+            RigMotion motion = Make("Spectral_Grave-Guardian");
+            var walk = go.GetComponent<NpcWalkAnimator>();
+            Transform leg = motion.Bone("Rig_LegL"), root = motion.Bone("Rig_Root");
+            float game = 0f, sunk = 0f, rest = root.localPosition.y;
+            for (int i = 0; i < 144; i++)
+            {
+                go.transform.position += go.transform.forward * (1.3f / 72f);
+                motion.Restore();
+                walk.Tick(1f / 72f);
+                game = Mathf.Max(game, Quaternion.Angle(leg.localRotation, Quaternion.identity));
+                Assert.AreEqual(rest, root.localPosition.y);
+                motion.Tick(1f / 72f);
+                Assert.AreEqual(Quaternion.identity, leg.localRotation);
+                sunk = Mathf.Max(sunk, (rest - root.localPosition.y) * root.lossyScale.y);
+            }
+            Assert.Greater(game, 25f); // the game pose still swings; only the picture stands still
+            Assert.That(sunk, Is.InRange(0.02f, 0.08f));
         }
 
         [Test]

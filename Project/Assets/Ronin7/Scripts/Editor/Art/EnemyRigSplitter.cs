@@ -214,6 +214,8 @@ namespace Ronin7.Editor.Art
                 },
             },
             // Coat, belly and boots are one welded shell: upper body only. A grinning, tusked face.
+            ["Spectral_Grave-Guardian"] = new Body { mesh = "Assets/Ronin7/Art/Generated/Characters3D/Enemies/Rigged/Spectral_Grave-Guardian_Skinned.asset",
+                elbow = 0.32f, elbowBand = 0.05f, waist = 0.5f, waistBand = 0.2f, oldLegs = true, rooted = true, neck = 0.83f, neckBand = 0.06f, head = 0.87f, headBand = 0.09f, chinTilt = 15f, neckHalfWidth = 0.06f, dropJaw = true },
             ["Voll_variant_01"] = new Body { mesh = "Assets/Ronin7/Art/Generated/Characters3D/Diversity/Voll/Rigged/Voll_variant_01_Skinned.asset",
                 armCut = 0.15f, armSmooth = 8, elbow = 0.5f, waist = 0.5f, waistBand = 0.2f, oldLegs = true, neck = 0.825f, neckBand = 0.09f, head = 0.89f, headBand = 0.09f, chinTilt = 34f, mouth = 0.862f, mouthBand = 0.03f, neckHalfWidth = 0.101f, dropJaw = true,
                 bumps = new[]
