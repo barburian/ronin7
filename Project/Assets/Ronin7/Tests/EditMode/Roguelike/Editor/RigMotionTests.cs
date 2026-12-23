@@ -102,6 +102,7 @@ namespace Ronin7.Tests.EditMode
         [TestCase("Rust_Jackal", "TwinBlade", StrikeDirection.Left)] [TestCase("Rust_Jackal", "TwinBlade", StrikeDirection.Right)]
         [TestCase("Slag_Hauler", "Hammer", StrikeDirection.Overhead)] [TestCase("Slag_Hauler", "Hammer", StrikeDirection.Left)] [TestCase("Slag_Hauler", "Hammer", StrikeDirection.Right)]
         [TestCase("Chain_Marshal", "Glaive", StrikeDirection.Left)] [TestCase("Chain_Marshal", "Glaive", StrikeDirection.Right)] [TestCase("Chain_Marshal", "Glaive", StrikeDirection.Thrust)] [TestCase("Chain_Marshal", "Glaive", StrikeDirection.Low)]
+        [TestCase("Bone_Caller", "Staff", StrikeDirection.Thrust)]
         public void WhileAParryIsPossible_TheDrawnBladeIsWithin10CmOfTheGameBlade(string bodyName, string weapon, StrikeDirection direction)
         {
             const BindingFlags F = BindingFlags.Instance | BindingFlags.NonPublic;
@@ -149,7 +150,7 @@ namespace Ronin7.Tests.EditMode
         [Test]
         public void SixBoneBody_IsLeftAlone()
         {
-            RigMotion motion = Make("Bone_Caller", add: true);
+            RigMotion motion = Make("Vane_Wraith-6", add: true);
             Assert.IsFalse(motion.enabled);
             Assert.IsFalse(go.GetComponent<NpcWalkAnimator>().GaitOwned);
             Assert.IsNull(go.GetComponent<MeleeAttacker>().RestoreGamePose);
