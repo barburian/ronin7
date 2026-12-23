@@ -18,11 +18,13 @@ namespace Ronin7.Player
         [Tooltip("Distance in front of the eyes the vignette ring sits (metres).")]
         [SerializeField] private float distance = 0.5f;
         [Tooltip("Fraction of the view still visible at full intensity (smaller = tighter tunnel).")]
-        [SerializeField, Range(0.1f, 0.9f)] private float minAperture = 0.45f;
+        [SerializeField, Range(0.1f, 0.9f)] private float minAperture = 0.65f;
         [Tooltip("How fast the aperture eases toward its target (1/sec).")]
         [SerializeField] private float responsiveness = 8f;
         [SerializeField] private Color color = new Color(0f, 0f, 0f, 1f);
 
+        /// <summary>Hole radius / distance with no request: 60 degrees off-centre, past the lens edge, so the ring slides in instead of popping.</summary>
+        internal const float OpenAperture = 1.75f;
         private const int Segments = 48;
         private MeshRenderer ring;
         private MaterialPropertyBlock mpb;
@@ -46,27 +48,31 @@ namespace Ronin7.Player
             flashEndUnscaled = Time.unscaledTime + flashDuration; // unscaled: survives deflect slow-mo
         }
 
-        private void Awake()
+        private void Awake() => Build();
+
+        internal void Build()
         {
             BuildRing();
             mpb = new MaterialPropertyBlock();
         }
 
-        private void LateUpdate()
+        private void LateUpdate() => Tick(Time.unscaledDeltaTime); // unscaled: the ring must not freeze on screen during a pause
+
+        internal void Tick(float dt)
         {
             // Ease toward the requested intensity so the tunnel never pops on/off.
-            current = Mathf.MoveTowards(current, target, responsiveness * Time.deltaTime);
+            current = Mathf.MoveTowards(current, target, responsiveness * dt);
 
             // Keep the ring pinned in front of the eyes and scale its hole with intensity.
             transform.localPosition = new Vector3(0f, 0f, distance);
             transform.localRotation = Quaternion.identity;
 
-            // aperture goes 1 (fully open) -> minAperture (tight) as intensity rises.
+            // aperture goes OpenAperture (outside the view) -> minAperture (tight) as intensity rises.
             float flash = flashEndUnscaled > Time.unscaledTime ? (flashEndUnscaled - Time.unscaledTime) / flashDuration : 0f;
             float shown = Mathf.Max(current, flash * flashStrength);
             Color c = flash > 0f ? Color.Lerp(color, flashColor, flash) : color;
 
-            float aperture = Mathf.Lerp(1f, minAperture, shown);
+            float aperture = Mathf.Lerp(OpenAperture, minAperture, shown);
             transform.localScale = new Vector3(distance * aperture, distance * aperture, 1f);
 
             if (ring != null)
@@ -108,8 +114,9 @@ namespace Ronin7.Player
             {
                 int v = i * 2;
                 int t = i * 6;
-                tris[t] = v; tris[t + 1] = v + 1; tris[t + 2] = v + 2;
-                tris[t + 3] = v + 1; tris[t + 4] = v + 3; tris[t + 5] = v + 2;
+                // Clockwise as seen from the eye (looking down +Z); the other way round is back-face culled.
+                tris[t] = v; tris[t + 1] = v + 2; tris[t + 2] = v + 1;
+                tris[t + 3] = v + 1; tris[t + 4] = v + 2; tris[t + 5] = v + 3;
             }
 
             mesh = new Mesh { name = "ComfortVignetteRing" };

@@ -13739,8 +13739,8 @@ MonoBehaviour:
   deflectRealSeconds: 0.15
   head: {fileID: 0}
   farHandMin: 0.3
-  hitFlashColor: {r: 0.8, g: 0, b: 0, a: 0.6}
-  hitFlashStrength: 0.35
+  hitFlashColor: {r: 0.8, g: 0, b: 0, a: 0.4}
+  hitFlashStrength: 0.65
   hitFlashSeconds: 0.25
 --- !u!4 &1923463179
 Transform:

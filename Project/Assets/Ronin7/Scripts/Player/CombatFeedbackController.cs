@@ -21,8 +21,8 @@ namespace Ronin7.Player
         [SerializeField] private Transform head;
         [Tooltip("Haptic weight kept on the hand away from the hit, so both still feel it.")]
         [SerializeField, Range(0f, 1f)] private float farHandMin = 0.3f;
-        [SerializeField] private Color hitFlashColor = new Color(0.8f, 0f, 0f, 0.6f);
-        [SerializeField, Range(0f, 1f)] private float hitFlashStrength = 0.35f;
+        [SerializeField] private Color hitFlashColor = new Color(0.8f, 0f, 0f, 0.4f);
+        [SerializeField, Range(0f, 1f)] private float hitFlashStrength = 0.65f;
         [SerializeField] private float hitFlashSeconds = 0.25f;
 
         private float slowMoEndUnscaled = -1f;
