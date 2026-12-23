@@ -245,6 +245,19 @@ namespace Ronin7.Editor.Art
                     new Bump("Squint", new Vector3(0.02f, 0.426f, 0.052f), 0.012f, new Vector3(0f, -0.003f, 0f), true),
                 },
             },
+            // Visible face; the beard goes with the jaw and the head, the long hair with the head.
+            ["Aldric"] = new Body { mesh = "Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Aldric_Skinned.asset",
+                armCut = 0.13f, armSmooth = 8, elbow = 0.45f, knee = 0.29f, ankle = 0.065f, ankleBand = 0.06f, legFull = 0.32f, legNone = 0.44f, crotchBand = 0.015f, waist = 0.57f, neck = 0.828f, neckBand = 0.045f, head = 0.86f, headBand = 0.06f, chinTilt = 30f, neckHalfWidth = 0.09f, neckYield = 0.3f, mouth = 0.873f,
+                bumps = new[]
+                {
+                    new Bump("BrowDown", new Vector3(0.014f, 0.43f, 0.068f), 0.021f, new Vector3(-0.002f, -0.006f, 0.001f), true),
+                    new Bump("BrowUp", new Vector3(0.017f, 0.435f, 0.067f), 0.021f, new Vector3(0f, 0.006f, 0f), true),
+                    new Bump("Snarl", new Vector3(0.013f, 0.393f, 0.066f), 0.017f, new Vector3(0.001f, 0.005f, 0.002f), true),
+                    new Bump("Snarl", new Vector3(0.028f, 0.403f, 0.054f), 0.021f, new Vector3(0f, 0.004f, 0.003f), true),
+                    new Bump("Squint", new Vector3(0.02f, 0.413f, 0.06f), 0.012f, new Vector3(0f, 0.003f, 0.001f), true),
+                    new Bump("Squint", new Vector3(0.02f, 0.426f, 0.062f), 0.012f, new Vector3(0f, -0.003f, 0f), true),
+                },
+            },
         };
 
         /// <summary>Splits the baked enemy prefab in place. Repeatable: it always starts from the source mesh.</summary>

@@ -107,6 +107,7 @@ namespace Ronin7.Tests.EditMode
         [TestCase("Spectral_Grave-Guardian", "Claws", StrikeDirection.Left)] [TestCase("Spectral_Grave-Guardian", "Claws", StrikeDirection.Right)]
         [TestCase("Voll_variant_01", "Banner", StrikeDirection.Thrust)] [TestCase("Obsidian-Synod_variant_03", "Claws", StrikeDirection.Left)] [TestCase("Obsidian-Synod_variant_03", "Claws", StrikeDirection.Right)]
         [TestCase("Kaelen", "Sword", StrikeDirection.Overhead)] [TestCase("Kaelen", "Sword", StrikeDirection.Left)] [TestCase("Kaelen", "Sword", StrikeDirection.Right)]
+        [TestCase("Aldric", "Sword", StrikeDirection.Overhead)] [TestCase("Aldric", "Sword", StrikeDirection.Left)] [TestCase("Aldric", "Sword", StrikeDirection.Right)]
         public void WhileAParryIsPossible_TheDrawnBladeIsWithin10CmOfTheGameBlade(string bodyName, string weapon, StrikeDirection direction)
         {
             const BindingFlags F = BindingFlags.Instance | BindingFlags.NonPublic;
