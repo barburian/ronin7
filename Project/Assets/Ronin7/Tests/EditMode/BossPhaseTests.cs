@@ -77,7 +77,7 @@ namespace Ronin7.Tests.EditMode
             finally { EventBus.Unsubscribe(onPhase); Destroy(e.gameObject, p1, p2, p3); }
         }
 
-        [Test] public void LethalHit_AdvancesPhase_RefillsAndStaggers_DiesOnlyAfterLast()
+        [Test] public void LethalHit_AdvancesPhase_RefillsAndBreaksFree_DiesOnlyAfterLast()
         {
             EnemyDefinition p1 = Def("P1", 100f), p2 = Def("P2", 150f);
             var e = Spawn(p1, p2);
@@ -89,8 +89,8 @@ namespace Ronin7.Tests.EditMode
                 h.ApplyDamage(new DamageInfo(500f, e.transform.position, Vector3.forward, null));
                 Assert.AreEqual(0, died, "phase 1 must not die");
                 Assert.AreEqual(150f, h.Current, 1e-4f, "refilled to phase 2's max (ReviveFraction 1)");
-                Assert.AreEqual("Stagger", StateOf(e));
-                Assert.AreEqual(Enemy.PhaseStaggerSeconds, (float)typeof(MeleeAttacker).GetField("staggerLen", Bf).GetValue(e), 1e-4f);
+                Assert.AreEqual("Chase", StateOf(e), "no free stagger at the swap");
+                Assert.IsTrue(e.BossGuarded);
 
                 h.ApplyDamage(new DamageInfo(500f, e.transform.position, Vector3.forward, null));
                 Assert.AreEqual(1, died, "last phase dies");
@@ -113,11 +113,12 @@ namespace Ronin7.Tests.EditMode
                 Vector3 right = e.transform.position + Vector3.right * 0.5f + Vector3.up;
                 h.ApplyDamage(new DamageInfo(10f, right, Vector3.left, src));
 
-                e.AdvancePhase(); // None: filter cleared
-                Assert.IsNull(h.DamageFilter);
+                e.AdvancePhase(); // None: only the boss's opening limit is left
 
                 e.AdvancePhase(); // Alternating again: filter back, latch fresh
                 Assert.IsNotNull(h.DamageFilter);
+                typeof(Enemy).GetField("guardUntil", Bf).SetValue(e, -1f);
+                typeof(Enemy).GetField("openingLeft", Bf).SetValue(e, 25f);
                 int resisted = 0;
                 Action<HitResisted> onResisted = r => { if (r.Victim == e.gameObject) resisted++; };
                 EventBus.Subscribe(onResisted);
@@ -127,6 +128,53 @@ namespace Ronin7.Tests.EditMode
                 Assert.AreEqual(90f, h.Current, 1e-4f, "neutral first hit");
             }
             finally { Destroy(e.gameObject, src, p1, p2, p3); }
+        }
+
+        [Test] public void OneOpening_CostsAtMostItsShare_ThenGuardsUntilTheNextStrike()
+        {
+            EnemyDefinition p1 = Def("P1", 700f), p2 = Def("P2", 350f), p3 = Def("P3", 350f);
+            var e = Spawn(p1, p2, p3);
+            Health h = e.GetComponent<Health>();
+            var src = new GameObject("src");
+            void Set(string f, object v) => typeof(MeleeAttacker).GetField(f, Bf).SetValue(e, v);
+            void Tick() => typeof(Enemy).GetMethod("TickBossGuard", Bf).Invoke(e, null);
+            var stateType = typeof(MeleeAttacker).GetField("state", Bf).FieldType;
+            try
+            {
+                e.ForceStagger();
+                h.ApplyDamage(new DamageInfo(60f, Vector3.zero, Vector3.forward, src));
+                Assert.AreEqual(640f, h.Current, 1e-3f);
+                Assert.AreEqual("Stagger", StateOf(e));
+                h.ApplyDamage(new DamageInfo(500f, Vector3.zero, Vector3.forward, src));
+                Assert.AreEqual(600f, h.Current, 1e-3f, "1/14 of 1400 per opening");
+                Assert.IsTrue(e.BossGuarded);
+                Assert.AreEqual("Chase", StateOf(e), "breaks out of the stagger");
+                h.ApplyDamage(new DamageInfo(10f, Vector3.zero, Vector3.forward, src));
+                Assert.AreEqual(599f, h.Current, 1e-3f, "guarded: a tenth");
+
+                Set("state", Enum.Parse(stateType, "Active")); Tick();
+                Assert.IsTrue(e.BossGuarded, "a strike that began before the guard does not drop it");
+                typeof(Enemy).GetMethod("OnBeginAttack", Bf).Invoke(e, null); Tick();
+                Assert.IsFalse(e.BossGuarded, "its next strike opens it again");
+                h.ApplyDamage(new DamageInfo(500f, Vector3.zero, Vector3.forward, src));
+                Assert.AreEqual(499f, h.Current, 1e-3f);
+                Assert.AreEqual("Active", StateOf(e), "a live strike is never cancelled");
+            }
+            finally { Destroy(e.gameObject, src, p1, p2, p3); }
+        }
+
+        [Test] public void AwaySpot_StaysInTheRoom_AndAwayFromThePlayer()
+        {
+            for (float x = -10f; x <= 10f; x += 2.5f)
+                for (float z = -10f; z <= 10f; z += 2.5f)
+                    for (int yaw = 0; yaw < 360; yaw += 30)
+                    {
+                        var player = new Vector3(x, 0f, z);
+                        Vector3 p = Enemy.AwaySpot(player, Quaternion.Euler(0f, yaw, 0f) * Vector3.forward, 5f, 11f);
+                        Assert.LessOrEqual(Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.z)), 10.5f);
+                        Assert.GreaterOrEqual(Vector3.Distance(p, player), 4f);
+                    }
+            Assert.AreEqual(5f, Enemy.AwaySpot(Vector3.zero, Vector3.forward, 5f, 11f).z, 1e-3f, "in front of the player when there is room");
         }
 
         [Test] public void FeintTelegraph_InRangeAndSeeded()

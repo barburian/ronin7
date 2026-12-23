@@ -34,7 +34,7 @@ namespace Ronin7.Core
             return baseMultiplier * KindDamageFactor(kind);
         }
 
-        private static readonly float[] BossHealthBySector = { 900f, 1600f, 3000f }; // 2026-12-22 playtest: 450/650/900 died in 5.9/5.8/2.6 s
+        private static readonly float[] BossHealthBySector = { 1200f, 1800f, 3000f }; // the length comes from Enemy.OpeningShare, not from more health here
         private static readonly float[] BossDamageBySector = { 0.9f, 1.1f, 1.3f };
 
         /// <summary>P1-10 (BUG-10): total boss HP by sector (replaces the depth multiplier for Boss

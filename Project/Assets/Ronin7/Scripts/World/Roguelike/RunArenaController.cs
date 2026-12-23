@@ -436,6 +436,8 @@ namespace Ronin7.World
             queued.Add(new QueuedEnemy(health, scaled, isVolatile, phases));
         }
 
+        private const float LastActCooldown = 0.85f;
+
         /// <summary>P3-07: clones and scales the boss entry's later phases (see <see cref="PhaseHealths"/>),
         /// re-scales the first phase to its share and arms <see cref="Enemy.ConfigurePhases"/>. Null when
         /// the entry has no usable phases (single-phase boss, behaviour unchanged).</summary>
@@ -446,6 +448,8 @@ namespace Ronin7.World
             var sources = new List<EnemyDefinition>(entry.phases.Length + 1) { entry.definition };
             foreach (EnemyDefinition p in entry.phases) if (p != null) sources.Add(p);
             if (sources.Count == 1) return null;
+            bool lastAct = sources.Count == 2;
+            if (lastAct) sources.Add(sources[1]); // three acts for every boss: the last repeats the second, faster and with one more hit
 
             var weights = new float[sources.Count];
             for (int i = 0; i < weights.Length; i++) weights[i] = sources[i].maxHealth;
@@ -461,6 +465,7 @@ namespace Ronin7.World
                     * Heat.DamageFactor(RunState.HeatRankOf(HeatRank.SharpenedProgram))
                     * Difficulty.DamageFactor(RunState.Difficulty); // R13
             }
+            if (lastAct) { clones[1].chainHits++; clones[1].attackCooldown *= LastActCooldown; }
             enemy.ConfigurePhases(clones);
             return clones;
         }

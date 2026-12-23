@@ -117,10 +117,10 @@ namespace Ronin7.Enemies
         protected override float MaxTurnDegreesPerSecond => definition.turnRateDegrees;
 
         // BUG-39 tells: gold rim while the state-based weakness is open, blue-grey rest rim for guarded kinds.
-        protected override bool WeakOpen => definition != null && WeaknessRules.IsOpen(definition.weakness,
+        protected override bool WeakOpen => definition != null && !BossGuarded && WeaknessRules.IsOpen(definition.weakness,
             state == State.Stagger && !IsFlinching, AttackOpen,
             state == State.Recover, Time.time - lastBlinkTime < WeaknessRules.BlinkWindow, WeaponId.ParryAvailable(RunState.LoadoutId));
-        protected override bool WeakGuarded => definition != null && WeaknessRules.RestsGuarded(definition.weakness, WeaponId.ParryAvailable(RunState.LoadoutId));
+        protected override bool WeakGuarded => definition != null && (BossGuarded || WeaknessRules.RestsGuarded(definition.weakness, WeaponId.ParryAvailable(RunState.LoadoutId)));
 
         /// <summary>BUG-39: this enemy's current weakness rule (first-encounter teach key).</summary>
         public WeaknessKind Weakness => definition != null ? definition.weakness : WeaknessKind.None;
@@ -276,7 +276,7 @@ namespace Ronin7.Enemies
                 posture.Configure(definition.PostureMax(), definition.postureGainMultiplier);
             if (definition.postureBreakBonusFraction > 0f && posture != null)
                 posture.BreakBonusDamage = health.Max * definition.postureBreakBonusFraction; // FilterDamage passes ApplyingBonus through unchanged
-            health.DamageFilter = definition.weakness != WeaknessKind.None ? FilterDamage : null; // one delegate per spawn/phase
+            health.DamageFilter = IsBoss ? FilterBossDamage : definition.weakness != WeaknessKind.None ? FilterDamage : null; // one delegate per spawn/phase
             resistedThisHit = false;
             lastHitSide = 0;
             lastHitTime = float.NegativeInfinity;
@@ -285,8 +285,6 @@ namespace Ronin7.Enemies
         }
 
         // ---- P3-07 boss phases ----
-        /// <summary>Stagger held at every phase swap.</summary>
-        public const float PhaseStaggerSeconds = 2f;
         private EnemyDefinition[] nextPhases;
         private int phase; // 0 = first phase; also the count of phases consumed from nextPhases
 
@@ -296,22 +294,123 @@ namespace Ronin7.Enemies
         {
             nextPhases = next;
             phase = 0;
+            bossTotalHealth = definition != null ? definition.maxHealth : 0f;
+            foreach (EnemyDefinition d in next) bossTotalHealth += d.maxHealth;
+            openingLeft = bossTotalHealth * OpeningShare;
             Health h = GetComponent<Health>(); // may run before Awake (A3.1 inactive spawn)
             h.DeathInterceptor = AdvancePhase;
             h.ReviveFraction = 1f;
         }
 
         /// <summary>P3-07 death interceptor: false once no phases remain (the blow kills); otherwise swaps to
-        /// the next definition, refills health/posture, re-arms the weakness filter, holds a 2 s stagger and
+        /// the next definition, refills health/posture, re-arms the weakness filter, blinks away from the player and
         /// publishes <see cref="BossPhaseChanged"/> (adds are the arena's job, never the boss's — A5.1).</summary>
         internal virtual bool AdvancePhase()
         {
             if (nextPhases == null || phase >= nextPhases.Length) return false;
             definition = nextPhases[phase++];
             ApplyDefinition();
-            ForceStagger(PhaseStaggerSeconds);
+            BlinkAway();
             EventBus.Publish(new BossPhaseChanged(gameObject, phase));
             return true;
+        }
+
+        // ---- 0.18.3 boss openings: bosses were staggered again and again until they died (4 to 22 s) ----
+        /// <summary>Most of a boss's total health (all phases) that one of its attack cycles can cost it.</summary>
+        internal const float OpeningShare = 1f / 14f;
+        /// <summary>Damage that still gets through while it guards.</summary>
+        internal const float GuardedScale = 0.1f;
+        /// <summary>The guard drops by itself after this long, in case the boss cannot reach the player to strike.</summary>
+        internal const float GuardSeconds = 6f;
+        internal const float BlinkAwayDistance = 5f;
+        private const float StepBackDistance = 2f, StepBackSeconds = 0.3f, StepBackPause = 0.5f, BlinkAwayPause = 1f;
+        private float bossTotalHealth, openingLeft;
+        private float guardUntil = -1f;
+        private bool guardArmed; // the boss has begun an attack since it raised the guard
+
+        /// <summary>The opening is spent: hits barely count until the boss's next strike goes live or is parried.</summary>
+        internal bool BossGuarded => guardUntil > 0f;
+
+        /// <summary>Boss damage filter: the weakness rule, then the per-opening limit. A sourceless hit is scripted (dev tools, tests) and never limited.</summary>
+        private float FilterBossDamage(DamageInfo info)
+        {
+            if (BossGuarded && info.Source != null)
+            {
+                bool quiet = info.Type == DamageType.Status || (posture != null && posture.ApplyingBonus);
+                if (!quiet) EventBus.Publish(new HitResisted(info.Point, gameObject));
+                return info.Amount * GuardedScale;
+            }
+            float amount = definition.weakness != WeaknessKind.None ? FilterDamage(info) : info.Amount;
+            if (info.Source == null) return amount;
+            if (amount < openingLeft) { openingLeft -= Mathf.Max(0f, amount); return amount; }
+            amount = openingLeft;
+            RaiseGuard();
+            // A strike already on its way still comes (same warning time); otherwise break free and step back.
+            if (state != State.Windup && state != State.Active) BreakFree(StepBackPause);
+            return amount;
+        }
+
+        private void RaiseGuard()
+        {
+            openingLeft = 0f;
+            guardUntil = Time.time + GuardSeconds;
+            guardArmed = false;
+            if (posture != null) posture.Locked = true;
+        }
+
+        private void BreakFree(float pause)
+        {
+            Strikes?.BreakCombo();
+            chainDone = 0; comboCut = 0f; chainDeadline = float.NegativeInfinity;
+            ResetWeaponRest();
+            Enter(State.Chase);
+            nextAttackTime = Mathf.Max(nextAttackTime, Time.time + pause);
+            if (target == null) return;
+            Vector3 away = transform.position - target.transform.position; away.y = 0f;
+            Displace(away.normalized * StepBackDistance, StepBackSeconds, forced: true);
+        }
+
+        private void BlinkAway()
+        {
+            RaiseGuard();
+            BreakFree(BlinkAwayPause);
+            if (target == null) return;
+            Camera cam = Camera.main; // the head, not the rig root: they can be metres apart in roomscale
+            Vector3 from = cam != null ? cam.transform.position : target.transform.position;
+            Vector3 fwd = cam != null ? cam.transform.forward : target.transform.forward;
+            from.y = transform.position.y;
+            Displace(AwaySpot(from, fwd, BlinkAwayDistance, arenaHalfExtent) - transform.position, 0f);
+            EventBus.Publish(new EnemyActivated(gameObject)); // violet beam + reverse dissolve, like a fresh spawn
+        }
+
+        private static readonly float[] AwayAngles = { 0f, 40f, -40f, 80f, -80f, 130f, -130f, 180f };
+
+        /// <summary>Pure: a point about <paramref name="distance"/> m from the player, as close to where they look as the walls allow.</summary>
+        internal static Vector3 AwaySpot(Vector3 player, Vector3 fwd, float distance, float halfExtent)
+        {
+            fwd.y = 0f;
+            fwd = fwd.sqrMagnitude < 1e-6f ? Vector3.forward : fwd.normalized;
+            Vector3 best = player;
+            float bestDist = -1f;
+            foreach (float a in AwayAngles)
+            {
+                Vector3 p = ClampToArena(player + Quaternion.Euler(0f, a, 0f) * fwd * distance, halfExtent);
+                float d = Vector3.Distance(p, player);
+                if (d >= distance * 0.8f) return p;
+                if (d > bestDist) { bestDist = d; best = p; }
+            }
+            return best;
+        }
+
+        private void TickBossGuard()
+        {
+            if (BossGuarded && (Time.time >= guardUntil || (guardArmed && (state == State.Active || state == State.Stagger))))
+            {
+                guardUntil = -1f;
+                openingLeft = bossTotalHealth * OpeningShare;
+            }
+            // Hits on a staggered boss must not build the next stagger.
+            if (posture != null) posture.Locked = BossGuarded || state == State.Stagger;
         }
 
         // FacePlayer every frame while engaging or telegraphing — NOT during Active/Recover/
@@ -388,6 +487,7 @@ namespace Ronin7.Enemies
         protected override void Update()
         {
             base.Update();
+            if (IsBoss && state != State.Dead) TickBossGuard();
             TickWeakMarks();
             if (hovering && state != State.Dead) HoverTick(Time.deltaTime);
             if (displaceLeft <= 0f) return;
@@ -402,6 +502,8 @@ namespace Ronin7.Enemies
         protected override void OnBeginAttack()
         {
             if (Time.time > chainDeadline) { chainDone = 0; comboCut = 0f; } // a broken chain (parry/flinch) starts fresh
+            if (BossGuarded) guardArmed = true;
+            else openingLeft = bossTotalHealth * OpeningShare;
         }
 
         protected override void OnChaseTick()

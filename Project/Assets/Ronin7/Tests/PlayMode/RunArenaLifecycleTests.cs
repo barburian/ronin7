@@ -290,7 +290,7 @@ namespace Ronin7.Tests.PlayMode
             Health boss = System.Array.Find(all, h => h.gameObject.activeSelf);
             FieldInfo defField = typeof(Enemy).GetField("definition", BindingFlags.NonPublic | BindingFlags.Instance);
             var phase1 = (EnemyDefinition)defField.GetValue(boss.GetComponent<Enemy>());
-            Assert.AreEqual(RunScaling.BossTargetHealth(sector) * 0.5f, boss.Max, 1e-3f, "equal-weight phases split the target 50/50");
+            Assert.AreEqual(RunScaling.BossTargetHealth(sector) / 3f, boss.Max, 1e-3f, "two authored phases become three equal acts");
 
             Kill(boss);
             Assert.IsTrue(boss.IsAlive, "phase 1 'death' advances to phase 2");
@@ -303,6 +303,8 @@ namespace Ronin7.Tests.PlayMode
 
             foreach (Health h in all) if (h != boss && h.IsAlive) Kill(h);
             Assert.IsFalse(controller.IsCleared);
+            Kill(boss);
+            Assert.IsTrue(boss.IsAlive, "the second act ends in a third");
             Kill(boss);
             Assert.IsFalse(boss.IsAlive);
             Assert.IsTrue(controller.IsCleared);

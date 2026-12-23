@@ -136,7 +136,7 @@ namespace Ronin7.Flow
 
             // Lethal blow -> Enemy.AdvancePhase -> BossPhaseChanged -> the arena releases the adds.
             // Max x 100: the boss's weakness DamageFilter scales a resisted hit down, so Current + 1 is not lethal.
-            boss.ApplyDamage(new DamageInfo(boss.Max * 100f, boss.transform.position + Vector3.up, Vector3.down, player != null ? player.gameObject : null));
+            boss.ApplyDamage(new DamageInfo(boss.Max * 100f, boss.transform.position + Vector3.up, Vector3.down, null)); // sourceless: skips the boss's per-opening limit
             Vector3 c = boss.transform.position;
             if (boss.transform.parent != null) boss.transform.parent.SendMessage("DevStartVolatileRing", c, SendMessageOptions.DontRequireReceiver);
 

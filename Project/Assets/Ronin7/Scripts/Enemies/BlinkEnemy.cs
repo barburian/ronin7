@@ -65,6 +65,14 @@ namespace Ronin7.Enemies
             if (pending && state != State.Chase) CancelBlink();
         }
 
+        internal override bool AdvancePhase()
+        {
+            if (!base.AdvancePhase()) return false;
+            CancelBlink(); // it just blinked away; no strike already on its way from the old phase
+            nextBlinkTime = Mathf.Max(nextBlinkTime, nextAttackTime);
+            return true;
+        }
+
         protected override void OnDied()
         {
             CancelBlink();

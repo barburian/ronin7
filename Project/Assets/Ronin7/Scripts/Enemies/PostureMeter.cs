@@ -52,6 +52,9 @@ namespace Ronin7.Enemies
         /// <summary>True while the break bonus hit is being applied (Enemy.FilterDamage passes it through).</summary>
         internal bool ApplyingBonus => applyingBonus;
 
+        /// <summary>No posture builds while set (a boss that is staggered or guarding).</summary>
+        internal bool Locked;
+
         /// <summary>Current posture (0..postureMax), for UI/inspection.</summary>
         public float Current => current;
 
@@ -95,6 +98,7 @@ namespace Ronin7.Enemies
         private void OnDamaged(DamageInfo info)
         {
             if (applyingBonus) return; // ignore the bonus hit's own re-entrant Damaged callback
+            if (Locked) { NextHitGainScale = 1f; return; }
             if (info.Type == DamageType.Status) return; // P4-05: procs never build posture
 
             lastDamageTime = Time.time;
@@ -111,7 +115,7 @@ namespace Ronin7.Enemies
         /// credited for the break's bonus hit.</summary>
         public void AddPosture(float amount, GameObject source = null)
         {
-            if (amount <= 0f || health == null || !health.IsAlive) return;
+            if (Locked || amount <= 0f || health == null || !health.IsAlive) return;
             lastDamageTime = Time.time;
             float previous = current;
             current = Mathf.Clamp(current + amount, 0f, postureMax);
@@ -141,7 +145,7 @@ namespace Ronin7.Enemies
             // by this line the FSM may already be in State.Dead. Forcing Stagger then would overwrite
             // Dead and resurrect the enemy into its post-stagger state (Chase for Enemy), leaking the
             // CombatActivity aggro count and blocking saves. Only stagger the living.
-            if (health.IsAlive) GetComponent<MeleeAttacker>()?.ForceStagger();
+            if (health.IsAlive && !Locked) GetComponent<MeleeAttacker>()?.ForceStagger(); // Locked: the bonus hit just made a boss break free
             EventBus.Publish(new PostureBroken(gameObject));
         }
 
