@@ -50,7 +50,9 @@ namespace Ronin7.EditorTools
                 var sword = SettingsPanelBuilder.FindChildByName(main.parent, "Sword"); // Kerrax and the Edition: baked, not equipped at spawn
                 // Level handle: the Broker's barrel is square to it and would aim at the floor; a baked sword's tip is that boss's parry line.
                 float drop = body == "Broker" || sword != null ? 0f : WristTilt;
-                Close(mesh, smr, main, true, drop);
+                bool grunt = body == "Program_Operative_Grunt"; // at the full tilt his blade passes under a guard on right-side cuts
+                if (grunt) main.localRotation = Quaternion.Euler(0f, 6f, 0f) * main.localRotation;
+                Close(mesh, smr, main, true, grunt ? 14f : drop);
                 Close(mesh, smr, off, false, drop);
                 SmoothNormals(mesh, original);
                 if (sword != null) HoldKatana(sword, main, src);
@@ -58,7 +60,12 @@ namespace Ronin7.EditorTools
                 EditorUtil.EnsureFolder(Folder);
                 var saved = AssetDatabase.LoadAssetAtPath<Mesh>(path);
                 if (saved == null) { AssetDatabase.CreateAsset(mesh, path); saved = mesh; }
-                else { EditorUtility.CopySerialized(mesh, saved); UnityEngine.Object.DestroyImmediate(mesh); }
+                else // not CopySerialized: on a loaded mesh it only updates the bounds, the vertices stay old
+                {
+                    saved.vertices = mesh.vertices; saved.normals = mesh.normals; saved.bounds = mesh.bounds;
+                    EditorUtility.SetDirty(saved);
+                    UnityEngine.Object.DestroyImmediate(mesh);
+                }
                 AssetDatabase.SaveAssetIfDirty(saved);
                 var importer = AssetImporter.GetAtPath(path);
                 string json = JsonUtility.ToJson(src);

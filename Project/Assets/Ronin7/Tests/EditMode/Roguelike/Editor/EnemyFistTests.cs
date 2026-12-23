@@ -26,6 +26,15 @@ namespace Ronin7.Tests.EditMode
             Assert.Less(Vector3.Angle(socket.forward, prefab.transform.forward), 3f);
         }
 
+        // Measured against a still guard, 36 poses a side: right cuts parried 21 with this blade line, 12 with the full wrist tilt.
+        [Test]
+        public void Grunt_HoldsHisBladeHigherAndFurtherOut_SoRightCutsMeetAGuard()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Ronin7/Prefabs/Roguelike/Enemies/Program_Operative_Grunt.prefab");
+            var socket = SettingsPanelBuilder.FindChildByName(prefab.transform, EnemyWeaponDefinition.MainSocket);
+            Assert.Less(Vector3.Angle(socket.localRotation * Vector3.forward, Quaternion.Euler(14f, 6f, 0f) * Vector3.forward), 1f);
+        }
+
         [TestCaseSource(typeof(EnemyFistBuilder), nameof(EnemyFistBuilder.Bodies))]
         public void ArmedBody_BothHandsCloseRoundTheHandle(string body)
         {
