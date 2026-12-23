@@ -39,6 +39,30 @@ namespace Ronin7.Tests.EditMode
         }
 
         [Test]
+        public void FreshestSeed_AvoidsRecentSectors_WithoutChangingAnySeedsRun()
+        {
+            const string old = "{\"seed\":5,\"evt\":\"end\",\"sectorId\":\"BoneCanyon\"}\n{\"seed\":9,\"evt\":\"start\"}\n";
+            string last = RunLog.ToLine(new RunLogEntry { seed = 5, evt = "end", sectorId = "Tide", sectors = new[] { "Rust", "Velorum", "Tide" } });
+            int[] recent = LastRunReader.RecentSectors(old + last + "{torn");
+            Assert.AreEqual(3, recent[(int)SectorId.Velorum]);
+            Assert.AreEqual(3, recent[(int)SectorId.Tide]);
+            Assert.AreEqual(2, recent[(int)SectorId.BoneCanyon], "the run before");
+            Assert.AreEqual(3, recent[(int)SectorDraw.Start(5)]);
+            CollectionAssert.AreEqual(new int[SectorDraw.Count], LastRunReader.RecentSectors(null));
+
+            int repeats = 0;
+            for (uint block = 0; block < 100; block++)
+            {
+                var candidates = Enumerable.Range(1, 8).Select(i => block * 8 + (uint)i).ToArray();
+                uint pick = SectorDraw.FreshestSeed(candidates, recent);
+                CollectionAssert.Contains(candidates, pick);
+                if (recent[(int)SectorDraw.Start(pick)] == 3) repeats++;
+            }
+            Assert.Less(repeats, 5, "a sector from the last run almost never opens the next one");
+            Assert.AreEqual(1u, SectorDraw.FreshestSeed(new uint[] { 1, 2, 3 }, new int[SectorDraw.Count]), "no history: the first random seed");
+        }
+
+        [Test]
         public void Start_ReachesEverySector_AndRepeatsPerSeed()
         {
             var seen = Enumerable.Range(1, 200).Select(s => SectorDraw.Start((uint)s)).ToArray();

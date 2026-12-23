@@ -36,6 +36,7 @@ namespace Ronin7.Core
         public bool assisted;        // P6-03 (append-only): an assist (damage taken < 100% or enemy cooldown > x1) was on at any point
         public int hitsTaken;        // P9-03 (append-only): PlayerHits this run (A15.12); old lines read 0
         public string difficulty;    // R13 (append-only): "Easy" | "Normal" | "Hard"; old lines are empty (played as Normal)
+        public string[] sectors;     // 0.18.3 (append-only): every sector the run entered, in order (SectorId names)
     }
 
     /// <summary>P4-00a: per-run counters behind the extra <see cref="RunLogEntry"/> fields. Reset at run start.</summary>

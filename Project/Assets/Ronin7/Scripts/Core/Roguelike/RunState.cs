@@ -57,6 +57,9 @@ namespace Ronin7.Core
         public static SectorId[] SectorOffers => sectorOrder.Count > CurrentNode.Sector + 1
             ? new[] { sectorOrder[CurrentNode.Sector + 1] } : SectorDraw.Offers(seed, sectorOrder);
 
+        /// <summary>The sectors decided so far, in run order.</summary>
+        public static IReadOnlyList<SectorId> SectorOrder => sectorOrder;
+
         /// <summary>Decides the next sector. False (no change) unless it is one of <see cref="SectorOffers"/>.</summary>
         public static bool ChooseSector(SectorId id)
         {

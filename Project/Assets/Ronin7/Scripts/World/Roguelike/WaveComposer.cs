@@ -218,7 +218,7 @@ namespace Ronin7.World
             var used = new int[table.trash.Length];
             for (int i = 0; i < count; i++)
             {
-                int entryIndex = PickCapped(table.trash, eligible, weights, used, ref rng);
+                int entryIndex = PickCapped(table.trash, eligible, weights, used, ShareCap(count, eligible.Count), ref rng);
                 if (entryIndex < 0) break; // every eligible entry is at its per-room cap
                 result.Add(new SpawnRequest(entryIndex, positions[i], isBoss: false));
             }
@@ -279,7 +279,7 @@ namespace Ronin7.World
             }
             for (int i = 0; i < escorts; i++)
             {
-                int entryIndex = PickCapped(table.trash, escortPool, escortWeights, used, ref rng);
+                int entryIndex = PickCapped(table.trash, escortPool, escortWeights, used, ShareCap(escorts, escortPool.Count), ref rng);
                 if (entryIndex < 0) break;
                 result.Add(new SpawnRequest(entryIndex, positions[n + i], isBoss: false));
             }
@@ -289,15 +289,27 @@ namespace Ronin7.World
         /// <summary>P3-04: weighted pick that honours <c>Entry.maxPerRoom</c> (0 = unlimited): once an entry
         /// reaches its cap its weight is zeroed. Returns the trash index, or -1 when nothing is pickable.
         /// RNG use is identical to a plain pick while no cap is hit.</summary>
-        private static int PickCapped(EnemySpawnTable.Entry[] trash, List<int> pool, int[] weights, int[] used, ref RunRng rng)
+        private static int PickCapped(EnemySpawnTable.Entry[] trash, List<int> pool, int[] weights, int[] used, int share, ref RunRng rng)
         {
             int pick = rng.PickWeighted(weights);
-            if (pick < 0) return -1;
+            if (pick < 0)
+            {
+                // Everyone is at their share: reopen whoever is still under their own maxPerRoom, so the room fills up.
+                for (int i = 0; i < pool.Count; i++)
+                    if (trash[pool[i]].maxPerRoom <= 0 || used[pool[i]] < trash[pool[i]].maxPerRoom) weights[i] = trash[pool[i]].weight;
+                pick = rng.PickWeighted(weights);
+                if (pick < 0) return -1;
+            }
             int index = pool[pick];
             int cap = trash[index].maxPerRoom;
-            if (cap > 0 && ++used[index] >= cap) weights[pick] = 0;
+            used[index]++;
+            if (used[index] >= share || (cap > 0 && used[index] >= cap)) weights[pick] = 0;
             return index;
         }
+
+        /// <summary>Most copies of one enemy in a room: a third of its spawns, or an even split when fewer than three kinds
+        /// can appear (playtest: one enemy was 41 to 58% of a run).</summary>
+        internal static int ShareCap(int count, int kinds) => Mathf.CeilToInt(count / (float)Mathf.Clamp(kinds, 1, 3));
 
         private static int[] Weights(EnemySpawnTable.Entry[] trash, List<int> indices)
         {

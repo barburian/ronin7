@@ -1894,7 +1894,7 @@ Background found in the code: `RunNode.Sector` (0-2) means both "position in the
   - **Bounty light:** marks an enemy. Killed in time it pays bonus Shards, otherwise it enrages.
   - **Charged tide:** half the floor floods and shocks, then the side swaps. Hurts enemies too.
   - **Molten cracks:** floor plates turn to lava for the rest of the fight, at most 40% of the floor. Hurts enemies too.
-- A18.8. *Default:* **rosters.** About 4-5 types each, from the 15 shipped regulars plus the new ones. (E) = elite-only. Every roster needs at least 2 regulars available from its first room and at least 1 elite, because any sector can come first; other types still unlock with depth. Elite variants use the existing affixes.
+- A18.8. *Default:* **rosters.** About 4-5 types each, from the 15 shipped regulars plus the new ones. (E) = elite-only. Every roster needs at least 2 regulars available from its first room and at least 1 elite, because any sector can come first; other types still unlock with depth. Elite variants use the existing affixes. *0.18.3:* one more regular each for Rust, Garden, Throne (ProgramGrunt), Dojo, Tide (DominionTrooper) and Bone Canyon (Rust Jackal), so no enemy fills more than about a third of a room.
 
   | Sector | Roster |
   |---|---|

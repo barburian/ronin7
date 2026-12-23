@@ -13,20 +13,20 @@ namespace Ronin7.EditorTools
         private const string Data = "Assets/Ronin7/Data/Roguelike";
 
         // A18.5 / A18.8. Roster entries are RL_ names; "Name:0" lowers that type's minDepth for this sector so any sector can come
-        // first (2+ regulars and 1+ elite at depth 0). Each needs a regular with no maxPerRoom at depth 0, or waves come up short. Other types keep the table's minDepth and unlock with depth.
+        // first (2+ regulars and 1+ elite at depth 0). Each needs two or more regulars with no maxPerRoom at depth 0, or one of them fills the room (WaveComposer.ShareCap). Other types keep the table's minDepth and unlock with depth.
         private static readonly (SectorId id, string boss, string[] roster)[] Specs =
         {
-            (SectorId.Rust, "RL_Kerrax", new[] { "AshScavenger", "RustJackal", "SlagHauler", "ChainMarshal:0" }),
-            (SectorId.Program, "RL_Edition", new[] { "ProgramGrunt:0", "DominionTrooper", "HunterDrone", "ScanDrone", "RedactionConstruct:0" }),
-            (SectorId.SilentGarden, "RL_Warden", new[] { "AshScavenger", "Leaper:0", "Duelist", "GraveGuardian:0", "DreamGhost" }),
+            (SectorId.Rust, "RL_Kerrax", new[] { "AshScavenger", "RustJackal", "SlagHauler", "ChainMarshal:0", "ProgramGrunt:0" }),
+            (SectorId.Program, "RL_Edition", new[] { "ProgramGrunt:0", "DominionTrooper", "HunterDrone:0", "ScanDrone", "RedactionConstruct:0" }),
+            (SectorId.SilentGarden, "RL_Warden", new[] { "AshScavenger", "Leaper:0", "Duelist", "GraveGuardian:0", "DreamGhost", "ProgramGrunt:0" }),
             // P13-09: 13B rosters.
-            (SectorId.IronDojo, "RL_Kaelen", new[] { "StanceMonk:0", "ProgramGrunt:0", "Duelist", "BannerCommander", "IronWarden:0" }),
-            (SectorId.BoneCanyon, "RL_Aldric", new[] { "BoneCaller", "AshScavenger:0", "Leaper:0", "GraveGuardian:0", "DreamGhost" }),
+            (SectorId.IronDojo, "RL_Kaelen", new[] { "StanceMonk:0", "ProgramGrunt:0", "Duelist", "BannerCommander", "IronWarden:0", "DominionTrooper" }),
+            (SectorId.BoneCanyon, "RL_Aldric", new[] { "BoneCaller", "AshScavenger:0", "Leaper:0", "GraveGuardian:0", "DreamGhost", "RustJackal" }),
             (SectorId.NinefoldMines, "RL_Sever", new[] { "Sapper:0", "AshScavenger:0", "DominionTrooper", "SlagHauler", "ChainMarshal:0" }),
             // P13-13: 13C rosters, added with their regular; a boss slot stays empty until that boss is built.
             (SectorId.Velorum, "RL_Broker", new[] { "Collector:0", "RustJackal", "DominionTrooper", "BannerCommander", "ChainMarshal:0" }),
-            (SectorId.Tide, "RL_VaneWraith", new[] { "Diver:0", "RustJackal", "Leaper", "HunterDrone", "GraveGuardian:0" }),
-            (SectorId.ObsidianThrone, "RL_Maelgorn", new[] { "GlassKnight:0", "Leaper:0", "DominionTrooper", "Duelist", "BannerCommander", "RedactionConstruct:0" }),
+            (SectorId.Tide, "RL_VaneWraith", new[] { "Diver:0", "RustJackal", "Leaper", "HunterDrone", "GraveGuardian:0", "DominionTrooper" }),
+            (SectorId.ObsidianThrone, "RL_Maelgorn", new[] { "GlassKnight:0", "Leaper:0", "DominionTrooper", "Duelist", "BannerCommander", "RedactionConstruct:0", "ProgramGrunt:0" }),
         };
 
         [MenuItem("Tools/Space Samurai/Roguelike/Build Sector Definitions (additive)")]

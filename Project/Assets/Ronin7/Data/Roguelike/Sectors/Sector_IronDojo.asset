@@ -25,3 +25,5 @@ MonoBehaviour:
     minDepth: -1
   - definition: {fileID: 11400000, guid: ebe89c05c76c33244ad11b5382b93cf3, type: 2}
     minDepth: 0
+  - definition: {fileID: 11400000, guid: 0263b6f185004814087cbe7a88b652b2, type: 2}
+    minDepth: -1

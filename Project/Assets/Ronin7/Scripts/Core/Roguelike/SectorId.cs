@@ -18,6 +18,22 @@ namespace Ronin7.Core
         /// <summary>The run's first sector.</summary>
         public static SectorId Start(uint seed) => Offers(seed, Array.Empty<SectorId>())[0];
 
+        /// <summary>The candidate seed whose first sector (which counts double) and first choices were played least recently; the
+        /// first one wins a tie. History only picks the seed, never the draw, so the same seed is always the same run.</summary>
+        public static uint FreshestSeed(IReadOnlyList<uint> candidates, int[] recent)
+        {
+            uint best = candidates[0];
+            int bestScore = int.MaxValue;
+            foreach (uint seed in candidates)
+            {
+                SectorId start = Start(seed);
+                int score = 2 * recent[(int)start];
+                foreach (SectorId s in Offers(seed, new[] { start })) score += recent[(int)s];
+                if (score < bestScore) { bestScore = score; best = seed; }
+            }
+            return best;
+        }
+
         /// <summary>Up to 2 distinct sectors that are not in <paramref name="visited"/>, for the position after it.</summary>
         public static SectorId[] Offers(uint seed, IReadOnlyList<SectorId> visited)
         {

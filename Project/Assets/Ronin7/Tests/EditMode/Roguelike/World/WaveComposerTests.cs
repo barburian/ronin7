@@ -816,6 +816,34 @@ namespace Ronin7.Tests.EditMode.Roguelike.World
         }
 
         [Test]
+        public void CombatRooms_ShippedTable_NoEnemyOverItsShare_AndRoomsStayFull()
+        {
+            var table = AssetDatabase.LoadAssetAtPath<EnemySpawnTable>("Assets/Ronin7/Data/Roguelike/EnemySpawnTable.asset");
+            foreach (SectorDefinition sec in table.sectors)
+                for (int sector = 0; sector < 3; sector++)
+                    for (int row = 0; row < 5; row++)
+                    {
+                        float worst = 0f;
+                        for (uint seed = 1; seed <= 30; seed++)
+                        {
+                            var node = new RunNode(sector * 5 + row, sector, row, RoomKind.Combat, 0, sector * 5 + row);
+                            var rng = new RunRng(seed);
+                            var spawns = WaveComposer.Compose(table, node, 8f, Vector3.zero, ref rng, false, 0, 0, sec);
+                            var again = new RunRng(seed);
+                            int want = RunScaling.EnemyCount(node.Depth, node.Kind, ref again);
+                            Assert.AreEqual(want, spawns.Count, sec.name + " depth " + node.Depth + " seed " + seed);
+                            var counts = new Dictionary<int, int>();
+                            foreach (var r in spawns) { counts.TryGetValue(r.EntryIndex, out int c); counts[r.EntryIndex] = c + 1; }
+                            foreach (int c in counts.Values) worst = Mathf.Max(worst, c / (float)spawns.Count);
+                        }
+                        Assert.LessOrEqual(worst, 0.42f, sec.name + " depth " + (sector * 5 + row) + ": one enemy fills the room"); // 5 of 12 when only two kinds are uncapped
+                    }
+            Assert.AreEqual(4, WaveComposer.ShareCap(12, 5));
+            Assert.AreEqual(4, WaveComposer.ShareCap(10, 3));
+            Assert.AreEqual(5, WaveComposer.ShareCap(10, 2), "two kinds: an even split");
+        }
+
+        [Test]
         public void EliteRooms_ShippedTable_NeverExceedMaxPerRoom()
         {
             var table = AssetDatabase.LoadAssetAtPath<EnemySpawnTable>("Assets/Ronin7/Data/Roguelike/EnemySpawnTable.asset");

@@ -367,7 +367,13 @@ namespace Ronin7.Flow
             return ApplyHeatEchoes(ApplyEchoGain(RunScaling.EchoResult(RunSnapshot.DepthOf(snapshot), false), jar), heat);
         }
 
-        private static uint GenerateSeed() => (uint)UnityEngine.Random.Range(1, int.MaxValue);
+        /// <summary>A random seed that opens on sectors not played lately (8 candidates, best one wins).</summary>
+        private static uint GenerateSeed()
+        {
+            var candidates = new uint[8];
+            for (int i = 0; i < candidates.Length; i++) candidates[i] = (uint)UnityEngine.Random.Range(1, int.MaxValue);
+            return SectorDraw.FreshestSeed(candidates, LastRunReader.ReadRecentSectors(RunLog.FilePath));
+        }
 
         /// <summary>
         /// Seeds <see cref="RunState"/> from the player's <see cref="MetaProgression"/> upgrades.
@@ -1328,6 +1334,7 @@ namespace Ronin7.Flow
                 outcome = RunLog.Outcome(won, deathBy),
                 sector = RunState.CurrentNode.Sector,
                 sectorId = RunState.CurrentSector.ToString(),
+                sectors = System.Array.ConvertAll(new List<SectorId>(RunState.SectorOrder).ToArray(), s => s.ToString()),
                 elites = RunTally.Elites,
                 resistedHits = RunTally.Resisted,
                 weaknessHits = RunTally.Exploited,
