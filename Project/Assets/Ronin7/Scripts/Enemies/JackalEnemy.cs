@@ -1,3 +1,4 @@
+using Ronin7.Core;
 using UnityEngine;
 
 namespace Ronin7.Enemies
@@ -35,7 +36,7 @@ namespace Ronin7.Enemies
 
         protected override void OnChaseTick()
         {
-            if (!ComboPending && Time.time >= nextAttackTime && InDashBand(ToPlayer().magnitude)) { BeginAttack(); return; }
+            if (!ComboPending && Time.time >= nextAttackTime && InDashBand(ToPlayer().magnitude) && !Cover.Between(transform.position, target.transform.position)) { BeginAttack(); return; }
             base.OnChaseTick();
         }
 

@@ -1,5 +1,6 @@
 using System.Reflection;
 using NUnit.Framework;
+using Ronin7.Combat;
 using Ronin7.Core;
 using Ronin7.Enemies;
 using UnityEngine;
@@ -61,6 +62,38 @@ namespace Ronin7.Tests.EditMode
                 Assert.Greater(Vector3.Distance(p, c), Piece + Body - 0.05f, "walked into the piece");
             }
             Assert.Less(time, 12f, "stuck at " + p);
+        }
+
+        // 0.18.4 headset: in reach (1.7 m or a spear's 2.1 m) behind a pillar the player stands close to, it stopped there and swung through it.
+        [Test] public void Enemy_InReachBehindAPiece_WalksRoundInsteadOfSwingingThroughIt([Values(1.7f, 2.1f)] float reach)
+        {
+            Place(Vector3.zero);
+            GameObject body = new GameObject("enemy"), player = new GameObject("player");
+            var def = ScriptableObject.CreateInstance<EnemyDefinition>();
+            try
+            {
+                body.SetActive(false);
+                var e = body.AddComponent<Enemy>();
+                def.attackRange = reach;
+                e.Configure(def);
+                body.transform.SetPositionAndRotation(new Vector3(0f, 0f, Piece + Body), Quaternion.Euler(0f, 180f, 0f));
+                player.transform.position = new Vector3(0.02f, 0f, Piece + Body - reach + 0.05f);
+                typeof(MeleeAttacker).GetField("target", Bf).SetValue(e, player.AddComponent<Health>());
+                FieldInfo state = typeof(MeleeAttacker).GetField("state", Bf);
+                state.SetValue(e, System.Enum.Parse(state.FieldType, "Chase"));
+                MethodInfo tick = typeof(Enemy).GetMethod("OnChaseTick", Bf);
+
+                tick.Invoke(e, null);
+                Assert.AreEqual("Chase", state.GetValue(e).ToString(), "the piece is in the way");
+                Vector3 way = (Vector3)typeof(Enemy).GetProperty("FacePoint", Bf).GetValue(e) - body.transform.position;
+                Assert.Less(Vector3.Angle(way, Vector3.back), 91f);
+                Assert.Greater(Vector3.Angle(way, Vector3.back), 60f, "along the piece, not into it");
+
+                Cover.Active.Clear();
+                tick.Invoke(e, null);
+                Assert.AreEqual("Windup", state.GetValue(e).ToString(), "free line: it strikes");
+            }
+            finally { Object.DestroyImmediate(body); Object.DestroyImmediate(player); Object.DestroyImmediate(def); }
         }
 
         [Test] public void PushOut_FromTheCentre_LandsOutside_KeepsHeight()

@@ -563,7 +563,8 @@ namespace Ronin7.Enemies
                 Displace(-to / Mathf.Max(dist, 1e-3f) * 1.5f, 0.35f);
             }
 
-            if (dist > range)
+            // In reach is not enough: with a pillar in between it used to stop there and swing through it.
+            if (dist > range || (!ranged && Cover.Between(transform.position, target.transform.position)))
             {
                 // P2-11: walk where the body faces (turn first, no sideways/backwards slide), ramp the
                 // speed up and brake into attackRange instead of jumping between full speed and zero.
@@ -576,8 +577,9 @@ namespace Ronin7.Enemies
                     : Mathf.Clamp01(Vector3.Dot(fwd, to / dist));
                 float decel = IsBoss ? definition.deceleration * MovementSmoothing.BossBrakeScale : definition.deceleration;
                 // Brake for the gap left after this frame's step, or the discrete ramp lags and stops hard.
-                float want = align * MovementSmoothing.ArrivalSpeed(definition.moveSpeed,
-                    dist - range - chaseSpeed * Time.deltaTime, decel);
+                // Round a piece the straight gap says nothing about the way left, so no braking there.
+                float want = align * (aroundCover ? definition.moveSpeed : MovementSmoothing.ArrivalSpeed(definition.moveSpeed,
+                    dist - range - chaseSpeed * Time.deltaTime, decel));
                 chaseSpeed = MovementSmoothing.StepSpeed(chaseSpeed, want,
                     definition.acceleration, decel, Time.deltaTime);
                 Vector3 pos = transform.position + fwd * (chaseSpeed * Time.deltaTime);

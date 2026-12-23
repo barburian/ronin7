@@ -91,7 +91,7 @@ namespace Ronin7.Enemies
                 Displace(destination - transform.position, 0f);
                 MarkBlinked();
                 nextBlinkTime = Time.time + Cooldown;
-                BeginAttack();
+                if (!Cover.Between(transform.position, target.transform.position)) BeginAttack(); // behind a piece: walk round first
                 return;
             }
             if (Time.time >= nextBlinkTime)

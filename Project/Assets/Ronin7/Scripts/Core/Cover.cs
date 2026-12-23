@@ -39,6 +39,14 @@ namespace Ronin7.Core
             return way;
         }
 
+        /// <summary>True while a piece itself stands on the line: a strike from here would go through it.</summary>
+        public static bool Between(Vector3 from, Vector3 to)
+        {
+            for (int i = 0; i < Active.Count; i++)
+                if (Blocks(from, to, Active[i].transform.position, Active[i].radius, out _)) return true;
+            return false;
+        }
+
         /// <summary>Pure: out of one circle, radially (+X from its exact centre).</summary>
         public static Vector3 PushOut(Vector3 p, Vector3 centre, float r)
         {
@@ -53,13 +61,14 @@ namespace Ronin7.Core
         {
             round = to;
             Vector2 line = new Vector2(to.x - from.x, to.z - from.z), c = new Vector2(centre.x - from.x, centre.z - from.z);
+            float walk = r; // the detour always clears the whole circle; with the shortened one below walkers rubbed along the piece
             r = Mathf.Min(r, new Vector2(to.x - centre.x, to.z - centre.z).magnitude - 0.05f); // a target hugging the piece is still reached
             float len = line.magnitude, d = c.magnitude;
             if (r <= 0f || len < 1e-4f || d < 1e-4f) return false;
             line /= len;
             float along = Vector2.Dot(c, line), side = line.x * c.y - line.y * c.x; // side > 0: the piece is left of the line, pass on its right
             if (along <= 0f || along >= len || Mathf.Abs(side) >= r) return false;
-            float a = Mathf.Asin(Mathf.Min(1f, r / d)) * (side > 0f ? -1f : 1f), cos = Mathf.Cos(a), sin = Mathf.Sin(a);
+            float a = Mathf.Asin(Mathf.Min(1f, walk / d)) * (side > 0f ? -1f : 1f), cos = Mathf.Cos(a), sin = Mathf.Sin(a);
             c /= d;
             round = new Vector3(from.x + (c.x * cos - c.y * sin) * len, to.y, from.z + (c.x * sin + c.y * cos) * len);
             return true;

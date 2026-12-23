@@ -1,3 +1,4 @@
+using Ronin7.Core;
 using UnityEngine;
 
 namespace Ronin7.Enemies
@@ -55,7 +56,7 @@ namespace Ronin7.Enemies
             if (OpeningDashDue(Time.time - activeSince, openingDone)) { openingNow = true; BeginAttack(); return; }
             Vector3 to = target.transform.position - transform.position;
             to.y = 0f;
-            if (InChargeBand(to.magnitude) && Time.time >= nextAttackTime) { BeginAttack(); return; }
+            if (InChargeBand(to.magnitude) && !Cover.Between(transform.position, target.transform.position) && Time.time >= nextAttackTime) { BeginAttack(); return; }
             base.OnChaseTick();
         }
 

@@ -99,7 +99,7 @@ namespace Ronin7.Enemies
             Crouch(1f - t); // springs open in the air, lands at rest so the strike windup starts clean
             if (t < 1f) return;
             EndLeap();
-            BeginAttack(); // the strike: its own telegraph, parryable like any claw swipe
+            if (!Cover.Between(transform.position, target.transform.position)) BeginAttack(); // the strike: its own telegraph, parryable like any claw swipe
         }
 
         private void Crouch(float k)
