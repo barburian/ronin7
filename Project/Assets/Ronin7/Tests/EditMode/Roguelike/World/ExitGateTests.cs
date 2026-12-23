@@ -112,6 +112,23 @@ namespace Ronin7.Tests.EditMode.Roguelike.World
         }
 
         [Test]
+        public void Gate_HasAMistyDoorway_AndOnlyThePostsBlock()
+        {
+            var parent = new GameObject("Parent");
+            try
+            {
+                var gate = ArenaGeometryBuilder.BuildExitGates(parent.transform, new[] { RoomKind.Shop }, 8f, null).transform.GetChild(0);
+                Assert.AreEqual("Ronin7/GateSurface", gate.Find("Doorway").GetComponent<Renderer>().sharedMaterial.shader.name);
+                foreach (var c in gate.GetComponentsInChildren<Collider>())
+                    Assert.AreEqual(c.name.StartsWith("Post"), c.enabled, c.name);
+            }
+            finally
+            {
+                Object.DestroyImmediate(parent);
+            }
+        }
+
+        [Test]
         public void Doorway_IsDimBeforeItCanFillTheView()
         {
             float pick = new Vector2(ArenaGeometryBuilder.GateWidth * 0.5f, ArenaGeometryBuilder.GateDepth).magnitude; // furthest picking spot

@@ -282,7 +282,9 @@ namespace Ronin7.World
         /// enough for it to fill the view (the pick happens inside 1.8 m), so walking in never flashes pure colour.</summary>
         public static float DoorwayGlow(float distance) => Mathf.Lerp(0.1f, 1.6f, Mathf.InverseLerp(1.8f, 4f, distance));
 
-        /// <summary>Raises one arch per choice on <paramref name="wall"/> (quarter turns from north): two posts, a lintel, a glowing kind-coloured
+        private static readonly Color GateSteel = new Color(0.3f, 0.32f, 0.36f);
+
+        /// <summary>Raises one arch per choice on <paramref name="wall"/> (quarter turns from north): two steel posts with a coloured inlay, a lintel and beam, a misty kind-coloured
         /// doorway and a big TextMeshPro label ("ELITE" + one-line hint; the sector's name and colour when <paramref name="sectors"/> is set). Called once, after the reward
         /// is resolved. Returns the root (destroy it to drop the gates).</summary>
         public static GameObject BuildExitGates(Transform parent, IReadOnlyList<RoomKind> choices, float halfExtent, Material surfaceMaterial, SectorId[] sectors = null, int wall = 0)
@@ -304,15 +306,22 @@ namespace Ronin7.World
                 ArchSightline.Arches.Add(gate.transform.position);
 
                 float half = GateWidth * 0.5f;
-                GatePart(gate.transform, "PostL", new Vector3(-half - 0.1f, GateHeight * 0.5f, 0f), new Vector3(0.2f, GateHeight, 0.3f), c * 0.6f, surfaceMaterial, true);
-                GatePart(gate.transform, "PostR", new Vector3(half + 0.1f, GateHeight * 0.5f, 0f), new Vector3(0.2f, GateHeight, 0.3f), c * 0.6f, surfaceMaterial, true);
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    string lr = side < 0f ? "L" : "R";
+                    float x = side * (half + 0.1f);
+                    GatePart(gate.transform, "Post" + lr, new Vector3(x, GateHeight * 0.5f, 0f), new Vector3(0.2f, GateHeight, 0.3f), GateSteel, surfaceMaterial, true);
+                    GatePart(gate.transform, "Plinth" + lr, new Vector3(x, 0.15f, 0f), new Vector3(0.32f, 0.3f, 0.42f), GateSteel, surfaceMaterial, false);
+                    GatePart(gate.transform, "Inlay" + lr, new Vector3(x, GateHeight * 0.5f + 0.15f, -0.15f), new Vector3(0.04f, GateHeight - 0.3f, 0.02f), c, VrUiMaterials.SharedUnlit, false);
+                }
+                GatePart(gate.transform, "Beam", new Vector3(0f, GateHeight + 0.28f, 0f), new Vector3(GateWidth + 0.8f, 0.16f, 0.42f), GateSteel, surfaceMaterial, false);
                 GatePart(gate.transform, "Lintel", new Vector3(0f, GateHeight + 0.1f, 0f), new Vector3(GateWidth + 0.4f, 0.2f, 0.3f), c * 0.6f, surfaceMaterial, false);
-                // Doorway: unlit and brighter than 1 so bloom gives it a glow; reads as "a way through".
-                GatePart(gate.transform, "Doorway", new Vector3(0f, GateHeight * 0.5f, 0.1f), new Vector3(GateWidth, GateHeight, 0.02f), c * DoorwayGlow(float.MaxValue), VrUiMaterials.SharedUnlit, false);
+                // Doorway: slow mist in the choice's colour; reads as "a way through".
+                GatePart(gate.transform, "Doorway", new Vector3(0f, GateHeight * 0.5f, 0.1f), new Vector3(GateWidth, GateHeight, 0.02f), c * DoorwayGlow(float.MaxValue), Resources.Load<Material>("Vfx/GateSurface"), false);
 
                 var labelGo = new GameObject("Label");
                 labelGo.transform.SetParent(gate.transform, false);
-                labelGo.transform.localPosition = new Vector3(0f, GateHeight + 0.75f, -0.05f);
+                labelGo.transform.localPosition = new Vector3(0f, GateHeight + 0.9f, -0.05f);
                 var tmp = labelGo.AddComponent<TextMeshPro>();
                 tmp.rectTransform.sizeDelta = new Vector2(GateSpacing - 0.2f, 1.1f);
                 tmp.alignment = TextAlignmentOptions.Center;
