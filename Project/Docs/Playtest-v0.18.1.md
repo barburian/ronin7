@@ -28,7 +28,7 @@ Each run draws 3 of the 9 sectors, so you need several runs to see everything. V
 - [ ] Iron Dojo Wall: does it save you when your blade is almost there, or fire when you did not expect it?
 - [ ] Whetstone plus damage boons: do normal enemies die too fast now?
 
-## 0c. Looks, phase 3 (in the code since 2026-12-23, NOT in a build yet)
+## 0c. Looks, phase 3 (new in 0.18.4, on the headset since 2026-12-23)
 - [ ] Bolts: bright core, gold ring, short tail. Still easy to see coming and to hit back? The size you must hit did not change
 - [ ] Attack warning: only the outline glows now, the body keeps its own look. Do you still see every attack coming, also from the side and across the room?
 - [ ] Landing a hit: a softer flash. Does a hit still feel confirmed?
@@ -37,7 +37,7 @@ Each run draws 3 of the 9 sectors, so you need several runs to see everything. V
 - [ ] Shield: see-through. Can you fight through it, and can you still tell where it is?
 - [ ] Frame rate with the shield up, three or more bolts in the air, or a body fading right at your face
 
-## 0d. Menus, phase 4 (in the code since 2026-12-23, NOT in a build yet)
+## 0d. Menus, phase 4 (new in 0.18.4, on the headset since 2026-12-23)
 - [ ] Main menu: the big title sits above the menu, the results beside it. Open the Shrine, weapon select and Settings: title and results go away, and come back when you close
 - [ ] Hold a weapon in each hand and clear a room: weapons vanish while the boon panel is up, the laser shows, and both weapons are back after you pick. Same for pause, shop and event
 - [ ] Boon cards: can you choose from the one big line? Does pointing at a card show the full text beside the panel?
@@ -45,7 +45,7 @@ Each run draws 3 of the 9 sectors, so you need several runs to see everything. V
 - [ ] Take the headset off mid-run and put it back on: the pause panel comes to you
 - [ ] Stand still for 6 s after a room: CHOOSE YOUR PATH opens beside the doors, not in front of them
 
-## 0e. Hands, walls and cover, phase 5 (in the code since 2026-12-23, NOT in a build yet)
+## 0e. Hands, walls and cover, phase 5 (new in 0.18.4, on the headset since 2026-12-23)
 - [ ] Hands: the gauntlet sits where your real hand is, and the sword grip runs through the fist. If not, note which way it is off.
 - [ ] Empty hands are loose fists, also during Kiai Palm. Fine, or do you want an open palm there?
 - [ ] Left-handed mode: hands and guard look right (not tested in the editor).
