@@ -550,7 +550,7 @@ namespace Ronin7.Audio
             };
         }
 
-        private void OnBoltImpact(ProjectileImpact e) => PlayAt(boltImpact, e.WorldPoint);
+        private void OnBoltImpact(ProjectileImpact e) => PlayAt(boltImpact, e.WorldPoint, 0.4f); // quiet: several shooters can hit cover at once
 
         private void OnModeChanged(GameModeChanged e)
         {
