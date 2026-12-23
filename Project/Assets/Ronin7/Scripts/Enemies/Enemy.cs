@@ -687,6 +687,8 @@ namespace Ronin7.Enemies
         /// <summary>P8-02c: wired by ProjectilePool (Enemies cannot see Ship): owner, muzzle, rotation, speed, damage, life, radius, colour, gravity.</summary>
         public static System.Action<GameObject, Vector3, Quaternion, float, float, float, float, Color, float> FireProjectile;
         public const float KiteMin = 5f, KiteMax = 7f;
+        /// <summary>Bolts aim at the upper chest: the body capsule ends at the eyes, so one aimed there slid over a standing player.</summary>
+        internal const float AimBelowEyes = 0.3f;
         private float nextBackstep;
 
         /// <summary>Pure: unit launch direction from <paramref name="from"/> that lands on <paramref name="to"/> at
@@ -703,15 +705,15 @@ namespace Ronin7.Enemies
             return flat / x * Mathf.Cos(theta) + Vector3.up * Mathf.Sin(theta);
         }
 
-        /// <summary>Fires <paramref name="s"/> as a bolt at the player's head from the weapon tip; no-op for melee or without a pool.</summary>
+        /// <summary>Fires <paramref name="s"/> as a bolt at the player's upper chest from the weapon tip; no-op for melee or without a pool.</summary>
         internal void FireStrike(Strike s)
         {
             if (!s.Ranged || FireProjectile == null) return;
             Vector3 muzzle = bladeTip != null ? bladeTip.position : weapon != null ? weapon.position : transform.position + Vector3.up;
             var cam = Camera.main;
-            Vector3 head = cam != null ? cam.transform.position
-                : target != null ? target.transform.position + Vector3.up * 1.6f : muzzle + transform.forward * 5f;
-            Vector3 dir = BallisticDirection(muzzle, head, s.boltSpeed, s.boltGravity);
+            Vector3 aim = cam != null ? cam.transform.position + Vector3.down * AimBelowEyes
+                : target != null ? target.transform.position + Vector3.up * (1.6f - AimBelowEyes) : muzzle + transform.forward * 5f;
+            Vector3 dir = BallisticDirection(muzzle, aim, s.boltSpeed, s.boltGravity);
             FireProjectile(gameObject, muzzle, Quaternion.LookRotation(dir), s.boltSpeed, AttackDamage, 4f, s.boltRadius, OpenColor, s.boltGravity); // BUG-39: gold = "send it back" (Reflect)
         }
 

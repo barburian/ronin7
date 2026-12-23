@@ -90,6 +90,37 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             Assert.Less(best, 0.2f);
         }
 
+        /// <summary>0.18.5: bolts aimed at the eyes slid over a standing player (the body capsule ends there). At chest height, straight and
+        /// lobbed, the whole bolt must be inside the body.</summary>
+        [Test]
+        public void Bolts_ReachTheUpperChestOfAStandingPlayer([Values(0f, 9.81f)] float gravity)
+        {
+            const float eyes = 1.6f, speed = 10f, radius = 0.25f;
+            Vector3 muzzle = Vector3.zero;
+            Vector3 dir = Vector3.zero;
+            Enemy.FireProjectile = (owner, pos, rot, sp, dmg, life, r, col, grav) => { muzzle = pos; dir = rot * Vector3.forward; };
+            GameObject shooter = new GameObject("shooter"), camGo = null;
+            Camera old = Camera.main;
+            shooter.SetActive(false);
+            try
+            {
+                if (old == null) { camGo = new GameObject("cam") { tag = "MainCamera" }; old = camGo.AddComponent<Camera>(); }
+                Vector3 was = old.transform.position;
+                old.transform.position = new Vector3(0f, eyes, 6f);
+                var e = shooter.AddComponent<Enemy>();
+                e.Configure(ScriptableObject.CreateInstance<EnemyDefinition>());
+                Strike s = Strike.Chop;
+                s.boltSpeed = speed; s.boltGravity = gravity; s.boltRadius = radius;
+                e.FireStrike(s);
+                old.transform.position = was;
+
+                float t = (6f - muzzle.z) / (dir.z * speed);
+                float height = muzzle.y + dir.y * speed * t - 0.5f * gravity * t * t;
+                Assert.That(height, Is.InRange(1f, eyes - radius), "top of the bolt under the top of the body");
+            }
+            finally { Object.DestroyImmediate(shooter); if (camGo != null) Object.DestroyImmediate(camGo); }
+        }
+
         [Test]
         public void BallisticDirection_NoGravityIsStraight()
         {
