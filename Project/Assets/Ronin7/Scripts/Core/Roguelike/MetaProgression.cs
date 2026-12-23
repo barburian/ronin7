@@ -110,6 +110,43 @@ namespace Ronin7.Core
             return true;
         }
 
+        // P12-01: relics bought at the Shrine, and the ones the next run carries (always a subset of the owned ones).
+        private static readonly List<string> ownedRelics = new();
+        private static readonly List<string> equippedRelics = new();
+
+        public static IReadOnlyList<string> EquippedRelics => equippedRelics;
+        public static bool IsRelicOwned(string id) => ownedRelics.Contains(id);
+        public static bool IsRelicEquipped(string id) => equippedRelics.Contains(id);
+
+        /// <summary>A parry relic is not offered while the picked weapon cannot parry.</summary>
+        public static bool RelicOffered(string id)
+        {
+            var relic = RelicTable.Find(id);
+            return relic != null && RelicTable.AllowedOn(relic, SelectedLoadout);
+        }
+
+        /// <summary>Buys a relic (once, forever) and persists. False (no change) if owned, not offered or unaffordable.</summary>
+        public static bool TryBuyRelic(string id)
+        {
+            if (!RelicOffered(id) || ownedRelics.Contains(id) || !TrySpend(RelicTable.Find(id).Price)) return false;
+            ownedRelics.Add(id);
+            Save();
+            return true;
+        }
+
+        /// <summary>Equips an owned relic, or takes an equipped one off, and persists. False (no change) if it is not owned,
+        /// not offered, or all slots are full.</summary>
+        public static bool TryToggleRelic(string id)
+        {
+            if (!equippedRelics.Remove(id))
+            {
+                if (!ownedRelics.Contains(id) || !RelicOffered(id) || equippedRelics.Count >= RelicTable.MaxEquipped) return false;
+                equippedRelics.Add(id);
+            }
+            Save();
+            return true;
+        }
+
         // P4-09: the Fracture Pressure pick (indexed by HeatRank). Only read while heat is unlocked.
         private static readonly int[] heatRanks = new int[Heat.Count];
 
@@ -288,6 +325,8 @@ namespace Ronin7.Core
             if (data.unlockedWeapons != null)
                 foreach (string id in data.unlockedWeapons) UnlockWeapon(id);
             selectedLoadout = string.IsNullOrEmpty(data.selectedLoadout) ? WeaponId.Katana : data.selectedLoadout;
+            RelicTable.CopyValid(data.ownedRelics, ownedRelics);
+            RelicTable.CopyValid(data.equippedRelics?.FindAll(IsRelicOwned), equippedRelics, RelicTable.MaxEquipped);
             System.Array.Clear(heatRanks, 0, Heat.Count);
             if (data.heatRanks != null)
                 for (int i = 0; i < Heat.Count && i < data.heatRanks.Count; i++)
@@ -328,6 +367,8 @@ namespace Ronin7.Core
             data.unlockedWeapons.Sort(System.StringComparer.Ordinal);
             data.selectedLoadout = SelectedLoadout;
             data.heatRanks = new List<int>(heatRanks);
+            data.ownedRelics = new List<string>(ownedRelics);
+            data.equippedRelics = new List<string>(equippedRelics);
 
             List<string> ids = new List<string>();
             foreach (KeyValuePair<string, int> kvp in upgradeLevels)
@@ -424,6 +465,8 @@ namespace Ronin7.Core
             seenWeaknesses.Clear();
             unlockedWeapons.Clear();
             selectedLoadout = WeaponId.Katana;
+            ownedRelics.Clear();
+            equippedRelics.Clear();
             System.Array.Clear(heatRanks, 0, Heat.Count);
             upgradeLevels.Clear();
         }

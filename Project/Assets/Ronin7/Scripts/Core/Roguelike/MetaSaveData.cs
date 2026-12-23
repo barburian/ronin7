@@ -47,5 +47,9 @@ namespace Ronin7.Core
         public int metaBestHits = -1;
         /// <summary>R13: the select-screen difficulty pick (<see cref="DifficultyMode"/>); -1 = never chosen (the default depends on runs completed). Appended field (version stays 1): an old meta.json loads -1.</summary>
         public int difficulty = -1;
+        /// <summary>P12-01: <see cref="RelicId"/>s bought. Appended field (version stays 1): an old meta.json loads none.</summary>
+        public List<string> ownedRelics = new List<string>();
+        /// <summary>P12-01: the relics the next run carries, at most <see cref="RelicTable.MaxEquipped"/>. Appended field (version stays 1).</summary>
+        public List<string> equippedRelics = new List<string>();
     }
 }

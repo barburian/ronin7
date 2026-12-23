@@ -29,6 +29,7 @@ namespace Ronin7.Core
         private static readonly List<string> temperLevels = new();
         private static readonly List<string> ownedActives = new();
         private static readonly List<SectorId> sectorOrder = new();
+        private static readonly List<string> relics = new(); // P12-01
         private static string loadoutId = WeaponId.Katana;
         private static readonly int[] heatRanks = new int[Heat.Count];
         private static DifficultyMode difficultyMode = DifficultyMode.Normal;
@@ -141,6 +142,31 @@ namespace Ronin7.Core
         /// Persisted in RunSnapshot v3 (P4-11), so a resumed run keeps its own weapon.</summary>
         public static string LoadoutId => loadoutId;
 
+        // ---- P12 relics ----
+
+        /// <summary>The relics this run carries (at most <see cref="RelicTable.MaxEquipped"/>).</summary>
+        public static IReadOnlyList<string> Relics => relics;
+        public static bool HasRelic(string id) => relics.Contains(id);
+
+        /// <summary>The relic's first effect number (<see cref="Relic.A"/>), 0 while it is not carried.</summary>
+        public static float RelicValue(string id) => relics.Contains(id) ? RelicTable.Find(id).A : 0f;
+
+        /// <summary>Sets the run's relics: unknown and repeated ids are dropped, and so are parry relics on a weapon without a parry.</summary>
+        public static void SetRelics(IEnumerable<string> ids)
+        {
+            RelicTable.CopyValid(ids, relics, RelicTable.MaxEquipped);
+            relics.RemoveAll(id => !RelicTable.AllowedOn(RelicTable.Find(id), loadoutId));
+        }
+
+        /// <summary>P12-02: the grants a NEW run gets once. A resumed run must not call it: the snapshot already holds them.</summary>
+        public static void GrantRelicStart()
+        {
+            maxHealthBonus += RelicValue(RelicId.RustHeart);
+            AddRerollToken((int)RelicValue(RelicId.LoadedDice));
+            for (int i = 0; i < RelicValue(RelicId.StormNail); i++) AddShrineBoon(BoonId.StaticEdge);
+            for (int i = 0; i < RelicValue(RelicId.LeechFang); i++) AddShrineBoon(BoonId.SerratedEdge);
+        }
+
         /// <summary>P4-09: this run's Fracture Pressure ranks, copied at <see cref="Begin"/>: the Daily Fracture set for a
         /// daily seed (<see cref="Heat.IsDailySeed"/>), else the boot-menu pick. Persisted in
         /// RunSnapshot v3 (P4-11); <see cref="Restore"/> overrides the meta-read ranks with the snapshot's.</summary>
@@ -195,6 +221,7 @@ namespace Ronin7.Core
             temperLevels.Clear();
             ownedActives.Clear();
             loadoutId = MetaProgression.SelectedLoadout;
+            SetRelics(MetaProgression.EquippedRelics); // P12-01: locked for the whole run
             bool daily = Heat.IsDailySeed(runSeed);
             difficultyMode = daily ? DifficultyMode.Normal : MetaProgression.SelectedDifficulty;
             heatTotal = 0;
@@ -213,6 +240,7 @@ namespace Ronin7.Core
             // Entering a sector nobody picked (dev jump, panel fallback): take the first offer rather than run without one.
             if (sectorOrder.Count <= graph.Nodes[nextId].Sector) sectorOrder.Add(SectorOffers[0]);
             AtCheckpoint = false;
+            if (graph.Nodes[nextId].Sector > CurrentNode.Sector) AddRerollToken((int)RelicValue(RelicId.LoadedDice)); // P12-02 (a resume overwrites the count after its replay)
             nodeIndex = nextId;
             path.Add(nextId);
             return true;
@@ -317,6 +345,7 @@ namespace Ronin7.Core
             foreach (KeyValuePair<string, int> sh in shrineCounts)
                 for (int i = 0; i < sh.Value; i++) snapshot.shrineBoons.Add(sh.Key);
             snapshot.ownedActives.AddRange(ownedActives);
+            snapshot.relics.AddRange(relics);
             snapshot.grantedAbilities.AddRange(grantedAbilities);
             snapshot.path.AddRange(path);
             foreach (SectorId s in sectorOrder) snapshot.sectorOrder.Add((int)s);
@@ -364,6 +393,7 @@ namespace Ronin7.Core
             // Off-roster ids (Tanto) stay verbatim: ApplyLoadout / Effective already fall them back to the Katana.
             if (!string.IsNullOrEmpty(snapshot.loadoutId))
                 loadoutId = WeaponId.OnRoster(snapshot.loadoutId) && !MetaProgression.IsWeaponUnlocked(snapshot.loadoutId) ? WeaponId.Katana : snapshot.loadoutId;
+            SetRelics(snapshot.relics); // the run's own loadout, not today's Shrine pick
             // Only this weapon's own: a Whip run resumed as the Katana must not keep the Whip's skills.
             if (snapshot.ownedActives != null)
                 foreach (string id in snapshot.ownedActives) if (SkillTable.BelongsTo(loadoutId, id)) GrantActive(id);
@@ -435,6 +465,7 @@ namespace Ronin7.Core
             temperLevels.Clear();
             ownedActives.Clear();
             loadoutId = WeaponId.Katana;
+            relics.Clear();
             System.Array.Clear(heatRanks, 0, Heat.Count);
             heatTotal = 0;
             difficultyMode = DifficultyMode.Normal;

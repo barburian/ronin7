@@ -89,6 +89,9 @@ namespace Ronin7.Core
         /// choice in the emptied boss room instead of refighting it.</summary>
         public bool checkpoint;
 
+        /// <summary>P12-01: the relics locked in at the run's start. APPENDED (no version bump); legacy saves load none.</summary>
+        public List<string> relics = new List<string>();
+
         /// <summary>v3 -> v4: every v3 run was Rust, Program, Garden in that order. Other versions are left alone.</summary>
         public static void Migrate(RunSnapshot s)
         {
