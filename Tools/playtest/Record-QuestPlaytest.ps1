@@ -9,6 +9,7 @@ param(
     [int]$Port = 5555,
     [int]$Bitrate = 8,                      # Mbit/s
     [string]$Crop = '1600:900:2017:510',    # scrcpy single-eye crop of the Quest 2-eye view; '' = no crop
+    [switch]$Show,                          # also show the headset view live in a window; closing it stops the recording
     [switch]$NoScrcpy                       # force screenrecord fallback
 )
 $ErrorActionPreference = 'Stop'
@@ -69,7 +70,7 @@ $useScrcpy = [bool]$scrcpy
 $rec = $null
 try {
     if ($useScrcpy) {
-        $a = @('-s', $dev, '--no-playback', '--no-audio', '--video-bit-rate', "${Bitrate}M", '--record', (Join-Path $out 'screen.mkv'))
+        $a = @('-s', $dev, $(if ($Show) { '--no-control' } else { '--no-playback' }), '--no-audio', '--video-bit-rate', "${Bitrate}M", '--record', (Join-Path $out 'screen.mkv'))
         if ($Crop) { $a += @('--crop', $Crop) }
         Write-Host 'Recording with scrcpy. Ctrl+C to stop.'
         $rec = Start-Process $scrcpy -ArgumentList $a -NoNewWindow -PassThru
