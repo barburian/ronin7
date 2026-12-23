@@ -1907,7 +1907,7 @@ Added 2026-12-22 (user): enemies "move like wood puppets", the movement feels sl
   - Quickened: each kill takes 3 s off skill cooldowns. Mirror, Phase Step and Overdrive do not use those cooldowns, so it no longer helps them.
   - Lacquered Armor: first hit in each room does nothing; stacks with Paper Ward. Iron Dojo Wall: every 10 s, one strike is parried if your blade is within 0.6 m of it, not red ones. It is a normal parry; only a very fast strike makes it a perfect one.
 - [x] Final Aldric fighting on with an almost empty bar: not a bug. The video shows a thin sliver left while the player fights Scavengers (20:40 to 20:44); the next hits kill him.
-- Baseline: EditMode **2446/0/0**, PlayMode **23/23** at `05aad1c4`. Arena render: Quest 82 draws / 43 SetPass, PC 113 / 57, PASS.
+- Baseline: EditMode **2518/0/0**, PlayMode **23/23** at `d7556aa0`. Arena render (seed 2026, enemies spawned): Quest 55 draws / 29 SetPass, PC 100 / 52, PASS.
 
 ## PHASE 14 — Dialogue and voice (any time)
 - Lines written with personality for the existing narrative hooks (P6-04 `KesslerRunLines`, `RunVoice`) and new ones (sector intros, skill unlocks).

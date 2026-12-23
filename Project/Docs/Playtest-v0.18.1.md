@@ -45,6 +45,17 @@ Each run draws 3 of the 9 sectors, so you need several runs to see everything. V
 - [ ] Take the headset off mid-run and put it back on: the pause panel comes to you
 - [ ] Stand still for 6 s after a room: CHOOSE YOUR PATH opens beside the doors, not in front of them
 
+## 0e. Hands, walls and cover, phase 5 (in the code since 2026-12-23, NOT in a build yet)
+- [ ] Hands: the gauntlet sits where your real hand is, and the sword grip runs through the fist. If not, note which way it is off.
+- [ ] Empty hands are loose fists, also during Kiai Palm. Fine, or do you want an open palm there?
+- [ ] Left-handed mode: hands and guard look right (not tested in the editor).
+- [ ] Bone Canyon, Ninefold Mines, Obsidian Throne: enemies stand out against the wall. The Mines are still a dark room with dark enemies.
+- [ ] Cover (12 normal rooms, never boss rooms): duck behind it and straight bolts stop; standing, they pass over.
+- [ ] Enemies walk round cover and nobody gets stuck. Walk into a piece yourself: it blocks you smoothly.
+- [ ] Phase Step, thrown blade and Chain Hook near a piece (not tried live).
+- [ ] Garden wall piece: easy enough to see? It uses the same stone as the floor.
+- [ ] Shooters: straight bolts at a standing player often pass just over the body (older issue, not from cover). Do shooters feel harmless?
+
 ## 1. Must pass
 - [ ] The app starts, shows version 0.18.1, and your older save still loads: Echoes and unlocks intact
 - [ ] Frame rate holds in late rooms and boss fights (OVR Metrics: 90 FPS, at most 1% stale frames, GPU 10 ms or less). Tightest in the editor: Rust boss, Velorum boss
