@@ -22,7 +22,6 @@ namespace Ronin7.Tests.EditMode
             var enemy = go.GetComponent<Enemy>();
             enemy.Configure(AssetDatabase.LoadAssetAtPath<EnemyDefinition>("Assets/Ronin7/Data/Roguelike/Enemies/RL_HunterDrone.asset"));
             var motion = go.GetComponent<HoverMotion>();
-            if (motion == null) motion = go.AddComponent<HoverMotion>();
             motion.Bind();
             Transform hull = NpcWalkAnimator.FindDeep(go.transform, NpcWalkAnimator.RootBoneName), centre = NpcWalkAnimator.FindDeep(go.transform, NpcWalkAnimator.BodyBoneName);
             Vector3 at = hull.localPosition, middle = centre.position;
@@ -43,5 +42,9 @@ namespace Ronin7.Tests.EditMode
             }
             Assert.That(back, Is.InRange(0.08f, 0.3f));
         }
+
+        [TestCase("Hunter_Drone")]
+        public void Drone_CarriesTheLayer(string body) =>
+            Assert.NotNull(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Ronin7/Prefabs/Roguelike/Enemies/" + body + ".prefab").GetComponent<HoverMotion>());
     }
 }
