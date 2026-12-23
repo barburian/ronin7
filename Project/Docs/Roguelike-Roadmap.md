@@ -1885,12 +1885,13 @@ Added 2026-12-22 (user): enemies "move like wood puppets", the movement feels sl
 - **Built 2026-12-23: 0.18.1 / Android code 24**, code at `fd0dd219`. Windows 0 errors, not launched. Quest release APK 0 errors, 210.1 MB (0.18.0: 205.1), same signing certificate, installed on the Quest 3S as an update, not launched yet. The version lines in `ProjectSettings.asset` are uncommitted, for the user.
 - One checklist for everything still owed: `Playtest-v0.18.1.md`.
 
-**0.18.2 phase 1, comfort (2026-12-23), from the review of the 0.18.1 playtest. Not built yet:**
+**0.18.2 phase 1, comfort (2026-12-23), from the review of the 0.18.1 playtest:**
 - [x] The comfort ring draws (`0442bc42`): it was back-face culled since it was written. Opens at 60 degrees, closes to 33. Render tests guard it. It also carries the red hit flash and the grey death beat; Second Wind never had a flash of its own.
 - [x] The ring is asked for while moving (`4056be27`): light at a walk, strong at a run, slide or sidestep, held 0.25 s after a snap turn. The Settings switch now holds mid-game.
 - [x] Run 4 m/s, 0.25 s ramp up and down (`6e9eb3ed`); slide starts at 6.5 m/s, wall-run minimum 2.6. The scenes hold their own copies of these numbers.
 - [x] Exit doors rise on the wall the player faces, when clear, and dim before they can fill the view (`4c79ada9`).
 - [x] The refresh rate is logged again after 5 s (`155e815c`).
+- **Built 2026-12-23: 0.18.2 / Android code 25.** Quest release APK 0 errors, 209.6 MB, same signing certificate, installed on the Quest 3S as an update, not launched by Claude. Windows 0 errors, not launched. The version lines in `ProjectSettings.asset` are uncommitted, for the user.
 - Baseline: EditMode **2424/0/0**, PlayMode **23/23** at `155e815c`. **OWED by the user:** section 0 of `Playtest-v0.18.1.md` in the headset.
 
 ## PHASE 14 — Dialogue and voice (any time)
