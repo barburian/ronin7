@@ -30,130 +30,291 @@ namespace Ronin7.Flow
             // FirstRun
             new[]
             {
-                "First dive's always the ugliest, Cipher. You're back on the table, and that's the part that counts.",
-                "Easy. I pulled you out of the Fracture once, I'll do it again. The rig's still warm, and so am I.",
-                "Six years ago you spared me when the book said don't. Least I can do is stitch you up twice.",
-                "Breathe. Everybody dies the first time down there. Most just don't wake up on a salvager's table after.",
+                "First dive's always the ugliest, Cipher. You're back, and that counts.",
+                "Easy. I pulled you out of the dark once. I'll do it again.",
+                "Breathe. Everybody dies the first time down there. Most don't get a second.",
             },
             // DiedRust
             new[]
             {
-                "The Rustfang chews up better fighters than you. Gryph's old hold is carved into those caves. Learn the pits.",
-                "Coil blades in the dark, Cipher. Watch your flanks first, the front will take care of itself.",
-                "Rust took you. Fine. It takes everybody on the first pass. Sit down, drink something, go again.",
-                "You were still counting exits when they closed. Don't count. Listen for the edge.",
+                "The Rustfang chews up better fighters than you. Not many, but some.",
+                "Coil blades in the dark. Watch your flanks, the front takes care of itself.",
+                "Rust took you. Fine. Sit down, drink something, go again.",
             },
             // DiedProgram
             new[]
             {
-                "The Program built that place to erase you, Cipher. Don't walk its halls like you belong there.",
-                "Cold rooms, clean lines, no mercy. That's the Program talking. Answer it with your own pace.",
-                "Their guards swing like they were taught. Because they were. Find the rhythm, then break it.",
-                "I've seen what the Program does to operatives. Don't hand it a second sample of you. Go again.",
+                "The Program built that place to erase you. Don't walk it like you belong.",
+                "Their guards swing like they were taught. Find the rhythm, then break it.",
+                "Cold rooms, clean lines, no mercy. Answer it at your own pace.",
             },
             // DiedGarden
             new[]
             {
-                "The Silent Garden gets in your head. Khall's grief took root in there too. Don't let it take yours.",
-                "You made it to the Garden. That's further than most. The last stretch is the one that bites.",
-                "Quiet down there, isn't it. Too quiet. Hear the bloom before it hears you.",
-                "One more breath, Cipher. The Garden doesn't hate you. It just doesn't care. Make it care.",
+                "The Garden gets in your head. Next time, keep your head.",
+                "Quiet down there, isn't it. Hear the bloom before it hears you.",
+                "The Garden doesn't hate you. It doesn't care. Make it care.",
             },
             // Won
             new[]
             {
-                "You closed it, Cipher. The Fracture's quiet. I'm not ashamed to say I held my breath the whole way.",
-                "Maelgorn's machine stalled for a day. The war is the product, and you just broke the line. Good work.",
-                "Iris would have loved to see that. Hell, so would I. Come aboard, the rig is lit up like a festival.",
-                "Mercy as rebellion. That's what you do, Cipher. Rest now. The Cairn has your back.",
+                "You closed it, Cipher. I'm not ashamed to say I held my breath.",
+                "Clean through the Fracture. Come aboard, the rig's lit like a festival.",
+                "Iris wants to know why you cut it so close. So do I.",
+                "Mercy as rebellion looks good on you. The Cairn has your back.",
             },
             // WonHeat
             new[]
             {
-                "With the heat turned all the way up? The Synod will feel that one in its ledgers, Cipher.",
-                "Hardest run I've watched, and you walked off it. The Ten Syndicates can keep their wars. We keep you.",
-                "You paid the full price and came out standing. Save some luck for the next dive.",
-                "That's not a run, that's a statement. The Cairn is still ringing. Somebody tell Velorum.",
+                "With the heat turned up? Somebody's ledger just caught fire.",
+                "Harder than it had to be, and you walked off it. Show-off.",
+                "You paid extra and came out standing. Don't make it a habit.",
             },
             // DiedIronDojo
             new[]
             {
-                "The Iron Dojo trains its students to wait. You didn't. Next time, let them move first.",
-                "Cold floors, hot braziers, and every stance a trap. Read the feet, Cipher, not the blade.",
-                "Kaelen's pupils don't hate you. They just think you're a lesson. Prove them wrong.",
-                "You fought like a brawler in a house of masters. Slow down. Breathe. Then cut.",
+                "The Dojo teaches patience. You skipped the lesson.",
+                "They guard high, they guard low. Hit the half they left open.",
+                "You fought like a brawler in a house of masters. Slow down. Then cut.",
             },
             // DiedBoneCanyon
             new[]
             {
-                "The Bone Canyon doesn't keep its dead down, Cipher. Finish what you drop, every time.",
-                "Dust in your eyes and bones at your back. Keep the wall behind you and the Callers in front.",
-                "Aldric's knights rode into that canyon a century ago. Most of them are still out there. Walking.",
-                "You can't outlast the bones. They've got all the time in the world. Hit hard, keep moving.",
+                "The canyon doesn't keep its dead down. Cut the Callers first.",
+                "Keep the wall behind you and the Callers in front.",
+                "You can't outlast bones. They've got all the time there is.",
             },
             // DiedNinefold
             new[]
             {
-                "The Ninefold Mines go off like a festival. You were standing in the fireworks, Cipher.",
-                "Violet glow means walk away. I know you hate walking away. Do it anyway.",
-                "Sever's sappers rig the walls before you walk in. Watch the crystals, not the shadows.",
-                "Nine shafts, nine ways to die. You found one. Let's not find the other eight.",
+                "Violet glow means walk away. I know you hate walking away.",
+                "Sappers throw slow. Bat the bombs back, and mind the crystals.",
+                "Nine shafts, nine ways to die. Let's not find the other eight.",
             },
             // DiedVelorum
             new[]
             {
-                "Velorum sells everything, Cipher. Tonight it sold you. Go back and haggle with a blade.",
-                "Gold lights, soft music, and a price on your head. Never trust a city that smiles.",
-                "The Broker had odds on you before you landed. Make somebody lose a fortune next time.",
-                "Collectors don't fight for honour, they fight for a cut. Give them one.",
+                "Velorum sells everything. Tonight it sold you.",
+                "Gold lights, soft music, a price on your head. Never trust a polite city.",
+                "Collectors fight for a cut. Give them one.",
             },
             // DiedTide
             new[]
             {
-                "The Tide always comes back, Cipher. So do you. Let's see who gets tired first.",
-                "Water carries a charge down there. Mind where you stand, not just who you hit.",
-                "Divers don't come at you head on. Watch the wet floor. Watch it twice.",
-                "Vane knows those depths better than anyone living. You only have to know them once.",
+                "The water carries a charge. Mind where you stand, not just who you hit.",
+                "Divers don't come head on. Watch the wet floor. Watch it twice.",
+                "The Tide always comes back. So do you. See who tires first.",
             },
             // DiedObsidianThrone
             new[]
             {
-                "The Obsidian Throne has watched better swords than yours melt. Prove it wrong.",
-                "Black glass, red cracks. If the floor starts glowing, you should already be somewhere else.",
-                "Maelgorn's knights are glass, Cipher. Sharp, pretty, and they break. Hit them like you mean it.",
-                "You got within sight of that chair. Nobody sits down who hasn't been knocked down first.",
+                "The Throne has watched better swords than yours break. Disagree with it.",
+                "If the floor's glowing, you should already be somewhere else.",
+                "Glass knights are sharp, pretty, and they break. Keep hitting till they do.",
             },
         };
 
         private static readonly string[] OutcomeKeys = { "first", "rust", "program", "garden", "won", "wonheat", "irondojo", "bonecanyon", "ninefold", "velorum", "tide", "obsidianthrone" };
 
         // Boss lines by SectorId (A18.5: Rust = Kerrax, Program = the Ronin Edition, Silent Garden = the Warden; P13-09: Iron Dojo = Kaelen, Bone Canyon = Aldric, Ninefold Mines = Sever; P13-13: Velorum = the Broker, The Tide = Vane, Obsidian Throne = Maelgorn).
-        // Text only until P14 voices them: RunVoice shows the line when no clip exists.
-        // Phase 1 = second phase. Clip names key on the speaker, so an old sector-numbered clip can never play the wrong line.
+        // Clip names key on the speaker, so an old sector-numbered clip can never play the wrong line.
         private static readonly string[] BossSpeaker = { "Kerrax", "Edition", "Warden", "Kaelen", "Aldric", "Sever", "Broker", "Vane", "Maelgorn" };
-        private static readonly string[] BossIntroText =
+        private static readonly string[][] BossIntroText =
         {
-            "Everything on Drovis has a price, operative, and yours is overdue. Come and settle it.",
-            "Same blade. Same face. The asset stays on the network.",
-            "The gate holds, operative. The Garden keeps what it grows, and it will keep you.",
-            "Bow when you enter my dojo. High guard, low guard. Show me which one you can break.",
-            "The canyon remembers every knight who fell here. I call them back, operative. Every one.",
-            "Nine shafts, one way out, and I am standing in it. Watch the blade, not the shadow.",
-            "Welcome to the auction, operative. Lot one is you. Do try not to damage the merchandise.",
-            "The water took my name and left me the blade. Come down here, operative. It is quiet.",
-            "Kneel or shatter. This throne has outlasted every sword that came to take it.",
+            // Kerrax
+            new[]
+            {
+                "Everything on Drovis has a price, and yours is overdue.",
+                "You owe the Coil, operative. I've come to collect.",
+            },
+            // Edition
+            new[]
+            {
+                "Same blade. Same face. The asset stays on the network.",
+                "Asset located. You were not built to leave.",
+            },
+            // Warden
+            new[]
+            {
+                "The gate holds, operative. The Garden keeps what it grows.",
+                "Nothing leaves this soil. Not root. Not you.",
+            },
+            // Kaelen
+            new[]
+            {
+                "Bow when you enter my dojo. Then show me what you can break.",
+                "High guard, low guard. You will learn which one kills you.",
+            },
+            // Aldric
+            new[]
+            {
+                "The canyon remembers every knight who fell. I call them back.",
+                "I swore to hold this pass. Death did not release me.",
+            },
+            // Sever
+            new[]
+            {
+                "Nine shafts, one way out, and I am standing in it.",
+                "Strike where I stand, operative. I will not be there.",
+            },
+            // Broker
+            new[]
+            {
+                "Welcome to the auction. Lot one is you.",
+                "I had excellent odds on your arrival. Do disappoint me slowly.",
+            },
+            // Vane
+            new[]
+            {
+                "The water took my name and left me the blade. Come down.",
+                "It is quiet below, operative. You will like it.",
+            },
+            // Maelgorn
+            new[]
+            {
+                "Kneel or shatter. This throne has outlasted every sword.",
+                "Another blade come to end the war. The war thanks you.",
+            },
         };
         private static readonly string[][] BossPhaseText =
         {
-            new[] { "You bruise my pride, not my business. The Coil does not bleed out. It collects." },
-            new[] { "You hesitate where I do not. They printed me without the mercy." },
-            new[] { "Roots do not break, and neither do I. Come, feel the weight of it." },
-            new[] { "Enough forms. Students, to me. The lesson is speed." },
-            new[] { "Rise, brothers. The oath outlives the flesh. Stand with me once more." },
-            new[] { "You read my feints. Now read the dark behind you." },
-            new[] { "Bidding is closed. Collectors, take what we are owed. I will handle this one by hand." },
-            new[] { "Still breathing? Then the Tide goes where you are not looking." },
-            new[] { "You cracked the glass. Now see what burns underneath. Ash, to your master.", "Enough. No more servants, no more patience. Meet my blade, or be buried by it." },
+            // Kerrax
+            new[]
+            {
+                "You bruise my pride, not my business. The Coil collects.",
+            },
+            // Edition
+            new[]
+            {
+                "You hesitate where I do not. They printed me without the mercy.",
+            },
+            // Warden
+            new[]
+            {
+                "Roots do not break. Neither do I.",
+            },
+            // Kaelen
+            new[]
+            {
+                "Enough forms. Students, to me. The lesson is speed.",
+            },
+            // Aldric
+            new[]
+            {
+                "Rise, brothers. Stand with me once more.",
+            },
+            // Sever
+            new[]
+            {
+                "You read my feints. Now read the dark behind you.",
+            },
+            // Broker
+            new[]
+            {
+                "Bidding is closed. Collectors, take what we are owed.",
+            },
+            // Vane
+            new[]
+            {
+                "Still breathing? Then the Tide goes where you are not looking.",
+            },
+            // Maelgorn
+            new[]
+            {
+                "You cracked the glass. Now see what burns underneath.",
+                "No more servants. No more patience. Meet my blade.",
+            },
+        };
+
+        // P14: indexed by SectorId.
+        private static readonly string[][] SectorIntroText =
+        {
+            // Rust
+            new[]
+            {
+                "The Rustfang. Tight caves, Coil steel. Check your corners.",
+                "Old pirate tunnels, new pirates. If a floor grate hisses, move.",
+            },
+            // Program
+            new[]
+            {
+                "Program halls. They know your face in there. Don't stop to chat.",
+                "The Program's house. Wipe your feet on whoever you like.",
+            },
+            // SilentGarden
+            new[]
+            {
+                "The Silent Garden. If something blooms, don't admire it.",
+                "Garden. Pretty, quiet, wants you dead. Stay moving.",
+            },
+            // IronDojo
+            new[]
+            {
+                "The Iron Dojo. Let them swing first. Then teach them something.",
+                "The Dojo runs cold. Stay close to the braziers.",
+            },
+            // BoneCanyon
+            new[]
+            {
+                "The Bone Canyon. Whatever you drop may get back up.",
+                "Bones underfoot, Callers somewhere behind them. Find the Callers.",
+            },
+            // NinefoldMines
+            new[]
+            {
+                "Ninefold Mines. The crystals explode. Don't ask how I know.",
+                "Down the shaft. If it glows violet, leave it alone.",
+            },
+            // Velorum
+            new[]
+            {
+                "Velorum. Everyone here has a price, and they've guessed yours.",
+                "The auction world. Smile at nobody.",
+            },
+            // Tide
+            new[]
+            {
+                "The Tide. Water and live current. Pick dry footing.",
+                "Deep water down there. Watch the floor before you watch the blade.",
+            },
+            // ObsidianThrone
+            new[]
+            {
+                "The Obsidian Throne. Black glass. It cracks, you move.",
+                "You're at the Throne. Nobody here is friendly, floor included.",
+            },
+        };
+
+        // P14: keyed on the SkillTable id ("art.x"); one line, spoken on the first pick.
+        private static readonly Dictionary<string, string> SkillLines = new Dictionary<string, string>
+        {
+            { SkillTable.ChargedSlash, "Charged Slash. Blade overhead, then all of it, downward." },
+            { SkillTable.BladeThrow, "Blade Throw: let go mid-swing. Yes, it comes back." },
+            { SkillTable.KiaiPalm, "Kiai Palm. Shove the air hard enough and it shoves them." },
+            { SkillTable.ChainHook, "Chain Hook. If they won't come to you, insist." },
+            { SkillTable.ElementImbue, "Element Imbue. Run your free hand from hilt to tip. Be quick." },
+            { SkillTable.SpiritBlade, "Spirit Blade. Tap the hilt and you've got company." },
+            { SkillTable.ShieldBashWave, "Shield Bash Wave. Punch with the shield. Mean it." },
+            { SkillTable.RapidLash, "Rapid Lash. Crack it twice, quick. Keep it off your own ears." },
+        };
+
+        private static readonly string[] ShrineText =
+        {
+            "The Shrine of Echoes. You bring back echoes, it gives back something useful.",
+        };
+
+        private static readonly string[] RelicBoughtText =
+        {
+            "It's yours. No refunds, the Shrine doesn't do them.",
+            "Old thing, good thing. Don't drop it.",
+            "Bought. Now equip it, or it's just a very dear ornament.",
+        };
+
+        private static readonly string[] RelicEquippedText =
+        {
+            "It's on. Let's see if it earns its keep.",
+            "Good pick. I'd have argued, but good pick.",
+            "That one stays close. Make it count.",
         };
 
         public static RunVoiceLine[] Variants(KesslerOutcome o)
@@ -165,10 +326,32 @@ namespace Ronin7.Flow
             return r;
         }
 
-        public static RunVoiceLine BossIntro(int sector)
+        public static int BossIntroCount(int sector) => BossIntroText[Mathf.Clamp(sector, 0, BossSpeaker.Length - 1)].Length;
+
+        public static RunVoiceLine BossIntro(int sector, int variant = 0)
         {
             int s = Mathf.Clamp(sector, 0, BossSpeaker.Length - 1);
-            return new RunVoiceLine(BossSpeaker[s], BossIntroText[s], $"runvoice_boss_{BossSpeaker[s].ToLowerInvariant()}_intro");
+            int v = Mathf.Clamp(variant, 0, BossIntroText[s].Length - 1);
+            string suffix = v == 0 ? "" : $"_{v:00}";
+            return new RunVoiceLine(BossSpeaker[s], BossIntroText[s][v], $"runvoice_boss_{BossSpeaker[s].ToLowerInvariant()}_intro{suffix}");
+        }
+
+        public static RunVoiceLine[] SectorIntros(SectorId sector) =>
+            Bank(SectorIntroText[(int)sector], "runvoice_sector_" + sector.ToString().ToLowerInvariant());
+
+        /// <summary>Null if the id has no line.</summary>
+        public static RunVoiceLine? SkillPicked(string skillId) =>
+            SkillLines.TryGetValue(skillId, out var t) ? new RunVoiceLine(K, t, "runvoice_skill_" + skillId.Replace("art.", "")) : (RunVoiceLine?)null;
+
+        public static RunVoiceLine[] ShrineFirstVisit() => Bank(ShrineText, "runvoice_shrine");
+        public static RunVoiceLine[] RelicBought() => Bank(RelicBoughtText, "runvoice_relic_bought");
+        public static RunVoiceLine[] RelicEquipped() => Bank(RelicEquippedText, "runvoice_relic_equipped");
+
+        private static RunVoiceLine[] Bank(string[] t, string key)
+        {
+            var r = new RunVoiceLine[t.Length];
+            for (int i = 0; i < t.Length; i++) r[i] = new RunVoiceLine(K, t[i], $"{key}_{i:00}");
+            return r;
         }
 
         /// <summary>Line for the boss entering its <paramref name="phase"/>-th phase (BossPhaseChanged.Phase: 1 = second phase). Null if it has none.</summary>
@@ -185,9 +368,14 @@ namespace Ronin7.Flow
                 foreach (var l in Variants(o)) yield return l;
             for (int s = 0; s < BossSpeaker.Length; s++)
             {
-                yield return BossIntro(s);
+                for (int v = 0; v < BossIntroCount(s); v++) yield return BossIntro(s, v);
                 for (int p = 1; BossPhase(s, p) is RunVoiceLine l; p++) yield return l;
             }
+            foreach (SectorId s in System.Enum.GetValues(typeof(SectorId)))
+                foreach (var l in SectorIntros(s)) yield return l;
+            foreach (var id in SkillLines.Keys) yield return SkillPicked(id).Value;
+            foreach (var bank in new[] { ShrineFirstVisit(), RelicBought(), RelicEquipped() })
+                foreach (var l in bank) yield return l;
         }
 
         /// <summary>Win with Heat beats win; first-ever run beats the per-sector loss lines; else the sector the run died in.</summary>

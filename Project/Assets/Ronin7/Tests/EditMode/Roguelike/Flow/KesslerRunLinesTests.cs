@@ -56,6 +56,54 @@ namespace Ronin7.Tests.EditMode
             foreach (var l in KesslerRunLines.AllLines()) Assert.IsTrue(seen.Add(l.Clip), l.Clip);
         }
 
+        [Test]
+        public void AllLines_HaveTextAndSpeaker()
+        {
+            foreach (var l in KesslerRunLines.AllLines())
+            {
+                Assert.IsFalse(string.IsNullOrWhiteSpace(l.Text), l.Clip);
+                Assert.IsFalse(string.IsNullOrWhiteSpace(l.Speaker), l.Clip);
+            }
+        }
+
+        [Test]
+        public void EverySector_HasTwoIntros_AndItsOwnBossWithTwoIntros()
+        {
+            var speakers = new System.Collections.Generic.HashSet<string>();
+            foreach (SectorId s in System.Enum.GetValues(typeof(SectorId)))
+            {
+                Assert.GreaterOrEqual(KesslerRunLines.SectorIntros(s).Length, 2, s.ToString());
+                Assert.GreaterOrEqual(KesslerRunLines.BossIntroCount((int)s), 2, s.ToString());
+                Assert.AreNotEqual(KesslerRunLines.BossIntro((int)s, 0).Text, KesslerRunLines.BossIntro((int)s, 1).Text, s.ToString());
+                Assert.IsTrue(speakers.Add(KesslerRunLines.BossIntro((int)s).Speaker), s + " falls back to another sector's boss");
+            }
+        }
+
+        [Test]
+        public void EverySkill_HasALine()
+        {
+            foreach (var f in typeof(SkillTable).GetFields())
+                if (f.IsLiteral && f.FieldType == typeof(string))
+                    Assert.IsNotNull(KesslerRunLines.SkillPicked((string)f.GetRawConstantValue()), f.Name);
+            Assert.IsNull(KesslerRunLines.SkillPicked("art.unknown"));
+        }
+
+        [Test]
+        public void RunVoice_PicksForEveryOutcome_WithoutRepeating()
+        {
+            var go = new UnityEngine.GameObject("voice");
+            try
+            {
+                var voice = go.AddComponent<RunVoice>();
+                foreach (var o in All)
+                {
+                    string first = voice.PickOutcome(o).Clip;
+                    Assert.AreNotEqual(first, voice.PickOutcome(o).Clip, o.ToString());
+                }
+            }
+            finally { UnityEngine.Object.DestroyImmediate(go); }
+        }
+
         [TestCase(true, SectorId.SilentGarden, false, 2, KesslerOutcome.WonHeat)]
         [TestCase(true, SectorId.SilentGarden, true, 0, KesslerOutcome.Won)]
         [TestCase(false, SectorId.Rust, true, 0, KesslerOutcome.FirstRun)]

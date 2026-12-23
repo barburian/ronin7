@@ -18,7 +18,7 @@ namespace Ronin7.Flow
 
         private AudioSource source;
         private int sector;
-        private readonly int[] lastVariant = { -1, -1, -1, -1, -1, -1 };
+        private readonly int[] lastVariant = new int[System.Enum.GetValues(typeof(KesslerOutcome)).Length]; // last pick + 1 (0 = none yet)
 
         private void Awake()
         {
@@ -57,10 +57,15 @@ namespace Ronin7.Flow
         private IEnumerator OutcomeRoutine(KesslerOutcome outcome)
         {
             yield return new WaitForSecondsRealtime(SummaryDelay);
+            Speak(PickOutcome(outcome));
+        }
+
+        internal RunVoiceLine PickOutcome(KesslerOutcome outcome)
+        {
             var variants = KesslerRunLines.Variants(outcome);
-            int i = KesslerRunLines.NextVariant(variants.Length, lastVariant[(int)outcome], Random.Range(0, 1000));
-            lastVariant[(int)outcome] = i;
-            Speak(variants[i]);
+            int i = KesslerRunLines.NextVariant(variants.Length, lastVariant[(int)outcome] - 1, Random.Range(0, 1000));
+            lastVariant[(int)outcome] = i + 1;
+            return variants[i];
         }
 
         private void Speak(RunVoiceLine line)
