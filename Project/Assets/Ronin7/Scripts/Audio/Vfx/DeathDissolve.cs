@@ -12,12 +12,15 @@ namespace Ronin7.Audio.Vfx
     /// </summary>
     public class DeathDissolve : MonoBehaviour
     {
-        public const float Delay = 0.35f;    // let the topple finish
-        public const float Duration = 0.6f;
+        public const float Delay = 0.2f;     // the topple starts, then the cut catches fire
+        public const float Duration = 0.75f; // the body is gone 0.95 s after death
+        private const float SpawnDuration = 0.6f;
+        private const float MaxCutDistance = 3f; // a "cut" further away than this is not on the body (burn ticks, blasts)
 
         private static readonly int DissolveId = Shader.PropertyToID("_Dissolve");
         private static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        private static readonly int CutId = Shader.PropertyToID("_Cut");
         private static MaterialPropertyBlock mpb;
 
         private readonly List<Renderer> renderers = new();
@@ -26,15 +29,19 @@ namespace Ronin7.Audio.Vfx
         private readonly List<bool> hadBlock = new(); // on restore: drop our MPB afterwards so the enemy rejoins the SRP batcher
         private bool reverse;
         private float t;
+        private Vector3 cutLocal; // on the body, so the burn follows the topple
+
+        private Vector4 CutPoint { get { Vector4 v = transform.TransformPoint(cutLocal); v.w = 1f; return v; } }
 
         /// <summary>0..1 dissolve amount after <paramref name="elapsed"/> seconds since death.</summary>
         public static float Progress(float elapsed) => Mathf.Clamp01((elapsed - Delay) / Duration);
 
-        /// <summary>P5-03 spawn: the same shader run backwards (<c>_Dissolve</c> 1 -> 0 over <see cref="Duration"/>),
+        /// <summary>P5-03 spawn: the same shader run backwards (<c>_Dissolve</c> 1 -> 0 over <c>SpawnDuration</c>),
         /// then the enemy's own materials are restored.</summary>
         public static void BeginReverse(GameObject enemy, Material dissolve) => Begin(enemy, dissolve, true);
 
-        public static void Begin(GameObject enemy, Material dissolve, bool reverse = false)
+        /// <summary><paramref name="cut"/>: world point of the killing hit, where the burn starts (chest height when unknown).</summary>
+        public static void Begin(GameObject enemy, Material dissolve, bool reverse = false, Vector3? cut = null)
         {
             if (enemy == null || dissolve == null) return;
             var existing = enemy.GetComponent<DeathDissolve>();
@@ -51,6 +58,8 @@ namespace Ronin7.Audio.Vfx
             }
             var d = enemy.AddComponent<DeathDissolve>();
             d.reverse = reverse;
+            Vector3 chest = enemy.transform.position + Vector3.up * 1.2f;
+            d.cutLocal = enemy.transform.InverseTransformPoint(cut.HasValue && Vector3.Distance(cut.Value, chest) <= MaxCutDistance ? cut.Value : chest);
             mpb ??= new MaterialPropertyBlock();
             foreach (var r in enemy.GetComponentsInChildren<Renderer>(true))
             {
@@ -65,6 +74,7 @@ namespace Ronin7.Audio.Vfx
                     if (src.HasProperty(BaseColorId) && !mpb.HasColor(BaseColorId)) mpb.SetColor(BaseColorId, src.GetColor(BaseColorId));
                 }
                 mpb.SetFloat(DissolveId, reverse ? 1f : 0f);
+                mpb.SetVector(CutId, reverse ? Vector4.zero : d.CutPoint); // zeroed on spawn: a raised body still carries its death block
                 r.SetPropertyBlock(mpb);
                 var slots = r.sharedMaterials;
                 d.originals.Add((Material[])slots.Clone());
@@ -94,12 +104,14 @@ namespace Ronin7.Audio.Vfx
         private void Update()
         {
             t += reverse ? Time.unscaledDeltaTime : Time.deltaTime; // spawn fade ignores slow-mo so enemies are never left half-clipped
-            float p = reverse ? 1f - Mathf.Clamp01(t / Duration) : Progress(t);
+            float p = reverse ? 1f - Mathf.Clamp01(t / SpawnDuration) : Progress(t);
+            Vector4 cut = reverse ? Vector4.zero : CutPoint;
             foreach (var r in renderers)
             {
                 if (r == null) continue;
                 r.GetPropertyBlock(mpb);
                 mpb.SetFloat(DissolveId, p);
+                mpb.SetVector(CutId, cut);
                 r.SetPropertyBlock(mpb);
             }
             if (reverse && p <= 0f)

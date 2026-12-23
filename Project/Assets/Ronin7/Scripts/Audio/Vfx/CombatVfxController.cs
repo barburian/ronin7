@@ -210,8 +210,13 @@ namespace Ronin7.Audio.Vfx
         // ring for readability but in an LDR tint, like the resisted hit, and drops the 16-particle flash.
         internal static int DeflectFlashCount(bool reduceFlashes) => reduceFlashes ? 0 : DeflectBurst;
         internal static Color32? ParryRingTint(bool reduceFlashes) => reduceFlashes ? ResistedTint : (Color32?)null;
+        private GameObject lastHitBody; // the killing blow's EntityDamaged lands just before its EntityDied
+        private Vector3 lastHitPoint;
+
         private void OnDamaged(EntityDamaged e)
         {
+            lastHitBody = e.Entity;
+            lastHitPoint = e.Info.Point;
             if (latch.Suppresses(e.Entity)) return;
             HandledCount++;
             if (!GameSettings.Active.ReduceFlashes) Emit(hitFlash, e.Info.Point, DamageBurst); // P6-02
@@ -222,7 +227,7 @@ namespace Ronin7.Audio.Vfx
             Emit(death, Center(e.Entity), DeathBurst);
             // P5-03: only dying enemies swap to the dissolve material.
             if (pool != null && e.Entity != null && e.Entity.GetComponentInParent<Enemy>() != null)
-                DeathDissolve.Begin(e.Entity, dissolveMat);
+                DeathDissolve.Begin(e.Entity, dissolveMat, false, lastHitBody == e.Entity ? lastHitPoint : (Vector3?)null);
         }
         // P2-02: Treasure TAKE — a rarity-coloured burst from the same pooled death-burst system.
         private void OnTreasureOpened(TreasureOpened e) { HandledCount++; Emit(death, e.Point, TreasureBurst, e.Color); }

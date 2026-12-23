@@ -274,6 +274,30 @@ namespace Ronin7.Tests.EditMode
         }
 
         [Test]
+        public void DeathDissolve_BurnsFromTheCut_AndARaisedBodyDropsIt()
+        {
+            var enemy = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            var dissolve = new Material(Shader.Find("Ronin7/EnemyDissolve"));
+            var mpb = new MaterialPropertyBlock();
+            Vector4 Cut() { enemy.GetComponent<Renderer>().GetPropertyBlock(mpb); return mpb.GetVector("_Cut"); }
+            try
+            {
+                var at = new Vector3(0.2f, 1.4f, 0.1f);
+                DeathDissolve.Begin(enemy, dissolve, false, at);
+                Assert.Less(Vector4.Distance(new Vector4(at.x, at.y, at.z, 1f), Cut()), 1e-4f);
+
+                enemy.GetComponent<DeathDissolve>().enabled = false; // the burn ended
+                DeathDissolve.BeginReverse(enemy, dissolve);
+                Assert.AreEqual(0f, Cut().w, "a raise is the violet spawn fade, not a burn");
+
+                Object.DestroyImmediate(enemy.GetComponent<DeathDissolve>());
+                DeathDissolve.Begin(enemy, dissolve, false, new Vector3(50f, 0f, 0f));
+                Assert.Less(Cut().x, 1f, "a hit point far off the body falls back to the chest");
+            }
+            finally { Object.DestroyImmediate(enemy); Object.DestroyImmediate(dissolve); }
+        }
+
+        [Test]
         public void ImpactDecals_NeverExceedSixteenLive_AndExpire()
         {
             var parent = new GameObject("Decals").transform;
