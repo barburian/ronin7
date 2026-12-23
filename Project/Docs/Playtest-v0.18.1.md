@@ -28,6 +28,15 @@ Each run draws 3 of the 9 sectors, so you need several runs to see everything. V
 - [ ] Iron Dojo Wall: does it save you when your blade is almost there, or fire when you did not expect it?
 - [ ] Whetstone plus damage boons: do normal enemies die too fast now?
 
+## 0c. Looks, phase 3 (in the code since 2026-12-23, NOT in a build yet)
+- [ ] Bolts: bright core, gold ring, short tail. Still easy to see coming and to hit back? The size you must hit did not change
+- [ ] Attack warning: only the outline glows now, the body keeps its own look. Do you still see every attack coming, also from the side and across the room?
+- [ ] Landing a hit: a softer flash. Does a hit still feel confirmed?
+- [ ] Doors: slow mist in a steel gate. Does the movement look good up close, and is it comfortable?
+- [ ] A kill burns away from the cut in just under a second. A body that falls on you thins out instead of blocking the view
+- [ ] Shield: see-through. Can you fight through it, and can you still tell where it is?
+- [ ] Frame rate with the shield up, three or more bolts in the air, or a body fading right at your face
+
 ## 1. Must pass
 - [ ] The app starts, shows version 0.18.1, and your older save still loads: Echoes and unlocks intact
 - [ ] Frame rate holds in late rooms and boss fights (OVR Metrics: 90 FPS, at most 1% stale frames, GPU 10 ms or less). Tightest in the editor: Rust boss, Velorum boss
