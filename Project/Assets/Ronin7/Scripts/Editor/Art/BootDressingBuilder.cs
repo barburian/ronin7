@@ -81,7 +81,7 @@ namespace Ronin7.Editor.Art
             // Holo glyphs flanking the title; eye core floating above it.
             Place("HoloGlyph", kit, new Vector3(-2.4f, 0.3f, 4.2f), 180);
             Place("HoloGlyph", kit, new Vector3(2.4f, 0.3f, 4.2f), 180);
-            var eye = Place("Hero_EyeCore", kit, new Vector3(0, 5.4f, 12f), 180);
+            var eye = Place("Hero_EyeCore", kit, new Vector3(0, 6.8f, 12f), 180);
             eye.transform.localScale = Vector3.one * 1.8f;
 
             BuildRack(kit, lights);

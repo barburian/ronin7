@@ -182,7 +182,7 @@ namespace Ronin7.Tests.EditMode
 
             Assert.AreEqual(-1.3f, rt.position.z, 0.01f);
             Assert.AreEqual(1.7f - 0.1f, rt.position.y, 0.001f);
-            Assert.AreEqual(1f, Vector3.Dot(rt.forward.normalized, (rt.position - head.position).normalized), 0.001f);
+            Assert.AreEqual(1f, Vector3.Dot(rt.forward, Vector3.back), 0.001f, "upright, facing away from the head");
         }
 
         [Test]

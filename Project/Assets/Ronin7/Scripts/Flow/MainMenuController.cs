@@ -35,6 +35,7 @@ namespace Ronin7.Flow
 
         private Canvas canvas;
         private bool placed;
+        private GameObject backdropTitle;
 
         private void Start()
         {
@@ -81,7 +82,18 @@ namespace Ronin7.Flow
         // Shrine/settings may have opened meanwhile; they restore the canvas themselves.
         private void RevealCanvas()
         {
-            if (canvas != null) canvas.enabled = SettingsClosed && weaponSelect == null && shop == null;
+            ShowMenu(SettingsClosed && weaponSelect == null && shop == null);
+        }
+
+        /// <summary>The menu, the big title behind it and the run summary beside it show and hide together, so an open
+        /// panel never shares the view with them.</summary>
+        internal void ShowMenu(bool show)
+        {
+            GetComponent<Canvas>().enabled = show;
+            if (backdropTitle == null) backdropTitle = GameObject.Find("Ronin7 Backdrop Title");
+            if (backdropTitle != null) backdropTitle.SetActive(show);
+            var summary = FindFirstObjectByType<RunSummaryPanel>(FindObjectsInactive.Include);
+            if (summary != null) summary.gameObject.SetActive(show);
         }
 
         /// <summary>Recentre the rig (first valid pose or system recenter), then put the canvas in front of the head.</summary>
@@ -241,10 +253,9 @@ namespace Ronin7.Flow
             MetaProgression.EnsureLoaded();
             weaponSelect = WeaponSelectPanelFactory.Build(Camera.main);
             if (weaponSelect == null) return;
-            var canvas = GetComponent<Canvas>();
-            canvas.enabled = false;
+            ShowMenu(false);
             var panel = weaponSelect;
-            panel.onClosed = () => { if (this != null) { RefreshRunButtons(); canvas.enabled = SettingsClosed; } };
+            panel.onClosed = () => { if (this != null) { RefreshRunButtons(); ShowMenu(SettingsClosed); } };
             // START: the run fades and loads next; keep the menu hidden instead of popping back at end of frame.
             // R14: the saved run is abandoned only here, before StartRun (which would otherwise resume it).
             panel.startRun = () =>
@@ -272,9 +283,8 @@ namespace Ronin7.Flow
             shop = MetaShopPanelFactory.Build(Camera.main);
             if (shop == null) return;
             // The shop spawns in front of the menu; hide the menu canvas (not this component) until it closes.
-            var canvas = GetComponent<Canvas>();
-            canvas.enabled = false;
-            shop.onClosed = () => { if (this != null) { RefreshRunButtons(); canvas.enabled = SettingsClosed; } };
+            ShowMenu(false);
+            shop.onClosed = () => { if (this != null) { RefreshRunButtons(); ShowMenu(SettingsClosed); } };
         }
 
         /// <summary>Menu "SETTINGS" (P2-09): comfort options must be reachable before the first run.</summary>
@@ -291,7 +301,7 @@ namespace Ronin7.Flow
             bool open = settings.IsOpen;
             if (open == settingsHidMenu) return;
             settingsHidMenu = open;
-            GetComponent<Canvas>().enabled = !open && weaponSelect == null && shop == null;
+            ShowMenu(!open && weaponSelect == null && shop == null);
         }
 
         private bool SettingsClosed => settings == null || !settings.IsOpen;

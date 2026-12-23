@@ -206,7 +206,7 @@ namespace Ronin7.EditorTools
             // point ≈ 0.1 m, so size 22 → ~2.2 m tall letters at 10 m. HDR face color drives bloom.
             var titleGo = new GameObject("Ronin7 Backdrop Title");
             titleGo.transform.SetParent(root.transform, false);
-            titleGo.transform.position = new Vector3(0f, 3.4f, 10f);
+            titleGo.transform.position = new Vector3(0f, 4.9f, 10f); // clear of the menu canvas top
             var tmp = titleGo.AddComponent<TMPro.TextMeshPro>();
             tmp.text = "RONIN 7";
             tmp.fontSize = 22;

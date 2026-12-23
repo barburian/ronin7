@@ -11,14 +11,13 @@ namespace Ronin7.Flow
 {
     /// <summary>
     /// Builds the in-run pause panel from primitives, mirroring <see cref="RunSummaryPanelFactory"/>'s
-    /// runtime-built idiom. Placed once in front of the head (level, at eye height) when the pause
-    /// begins; it does not follow the head. Returns null without a camera or an
+    /// runtime-built idiom. Placed in front of the head when the pause begins and
+    /// lazy-follows it like the other panels. Returns null without a camera or an
     /// <see cref="EventSystem"/>, since the panel would be unclickable — the caller retries later.
     /// </summary>
     public static class RunPausePanelFactory
     {
         private const float ButtonX = -290f, ListX = 285f;
-        private const float Distance = 1.2f; // metres; arm's-length reading distance
 
         public static RunPausePanel Build(Camera targetCamera)
         {
@@ -29,16 +28,13 @@ namespace Ronin7.Flow
             var canvasGo = rt.gameObject;
 
             var camT = targetCamera.transform;
-            Vector3 fwd = camT.forward;
-            fwd.y = 0f;
-            if (fwd.sqrMagnitude < 0.0001f) fwd = Vector3.forward;
-            fwd.Normalize();
-            rt.SetPositionAndRotation(camT.position + fwd * LazyFollow.ClearDistance(camT.position, fwd, Distance, camT.root), Quaternion.LookRotation(fwd, Vector3.up));
+            new LazyFollow(RunPausePanel.Distance).Snap(rt, camT);
 
             UiKit.Frame(canvasGo.AddComponent<Image>(), UiKit.Cyan, 1f); // opaque: the small boon list must not fight the HUD text behind it
 
             AddLabel(rt, "PAUSED", 60, new Vector2(0f, 350f), new Vector2(560f, 90f));
 
+            canvasGo.AddComponent<Ronin7.Player.HeldWeaponHider>();
             var panel = canvasGo.AddComponent<RunPausePanel>();
             panel.resumeButton = AddButton(rt, "RESUME", 230f);
             panel.settingsButton = AddButton(rt, "SETTINGS", 120f);

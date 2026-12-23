@@ -1009,7 +1009,7 @@ namespace Ronin7.Flow
                 else stillSeconds = float.NegativeInfinity; // gates still work; don't retry every frame
                 return;
             }
-            if (pathSectors != null) choicePanel.KeepClearOfArches(Camera.main.transform);
+            choicePanel.KeepClearOfArches(Camera.main.transform);
             panelMode = PanelMode.Path;
             for (int i = 0; i < pathChoices.Length; i++)
             {

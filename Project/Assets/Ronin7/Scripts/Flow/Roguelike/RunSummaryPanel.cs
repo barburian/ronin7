@@ -16,8 +16,8 @@ namespace Ronin7.Flow
 
         public event Action Dismissed;
 
-        // Beside the menu (~30 deg left, 1.5 m ahead / 0.85 m left as before), lazily following (P1-13, BUG-16).
-        private const float Distance = 1.73f, YawOffset = -29.5f;
+        // Beside the menu (34 deg left, clear of the menu canvas edge), lazily following (P1-13, BUG-16).
+        private const float Distance = 1.73f, YawOffset = -34f;
         private readonly LazyFollow follow = new LazyFollow(Distance, YawOffset);
 
         internal static void Place(Transform panel, Transform head) => new LazyFollow(Distance, YawOffset).Snap(panel, head);

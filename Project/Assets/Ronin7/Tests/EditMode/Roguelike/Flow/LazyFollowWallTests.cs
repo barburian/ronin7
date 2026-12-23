@@ -55,6 +55,21 @@ namespace Ronin7.Tests.EditMode
         }
 
         [Test]
+        public void OpenedMidDuck_IsLevel_AndComesUpWhenThePlayerStands()
+        {
+            var head = Head();
+            var panel = Panel();
+            var follow = new LazyFollow(1.3f);
+            head.position -= Vector3.up * 0.15f;
+            follow.Snap(panel, head);
+            Assert.AreEqual(0f, panel.forward.y, 1e-4f, "upright");
+            head.position = Origin;
+            follow.Tick(panel, head, 0f);
+            follow.Tick(panel, head, LazyFollow.Duration);
+            Assert.AreEqual(Origin.y - LazyFollow.HeightDrop, panel.position.y, 1e-3f);
+        }
+
+        [Test]
         public void Snap_NoWall_UsesFullDistance()
         {
             var panel = Panel();

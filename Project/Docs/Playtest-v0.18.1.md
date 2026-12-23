@@ -37,6 +37,14 @@ Each run draws 3 of the 9 sectors, so you need several runs to see everything. V
 - [ ] Shield: see-through. Can you fight through it, and can you still tell where it is?
 - [ ] Frame rate with the shield up, three or more bolts in the air, or a body fading right at your face
 
+## 0d. Menus, phase 4 (in the code since 2026-12-23, NOT in a build yet)
+- [ ] Main menu: the big title sits above the menu, the results beside it. Open the Shrine, weapon select and Settings: title and results go away, and come back when you close
+- [ ] Hold a weapon in each hand and clear a room: weapons vanish while the boon panel is up, the laser shows, and both weapons are back after you pick. Same for pause, shop and event
+- [ ] Boon cards: can you choose from the one big line? Does pointing at a card show the full text beside the panel?
+- [ ] Duck or lean while a panel opens, then stand up: it comes back up to eye level. Does it ever move when you do not want it to?
+- [ ] Take the headset off mid-run and put it back on: the pause panel comes to you
+- [ ] Stand still for 6 s after a room: CHOOSE YOUR PATH opens beside the doors, not in front of them
+
 ## 1. Must pass
 - [ ] The app starts, shows version 0.18.1, and your older save still loads: Echoes and unlocks intact
 - [ ] Frame rate holds in late rooms and boss fights (OVR Metrics: 90 FPS, at most 1% stale frames, GPU 10 ms or less). Tightest in the editor: Rust boss, Velorum boss

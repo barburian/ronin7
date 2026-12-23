@@ -21,6 +21,68 @@ namespace Ronin7.Flow
 
         // ---- boons ----
 
+        /// <summary>The one big line on a boon card; null for an unknown id. The full text is in <see cref="Boon"/>.</summary>
+        internal static string Headline(string id)
+        {
+            switch (id)
+            {
+                case BoonId.KeenEdge: return "+5% blade and posture damage";
+                case BoonId.Whetstone: return "First hit deals double";
+                case BoonId.Ironskin: return "+10 max HP";
+                case BoonId.SecondSkin: return "+15 max HP";
+                case BoonId.Bloodletter: return "Heal 3 HP per kill";
+                case BoonId.FlowInitiate: return "Every 3rd perfect parry staggers all nearby";
+                case BoonId.ComboInitiate: return "Reversed swings count twice";
+                case BoonId.SunderBeat: return "Perfect parries throw enemies back";
+                case BoonId.FollowThrough: return "Every 5th combo hit sends a wave";
+                case BoonId.SecondWind: return "Survive one killing blow";
+                case BoonId.GrantWeakpointSight: return "Head hits deal +60%";
+                case BoonId.GrantOverdrive: return "Slow time and hit 50% harder";
+                case BoonId.GrantPhaseStep: return "Blink up to 4 m";
+                case BoonId.GrantUnbroken: return "Survive one killing blow";
+                case BoonId.GrantMirror: return "A ghost fights beside you";
+                case BoonId.IronWall: return "Blocks one strike every 10 s";
+                case BoonId.LongStagger: return "Enemies stagger 20% longer";
+                case BoonId.Riposte: return "Parry, then hit: +75% damage";
+                case BoonId.Counterweight: return "Heal 4 HP per perfect parry";
+                case BoonId.Zanshin: return "Slow time for 1.5 s";
+                case BoonId.RecklessFlow: return "Stronger parry streaks, easier to break";
+                case BoonId.ThunderRiposte: return "Ripostes arc to nearby enemies";
+                case BoonId.MomentumKeeper: return "Kills keep your combo alive";
+                case BoonId.Whirlwind: return "Hit two at once: +30% to both";
+                case BoonId.CrimsonTide: return "Combo 3+: bleeds twice as strong";
+                case BoonId.SerratedEdge: return "Hits make enemies bleed";
+                case BoonId.OpenVeins: return "+20% on bleeding enemies";
+                case BoonId.Exsanguinate: return "Heal 6 HP per bleeding kill";
+                case BoonId.StaticEdge: return "Every 4th hit arcs lightning";
+                case BoonId.Conductor: return "Lightning jumps one enemy further";
+                case BoonId.Thunderclap: return "Blade clashes shock nearby enemies";
+                case BoonId.QuickDraw: return "First hit from the hip: x2.5";
+                case BoonId.HeavyHand: return "+25% posture damage";
+                case BoonId.Guillotine: return "Posture breaks hit for triple";
+                case BoonId.Headhunter: return "+25% precision damage";
+                case BoonId.Quickened: return "Kills cut cooldowns by 3 s";
+                case BoonId.Afterimage: return "+1 Phase Step charge";
+                case BoonId.Overclock: return "Overdrive charges 50% faster";
+                case BoonId.EchoTwin: return "Mirror lasts 10 s longer";
+                case BoonId.GhostStep: return "Phase Step can perfect parry";
+                case BoonId.LacqueredArmor: return "First enemy hit each room does nothing";
+                case BoonId.LastStand: return "Below 30% HP: hit harder, take less";
+                case BoonId.GlassEdge: return "+35% damage, -25 max HP";
+                case BoonId.BloodPrice: return "Heal 8 HP per kill, no Forge mending";
+                case BoonId.HollowOath: return "Double Epic boons, -20% max HP";
+                case BoonId.SkillChargedSlash: return "One heavy overhead cut";
+                case BoonId.SkillBladeThrow: return "Throw your blade, then recall it";
+                case BoonId.SkillKiaiPalm: return "Shockwave from your empty hand";
+                case BoonId.SkillSpiritBlade: return "Your sheathed katana parries one hit";
+                case BoonId.SkillShieldBashWave: return "Shield punch sends a shockwave";
+                case BoonId.SkillRapidLash: return "The whip cracks by itself for 5 s";
+                case BoonId.SkillChainHook: return "Yank an enemy to you";
+                case BoonId.SkillElementImbue: return "Add your element to the whip";
+                default: return null;
+            }
+        }
+
         /// <param name="temper">The Forge's TEMPER picker: "next" is the tempered value, not another stack.</param>
         public static string Boon(BoonDefinition b, int stacks, int temperLevel, bool temper = false)
         {

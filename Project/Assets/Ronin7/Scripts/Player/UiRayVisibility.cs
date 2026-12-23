@@ -29,6 +29,7 @@ namespace Ronin7.Player
             bool held = false;
             for (int i = 0; i < grabbers.Length && !held; i++)
                 held = grabbers[i] != null && grabbers[i].IsHolding;
+            held &= !HeldWeaponHider.Active; // the weapon is hidden behind a panel: show what the hand points at
             if (!held == lastShown) return;
             lastShown = !held;
             if (visual != null) visual.enabled = lastShown;

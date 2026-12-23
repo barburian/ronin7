@@ -15,6 +15,7 @@ namespace Ronin7.Flow
         public const float Duration = 0.25f;
         public const float HeightDrop = 0.1f;
         const float DriftMeters = 0.5f;
+        internal const float DriftHeight = 0.12f; // a panel opened mid-duck comes back up once the player stands
         const float WallGap = 0.15f;    // panel stays this far in front of a wall
         const float MinDistance = 0.6f; // never closer than this, even against a wall
         static readonly RaycastHit[] Hits = new RaycastHit[8];
@@ -80,14 +81,14 @@ namespace Ronin7.Flow
             && Vector3.Angle(desiredFlat, toPanelFlat) > thresholdDeg;
 
         /// <summary>Target pose: <paramref name="distance"/> out along the yaw-offset flat forward, at
-        /// head height minus <see cref="HeightDrop"/>, looking away from the head.</summary>
+        /// head height minus <see cref="HeightDrop"/>, upright and facing away from the head.</summary>
         public static void FollowPose(Vector3 head, Vector3 flatForward, float yawOffsetDeg, float distance,
             out Vector3 position, out Quaternion rotation)
         {
             var dir = Quaternion.AngleAxis(yawOffsetDeg, Vector3.up) * flatForward;
             position = head + dir * distance;
             position.y = head.y - HeightDrop;
-            rotation = Quaternion.LookRotation(position - head, Vector3.up);
+            rotation = Quaternion.LookRotation(dir, Vector3.up);
         }
 
         /// <summary>Place the panel at its rest pose immediately (factory build).</summary>
@@ -118,7 +119,7 @@ namespace Ronin7.Flow
             var fwd = Aim != null ? Aim(head.position, lastFwd) : lastFwd;
             var desired = Quaternion.AngleAxis(yawOffsetDeg, Vector3.up) * fwd;
             bool drifted = Mathf.Abs(toPanelFlat.magnitude - Mathf.Abs(placedDistance)) > DriftMeters
-                           || Mathf.Abs(offset.y + HeightDrop) > 0.2f;
+                           || Mathf.Abs(offset.y + HeightDrop) > DriftHeight;
             if (!drifted && !ShouldRecenter(desired, toPanelFlat, Aim != null ? Ronin7.Core.ArchSightline.MarginDeg : RecenterAngle)) return;
 
             fromPos = panel.position; fromRot = panel.rotation;

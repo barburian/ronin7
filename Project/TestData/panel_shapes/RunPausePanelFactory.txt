@@ -1,4 +1,4 @@
-Run Pause Canvas | RectTransform,Canvas,CanvasScaler,GraphicRaycaster,TrackedDeviceGraphicRaycaster,UiScaleFollower,CanvasRenderer,Image,RunPausePanel | pos 0,0 size 1160,860 scale 0.001,0.001,0.001 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,1
+Run Pause Canvas | RectTransform,Canvas,CanvasScaler,GraphicRaycaster,TrackedDeviceGraphicRaycaster,UiScaleFollower,CanvasRenderer,Image,HeldWeaponHider,RunPausePanel | pos 0,-0.1 size 1160,860 scale 0.001,0.001,0.001 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,1
 Run Pause Canvas/Title[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,350 size 560,90 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp 'PAUSED' 60
 Run Pause Canvas/Btn_RESUME[1] | RectTransform,CanvasRenderer,Image,Button | pos -290,230 size 480,90 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.92 | btn target=True
 Run Pause Canvas/Btn_RESUME[1]/Label[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp 'RESUME' 34

@@ -53,6 +53,7 @@ namespace Ronin7.Flow
             var rerollButton = BuildRerollButton(rt);
             ((RectTransform)rerollButton.transform).anchoredPosition = new Vector2(0f, -285f);
 
+            canvasGo.AddComponent<Ronin7.Player.HeldWeaponHider>();
             var panel = canvasGo.AddComponent<BoonOfferPanel>();
             panel.choiceButtons = choiceButtons;
             panel.choiceLabels = choiceLabels;
@@ -118,6 +119,7 @@ namespace Ronin7.Flow
                 ((RectTransform)footer[i].transform).anchoredPosition = new Vector2(BoonOfferPanel.ColumnX(i, footer.Length) * 1.15f, -300f);
             }
 
+            canvasGo.AddComponent<Ronin7.Player.HeldWeaponHider>();
             var panel = canvasGo.AddComponent<BoonOfferPanel>();
             panel.choiceButtons = choiceButtons;
             panel.choiceLabels = choiceLabels;
@@ -202,7 +204,10 @@ namespace Ronin7.Flow
             descRt.anchorMax = Vector2.one;
             descRt.offsetMin = new Vector2(18f, 54f);
             descRt.offsetMax = new Vector2(-18f, -206f);
-            descriptionLabel = UiKit.Text(descGo, "", UiKit.MinBody, new Color(0.85f, 0.87f, 0.9f, 1f), TextAlignmentOptions.Top);
+            descriptionLabel = UiKit.Text(descGo, "", 44f, Color.white, TextAlignmentOptions.Center);
+            descriptionLabel.enableAutoSizing = true; // short boon lines fill the card, longer shop/event texts shrink to fit
+            descriptionLabel.fontSizeMin = UiKit.MinBody;
+            descriptionLabel.fontSizeMax = 44f;
             descriptionLabel.overflowMode = TextOverflowModes.Ellipsis;
 
             // OWNED n/max: pinned to the bottom of the card, its own rect so it never fights the description.

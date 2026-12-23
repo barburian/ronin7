@@ -275,10 +275,10 @@ namespace Ronin7.Flow
 
         internal static string FormatOwned(int owned, int max) => "OWNED " + owned + "/" + max;
 
-        /// <summary>Pure description formatter, the descriptionLabels line. Internal so it is
+        /// <summary>The card's one big line (<see cref="InfoText.Headline"/>); the pop-up holds the full text. Internal so it is
         /// unit-testable without building the panel; the overflow fix itself (A7.9) is the description
         /// label's own rect + ellipsis overflow, not this method's job.</summary>
         internal static string FormatChoiceDescription(BoonDefinition def) =>
-            def == null ? string.Empty : SkillText.Resolve(def.description, def.abilityId, GameSettings.Active.LeftHanded);
+            def == null ? string.Empty : InfoText.Headline(def.id) ?? SkillText.Resolve(def.description, def.abilityId, GameSettings.Active.LeftHanded);
     }
 }

@@ -1,4 +1,4 @@
-Meta Shop Canvas | RectTransform,Canvas,CanvasScaler,GraphicRaycaster,TrackedDeviceGraphicRaycaster,UiScaleFollower,CanvasRenderer,Image,MetaShopPanel | pos 0,-0.1 size 1000,800 scale 0.001,0.001,0.001 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.85
+Meta Shop Canvas | RectTransform,Canvas,CanvasScaler,GraphicRaycaster,TrackedDeviceGraphicRaycaster,UiScaleFollower,CanvasRenderer,Image,MetaShopPanel | pos 0,-0.1 size 1000,800 scale 0.001,0.001,0.001 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,1
 Meta Shop Canvas/Text[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos -150,345 size 600,80 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp 'SHRINE OF ECHOES' 48
 Meta Shop Canvas/Text[1] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 330,345 size 320,80 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp 'ECHOES 0' 34
 Meta Shop Canvas/UPGRADES[2] | RectTransform,CanvasRenderer,Image,Button | pos -360,260 size 225,70 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.25,0.45,0.6,0.95 | btn target=True

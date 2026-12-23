@@ -29,7 +29,7 @@ namespace Ronin7.Flow
             // Left of the menu at comfortable reading distance, at eye height. 1 unit = 1 m.
             RunSummaryPanel.Place(rt, targetCamera.transform);
 
-            UiKit.Frame(canvasGo.AddComponent<Image>(), UiKit.Cyan);
+            UiKit.Frame(canvasGo.AddComponent<Image>(), UiKit.Cyan, 1f); // opaque: the menu scene glows right behind it
 
             bool won = RunSummary.Won;
             // Win/loss must be unambiguous at a glance: colour AND wording, never colour alone (P6-03: blue/amber, no red/green).

@@ -39,6 +39,16 @@ namespace Ronin7.Flow
             }
         }
 
+        internal const float Distance = 1.2f; // metres; arm's-length reading distance
+        private readonly LazyFollow follow = new LazyFollow(Distance);
+
+        // Taking the headset off pauses the run, so the panel can open at a pose nobody is looking from.
+        private void Update()
+        {
+            var cam = Camera.main;
+            if (cam != null) follow.Tick(transform, cam.transform, Time.unscaledDeltaTime);
+        }
+
         private void OnAbandonConfirmed() => AbandonConfirmed?.Invoke();
 
         private static void Wire(Button button, UnityEngine.Events.UnityAction action)

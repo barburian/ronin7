@@ -1,4 +1,4 @@
-Weapon Select Canvas | RectTransform,Canvas,CanvasScaler,GraphicRaycaster,TrackedDeviceGraphicRaycaster,UiScaleFollower,CanvasRenderer,Image,WeaponSelectPanel | pos 0,-0.1 size 1240,960 scale 0.001,0.001,0.001 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.85
+Weapon Select Canvas | RectTransform,Canvas,CanvasScaler,GraphicRaycaster,TrackedDeviceGraphicRaycaster,UiScaleFollower,CanvasRenderer,Image,WeaponSelectPanel | pos 0,-0.1 size 1240,960 scale 0.001,0.001,0.001 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,1
 Weapon Select Canvas/Text[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,425 size 900,80 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp 'CHOOSE YOUR WEAPON' 48
 Weapon Select Canvas/KATANA[1] | RectTransform,CanvasRenderer,Image,Button,InfoHover,CanvasGroup | pos -450,100 size 285,560 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.95 | btn target=True
 Weapon Select Canvas/KATANA[1]/Text[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,-30 size 265,70 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp 'KATANA' 30

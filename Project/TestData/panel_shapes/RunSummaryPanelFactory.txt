@@ -1,4 +1,4 @@
-Run Summary Canvas | RectTransform,Canvas,CanvasScaler,GraphicRaycaster,TrackedDeviceGraphicRaycaster,CanvasRenderer,Image,UiScaleFollower,RunSummaryPanel | pos -0.852,-0.1 size 760,900 scale 0.001,0.001,0.001 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.85
+Run Summary Canvas | RectTransform,Canvas,CanvasScaler,GraphicRaycaster,TrackedDeviceGraphicRaycaster,CanvasRenderer,Image,UiScaleFollower,RunSummaryPanel | pos -0.967,-0.1 size 760,900 scale 0.001,0.001,0.001 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,1
 Run Summary Canvas/Text[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,380 size 700,90 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp 'RUN LOST' 56
 Run Summary Canvas/Text[1] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,290 size 700,70 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp 'You fell in room 1 of 15.' 28
 Run Summary Canvas/Row[2] | RectTransform | pos 0,200 size 660,54 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5

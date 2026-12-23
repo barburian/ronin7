@@ -22,7 +22,7 @@ namespace Ronin7.Flow
             var rt = UiKit.WorldCanvas("Weapon Select Canvas", new Vector2(1240f, 960f));
             var canvasGo = rt.gameObject;
             BoonOfferPanel.Place(rt, targetCamera.transform);
-            UiKit.Frame(canvasGo.AddComponent<Image>(), UiKit.Cyan);
+            UiKit.Frame(canvasGo.AddComponent<Image>(), UiKit.Cyan, 1f); // opaque: the menu scene glows right behind it
 
             var panel = canvasGo.AddComponent<WeaponSelectPanel>();
             MakeText(rt, "CHOOSE YOUR WEAPON", 48, TextAlignmentOptions.Center, new Vector2(0f, 425f), new Vector2(900f, 80f), Color.white);

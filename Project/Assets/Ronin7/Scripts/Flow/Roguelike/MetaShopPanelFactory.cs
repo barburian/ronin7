@@ -47,7 +47,7 @@ namespace Ronin7.Flow
             var rt = UiKit.WorldCanvas("Meta Shop Canvas", new Vector2(1000f, 800f));
             var canvasGo = rt.gameObject;
             BoonOfferPanel.Place(rt, targetCamera.transform);
-            UiKit.Frame(canvasGo.AddComponent<Image>(), UiKit.Cyan);
+            UiKit.Frame(canvasGo.AddComponent<Image>(), UiKit.Cyan, 1f); // opaque: the menu scene glows right behind it
             var accent = new Color(0.5f, 0.9f, 1f);
 
             var panel = canvasGo.AddComponent<MetaShopPanel>();

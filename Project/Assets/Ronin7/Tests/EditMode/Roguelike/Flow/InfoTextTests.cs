@@ -13,6 +13,19 @@ namespace Ronin7.Tests.EditMode
     {
         private static BoonCatalog Catalog => AssetDatabase.LoadAssetAtPath<BoonCatalog>("Assets/Ronin7/Data/Boons/BoonCatalog.asset");
 
+        [Test]
+        public void EveryBoonCardHasAShortLineWithItsOwnNumbers()
+        {
+            foreach (var b in Catalog.boons.Where(b => b != null))
+            {
+                string line = InfoText.Headline(b.id);
+                Assert.IsNotNull(line, b.id);
+                Assert.LessOrEqual(line.Length, 44, b.id);
+                foreach (System.Text.RegularExpressions.Match n in System.Text.RegularExpressions.Regex.Matches(line, @"\d+(\.\d+)?"))
+                    StringAssert.Contains(n.Value, b.description, b.id);
+            }
+        }
+
         private static void HasActivation(string text, string id)
         {
             Assert.IsNotNull(text, id);
