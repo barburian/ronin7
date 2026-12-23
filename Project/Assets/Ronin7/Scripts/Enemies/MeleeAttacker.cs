@@ -958,10 +958,13 @@ namespace Ronin7.Enemies
             PoseBody(bodyDraw, bodyDraw, 0f);
         }
 
+        /// <summary>What <see cref="FacePlayer"/> turns toward (Enemy: a point round the cover while one is in the way).</summary>
+        protected virtual Vector3 FacePoint => target.transform.position;
+
         protected void FacePlayer()
         {
             if (target == null) return;
-            Vector3 to = target.transform.position - transform.position;
+            Vector3 to = FacePoint - transform.position;
             to.y = 0f;
             if (to.sqrMagnitude > 0.01f)
             {

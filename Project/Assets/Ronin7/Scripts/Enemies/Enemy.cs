@@ -456,12 +456,19 @@ namespace Ronin7.Enemies
         {
             if (state == State.Idle || state == State.Chase || state == State.Windup)
                 FacePlayer();
+            aroundCover = false; // the chase tick sets it again while a piece stands in the way
             if (state != State.Chase)
             {
                 hoverWant = Vector3.zero;
                 CoastOrStop(); // every Chase entry ramps up from a standstill
             }
         }
+
+        // Room cover: bodies are not physics, so they steer and slide around it here.
+        private const float BodyRadius = 0.4f, CoverPushSpeed = 12f; // faster than any walk; a spawn or blink that lands inside eases out
+        private bool aroundCover;
+        private Vector3 wayPoint;
+        protected override Vector3 FacePoint => aroundCover && state == State.Chase ? wayPoint : base.FacePoint;
 
         // ---- P3-09 (BUG-38) ----
         private Vector3 hoverVel, hoverWant;
@@ -560,6 +567,9 @@ namespace Ronin7.Enemies
             {
                 // P2-11: walk where the body faces (turn first, no sideways/backwards slide), ramp the
                 // speed up and brake into attackRange instead of jumping between full speed and zero.
+                wayPoint = Cover.Way(transform.position, target.transform.position, BodyRadius);
+                aroundCover = wayPoint != target.transform.position;
+                if (aroundCover) { to = wayPoint - transform.position; to.y = 0f; to = to.normalized * dist; }
                 Vector3 fwd = transform.forward; fwd.y = 0f; fwd.Normalize();
                 float align = IsBoss // P3-09: bosses turn in place before travelling
                     ? MovementSmoothing.TurnGate(Mathf.DeltaAngle(transform.eulerAngles.y, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg))
@@ -722,6 +732,9 @@ namespace Ronin7.Enemies
             {
                 Vector3 p = transform.position;
                 Vector3 kept = KeepInRoom(p, arenaHalfExtent, groundY);
+                // Drones hover above it; a leap, a pull (forced slide) or a dive passes over or under it.
+                if (!hovering && kept.y < groundY + 0.5f && !Submerged && !(displaceForced && displaceLeft > 0f))
+                    kept = Vector3.MoveTowards(kept, Cover.PushOut(kept, BodyRadius), CoverPushSpeed * Time.deltaTime);
                 if (kept != p) transform.position = kept;
             }
             base.LateUpdate();

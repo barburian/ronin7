@@ -157,6 +157,7 @@ namespace Ronin7.Player
             Vector2 stick = moveAction != null && moveAction.action != null ? moveAction.action.ReadValue<Vector2>() : Vector2.zero;
             Vector3 forward = PhaseStepSolver.BlinkDirection(stick, head.forward, head.right, stickDeadzone);
             Vector3 destination = PhaseStepSolver.ComputeDestination(transform.position, forward, maxDistance);
+            destination = Cover.PushOut(destination, controller.radius + 0.1f); // beside a low piece, never on top of it
 
             // Ground validation (VR comfort): the blink is horizontal, so a destination past a tier edge
             // would strand the rig over the shaft and drop it — a fall is a sickness trigger. Probe

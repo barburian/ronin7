@@ -80,7 +80,7 @@ namespace Ronin7.World
         private readonly List<PendingSpawn> pending = new();
         private readonly HashSet<EnemyDefinition> deadClones = new(); // P13-09: kept until the clear so a Bone Caller can raise the body
         private readonly List<Vector3> pendingSpots = new(4); // reused: telegraphing spots a new spawn keeps clear of
-        private const float SpawnDelay = 1.2f;
+        private const float SpawnDelay = 1.2f, CoverSpawnGap = 0.6f;
         private const int DiscPoolSize = 4; // <= 3 telegraphs at once: a wave is <= 3 and the next waits on pending
         private Renderer[] discs;
         private int placedCount;
@@ -328,6 +328,13 @@ namespace Ronin7.World
                 Transform floor = t.name == "Floor" ? t : t.Find("Floor");
                 if (floor != null && floor.GetComponent<TeleportationArea>() == null)
                     floor.gameObject.AddComponent<TeleportationArea>().interactionLayers = ArenaGeometryBuilder.TeleportLayerMask;
+            }
+            foreach (PendingSpawn ps in pending) // the first wave was placed before the shell's cover existed
+            {
+                if (ps.Entry.Health == null) continue;
+                Vector3 at = Cover.PushOut(ps.Entry.Health.transform.localPosition, CoverSpawnGap);
+                ps.Entry.Health.transform.localPosition = at;
+                if (discs != null && ps.Disc >= 0) discs[ps.Disc].transform.localPosition = new Vector3(at.x, 0.02f, at.z);
             }
             LightProbes.TetrahedralizeAsync();
             if (biome != null && biome.skybox != null) RenderSettings.skybox = biome.skybox;
@@ -606,7 +613,7 @@ namespace Ronin7.World
                 pendingSpots.Clear();
                 foreach (PendingSpawn ps in pending) if (ps.Entry.Health != null) pendingSpots.Add(ps.Entry.Health.transform.localPosition);
                 t.localPosition = WaveComposer.SafeSpawnPosition(head, fwd, halfExtent, t.localPosition, pendingSpots, ref rng);
-                Vector3 local = SpawnFloorPoint(t.localPosition, halfExtent); // also covers the fallback pre-rolled point
+                Vector3 local = Cover.PushOut(SpawnFloorPoint(t.localPosition, halfExtent), CoverSpawnGap); // also covers the fallback pre-rolled point
                 t.localPosition = local;
                 t.localRotation = Quaternion.Euler(0f, WaveComposer.YawToward(new Vector2(local.x, local.z), head, t.localEulerAngles.y), 0f); // spawn facing the player
 

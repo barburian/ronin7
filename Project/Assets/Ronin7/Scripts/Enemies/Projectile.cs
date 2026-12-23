@@ -230,6 +230,12 @@ namespace Ronin7.Enemies
         private bool TryHit(Collider other, Vector3 point, Vector3 dir)
         {
             if (other == null) return false;
+            if (other.GetComponentInParent<Cover>() != null) // cover stops every bolt, sent back or not
+            {
+                EventBus.Publish(new ProjectileImpact(point));
+                Recycle();
+                return true;
+            }
 
             var blade = other.GetComponentInParent<BladeDamager>();
             if (blade != null && !blade.CanParry) return false; // A15.4: passes through a non-parrying blade, keeps flying
