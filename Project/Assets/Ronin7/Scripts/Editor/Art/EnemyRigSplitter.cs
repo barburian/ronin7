@@ -316,6 +316,9 @@ namespace Ronin7.Editor.Art
             // Smooth ember head without a mouth, bare thin limbs of glass: no face or flex shapes.
             ["Maelgorn_Boss"] = new Body { mesh = "Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Maelgorn_Skinned.asset",
                 armCut = 0.12f, armSmooth = 8, elbow = 0.45f, knee = 0.275f, ankle = 0.065f, ankleBand = 0.06f, legFull = 0.34f, legNone = 0.47f, crotchBand = 0.02f, waist = 0.62f, neck = 0.84f, neckBand = 0.03f, head = 0.87f, headBand = 0.03f, chinTilt = 30f },
+            // A rock with crowns of spikes that stands on its long arms, no legs, head or face: the whole trunk turns as one stiff piece (hardly anything on the hips, nothing on legs, neck and head).
+            ["The-Warden"] = new Body { mesh = "Assets/Ronin7/Art/Generated/Characters3D/Named/Rigged/The-Warden_Skinned.asset",
+                armCut = 0.17f, armTrust = 0.2f, armSmooth = 5, stiffShells = true, elbow = 0.5f, waist = 0.41f, waistBand = 0.02f, oldLegs = true, rooted = true, armStands = true, legFull = 0.001f, legNone = 0.002f, neck = 0.77f, head = 0.85f, neckHalfWidth = 0.000001f, dropJaw = true },
         };
 
         /// <summary>Splits the baked enemy prefab in place. Repeatable: it always starts from the source mesh.</summary>
