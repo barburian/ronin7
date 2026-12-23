@@ -92,7 +92,7 @@ namespace Ronin7.Enemies
                 Vector3 fwd = cam != null ? cam.transform.forward : target.transform.forward;
                 side = -side;
                 destination = Definition.blinkBehind
-                    ? BehindTarget(target.transform.position, fwd, FlankDistance, ArenaHalfExtent)
+                    ? BehindTarget(target.transform.position, fwd, Definition.attackRange, ArenaHalfExtent) // within reach: the strike hits a player who stands still
                     : BlinkTarget(target.transform.position, fwd, side, FlankDistance, ArenaHalfExtent);
                 pending = true;
                 blinkAt = Time.time + Lead;

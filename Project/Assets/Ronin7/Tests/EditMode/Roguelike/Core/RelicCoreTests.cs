@@ -69,7 +69,7 @@ namespace Ronin7.Tests
         {
             Assert.AreEqual("Heal 8% of your max HP on entering a room.", RelicTable.Find(RelicId.RiceBowl).Text);
             Assert.AreEqual("+30 max HP, but Shop prices are 20% higher.", RelicTable.Find(RelicId.RustHeart).Text);
-            Assert.AreEqual("The perfect-parry window is 0.02 s longer.", RelicTable.Find(RelicId.PolishedTsuba).Text);
+            Assert.AreEqual("The perfect-parry window is 0.04 s longer.", RelicTable.Find(RelicId.PolishedTsuba).Text);
         }
 
         // ---- buy / equip ----

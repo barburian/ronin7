@@ -1627,7 +1627,7 @@ namespace Ronin7.Flow
             for (int k = 0; k < PlayerCombatModifiers.BoonKindCount; k++)
                 modifiers.SetBoon((BoonEffectKind)k, inventory.Bonus((BoonEffectKind)k));
             modifiers.OwnedElements = ElementsFor(inventory.OwnedTags);
-            // P12-02: relics on existing stats, under the same caps (haste 40%, perfect window +0.04 s).
+            // P12-02: relics on existing stats, under the same caps (haste 40%, perfect window +0.08 s).
             modifiers.SetBoon(BoonEffectKind.AbilityHaste, inventory.Bonus(BoonEffectKind.AbilityHaste) + RunState.RelicValue(RelicId.QuicksilverVial));
             modifiers.SetBoon(BoonEffectKind.ParryWindow, inventory.Bonus(BoonEffectKind.ParryWindow)
                 + RunState.RelicValue(RelicId.PolishedTsuba) / PerfectParryWindow);

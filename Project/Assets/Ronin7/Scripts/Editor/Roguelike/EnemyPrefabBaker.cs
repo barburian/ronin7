@@ -990,8 +990,22 @@ namespace Ronin7.EditorTools
         /// Rig_Root so it floats DroneHoverBottom above the root pivot, and refits the capsule to it.</summary>
         private static void BakeHover(GameObject root)
         {
+            if (root.name == "Hunter_Drone") TurnNoseForward(root);
             FitArt(root, DroneArtHeight, DroneHoverBottom, 0.3f);
             if (root.GetComponent<HoverMotion>() == null) root.AddComponent<HoverMotion>(); // P13-17
+        }
+
+        /// <summary>The Hunter Drone mesh was made nose along +X. Turns the bones under Rig_Root, so the game's lean and bank keep their axes.</summary>
+        internal static void TurnNoseForward(GameObject root)
+        {
+            var rig = SettingsPanelBuilder.FindChildByName(root.transform, "Rig_Root");
+            if (rig.Find("Rig_Body").localRotation != Quaternion.identity) return; // already turned
+            var turn = Quaternion.Euler(0f, -90f, 0f);
+            foreach (Transform bone in rig)
+            {
+                bone.localPosition = turn * bone.localPosition;
+                bone.localRotation = turn * bone.localRotation;
+            }
         }
 
         // P4-00b (BUG-40): one unlit accent primitive + HDR colour per trash archetype, so each reads at 3-8 m

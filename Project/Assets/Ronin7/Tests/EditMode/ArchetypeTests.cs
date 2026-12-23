@@ -153,6 +153,21 @@ namespace Ronin7.Tests.EditMode
             Assert.AreEqual(-11.5f, wall.z, 1e-4f);
         }
 
+        [Test] public void BlinkBehind_StrikeReachesAPlayerWhoStandsStill()
+        {
+            var e = Spawn<BlinkEnemy>(new Vector3(0f, 0f, 5f), halfExtent: 12f, weakness: WeaknessKind.Blink);
+            ((EnemyDefinition)typeof(Enemy).GetField("definition", Bf).GetValue(e)).blinkBehind = true;
+            var player = new GameObject("Player");
+            spawned.Add(player);
+            typeof(MeleeAttacker).GetField("target", Bf).SetValue(e, player.AddComponent<Health>());
+            var chase = typeof(BlinkEnemy).GetMethod("OnChaseTick", Bf);
+            chase.Invoke(e, null); // announces the point
+            typeof(BlinkEnemy).GetField("blinkAt", Bf).SetValue(e, float.NegativeInfinity);
+            chase.Invoke(e, null); // blinks and attacks
+            Assert.AreEqual("Windup", StateOf(e));
+            Assert.IsTrue((bool)typeof(Enemy).GetMethod("IsInLandHitRange", Bf).Invoke(e, null), e.transform.position.ToString());
+        }
+
         // ---- Construct: posture break bonus = 25% of max HP ----
 
         [Test] public void Construct_PostureBreakBonus_IsQuarterMaxHealth()

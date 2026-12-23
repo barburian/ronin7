@@ -64,7 +64,7 @@ namespace Ronin7.Core
             new Relic(RelicId.RustHeart, "Rust Heart", 150, 30f, 0.2f, false, "+{a} max HP, but Shop prices are {b%} higher."),
             new Relic(RelicId.RedThread, "Red Thread", 200, 5f, 0.3f, true, "Below {b%} HP, every parry heals {a} HP."),
             new Relic(RelicId.TempleBell, "Temple Bell", 300, 3f, 0f, true, "A perfect parry staggers other enemies within {a} m."),
-            new Relic(RelicId.PolishedTsuba, "Polished Tsuba", 150, 0.02f, 0f, true, "The perfect-parry window is {a} s longer."),
+            new Relic(RelicId.PolishedTsuba, "Polished Tsuba", 150, 0.04f, 0f, true, "The perfect-parry window is {a} s longer."),
             new Relic(RelicId.DuelistsRibbon, "Duelist's Ribbon", 200, 0.4f, 2f, true, "After a parry, your next weapon hit within {b} s deals +{a%} damage."),
             new Relic(RelicId.ThirdStroke, "Third Stroke", 200, 3f, 3f, true, "After {a} perfect parries in a row, your next weapon hit deals {b} times the posture damage."),
             new Relic(RelicId.FirstBlood, "First Blood", 200, 0.5f, 0f, false, "Your first weapon hit on each enemy deals +{a%} damage."),

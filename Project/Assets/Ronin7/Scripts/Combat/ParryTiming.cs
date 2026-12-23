@@ -22,9 +22,9 @@ namespace Ronin7.Combat
         public static float ParryQuality(float timeInActiveState, float perfectWindow)
             => perfectWindow <= 0f ? 0f : Mathf.Clamp01(1f - timeInActiveState / perfectWindow);
 
-        /// <summary>P4-02 ParryWindow: base window widened by <paramref name="windowBonus"/> x base, at most +0.04 s.</summary>
+        /// <summary>P4-02 ParryWindow: base window widened by <paramref name="windowBonus"/> x base, at most +0.08 s (Iron Dojo Wall x2 and Polished Tsuba, 0.04 s each).</summary>
         public static float PerfectWindow(float baseWindow, float windowBonus)
-            => baseWindow + Mathf.Clamp(baseWindow * windowBonus, 0f, 0.04f);
+            => baseWindow + Mathf.Clamp(baseWindow * windowBonus, 0f, 0.08f);
 
         /// <summary>P4-02 StaggerDuration: deflect-stagger scale, capped at x1.5.</summary>
         /// <summary>A15.4: a perfect parry (quality &gt; 0) always gets full stagger; a normal one scales by the blade's parryStagger.</summary>

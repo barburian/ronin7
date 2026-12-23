@@ -35,10 +35,10 @@ namespace Ronin7.Tests.EditMode.Roguelike.Core
 
         // if these change, bump RunSnapshot.CurrentVersion (banking migration in Read handles old runs)
         private const string GoldenSeed1 = 
-            "CBT | TRS ELT CBT | CBT SHP ELT | FRG SHP | BOS | CBT | CBT SHP ELT | EVT ELT | FRG SHP | BOS | CBT | CBT CBT CBT | CBT TRS CBT | FRG SHP | BOS :: " +
+            "CBT | TRS ELT CBT | CBT EVT ELT | FRG SHP | BOS | CBT | CBT EVT ELT | EVT ELT | FRG SHP | BOS | CBT | CBT CBT CBT | CBT TRS CBT | FRG SHP | BOS :: " +
             "0>1,2,3 1>4,5 2>4,5,6 3>5,6 4>7,8 5>7,8 6>8 7>9 8>9 9>10 10>11,12,13 11>14,15 12>14,15 13>15 14>16,17 15>16,17 16>18 17>18 18>19 19>20,21,22 20>23,24 21>23,24,25 22>24,25 23>26,27 24>26,27 25>27 26>28 27>28 28>";
         private const string GoldenSeed2026 = 
-            "CBT | ELT SHP | CBT TRS ELT | FRG SHP | BOS | CBT | ELT ELT | EVT CBT CBT | FRG SHP | BOS | CBT | CBT SHP CBT | ELT TRS | FRG SHP | BOS :: " +
+            "CBT | ELT EVT | CBT TRS ELT | FRG SHP | BOS | CBT | ELT ELT | EVT CBT CBT | FRG SHP | BOS | CBT | CBT EVT CBT | ELT TRS | FRG SHP | BOS :: " +
             "0>1,2 1>3,4 2>3,4,5 3>6,7 4>6,7 5>7 6>8 7>8 8>9 9>10,11 10>12,13 11>12,13,14 12>15,16 13>15,16 14>16 15>17 16>17 17>18 18>19,20,21 19>22,23 20>22,23 21>23 22>24,25 23>24,25 24>26 25>26 26>";
 
         [Test]
@@ -147,18 +147,18 @@ namespace Ronin7.Tests.EditMode.Roguelike.Core
         }
 
         [Test]
-        public void PerSector_AtMostOneTreasureAndOneShop_InRolledRows()
+        public void PerSector_AtMostOneTreasure_AndExactlyOneShop()
         {
-            bool sawShop = false, sawEvent = false, sawTreasure = false;
+            bool sawEvent = false, sawTreasure = false;
             foreach (uint seed in Seeds())
             {
                 var treasure = new int[RunMapGenerator.SectorCount];
                 var shop = new int[RunMapGenerator.SectorCount];
                 foreach (var n in RunMapGenerator.GenerateGraph(seed).Nodes)
                 {
+                    if (n.Kind == RoomKind.Shop) shop[n.Sector]++;
                     if (n.IndexInSector != 1 && n.IndexInSector != 2) continue;
                     if (n.Kind == RoomKind.Treasure) { treasure[n.Sector]++; sawTreasure = true; }
-                    if (n.Kind == RoomKind.Shop) { shop[n.Sector]++; sawShop = true; }
                     if (n.Kind == RoomKind.Event) sawEvent = true;
                     Assert.AreNotEqual(RoomKind.Forge, n.Kind);
                     Assert.AreNotEqual(RoomKind.Boss, n.Kind);
@@ -166,10 +166,10 @@ namespace Ronin7.Tests.EditMode.Roguelike.Core
                 for (int s = 0; s < RunMapGenerator.SectorCount; s++)
                 {
                     Assert.LessOrEqual(treasure[s], 1, $"seed {seed} sector {s}: two Treasures");
-                    Assert.LessOrEqual(shop[s], 1, $"seed {seed} sector {s}: two Shops");
+                    Assert.AreEqual(1, shop[s], $"seed {seed} sector {s}: Shops");
                 }
             }
-            Assert.IsTrue(sawShop && sawEvent && sawTreasure, "every rolled kind should appear across 300 seeds");
+            Assert.IsTrue(sawEvent && sawTreasure, "every rolled kind should appear across 300 seeds");
         }
 
         [Test]

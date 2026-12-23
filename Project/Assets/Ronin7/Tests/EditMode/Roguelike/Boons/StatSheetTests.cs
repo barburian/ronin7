@@ -89,7 +89,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Boons
         {
             Assert.AreEqual(0.12f, ParryTiming.PerfectWindow(0.12f, 0f), 1e-6f);
             Assert.AreEqual(0.132f, ParryTiming.PerfectWindow(0.12f, 0.1f), 1e-6f);
-            Assert.AreEqual(0.16f, ParryTiming.PerfectWindow(0.12f, 5f), 1e-6f, "capped at +0.04 s");
+            Assert.AreEqual(0.2f, ParryTiming.PerfectWindow(0.12f, 5f), 1e-6f, "capped at +0.08 s");
             Assert.AreEqual(0f, ParryTiming.ParryQuality(0.13f, ParryTiming.PerfectWindow(0.12f, 0f)));
             Assert.Greater(ParryTiming.ParryQuality(0.13f, ParryTiming.PerfectWindow(0.12f, 1f)), 0f,
                 "a late-ish deflect is still perfect with the widened window");

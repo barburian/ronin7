@@ -43,6 +43,15 @@ namespace Ronin7.Tests.EditMode
             Assert.That(back, Is.InRange(0.08f, 0.3f));
         }
 
+        [Test]
+        public void HunterDrone_MuzzleIsStraightAhead()
+        {
+            var body = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Ronin7/Prefabs/Roguelike/Enemies/Hunter_Drone.prefab").transform;
+            Vector3 muzzle = NpcWalkAnimator.FindDeep(body, EnemyWeaponDefinition.MainSocket).position - body.position;
+            Assert.AreEqual(0f, muzzle.x, 0.05f);
+            Assert.Greater(muzzle.z, 0.7f);
+        }
+
         [TestCase("Hunter_Drone")] [TestCase("Dominion_Scan-Drone")]
         public void Drone_CarriesTheLayer(string body) =>
             Assert.NotNull(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Ronin7/Prefabs/Roguelike/Enemies/" + body + ".prefab").GetComponent<HoverMotion>());

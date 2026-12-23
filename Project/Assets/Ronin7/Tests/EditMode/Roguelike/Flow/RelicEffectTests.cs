@@ -184,7 +184,7 @@ namespace Ronin7.Tests
             float Window() { RunDirector.PushBoonStats(mods, new BoonInventory()); return ParryTiming.PerfectWindow(RunDirector.PerfectParryWindow, mods.Boon(BoonEffectKind.ParryWindow)); }
             Assert.AreEqual(0.12f, Window(), 1e-5f);
             Carry(RelicId.PolishedTsuba);
-            Assert.AreEqual(0.14f, Window(), 1e-5f);
+            Assert.AreEqual(0.16f, Window(), 1e-5f);
             Assert.AreEqual(0f, mods.Boon(BoonEffectKind.StaggerDuration), "no other parry stat moves");
             Carry();
             Assert.AreEqual(0.12f, Window(), 1e-5f);

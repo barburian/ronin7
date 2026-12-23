@@ -8,8 +8,7 @@ namespace Ronin7.Core
     /// Unity API), so the same seed produces an identical map forever (daily seeds, replays, resume).
     ///
     /// Per sector: row 0 = 1 Combat; rows 1-2 = 2-3 lanes rolled Combat 40 / Elite 25 / Event 15 /
-    /// Treasure 10 / Shop 10 (at most one Treasure and one Shop across rows 1-2 of a sector); row 3 =
-    /// Forge + Shop; row 4 = 1 Boss. Edges run lane l -> lanes l-1..l+1 of the next row; a node left
+    /// Treasure 10 (at most one across rows 1-2 of a sector); row 3 = Forge + Shop, the sector's only Shop (D-12); row 4 = 1 Boss. Edges run lane l -> lanes l-1..l+1 of the next row; a node left
     /// without an incoming edge is joined from the nearest lane of the row before. Depth = sector x 5 +
     /// row, so <see cref="RunScaling"/> is unchanged.
     ///
@@ -50,7 +49,8 @@ namespace Ronin7.Core
                         {
                             kind = RollMidKind(ref rng, treasureUsed, shopUsed);
                             if (kind == RoomKind.Treasure) treasureUsed = true;
-                            if (kind == RoomKind.Shop) shopUsed = true;
+                            // D-12: one Shop per sector (row 3). The roll keeps its slot, so old seeds and saved runs keep every id and edge.
+                            if (kind == RoomKind.Shop) { shopUsed = true; kind = RoomKind.Event; }
                         }
                         ids[lane] = nodes.Count;
                         nodes.Add(new RunNode(nodes.Count, sector, row, kind, lane, sector * NodesPerSector + row));
