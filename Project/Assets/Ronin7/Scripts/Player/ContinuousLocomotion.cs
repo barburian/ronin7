@@ -103,6 +103,8 @@ namespace Ronin7.Player
         private float verticalVelocity;
         private bool snapArmed = true;
         private ComfortVignette vignette;
+        private float turnRing, moveRing;      // this frame's comfort-ring requests; the stronger one wins
+        private float snapRingUntil = -1f;
         private float dashEndTime = -1f;
         private float nextDashTime;
         private Vector3 dashHorizontal;
@@ -288,19 +290,37 @@ namespace Ronin7.Player
             appliedEyeOffset = 0f;
             currentEyeOffset = 0f;
             eyeOffsetVelocity = 0f;
+            if (vignette != null) vignette.SetIntensity(0f); // nothing asks for the ring while we are off
         }
 
         private void Update()
         {
+            moveRing = 0f;
             HandleTurn();
             UpdateEyeHeight();
             MatchCapsuleToHead();
-            if (movementSuspended) return; // climbing owns motion; turn + head tracking stay live
+            if (!movementSuspended) // climbing owns motion; turn + head tracking stay live
+            {
+                HandlePostureToggles();
+                if (teleportMode) HandleTeleportAim();
+                TryStartDash();
+                HandleMove();
+            }
+            if (vignette != null) vignette.SetIntensity(useComfortVignette ? Mathf.Max(turnRing, moveRing) : 0f);
+        }
 
-            HandlePostureToggles();
-            if (teleportMode) HandleTeleportAim();
-            TryStartDash();
-            HandleMove();
+        internal const float SnapRingSeconds = 0.25f;
+        internal const float WalkRing = 0.4f;
+        internal const float FastRing = 0.75f;
+
+        /// <summary>Pure: comfort-ring strength for moving at <paramref name="speed"/>. Light at a walk, strong at a run
+        /// or faster (slide, dash), and strong for sidestepping at any pace. <paramref name="sideways"/>: 0 = straight
+        /// ahead or back, 1 = fully sideways.</summary>
+        public static float MoveRing(float speed, float walkSpeed, float runSpeed, float sideways)
+        {
+            float walk = Mathf.Clamp01(speed / walkSpeed);
+            float pace = Mathf.Lerp(WalkRing * walk, FastRing, Mathf.InverseLerp(walkSpeed, runSpeed, speed));
+            return Mathf.Max(pace, FastRing * walk * Mathf.Clamp01(sideways));
         }
 
         /// <summary>
@@ -429,7 +449,6 @@ namespace Ronin7.Player
                 float t = 1f - (slideEndTime - Time.time) / slideDuration;
                 float speed = Mathf.Lerp(slideStartSpeed, moveSpeed * runMultiplier, t * t);
                 horizontal = slideDirection * speed;
-                if (vignette != null) vignette.SetIntensity(0.4f * (1f - t));
             }
             else if (Time.time < dashEndTime)
             {
@@ -512,11 +531,7 @@ namespace Ronin7.Player
                 }
             }
 
-            if (wallRunActive)
-            {
-                wallRunTimer += Time.deltaTime;
-                if (vignette != null) vignette.SetIntensity(0.25f); // gentle tunnel, mirrors slide
-            }
+            if (wallRunActive) wallRunTimer += Time.deltaTime;
 
             verticalVelocity += gravity * gravityScale * Time.deltaTime;
             if (wallRunActive && verticalVelocity < wallRunMaxFallSpeed)
@@ -528,7 +543,15 @@ namespace Ronin7.Player
             if (grounded) airImpulse = Vector3.zero;
             else airImpulse *= Mathf.Exp(-2.5f * Time.deltaTime);
 
-            Vector3 motion = horizontal + airImpulse + Vector3.up * verticalVelocity;
+            Vector3 flat = horizontal + airImpulse;
+            if (Time.deltaTime > 0f) // paused = standing still
+            {
+                Vector3 side = cameraTransform != null ? cameraTransform.right : transform.right;
+                side.y = 0f;
+                moveRing = MoveRing(flat.magnitude, moveSpeed, moveSpeed * runMultiplier, Mathf.Abs(Vector3.Dot(flat.normalized, side.normalized)));
+            }
+
+            Vector3 motion = flat + Vector3.up * verticalVelocity;
             controller.Move(motion * Time.deltaTime);
         }
 
@@ -593,7 +616,7 @@ namespace Ronin7.Player
                 : 0f;
 
             Vector3 pivot = cameraTransform != null ? cameraTransform.position : transform.position;
-            float intensity = 0f;
+            turnRing = 0f;
 
             if (useSnapTurn)
             {
@@ -602,16 +625,15 @@ namespace Ronin7.Player
                 {
                     snapArmed = false;
                     transform.RotateAround(pivot, Vector3.up, snapTurnDegrees * Mathf.Sign(x));
-                    intensity = 1f; // brief flash on each snap
+                    snapRingUntil = Time.unscaledTime + SnapRingSeconds;
                 }
+                if (Time.unscaledTime < snapRingUntil) turnRing = 1f;
             }
             else if (Mathf.Abs(x) >= snapTurnThreshold * 0.3f) // small live deadzone for continuous turn
             {
                 transform.RotateAround(pivot, Vector3.up, continuousTurnSpeed * x * Time.deltaTime);
-                intensity = Mathf.Abs(x); // tunnel scales with turn rate
+                if (Time.deltaTime > 0f) turnRing = Mathf.Abs(x); // tunnel scales with turn rate
             }
-
-            if (vignette != null) vignette.SetIntensity(intensity);
         }
 
     }

@@ -66,5 +66,18 @@ namespace Ronin7.Tests.EditMode
                 }
             }
         }
+
+        [Test]
+        public void MoveRing_LightAtAWalk_StrongAtARunOrSideways()
+        {
+            const float walk = 2.5f, run = 4f;
+            Assert.AreEqual(0f, ContinuousLocomotion.MoveRing(0f, walk, run, 0f), "standing still");
+            float ahead = ContinuousLocomotion.MoveRing(walk, walk, run, 0f);
+            Assert.AreEqual(ContinuousLocomotion.WalkRing, ahead, 1e-4f);
+            Assert.AreEqual(ContinuousLocomotion.FastRing, ContinuousLocomotion.MoveRing(run, walk, run, 0f), 1e-4f);
+            Assert.AreEqual(ContinuousLocomotion.FastRing, ContinuousLocomotion.MoveRing(walk, walk, run, 1f), 1e-4f, "strafing");
+            Assert.AreEqual(ContinuousLocomotion.FastRing, ContinuousLocomotion.MoveRing(9f, walk, run, 1f), 1e-4f, "a slide goes no higher");
+            Assert.Less(ContinuousLocomotion.MoveRing(1.25f, walk, run, 0f), ahead, "crouch-walking is lighter still");
+        }
     }
 }
