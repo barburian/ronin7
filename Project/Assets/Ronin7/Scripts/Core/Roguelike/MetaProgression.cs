@@ -125,13 +125,25 @@ namespace Ronin7.Core
             return relic != null && RelicTable.AllowedOn(relic, SelectedLoadout);
         }
 
-        /// <summary>Buys a relic (once, forever) and persists. False (no change) if owned, not offered or unaffordable.</summary>
+        /// <summary>Buys a relic (once, forever), equips it when a slot is free, and persists. False (no change) if owned, not offered or unaffordable.</summary>
         public static bool TryBuyRelic(string id)
         {
             if (!RelicOffered(id) || ownedRelics.Contains(id) || !TrySpend(RelicTable.Find(id).Price)) return false;
             ownedRelics.Add(id);
+            if (equippedRelics.Count < RelicTable.MaxEquipped) equippedRelics.Add(id);
             Save();
             return true;
+        }
+
+        /// <summary>Relics sitting at the Shrine that the next run could still carry (0 = nothing to warn about at START).</summary>
+        public static int RelicsLeftBehind
+        {
+            get
+            {
+                int idle = 0;
+                foreach (string id in ownedRelics) if (!equippedRelics.Contains(id) && RelicOffered(id)) idle++;
+                return Mathf.Min(idle, Mathf.Max(0, RelicTable.MaxEquipped - equippedRelics.Count));
+            }
         }
 
         /// <summary>Equips an owned relic, or takes an equipped one off, and persists. False (no change) if it is not owned,

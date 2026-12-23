@@ -48,6 +48,20 @@ namespace Ronin7.Tests.EditMode
 
         private static int CardIndex(WeaponSelectPanel p, string id) => Array.FindIndex(p.cards, c => c.id == id);
 
+        [Test]
+        public void Start_WarnsWhileOwnedRelicsWouldStayBehind()
+        {
+            var panel = Build();
+            Assert.AreEqual("", panel.relicWarning.text);
+            MetaProgression.AddEchoes(5000);
+            MetaProgression.TryBuyRelic(RelicId.EchoJar);
+            MetaProgression.TryToggleRelic(RelicId.EchoJar);
+            panel.Refresh();
+            StringAssert.StartsWith("1 RELIC SLOT EMPTY", panel.relicWarning.text);
+            panel.UseInMemory(WeaponId.Katana);
+            Assert.AreEqual("", panel.relicWarning.text, "Training carries no relics");
+        }
+
         // --- roster (A15.1) ---
 
         [Test]

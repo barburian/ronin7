@@ -62,7 +62,8 @@ Weapon Select Canvas/NORMAL[6]/Text[0] | RectTransform,CanvasRenderer,TextMeshPr
 Weapon Select Canvas/HARD[7] | RectTransform,CanvasRenderer,Image,Button | pos 300,-230 size 280,70 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.95 | btn target=True
 Weapon Select Canvas/HARD[7]/Text[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp 'HARD' 30
 Weapon Select Canvas/Text[8] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,-300 size 1180,50 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp '-25% ENEMY DAMAGE, SLOWER TELLS, FEWER FOES (NO WHIP)' 28
-Weapon Select Canvas/BACK[9] | RectTransform,CanvasRenderer,Image,Button | pos -170,-400 size 280,80 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.95 | btn target=True
-Weapon Select Canvas/BACK[9]/Text[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp 'BACK' 30
-Weapon Select Canvas/START[10] | RectTransform,CanvasRenderer,Image,Button | pos 170,-400 size 280,80 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.95 | btn target=True
-Weapon Select Canvas/START[10]/Text[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp 'START' 30
+Weapon Select Canvas/Text[9] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,-340 size 1180,36 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp '' 28
+Weapon Select Canvas/BACK[10] | RectTransform,CanvasRenderer,Image,Button | pos -170,-400 size 280,80 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.95 | btn target=True
+Weapon Select Canvas/BACK[10]/Text[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp 'BACK' 30
+Weapon Select Canvas/START[11] | RectTransform,CanvasRenderer,Image,Button | pos 170,-400 size 280,80 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.95 | btn target=True
+Weapon Select Canvas/START[11]/Text[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp 'START' 30

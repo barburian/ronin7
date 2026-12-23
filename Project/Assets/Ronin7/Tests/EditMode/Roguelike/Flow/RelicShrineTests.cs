@@ -45,8 +45,7 @@ namespace Ronin7.Tests
 
             MetaProgression.AddEchoes(5000);
             for (int i = 0; i < 4; i++) panel.ClickRelic(panel.relics[i].relic.Id);
-            StringAssert.Contains("OWNED", panel.relics[0].label.text);
-            for (int i = 0; i < 4; i++) panel.ClickRelic(panel.relics[i].relic.Id);
+            StringAssert.Contains("EQUIPPED", panel.relics[0].label.text, "buying equips while a slot is free");
             StringAssert.Contains("EQUIPPED", panel.relics[2].label.text);
             StringAssert.Contains("OWNED", panel.relics[3].label.text);
             Assert.IsFalse(panel.relics[3].button.interactable, "three slots");

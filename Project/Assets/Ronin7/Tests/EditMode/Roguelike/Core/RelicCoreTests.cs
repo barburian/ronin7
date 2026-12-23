@@ -36,12 +36,14 @@ namespace Ronin7.Tests
             Directory.Delete(dir, true);
         }
 
+        /// <summary>Buys them and takes them off again: owned, nothing equipped.</summary>
         private static void Own(params string[] ids)
         {
             foreach (string id in ids)
             {
                 MetaProgression.AddEchoes(RelicTable.Find(id).Price);
                 Assert.IsTrue(MetaProgression.TryBuyRelic(id), id);
+                if (MetaProgression.IsRelicEquipped(id)) MetaProgression.TryToggleRelic(id);
             }
         }
 
@@ -85,6 +87,21 @@ namespace Ronin7.Tests
             Assert.IsFalse(MetaProgression.TryBuyRelic(RelicId.RiceBowl), "owned forever, never bought twice");
             Assert.AreEqual(150, MetaProgression.Echoes);
             Assert.IsFalse(MetaProgression.TryBuyRelic("relic_nope"));
+        }
+
+        [Test]
+        public void Buy_EquipsWhileASlotIsFree_AndLeftBehindCountsTheRest()
+        {
+            Assert.AreEqual(0, MetaProgression.RelicsLeftBehind);
+            Own(RelicId.EchoJar);
+            Assert.AreEqual(1, MetaProgression.RelicsLeftBehind);
+            MetaProgression.TryToggleRelic(RelicId.EchoJar);
+            Assert.AreEqual(0, MetaProgression.RelicsLeftBehind);
+            MetaProgression.AddEchoes(5000);
+            foreach (string id in new[] { RelicId.StormNail, RelicId.LeechFang, RelicId.LoadedDice }) Assert.IsTrue(MetaProgression.TryBuyRelic(id));
+            CollectionAssert.AreEqual(new[] { RelicId.EchoJar, RelicId.StormNail, RelicId.LeechFang }, MetaProgression.EquippedRelics);
+            Assert.IsTrue(MetaProgression.IsRelicOwned(RelicId.LoadedDice), "bought, but the slots are full");
+            Assert.AreEqual(0, MetaProgression.RelicsLeftBehind, "nothing to warn about with three equipped");
         }
 
         [Test]

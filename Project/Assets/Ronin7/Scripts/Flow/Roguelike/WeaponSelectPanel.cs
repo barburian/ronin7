@@ -33,6 +33,7 @@ namespace Ronin7.Flow
         internal Button startButton, backButton;
         internal Button[] modeButtons = System.Array.Empty<Button>(); // R13: Easy / Normal / Hard, index = (int)DifficultyMode
         internal TMP_Text modeText;
+        internal TMP_Text relicWarning;
         internal System.Action startRun; // set by the menu: begins the run
         internal System.Action onClosed;
         /// <summary>P11-02 (A17.3): false = Training. Picks live in <see cref="picked"/> only; meta and disk stay untouched.</summary>
@@ -115,6 +116,10 @@ namespace Ronin7.Flow
         internal static string StateText(string id, bool unlocked, bool selected, int best) =>
             !unlocked ? MetaProgression.RequirementText(id, best) : selected ? "SELECTED" : "OWNED";
 
+        /// <summary>Shown over START while owned relics would stay behind (playtest: six bought, none equipped, three runs).</summary>
+        internal static string RelicWarning(int leftBehind) =>
+            leftBehind <= 0 ? "" : leftBehind + (leftBehind == 1 ? " RELIC SLOT" : " RELIC SLOTS") + " EMPTY. EQUIP YOUR RELICS AT THE SHRINE";
+
         internal void Refresh()
         {
             var chosen = MetaProgression.SelectedDifficulty;
@@ -126,6 +131,7 @@ namespace Ronin7.Flow
                 label.color = on ? new Color(0.5f, 1f, 0.7f) : Color.white;
             }
             if (modeText != null) modeText.text = Difficulty.Blurb(chosen);
+            if (relicWarning != null) relicWarning.text = persist ? RelicWarning(MetaProgression.RelicsLeftBehind) : "";
             string pick = persist ? MetaProgression.SelectedLoadout : picked;
             foreach (var c in cards)
             {

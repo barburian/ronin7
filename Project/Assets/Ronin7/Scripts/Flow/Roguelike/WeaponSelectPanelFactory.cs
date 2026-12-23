@@ -52,6 +52,8 @@ namespace Ronin7.Flow
                 panel.modeButtons[i] = MakeButton(rt, Difficulty.Label((DifficultyMode)i), new Vector2(-300f + i * 300f, -230f), new Vector2(280f, 70f));
             panel.modeText = MakeText(rt, "", UiKit.MinBody, TextAlignmentOptions.Center, new Vector2(0f, -300f), new Vector2(1180f, 50f), new Color(1f, 1f, 1f, 0.8f));
 
+            panel.relicWarning = MakeText(rt, "", UiKit.MinBody, TextAlignmentOptions.Center, new Vector2(0f, -340f), new Vector2(1180f, 36f), new Color(1f, 0.85f, 0.4f));
+
             panel.backButton = MakeButton(rt, "BACK", new Vector2(-170f, -400f), new Vector2(280f, 80f));
             panel.startButton = MakeButton(rt, "START", new Vector2(170f, -400f), new Vector2(280f, 80f));
             panel.Wire();
