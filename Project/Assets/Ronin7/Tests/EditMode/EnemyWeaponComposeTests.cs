@@ -123,7 +123,7 @@ namespace Ronin7.Tests.EditMode
                 if (path.StartsWith("Assets/Ronin7/Art/Materials/EnemyWeapons/")) palette++;
                 else StringAssert.StartsWith("Assets/Ronin7/Art/Generated/AI/Weapons/", path);
             }
-            Assert.LessOrEqual(palette, 5, "stand-ins share the 3-material palette; the sword adds blade and hilt");
+            Assert.LessOrEqual(palette, 6, "stand-ins share the 3-material palette; the shaped models add blade, hilt and wooden shaft");
             Assert.LessOrEqual(mats.Count - palette, 6, "at most one material per Tripo weapon");
         }
 

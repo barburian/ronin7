@@ -48,5 +48,39 @@ namespace Ronin7.Tests.EditMode
                 Assert.GreaterOrEqual(sectors.Count, 6, name + ": the hand does not wrap the handle"); // of 8 directions round it
             }
         }
+
+        // Tips are the parry and shot data: the models must follow them, never the other way round.
+        [TestCase("Dagger", 0f, 0.34f)] [TestCase("TwinBlade", 0f, 0.52f)] [TestCase("Spear", 0f, 1.47f)] [TestCase("Baton", 0f, 0.52f)]
+        [TestCase("Hammer", 0f, 0.9f)] [TestCase("Glaive", 0.04f, 1.42f)] [TestCase("Bomb", 0f, 0.08f)]
+        public void WeaponModel_KeepsItsTip_AndIsCheapAndThickEnoughToSee(string weapon, float tipY, float tipZ)
+        {
+            var def = EnemyWeaponBuilder.Load(weapon);
+            Assert.Less(Vector3.Distance(new Vector3(0f, tipY, tipZ), def.tip), 1e-5f);
+            var filters = def.prefab.GetComponentsInChildren<MeshFilter>(true);
+            Assert.AreEqual(2, filters.Length);
+            Assert.LessOrEqual(filters.Sum(f => f.sharedMesh.triangles.Length / 3), 600);
+            Assert.IsEmpty(def.prefab.GetComponentsInChildren<Collider>(true));
+
+            var blade = EnemySwordVisual.FindBladeRenderer(def.prefab.transform);
+            Assert.AreEqual("Universal Render Pipeline/Unlit", blade.sharedMaterial.shader.name, "the blade carries the attack tint");
+            var steel = blade.GetComponent<MeshFilter>().sharedMesh;
+            Assert.GreaterOrEqual(steel.bounds.size.x, 0.02f, "a thin blade vanishes from the player's view");
+            if (weapon == "Bomb") Assert.IsTrue(steel.bounds.Contains(def.tip), "the lob starts inside the ball");
+            else Assert.Less(steel.vertices.Min(v => Vector3.Distance(v, def.tip)), 0.002f, "the point is not at the tip");
+
+            var handle = filters.First(f => f.name != "Blade");
+            foreach (var r in new[] { blade, handle.GetComponent<Renderer>() }) Assert.Less(r.sharedMaterial.renderQueue, 2000, "before the room shell");
+            var mesh = handle.sharedMesh;
+            Assert.Less(mesh.bounds.min.z, -0.08f); // runs right through the fist
+            var tris = mesh.triangles; var verts = mesh.vertices; bool through = false;
+            for (int i = 0; i < tris.Length; i += 3)
+            {
+                Vector3 a = verts[tris[i]], b = verts[tris[i + 1]], c = verts[tris[i + 2]];
+                if (Mathf.Min(a.z, b.z, c.z) > -0.05f || Mathf.Max(a.z, b.z, c.z) < 0.03f) continue;
+                through = true;
+                foreach (var v in new[] { a, b, c }) Assert.LessOrEqual(new Vector2(v.x, v.y).magnitude, 0.02f, "thicker than the closed fist");
+            }
+            Assert.IsTrue(through, "no handle inside the fist");
+        }
     }
 }

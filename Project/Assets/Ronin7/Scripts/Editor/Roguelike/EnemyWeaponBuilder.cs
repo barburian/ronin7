@@ -72,18 +72,13 @@ namespace Ronin7.EditorTools
         // name, tip, reach multiplier, ranged, parts (null = natural/meshless)
         private static readonly (string name, Vector3 tip, float reach, bool ranged, Part[] parts)[] Specs =
         {
-            ("Sword", new Vector3(0f, 0f, 0.875f), 1f, false, new Part[0]), // mesh: EnemySwordModel
-            ("Spear", new Vector3(0f, 0f, 1.47f), 1.25f, false, new[] {
-                new Part("Shaft", PrimitiveType.Cylinder, M.Grip, new Vector3(0f, 0f, 0.45f), new Vector3(0.03f, 0.8f, 0.03f), Roll),
-                new Part("Blade", PrimitiveType.Cube, M.Steel, new Vector3(0f, 0f, 1.36f), new Vector3(0.05f, 0.012f, 0.22f)) }),
+            ("Sword", new Vector3(0f, 0f, 0.875f), 1f, false, new Part[0]), // mesh: EnemySwordModel; the other empty ones: EnemyWeaponModels
+            ("Spear", new Vector3(0f, 0f, 1.47f), 1.25f, false, new Part[0]),
             ("HeavyAxe", new Vector3(0f, 0.2f, 0.76f), 1f, false, new[] { // stand-in: user image-to-3D mesh later
                 new Part("Haft", PrimitiveType.Cylinder, M.Grip, new Vector3(0f, 0f, 0.3f), new Vector3(0.04f, 0.45f, 0.04f), Roll),
                 new Part("Blade", PrimitiveType.Cube, M.Steel, new Vector3(0f, 0.09f, 0.68f), new Vector3(0.06f, 0.24f, 0.16f)) }),
-            ("Dagger", new Vector3(0f, 0f, 0.34f), 1f, false, new[] {
-                new Part("Grip", PrimitiveType.Cube, M.Grip, Vector3.zero, new Vector3(0.03f, 0.03f, 0.12f)),
-                new Part("Blade", PrimitiveType.Cube, M.Steel, new Vector3(0f, 0f, 0.2f), new Vector3(0.035f, 0.01f, 0.28f)) }),
-            ("Baton", new Vector3(0f, 0f, 0.52f), 1f, false, new[] {
-                new Part("Blade", PrimitiveType.Cylinder, M.Steel, new Vector3(0f, 0f, 0.22f), new Vector3(0.035f, 0.3f, 0.035f), Roll) }),
+            ("Dagger", new Vector3(0f, 0f, 0.34f), 1f, false, new Part[0]),
+            ("Baton", new Vector3(0f, 0f, 0.52f), 1f, false, new Part[0]),
             ("Shield", Vector3.zero, 1f, false, new[] { // stand-in: user image-to-3D mesh later. Socket_Shield faces it out-forward, sized to a 0.25 m forearm.
                 new Part("Shield", PrimitiveType.Cube, M.Steel, new Vector3(0f, 0f, 0.015f), new Vector3(0.32f, 0.42f, 0.03f)),
                 // P8-05 weak spot: a bright seam on the outer (-X, rear-left) flank of the face. Enemy.Equip lights it.
@@ -117,22 +112,11 @@ namespace Ronin7.EditorTools
                 new Part(BannerCommander.FlagName, PrimitiveType.Cube, M.Steel, new Vector3(0.3f, 1.62f, 0f), new Vector3(0.56f, 0.46f, 0.015f)),
                 new Part("Blade", PrimitiveType.Sphere, M.Steel, new Vector3(0f, 2f, 0f), new Vector3(0.09f, 0.09f, 0.09f)) }),
             // P13-09 Sapper (fixed kit, never rolled): a dark bomb in the fist with a brass fuse; the lobbed bolt leaves from its centre.
-            ("Bomb", new Vector3(0f, 0f, 0.08f), 1f, true, new[] {
-                new Part("Blade", PrimitiveType.Sphere, M.Grip, new Vector3(0f, 0f, 0.08f), new Vector3(0.16f, 0.16f, 0.16f)),
-                new Part("Fuse", PrimitiveType.Cylinder, M.Brass, new Vector3(0f, 0.1f, 0.08f), new Vector3(0.02f, 0.03f, 0.02f)) }),
+            ("Bomb", new Vector3(0f, 0f, 0.08f), 1f, true, new Part[0]),
             // 2026-12-22 replacements (fixed kits, never rolled): Rust Jackal, Slag Hauler, Chain Marshal.
-            ("TwinBlade", new Vector3(0f, 0f, 0.52f), 1f, false, new[] {
-                new Part("Grip", PrimitiveType.Cube, M.Grip, Vector3.zero, new Vector3(0.032f, 0.032f, 0.14f)),
-                new Part("Guard", PrimitiveType.Cube, M.Brass, new Vector3(0f, 0f, 0.08f), new Vector3(0.07f, 0.02f, 0.02f)),
-                new Part("Blade", PrimitiveType.Cube, M.Steel, new Vector3(0f, 0f, 0.305f), new Vector3(0.045f, 0.012f, 0.43f)) }),
-            ("Hammer", new Vector3(0f, 0f, 0.9f), 1f, false, new[] {
-                new Part("Haft", PrimitiveType.Cylinder, M.Grip, new Vector3(0f, 0f, 0.3f), new Vector3(0.045f, 0.5f, 0.045f), Roll),
-                new Part("Blade", PrimitiveType.Cube, M.Steel, new Vector3(0f, 0f, 0.8f), new Vector3(0.17f, 0.34f, 0.18f)),
-                new Part("Band", PrimitiveType.Cube, M.Brass, new Vector3(0f, 0f, 0.8f), new Vector3(0.18f, 0.06f, 0.19f)) }),
-            ("Glaive", new Vector3(0f, 0.04f, 1.42f), 1.15f, false, new[] {
-                new Part("Shaft", PrimitiveType.Cylinder, M.Grip, new Vector3(0f, 0f, 0.35f), new Vector3(0.032f, 0.75f, 0.032f), Roll),
-                new Part("Collar", PrimitiveType.Cylinder, M.Brass, new Vector3(0f, 0f, 1.06f), new Vector3(0.06f, 0.03f, 0.06f), Roll),
-                new Part("Blade", PrimitiveType.Cube, M.Steel, new Vector3(0f, 0.03f, 1.26f), new Vector3(0.014f, 0.09f, 0.36f), new Vector3(-6f, 0f, 0f)) }),
+            ("TwinBlade", new Vector3(0f, 0f, 0.52f), 1f, false, new Part[0]),
+            ("Hammer", new Vector3(0f, 0f, 0.9f), 1f, false, new Part[0]),
+            ("Glaive", new Vector3(0f, 0.04f, 1.42f), 1.15f, false, new Part[0]),
         };
 
         /// <summary>Fallback kit per trash body (main, off), used when the table has no roll list. Natural bodies get claws.</summary>
@@ -315,6 +299,7 @@ namespace Ronin7.EditorTools
                     string prefabPath = PrefabFolder + "/EW_" + spec.name + ".prefab";
                     var root = new GameObject("EW_" + spec.name);
                     if (spec.name == "Sword") EnemySwordModel.Build(root.transform);
+                    else if (EnemyWeaponModels.Build(spec.name, root.transform)) { }
                     else if (gen != null) MakeMesh(root.transform, gen, fit, mats[(int)M.Brass]);
                     else foreach (var p in spec.parts) MakePart(root.transform, p, mats[(int)p.mat]);
                     var built = PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
