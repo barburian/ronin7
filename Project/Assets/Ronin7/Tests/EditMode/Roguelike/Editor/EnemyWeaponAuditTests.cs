@@ -138,14 +138,14 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
                         var sz = s.GetComponent<Renderer>().bounds.size;
                         if (sz.y < sz.x || sz.y < sz.z) bad.Add($"{tag}: not upright bounds={sz}");
                         Vector3 near = forearm[0], c = Vector3.zero;
-                        float minY = float.MaxValue, maxY = float.MinValue;
+                        Vector3 low = near, high = near; // the arm may slant, so its length is not its height
                         foreach (var v in forearm)
                         {
                             if ((v - s.position).sqrMagnitude < (near - s.position).sqrMagnitude) near = v;
-                            c += v; minY = Mathf.Min(minY, v.y); maxY = Mathf.Max(maxY, v.y);
+                            c += v; if (v.y < low.y) low = v; if (v.y > high.y) high = v;
                         }
                         c /= forearm.Count;
-                        float dist = Vector3.Distance(s.position, near), len = maxY - minY;
+                        float dist = Vector3.Distance(s.position, near), len = Vector3.Distance(low, high);
                         if (dist > 0.15f) bad.Add($"{tag}: {dist:F2} m off the forearm skin");
                         if (s.position.x >= c.x) bad.Add(tag + ": not on the outer (left) side");
                         if (sz.y > 2.5f * len) bad.Add($"{tag}: {sz.y:F2} m tall vs {len:F2} m forearm");

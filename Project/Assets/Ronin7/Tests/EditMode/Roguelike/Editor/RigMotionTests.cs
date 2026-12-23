@@ -102,6 +102,7 @@ namespace Ronin7.Tests.EditMode
         [TestCase("Rust_Jackal", "TwinBlade", StrikeDirection.Left)] [TestCase("Rust_Jackal", "TwinBlade", StrikeDirection.Right)]
         [TestCase("Slag_Hauler", "Hammer", StrikeDirection.Overhead)] [TestCase("Slag_Hauler", "Hammer", StrikeDirection.Left)] [TestCase("Slag_Hauler", "Hammer", StrikeDirection.Right)]
         [TestCase("Chain_Marshal", "Glaive", StrikeDirection.Left)] [TestCase("Chain_Marshal", "Glaive", StrikeDirection.Right)] [TestCase("Chain_Marshal", "Glaive", StrikeDirection.Thrust)] [TestCase("Chain_Marshal", "Glaive", StrikeDirection.Low)]
+        [TestCase("Ash-World_Scavenger", "Spear", StrikeDirection.Thrust)] [TestCase("Ash-World_Scavenger", "Spear", StrikeDirection.Low)]
         [TestCase("Bone_Caller", "Staff", StrikeDirection.Thrust)] [TestCase("Iron_Dojo_Warden-Cadre", "Staff", StrikeDirection.Thrust)]
         public void WhileAParryIsPossible_TheDrawnBladeIsWithin10CmOfTheGameBlade(string bodyName, string weapon, StrikeDirection direction)
         {

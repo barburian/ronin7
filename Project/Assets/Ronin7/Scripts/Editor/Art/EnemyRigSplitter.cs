@@ -126,6 +126,22 @@ namespace Ronin7.Editor.Art
                     new Bump("FlexL", new Vector3(-0.150f, 0.176f, 0.007f), 0.034f, new Vector3(0f, 0f, 0.007f)),
                     new Bump("FlexL", new Vector3(-0.152f, 0.180f, -0.050f), 0.034f, new Vector3(0f, 0f, -0.004f)),
                 } },
+            // P13-17 batch 4, the older bodies. Mask and hood: no face shapes. The loincloth hangs from the hips; the satchel is welded to the left thigh and swings with it.
+            ["Ash-World_Scavenger"] = new Body { mesh = "Assets/Ronin7/Art/Generated/Characters3D/Enemies/Rigged/Ash-World_Scavenger_Skinned.asset",
+                armCut = 0.08f, elbow = 0.35f, knee = 0.27f, legFull = 0.28f, legNone = 0.48f, crotchBand = 0.01f, waist = 0.62f, neck = 0.82f, head = 0.85f, headBand = 0.06f, chinTilt = 15f, neckHalfWidth = 0.1f, neckYield = 0.5f, kneeBand = 0.1f, ankle = 0.07f, ankleBand = 0.06f, dropJaw = true, stiffHangers = true,
+                hangs = new[]
+                {
+                    new Hang(new Vector3(-0.04f, -0.2f, 0.066f), new Vector3(0.04f, -0.04f, 0.2f), 0.3f, 0.04f),
+                    new Hang(new Vector3(-0.07f, -0.29f, -0.2f), new Vector3(0.07f, -0.04f, -0.08f), 0.3f, 0.045f),
+                },
+                bumps = new[]
+                {
+                    new Bump("FlexR", new Vector3(0.17f, 0.275f, 0.03f), 0.036f, new Vector3(0f, 0f, 0.007f)),
+                    new Bump("FlexR", new Vector3(0.17f, 0.275f, -0.03f), 0.036f, new Vector3(0f, 0f, -0.004f)),
+                    new Bump("FlexL", new Vector3(-0.17f, 0.275f, 0.03f), 0.036f, new Vector3(0f, 0f, 0.007f)),
+                    new Bump("FlexL", new Vector3(-0.17f, 0.275f, -0.03f), 0.036f, new Vector3(0f, 0f, -0.004f)),
+                },
+            },
             // Closed helmet, armoured arms.
             ["Dominion_Trooper"] = new Body { mesh = "Assets/Ronin7/Art/Generated/Characters3D/Enemies/Rigged/Dominion_Trooper_Skinned.asset",
                 armCut = 0.08f, elbow = 0.35f, knee = 0.29f, legFull = 0.3f, legNone = 0.51f, crotchBand = 0.015f, waist = 0.58f, neck = 0.84f, head = 0.865f, headShell = true, kneeBand = 0.1f, ankle = 0.07f, ankleBand = 0.06f, dropJaw = true, stiffHangers = true,
