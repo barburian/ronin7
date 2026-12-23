@@ -75,6 +75,16 @@ namespace Ronin7.Editor.Art
                 armCut = 0.11f, elbow = 0.42f, knee = 0.283f, ankle = 0.063f, legFull = 0.38f, legNone = 0.5f, waist = 0.57f, neck = 0.815f, neckBand = 0.025f, head = 0.84f, headBand = 0.025f, chinTilt = 15f, neckHalfWidth = 0.058f },
             ["Glass_Knight"] = new Body { mesh = "Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Glass_Knight_Skinned.asset",
                 armCut = 0.11f, elbow = 0.43f, knee = 0.283f, ankle = 0.06f, legFull = 0.38f, legNone = 0.5f, waist = 0.59f, neck = 0.825f, neckBand = 0.03f, head = 0.84f, headBand = 0.045f, chinTilt = 15f, neckHalfWidth = 0.1f },
+            // P13-17 batch 3. Sculpted jackal mask: no face shapes. Bare arms: biceps and triceps.
+            ["Rust_Jackal"] = new Body { mesh = "Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Rust_Jackal_B_Skinned.asset",
+                armCut = 0.12f, elbow = 0.45f, knee = 0.27f, ankle = 0.075f, ankleBand = 0.06f, legFull = 0.32f, legNone = 0.435f, crotchBand = 0.014f, waist = 0.55f, neck = 0.79f, neckBand = 0.03f, head = 0.815f, chinTilt = 20f, neckHalfWidth = 0.06f,
+                bumps = new[]
+                {
+                    new Bump("FlexR", new Vector3(0.153f, 0.152f, -0.017f), 0.034f, new Vector3(0f, 0f, 0.007f)),
+                    new Bump("FlexR", new Vector3(0.142f, 0.153f, -0.075f), 0.034f, new Vector3(0f, 0f, -0.004f)),
+                    new Bump("FlexL", new Vector3(-0.153f, 0.152f, -0.017f), 0.034f, new Vector3(0f, 0f, 0.007f)),
+                    new Bump("FlexL", new Vector3(-0.142f, 0.153f, -0.075f), 0.034f, new Vector3(0f, 0f, -0.004f)),
+                } },
         };
 
         /// <summary>Splits the baked enemy prefab in place. Repeatable: it always starts from the source mesh.</summary>
