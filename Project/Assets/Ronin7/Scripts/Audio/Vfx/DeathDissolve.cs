@@ -8,7 +8,7 @@ namespace Ronin7.Audio.Vfx
     /// it swaps the body renderers to the saved <c>EnemyPBR_Dissolve.mat</c> (so only dying enemies pay
     /// the alpha-clip cost), copies the original albedo/tint into a MaterialPropertyBlock (no material
     /// clone, SRP batcher untouched for everyone else), drives <c>_Dissolve</c> 0 -> 1 over
-    /// <see cref="Duration"/>, then hides the renderers. Pure time curve is <see cref="Progress"/>.
+    /// <see cref="Duration"/>, then hides the renderers and stays on the body, disabled, so a raise can undo it. Pure time curve is <see cref="Progress"/>.
     /// </summary>
     public class DeathDissolve : MonoBehaviour
     {
@@ -21,9 +21,9 @@ namespace Ronin7.Audio.Vfx
         private static MaterialPropertyBlock mpb;
 
         private readonly List<Renderer> renderers = new();
-        private readonly List<Material[]> originals = new(); // reverse mode only: put the enemy's own materials back
+        private readonly List<Material[]> originals = new(); // to put the enemy's own materials back
         private readonly List<UnityEngine.Rendering.ShadowCastingMode> shadowModes = new();
-        private readonly List<bool> hadBlock = new(); // reverse mode: drop our MPB afterwards so the enemy rejoins the SRP batcher
+        private readonly List<bool> hadBlock = new(); // on restore: drop our MPB afterwards so the enemy rejoins the SRP batcher
         private bool reverse;
         private float t;
 
@@ -42,7 +42,9 @@ namespace Ronin7.Audio.Vfx
             {
                 // Killed during the 0.6 s spawn fade: finish the fade now so the death dissolve can take over
                 // (before, the fade restored the body and the full corpse lay there until CorpseSeconds).
-                if (reverse || !existing.reverse) return;
+                // A Bone Caller raised the body after its death dissolve ended: undo that one, or the raised enemy fights unseen.
+                bool raised = reverse && !existing.reverse && !existing.enabled;
+                if (!raised && (reverse || !existing.reverse)) return;
                 existing.RestoreOriginals();
                 existing.enabled = false; // no Update before the deferred Destroy
                 if (Application.isPlaying) Destroy(existing); else DestroyImmediate(existing);
@@ -54,7 +56,7 @@ namespace Ronin7.Audio.Vfx
             {
                 if (r is ParticleSystemRenderer || r is TrailRenderer || r is LineRenderer || !r.enabled) continue;
                 var src = r.sharedMaterial;
-                if (reverse) d.hadBlock.Add(r.HasPropertyBlock());
+                d.hadBlock.Add(r.HasPropertyBlock());
                 r.GetPropertyBlock(mpb); // keeps the death tint if one was applied
                 if (src != null)
                 {
@@ -65,7 +67,8 @@ namespace Ronin7.Audio.Vfx
                 mpb.SetFloat(DissolveId, reverse ? 1f : 0f);
                 r.SetPropertyBlock(mpb);
                 var slots = r.sharedMaterials;
-                if (reverse) { d.originals.Add((Material[])slots.Clone()); d.shadowModes.Add(r.shadowCastingMode); }
+                d.originals.Add((Material[])slots.Clone());
+                d.shadowModes.Add(r.shadowCastingMode);
                 for (int i = 0; i < slots.Length; i++) slots[i] = dissolve;
                 r.sharedMaterials = slots;
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -82,6 +85,7 @@ namespace Ronin7.Audio.Vfx
                 renderers[i].sharedMaterials = originals[i];
                 renderers[i].shadowCastingMode = shadowModes[i];
                 if (!hadBlock[i]) renderers[i].SetPropertyBlock(null);
+                if (!reverse) renderers[i].enabled = true;
             }
         }
 
@@ -106,7 +110,7 @@ namespace Ronin7.Audio.Vfx
             else if (!reverse && p >= 1f)
             {
                 foreach (var r in renderers) if (r != null) r.enabled = false;
-                Destroy(this);
+                enabled = false;
             }
         }
     }

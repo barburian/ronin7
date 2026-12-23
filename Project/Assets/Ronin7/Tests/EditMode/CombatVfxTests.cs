@@ -239,6 +239,41 @@ namespace Ronin7.Tests.EditMode
         }
 
         [Test]
+        public void DeathDissolve_BodyRaisedAfterItEnded_IsSeenAgain()
+        {
+            const System.Reflection.BindingFlags F = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            var enemy = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            var bodyMat = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+            var dissolve = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+            try
+            {
+                var r = enemy.GetComponent<Renderer>();
+                r.sharedMaterial = bodyMat;
+                void Finish() // one Update past the end
+                {
+                    var d = enemy.GetComponent<DeathDissolve>();
+                    typeof(DeathDissolve).GetField("t", F).SetValue(d, 5f);
+                    typeof(DeathDissolve).GetMethod("Update", F).Invoke(d, null);
+                }
+                for (int life = 0; life < 2; life++) // raised, killed and raised again
+                {
+                    DeathDissolve.Begin(enemy, dissolve);
+                    Finish();
+                    Assert.IsFalse(r.enabled, "a dissolved corpse is hidden");
+
+                    DeathDissolve.BeginReverse(enemy, dissolve);
+                    Assert.IsTrue(r.enabled, "a raised body is drawn");
+                    var fade = enemy.GetComponent<DeathDissolve>();
+                    Assert.IsTrue(fade.IsReverse);
+                    typeof(DeathDissolve).GetMethod("RestoreOriginals", F).Invoke(fade, null); // the fade's end; Destroy needs play mode
+                    Object.DestroyImmediate(fade);
+                    Assert.AreSame(bodyMat, r.sharedMaterial, "and wears its own material");
+                }
+            }
+            finally { Object.DestroyImmediate(enemy); Object.DestroyImmediate(bodyMat); Object.DestroyImmediate(dissolve); }
+        }
+
+        [Test]
         public void ImpactDecals_NeverExceedSixteenLive_AndExpire()
         {
             var parent = new GameObject("Decals").transform;
