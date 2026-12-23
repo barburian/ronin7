@@ -43,7 +43,7 @@ namespace Ronin7.Tests.EditMode
             Assert.That(back, Is.InRange(0.08f, 0.3f));
         }
 
-        [TestCase("Hunter_Drone")]
+        [TestCase("Hunter_Drone")] [TestCase("Dominion_Scan-Drone")]
         public void Drone_CarriesTheLayer(string body) =>
             Assert.NotNull(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Ronin7/Prefabs/Roguelike/Enemies/" + body + ".prefab").GetComponent<HoverMotion>());
     }

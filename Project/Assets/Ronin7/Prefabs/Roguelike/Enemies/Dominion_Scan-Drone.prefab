@@ -653,6 +653,7 @@ GameObject:
   - component: {fileID: 8055984948791338102}
   - component: {fileID: 2118955825009233745}
   - component: {fileID: 1689156519802759723}
+  - component: {fileID: 3412993401830803236}
   m_Layer: 0
   m_Name: Dominion_Scan-Drone
   m_TagString: Untagged
@@ -734,6 +735,7 @@ MonoBehaviour:
   strikeEuler: {x: 55, y: 0, z: 0}
   recoilEuler: {x: -120, y: 0, z: 0}
   rigStrikeDegrees: 60
+  heavyArmScale: 1.5
   flinchTime: 0.2
   reflinchImmunity: 0.4
   flinchPush: 0.12
@@ -744,6 +746,7 @@ MonoBehaviour:
   bladeTip: {fileID: 0}
   debugLogs: 0
   weakMarks: []
+  armsOutBody: 0
   beam: {fileID: 5091028106413382148}
 --- !u!114 &2118955825009233745
 MonoBehaviour:
@@ -787,6 +790,18 @@ CapsuleCollider:
   m_Height: 0.904297
   m_Direction: 1
   m_Center: {x: 0, y: 2.0346682, z: 0}
+--- !u!114 &3412993401830803236
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6460438669832031860}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec11305e1f9ccfd4ba0342370cb97c1c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ronin7.World::Ronin7.World.HoverMotion
 --- !u!1 &8535662226239235008
 GameObject:
   m_ObjectHideFlags: 0
