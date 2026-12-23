@@ -72,7 +72,7 @@ namespace Ronin7.Core
             new Relic(RelicId.StormNail, "Storm Nail", 150, 1f, 0f, false, "Start every run with {a} Static Edge."),
             new Relic(RelicId.LeechFang, "Leech Fang", 150, 1f, 0f, false, "Start every run with {a} Serrated Edge."),
             new Relic(RelicId.GiantsKnuckle, "Giant's Knuckle", 250, 0.25f, 0f, false, "Weapon hits deal +{a%} damage to elites and bosses."),
-            new Relic(RelicId.CrowdDrum, "Crowd Drum", 200, 0.08f, 0.32f, false, "Weapon hits deal +{a%} damage per living enemy after the first, up to +{b%}."),
+            new Relic(RelicId.CrowdDrum, "Crowd Drum", 200, 0.12f, 0.32f, false, "Weapon hits deal +{a%} damage per living enemy after the first, up to +{b%}."),
             new Relic(RelicId.QuicksilverVial, "Quicksilver Vial", 200, 0.15f, 0f, false, "Skill and ability cooldowns are {a%} shorter. Not Phase Step."),
             new Relic(RelicId.EchoingScroll, "Echoing Scroll", 200, 0.25f, 0f, false, "{a%} chance that a skill does not go on cooldown."),
             new Relic(RelicId.SpiritLantern, "Spirit Lantern", 200, 1.5f, 0f, false, "Each kill takes {a} s off your skill cooldowns."),

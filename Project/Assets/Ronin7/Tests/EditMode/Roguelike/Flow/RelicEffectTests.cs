@@ -263,12 +263,12 @@ namespace Ronin7.Tests
             Health a = Foe(), b = Foe(), c = Foe();
             Assert.AreEqual(1f, Damage(a), "without");
             Carry(RelicId.CrowdDrum);
-            Assert.AreEqual(1.16f, Damage(a), 1e-4f, "two others");
+            Assert.AreEqual(1.24f, Damage(a), 1e-4f, "two others");
             b.KillSilently();
-            Assert.AreEqual(1.08f, Damage(a), 1e-4f, "the dead do not count");
+            Assert.AreEqual(1.12f, Damage(a), 1e-4f, "the dead do not count");
             c.KillSilently();
             Assert.AreEqual(1f, Damage(a), 1e-4f);
-            Assert.AreEqual(0.32f, RelicProcs.DrumBonus(5), 1e-4f);
+            Assert.AreEqual(0.32f, RelicProcs.DrumBonus(RunScaling.MaxConcurrentEnemies), 1e-4f, "the cap is within reach of a full room");
             Assert.AreEqual(0.32f, RelicProcs.DrumBonus(12), 1e-4f);
             Assert.AreEqual(0f, RelicProcs.DrumBonus(0));
         }
