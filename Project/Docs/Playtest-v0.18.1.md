@@ -56,6 +56,15 @@ Each run draws 3 of the 9 sectors, so you need several runs to see everything. V
 - [ ] Garden wall piece: easy enough to see? It uses the same stone as the floor.
 - [ ] Shooters: straight bolts at a standing player often pass just over the body (older issue, not from cover). Do shooters feel harmless?
 
+## 0f. Fixes from your 0.18.4 playthrough (not built yet)
+- [ ] Pillars: hide behind one, run round it. Do enemies walk round to you now, instead of standing there swinging through it?
+- [ ] Shooters hit you when you stand still. Sidestepping still avoids most bolts, ducking behind a low piece blocks them, standing behind it does not. Fair?
+- [ ] Bosses at 75% health, with shooters at the start and at every phase. Right length? Is the second-sector Kaelen now too short?
+- [ ] Third-sector boss: are the shooters too much? Is the Ronin-7 Edition still far too long?
+- [ ] Shooters and the boss can stand inside each other. Does it bother you?
+- [ ] Double Katana: do the Kiai Palm and Spirit Blade texts now match what you do with your hands? Left-handed too
+- [ ] A bolt hitting a wall or pillar makes a quiet sound. Too loud, too quiet?
+
 ## 1. Must pass
 - [ ] The app starts, shows version 0.18.1, and your older save still loads: Echoes and unlocks intact
 - [ ] Frame rate holds in late rooms and boss fights (OVR Metrics: 90 FPS, at most 1% stale frames, GPU 10 ms or less). Tightest in the editor: Rust boss, Velorum boss
