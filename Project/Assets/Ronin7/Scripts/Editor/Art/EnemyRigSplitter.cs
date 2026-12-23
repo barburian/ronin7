@@ -258,6 +258,17 @@ namespace Ronin7.Editor.Art
                     new Bump("Squint", new Vector3(0.02f, 0.426f, 0.062f), 0.012f, new Vector3(0f, -0.003f, 0f), true),
                 },
             },
+            // Mask over the lower face: brows and eyes only, the jaw stays shut.
+            ["Sever"] = new Body { mesh = "Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Sever2_Skinned.asset",
+                armCut = 0.12f, elbow = 0.45f, knee = 0.26f, ankle = 0.065f, ankleBand = 0.06f, legFull = 0.3f, legNone = 0.45f, crotchBand = 0.015f, waist = 0.57f, neck = 0.8f, neckBand = 0.03f, head = 0.832f, headBand = 0.03f, chinTilt = 30f,
+                bumps = new[]
+                {
+                    new Bump("BrowDown", new Vector3(0.014f, 0.396f, 0.07f), 0.021f, new Vector3(-0.002f, -0.006f, 0.001f), true),
+                    new Bump("BrowUp", new Vector3(0.017f, 0.401f, 0.069f), 0.021f, new Vector3(0f, 0.006f, 0f), true),
+                    new Bump("Squint", new Vector3(0.02f, 0.378f, 0.06f), 0.012f, new Vector3(0f, 0.003f, 0.001f), true),
+                    new Bump("Squint", new Vector3(0.02f, 0.391f, 0.062f), 0.012f, new Vector3(0f, -0.003f, 0f), true),
+                },
+            },
         };
 
         /// <summary>Splits the baked enemy prefab in place. Repeatable: it always starts from the source mesh.</summary>
