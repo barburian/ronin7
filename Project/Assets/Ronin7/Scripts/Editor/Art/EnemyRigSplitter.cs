@@ -269,6 +269,17 @@ namespace Ronin7.Editor.Art
                     new Bump("Squint", new Vector3(0.02f, 0.391f, 0.062f), 0.012f, new Vector3(0f, -0.003f, 0f), true),
                 },
             },
+            // Visible face; every push stops short of the round glasses, so there is no squint.
+            ["Broker"] = new Body { mesh = "Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Broker_Skinned.asset",
+                armCut = 0.12f, elbow = 0.45f, knee = 0.285f, ankle = 0.065f, ankleBand = 0.06f, legFull = 0.34f, legNone = 0.47f, crotchBand = 0.03f, waist = 0.57f, neck = 0.812f, neckBand = 0.03f, head = 0.843f, headBand = 0.03f, chinTilt = 35f, neckHalfWidth = 0.08f, mouth = 0.858f,
+                bumps = new[]
+                {
+                    new Bump("BrowDown", new Vector3(0.016f, 0.442f, 0.071f), 0.016f, new Vector3(-0.001f, -0.005f, 0.001f), true),
+                    new Bump("BrowUp", new Vector3(0.018f, 0.446f, 0.069f), 0.018f, new Vector3(0f, 0.006f, 0f), true),
+                    new Bump("Snarl", new Vector3(0.013f, 0.369f, 0.066f), 0.014f, new Vector3(0.001f, 0.005f, 0.002f), true),
+                    new Bump("Snarl", new Vector3(0.025f, 0.37f, 0.055f), 0.013f, new Vector3(0f, 0.004f, 0.003f), true),
+                },
+            },
         };
 
         /// <summary>Splits the baked enemy prefab in place. Repeatable: it always starts from the source mesh.</summary>
