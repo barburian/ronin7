@@ -21,7 +21,7 @@ namespace Ronin7.EditorTools
         {
             "Program_Operative_Grunt", "Samurai-4", "Vane", "Ash-World_Scavenger", "Dominion_Trooper", "Iron_Dojo_Warden-Cadre", "Stance_Monk",
             "Bone_Caller", "Sapper", "Collector", "Diver", "Glass_Knight", "Rust_Jackal", "Slag_Hauler", "Chain_Marshal", "Maelgorn_Boss",
-            "Kaelen", "Aldric", "Sever", "Broker",
+            "Kaelen", "Aldric", "Sever", "Broker", "Kerrax", "Ronin-7_Edition_Clone",
         };
         private const float HandleRadius = 0.018f, WristTilt = 25f; // m, degrees
 
@@ -47,10 +47,13 @@ namespace Ronin7.EditorTools
                 var original = AssetDatabase.LoadAssetAtPath<Mesh>(src.mesh);
                 var mesh = UnityEngine.Object.Instantiate(original);
                 mesh.name = body + "_Fist";
-                float drop = body == "Broker" ? 0f : WristTilt; // his blaster's barrel is square to the handle, so a dropped handle aims it at the floor
+                var sword = SettingsPanelBuilder.FindChildByName(main.parent, "Sword"); // Kerrax and the Edition: baked, not equipped at spawn
+                // Level handle: the Broker's barrel is square to it and would aim at the floor; a baked sword's tip is that boss's parry line.
+                float drop = body == "Broker" || sword != null ? 0f : WristTilt;
                 Close(mesh, smr, main, true, drop);
                 Close(mesh, smr, off, false, drop);
                 SmoothNormals(mesh, original);
+                if (sword != null) HoldKatana(sword, main, src);
 
                 EditorUtil.EnsureFolder(Folder);
                 var saved = AssetDatabase.LoadAssetAtPath<Mesh>(path);
@@ -64,6 +67,25 @@ namespace Ronin7.EditorTools
                 PrefabUtility.SaveAsPrefabAsset(root, prefab);
             }
             finally { PrefabUtility.UnloadPrefabContents(root); }
+        }
+
+        /// <summary>Seats a baked sword in the closed fist and swaps its cubes for the EW_Sword model. The point stays where the open hand had it: shoulder to BladeTip is that boss's parry line.</summary>
+        private static void HoldKatana(Transform sword, Transform socket, Source open)
+        {
+            var holder = sword.Find("Blade");
+            float length = holder.Find(EnemyWeaponDefinition.TipName).localPosition.z;
+            Vector3 tip = open.mainPos + open.mainRot * Vector3.forward * length, line = (tip - socket.localPosition).normalized;
+            sword.SetLocalPositionAndRotation(tip - line * length, Quaternion.FromToRotation(socket.localRotation * Vector3.forward, line) * socket.localRotation);
+            foreach (var old in holder.GetComponentsInChildren<MeshRenderer>(true)) UnityEngine.Object.DestroyImmediate(old.gameObject);
+            var kit = EnemyWeaponBuilder.Load("Sword");
+            float scale = length / kit.tip.z;
+            foreach (var part in kit.prefab.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                var copy = UnityEngine.Object.Instantiate(part.gameObject, holder).transform;
+                copy.name = part.name;
+                copy.localPosition = part.transform.localPosition * scale;
+                copy.localScale = part.transform.localScale * scale;
+            }
         }
 
         /// <summary>The body mesh a fist copy was made from (the mesh itself when it is not a copy).</summary>

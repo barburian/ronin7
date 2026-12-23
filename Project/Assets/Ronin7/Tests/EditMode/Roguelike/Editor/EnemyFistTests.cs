@@ -49,6 +49,17 @@ namespace Ronin7.Tests.EditMode
             }
         }
 
+        // The two bosses with a baked sword: shoulder to BladeTip is their parry line (numbers from before the fists).
+        [TestCase("Kerrax", 0.7314f, 0.8298f, 1.1012f)] [TestCase("Ronin-7_Edition_Clone", 0.5570f, 0.8815f, 0.9878f)]
+        public void BakedSwordBoss_HoldsTheNewSword_WithItsTipWhereItWas(string body, float x, float y, float z)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Ronin7/Prefabs/Roguelike/Enemies/" + body + ".prefab");
+            var tip = SettingsPanelBuilder.FindChildByName(prefab.transform, EnemyWeaponDefinition.TipName);
+            Assert.Less(Vector3.Distance(new Vector3(x, y, z), tip.position), 1e-3f);
+            var parts = tip.parent.GetComponentsInChildren<MeshFilter>(true).Select(f => f.sharedMesh);
+            var model = EnemyWeaponBuilder.Load("Sword").prefab.GetComponentsInChildren<MeshFilter>(true).Select(f => f.sharedMesh);
+            CollectionAssert.AreEquivalent(model, parts);
+        }
         // Tips are the parry and shot data: the models must follow them, never the other way round.
         [TestCase("Dagger", 0f, 0.34f)] [TestCase("TwinBlade", 0f, 0.52f)] [TestCase("Spear", 0f, 1.47f)] [TestCase("Baton", 0f, 0.52f)]
         [TestCase("Hammer", 0f, 0.9f)] [TestCase("Glaive", 0.04f, 1.42f)] [TestCase("Bomb", 0f, 0.08f)]
