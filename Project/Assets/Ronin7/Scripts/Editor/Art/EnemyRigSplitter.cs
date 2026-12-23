@@ -232,6 +232,19 @@ namespace Ronin7.Editor.Art
             ["Redaction_Construct"] = new Body { mesh = "Assets/Ronin7/Art/Generated/Characters3D/Enemies/Rigged/Redaction_Construct_Skinned.asset",
                 armCut = 0.08f, armSmooth = 12, elbow = 0.35f, elbowBand = 0.16f, knee = 0.28f, legFull = 0.32f, legNone = 0.45f, crotchBand = 0.003f, waist = 0.6f, neck = 0.81f, neckBand = 0.03f, head = 0.845f, headBand = 0.03f, chinTilt = 20f, neckHalfWidth = 0.065f, ankle = 0.08f, ankleBand = 0.06f, dropJaw = true, stiffHangers = true,
             },
+            // P13-17 bosses. Visible face, leather jacket.
+            ["Kaelen"] = new Body { mesh = "Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Kaelen_Skinned.asset",
+                armCut = 0.12f, armSmooth = 8, elbow = 0.45f, knee = 0.27f, ankle = 0.065f, ankleBand = 0.06f, legFull = 0.32f, legNone = 0.45f, crotchBand = 0.025f, waist = 0.57f, neck = 0.828f, neckBand = 0.03f, head = 0.86f, headBand = 0.03f, chinTilt = 35f, mouth = 0.875f,
+                bumps = new[]
+                {
+                    new Bump("BrowDown", new Vector3(0.014f, 0.43f, 0.058f), 0.021f, new Vector3(-0.002f, -0.006f, 0.001f), true),
+                    new Bump("BrowUp", new Vector3(0.017f, 0.435f, 0.057f), 0.021f, new Vector3(0f, 0.006f, 0f), true),
+                    new Bump("Snarl", new Vector3(0.013f, 0.392f, 0.057f), 0.017f, new Vector3(0.001f, 0.005f, 0.002f), true),
+                    new Bump("Snarl", new Vector3(0.028f, 0.402f, 0.045f), 0.021f, new Vector3(0f, 0.004f, 0.003f), true),
+                    new Bump("Squint", new Vector3(0.02f, 0.413f, 0.05f), 0.012f, new Vector3(0f, 0.003f, 0.001f), true),
+                    new Bump("Squint", new Vector3(0.02f, 0.426f, 0.052f), 0.012f, new Vector3(0f, -0.003f, 0f), true),
+                },
+            },
         };
 
         /// <summary>Splits the baked enemy prefab in place. Repeatable: it always starts from the source mesh.</summary>
