@@ -230,8 +230,9 @@ namespace Ronin7.World
         /// the arch's width and <see cref="GateDepth"/> in front of the north wall. Pure: polled each
         /// frame by RunArenaController, so it works for smooth walking and teleporting alike (a
         /// physics trigger would miss a teleport and needs a rigidbody on the rig).</summary>
-        public static int GateIndexAt(Vector2 headXZ, int count, float halfExtent)
+        public static int GateIndexAt(Vector2 headXZ, int count, float halfExtent, int wall = 0)
         {
+            for (int k = 0; k < wall; k++) headXZ = new Vector2(-headXZ.y, headXZ.x); // turn the arena so the gate wall is north
             float innerWall = halfExtent - WallThickness * 0.5f;
             if (headXZ.y < innerWall - GateDepth) return -1;
             for (int i = 0; i < count; i++)
@@ -239,13 +240,57 @@ namespace Ronin7.World
             return -1;
         }
 
-        /// <summary>Raises one arch per choice on the north wall: two posts, a lintel, a glowing kind-coloured
+        /// <summary>Head-to-wall distance a gate wall needs, so an arch never rises over the player or fills the view.</summary>
+        public const float GateStandOff = 3f;
+
+        /// <summary>Which wall the gates rise on (quarter turns clockwise from north): the wall being looked at, else the
+        /// next one the view line would cross, else the one least behind. Skips walls closer than
+        /// <see cref="GateStandOff"/> and walls <paramref name="clear"/> rejects; north when none is left. Pure.</summary>
+        public static int PickGateWall(Vector2 head, Vector2 fwd, float halfExtent, System.Func<int, bool> clear)
+        {
+            int best = 0;
+            float bestScore = float.MaxValue;
+            fwd.Normalize();
+            for (int w = 0; w < 4; w++)
+            {
+                Vector2 outward = w == 0 ? Vector2.up : w == 1 ? Vector2.right : w == 2 ? Vector2.down : Vector2.left;
+                float room = halfExtent - Vector2.Dot(head, outward), facing = Vector2.Dot(fwd, outward);
+                if (room < GateStandOff) continue;
+                float score = facing > 0.01f ? room / facing : 1e6f - facing;
+                if (score < bestScore && clear(w)) { best = w; bestScore = score; }
+            }
+            return best;
+        }
+
+        private static readonly Collider[] GateHits = new Collider[16];
+
+        /// <summary>True when no fixed collider (pillar, hoist) stands where the arches would rise on <paramref name="wall"/>.</summary>
+        public static bool GateWallClear(Transform arena, int count, float halfExtent, int wall)
+        {
+            Quaternion turn = arena.rotation * Quaternion.Euler(0f, 90f * wall, 0f);
+            for (int i = 0; i < count; i++)
+            {
+                Vector3 centre = arena.position + turn * new Vector3(GateX(i, count, halfExtent), GateHeight * 0.5f, halfExtent - 1f);
+                int n = Physics.OverlapBoxNonAlloc(centre, new Vector3(GateWidth * 0.5f + 0.2f, 1f, 0.6f), GateHits, turn, ~0, QueryTriggerInteraction.Ignore);
+                for (int h = 0; h < n; h++)
+                    if (GateHits[h].attachedRigidbody == null && !(GateHits[h] is CharacterController)) return false;
+            }
+            return true;
+        }
+
+        /// <summary>Doorway brightness by head distance: glows across the room, nearly dark by the time you are close
+        /// enough for it to fill the view (the pick happens inside 1.8 m), so walking in never flashes pure colour.</summary>
+        public static float DoorwayGlow(float distance) => Mathf.Lerp(0.1f, 1.6f, Mathf.InverseLerp(1.8f, 4f, distance));
+
+        /// <summary>Raises one arch per choice on <paramref name="wall"/> (quarter turns from north): two posts, a lintel, a glowing kind-coloured
         /// doorway and a big TextMeshPro label ("ELITE" + one-line hint; the sector's name and colour when <paramref name="sectors"/> is set). Called once, after the reward
         /// is resolved. Returns the root (destroy it to drop the gates).</summary>
-        public static GameObject BuildExitGates(Transform parent, IReadOnlyList<RoomKind> choices, float halfExtent, Material surfaceMaterial, SectorId[] sectors = null)
+        public static GameObject BuildExitGates(Transform parent, IReadOnlyList<RoomKind> choices, float halfExtent, Material surfaceMaterial, SectorId[] sectors = null, int wall = 0)
         {
             var root = new GameObject("ExitGates");
             root.transform.SetParent(parent, false);
+            root.transform.localRotation = Quaternion.Euler(0f, 90f * wall, 0f);
+            ArchSightline.Row = root.transform.right;
             int n = choices.Count;
             float z = halfExtent - WallThickness * 0.5f - 0.15f;
             ArchSightline.Arches.Clear();
@@ -263,7 +308,7 @@ namespace Ronin7.World
                 GatePart(gate.transform, "PostR", new Vector3(half + 0.1f, GateHeight * 0.5f, 0f), new Vector3(0.2f, GateHeight, 0.3f), c * 0.6f, surfaceMaterial, true);
                 GatePart(gate.transform, "Lintel", new Vector3(0f, GateHeight + 0.1f, 0f), new Vector3(GateWidth + 0.4f, 0.2f, 0.3f), c * 0.6f, surfaceMaterial, false);
                 // Doorway: unlit and brighter than 1 so bloom gives it a glow; reads as "a way through".
-                GatePart(gate.transform, "Doorway", new Vector3(0f, GateHeight * 0.5f, 0.1f), new Vector3(GateWidth, GateHeight, 0.02f), c * 1.6f, VrUiMaterials.SharedUnlit, false);
+                GatePart(gate.transform, "Doorway", new Vector3(0f, GateHeight * 0.5f, 0.1f), new Vector3(GateWidth, GateHeight, 0.02f), c * DoorwayGlow(float.MaxValue), VrUiMaterials.SharedUnlit, false);
 
                 var labelGo = new GameObject("Label");
                 labelGo.transform.SetParent(gate.transform, false);

@@ -247,7 +247,7 @@ namespace Ronin7.Flow
         internal void KeepClearOfArches(Transform head)
         {
             var rt = (RectTransform)transform;
-            follow.Aim = (from, fwd) => ArchSightline.ClearDirection(from, ArchSightline.Arches,
+            follow.Aim = (from, fwd) => ArchSightline.ClearDirection(from, ArchSightline.Arches, ArchSightline.Row,
                 Mathf.Atan2(rt.rect.width * rt.lossyScale.x * 0.5f, FollowDistance) * Mathf.Rad2Deg, fwd);
             follow.Snap(transform, head);
         }

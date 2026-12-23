@@ -92,6 +92,8 @@ namespace Ronin7.World
         private SectorId[] gateSectors; // P13-02: the sector behind each arch after a Boss, else null
         private GameObject gatesRoot;
         private int lastGate = -1;
+        private int gateWall; // quarter turns from north
+        private Renderer[] doorways;
         private readonly List<RoomKind> gateKinds = new(3);
 
         private void OnEnable()
@@ -147,7 +149,7 @@ namespace Ronin7.World
             EventBus.Publish(new RoomProgress(Remaining));
         }
 
-        /// <summary>P2-04: raise one arch per choice on the north wall (after the reward is resolved).</summary>
+        /// <summary>P2-04: raise one arch per choice on the wall the player faces (after the reward is resolved).</summary>
         private void OnPathChoiceOffered(PathChoiceOffered offer)
         {
             if (offer.Choices == null || offer.Choices.Length == 0 || RunState.Map == null) return;
@@ -155,19 +157,29 @@ namespace Ronin7.World
             gateKinds.Clear();
             foreach (int id in offer.Choices) gateKinds.Add(RunState.Map[id].Kind);
             if (halfExtent <= 0f) halfExtent = arenaHalfExtent > 0f ? arenaHalfExtent : RunScaling.ArenaHalfExtent(RunState.CurrentNode.Kind);
+            GetHeadLocal(out Vector2 head, out Vector2 fwd);
+            gateWall = ArenaGeometryBuilder.PickGateWall(head, fwd, halfExtent,
+                w => ArenaGeometryBuilder.GateWallClear(transform, gateKinds.Count, halfExtent, w));
             gatesRoot = ArenaGeometryBuilder.BuildExitGates(transform, gateKinds, halfExtent,
-                roomLibrary != null ? roomLibrary.surfaceMaterial : null, offer.Sectors);
+                roomLibrary != null ? roomLibrary.surfaceMaterial : null, offer.Sectors, gateWall);
             gateChoices = offer.Choices;
             gateSectors = offer.Sectors;
-            GetHeadLocal(out Vector2 head, out _);
-            lastGate = ArenaGeometryBuilder.GateIndexAt(head, gateChoices.Length, halfExtent);
+            doorways = new Renderer[gateKinds.Count];
+            for (int i = 0; i < doorways.Length; i++) doorways[i] = gatesRoot.transform.GetChild(i).Find("Doorway").GetComponent<Renderer>();
+            lastGate = ArenaGeometryBuilder.GateIndexAt(head, gateChoices.Length, halfExtent, gateWall);
         }
 
         /// <summary>Head-in-arch poll (no allocation). Fires <see cref="PathChosen"/> once.</summary>
         private void PollGates()
         {
             GetHeadLocal(out Vector2 head, out _);
-            int gate = ArenaGeometryBuilder.GateIndexAt(head, gateChoices.Length, halfExtent);
+            for (int i = 0; i < doorways.Length; i++)
+            {
+                Vector3 door = transform.InverseTransformPoint(doorways[i].transform.position);
+                Color c = gateSectors != null ? SectorText.Color(gateSectors[i]) : RoomKindText.Color(gateKinds[i]);
+                RendererTint.Apply(doorways[i], c * ArenaGeometryBuilder.DoorwayGlow(Vector2.Distance(head, new Vector2(door.x, door.z))));
+            }
+            int gate = ArenaGeometryBuilder.GateIndexAt(head, gateChoices.Length, halfExtent, gateWall);
             if (gate >= 0 && gate != lastGate)
             {
                 int id = gateChoices[gate];

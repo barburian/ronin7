@@ -60,6 +60,66 @@ namespace Ronin7.Tests.EditMode.Roguelike.World
         }
 
         [Test]
+        public void GateWall_IsTheOneLookedAt_ElseTheNext_NeverOnTopOfThePlayer()
+        {
+            System.Func<int, bool> open = w => true;
+            var dirs = new[] { Vector2.up, Vector2.right, Vector2.down, Vector2.left };
+            for (int w = 0; w < 4; w++) Assert.AreEqual(w, ArenaGeometryBuilder.PickGateWall(Vector2.zero, dirs[w], 8f, open));
+            var northEast = new Vector2(0.4f, 1f);
+            Assert.AreEqual(1, ArenaGeometryBuilder.PickGateWall(Vector2.zero, northEast, 8f, w => w != 0), "blocked: the next wall in view");
+            Assert.AreEqual(1, ArenaGeometryBuilder.PickGateWall(new Vector2(0f, 6f), northEast, 8f, open), "too close to north");
+            Assert.AreEqual(0, ArenaGeometryBuilder.PickGateWall(Vector2.zero, Vector2.right, 8f, w => false), "nothing clear: north");
+        }
+
+        [Test]
+        public void TurnedGates_StandOnTheirWall_AndPickThere([Values(0, 1, 2, 3)] int wall)
+        {
+            var parent = new GameObject("Parent");
+            try
+            {
+                var root = ArenaGeometryBuilder.BuildExitGates(parent.transform, new[] { RoomKind.Combat, RoomKind.Shop, RoomKind.Elite }, 8f, null, null, wall);
+                for (int i = 0; i < 3; i++)
+                {
+                    Vector3 stand = root.transform.GetChild(i).TransformPoint(new Vector3(0f, 0f, -0.5f)); // just in front of the arch
+                    Assert.AreEqual(i, ArenaGeometryBuilder.GateIndexAt(new Vector2(stand.x, stand.z), 3, 8f, wall));
+                }
+                Assert.AreEqual(-1, ArenaGeometryBuilder.GateIndexAt(Vector2.zero, 3, 8f, wall));
+            }
+            finally
+            {
+                Object.DestroyImmediate(parent);
+            }
+        }
+
+        [Test]
+        public void GateWallClear_SeesAPillar_OnlyOnItsWall()
+        {
+            var arena = new GameObject("Arena");
+            var pillar = new GameObject("Pillar");
+            try
+            {
+                pillar.transform.position = new Vector3(8f, 1f, 0f); // east rim, middle
+                pillar.AddComponent<BoxCollider>().size = new Vector3(1.2f, 4f, 1.2f);
+                Physics.SyncTransforms();
+                Assert.IsFalse(ArenaGeometryBuilder.GateWallClear(arena.transform, 1, 8f, 1));
+                Assert.IsTrue(ArenaGeometryBuilder.GateWallClear(arena.transform, 1, 8f, 3));
+            }
+            finally
+            {
+                Object.DestroyImmediate(arena);
+                Object.DestroyImmediate(pillar);
+            }
+        }
+
+        [Test]
+        public void Doorway_IsDimBeforeItCanFillTheView()
+        {
+            float pick = new Vector2(ArenaGeometryBuilder.GateWidth * 0.5f, ArenaGeometryBuilder.GateDepth).magnitude; // furthest picking spot
+            Assert.LessOrEqual(ArenaGeometryBuilder.DoorwayGlow(pick), 0.1f + 1e-4f);
+            Assert.Greater(ArenaGeometryBuilder.DoorwayGlow(5f), 1f);
+        }
+
+        [Test]
         public void SectorArch_LabelAndFrame_CarryTheSectorColour([Values] SectorId id)
         {
             var parent = new GameObject("Parent");
@@ -92,7 +152,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.World
             for (float z = -half + 1f; z <= half - 2f; z += 1f)
             {
                 var head = new Vector3(x, 1.6f, z);
-                Vector3 dir = ArchSightline.ClearDirection(head, arches, Mathf.Atan2(panelHalf, distance) * Mathf.Rad2Deg, Vector3.forward);
+                Vector3 dir = ArchSightline.ClearDirection(head, arches, Vector3.right, Mathf.Atan2(panelHalf, distance) * Mathf.Rad2Deg, Vector3.forward);
                 Vector3 across = Vector3.Cross(Vector3.up, dir);
                 for (float s = -panelHalf; s <= panelHalf; s += 0.05f)
                 {
