@@ -190,6 +190,12 @@ namespace Ronin7.Editor.Art
                     new Bump("Squint", new Vector3(0.02f, 0.43f, 0.042f), 0.012f, new Vector3(0f, -0.003f, 0f), true),
                 },
             },
+            // P13-17 batch 5. Clawed ember body with a sculpted mask of a face: no face shapes. The tail spikes between the legs hang from the hips.
+            // Source arm weights are kept: they hold the hand repair.
+            ["Obsidian-Synod_variant_03"] = new Body { mesh = "Assets/Ronin7/Art/Generated/Characters3D/Diversity/Obsidian-Synod/Rigged/Obsidian-Synod_variant_03_Skinned.asset",
+                elbow = 0.38f, knee = 0.28f, legFull = 0.3f, legNone = 0.48f, crotchBand = 0.03f, waist = 0.6f, neck = 0.83f, neckBand = 0.03f, head = 0.88f, headBand = 0.06f, chinTilt = 35f, neckHalfWidth = 0.1f, ankle = 0.08f, ankleBand = 0.08f, dropJaw = true,
+                hangs = new[] { new Hang(new Vector3(-0.035f, -0.3f, -0.2f), new Vector3(0.035f, -0.05f, -0.05f), 0.3f, 0.03f) },
+            },
         };
 
         /// <summary>Splits the baked enemy prefab in place. Repeatable: it always starts from the source mesh.</summary>
