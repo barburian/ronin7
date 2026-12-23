@@ -3531,17 +3531,17 @@ MonoBehaviour:
   wallRunGravityScale: 0.25
   wallRunMaxSeconds: 2.5
   wallProbeDistance: 0.9
-  wallRunMinSpeed: 3.5
+  wallRunMinSpeed: 2.6
   wallJumpPushSpeed: 3.5
   wallRunMaxFallSpeed: -1.5
   dashSpeed: 6
   dashDuration: 0.15
   dashCooldown: 0.6
-  runMultiplier: 2.2
+  runMultiplier: 1.6
   crouchEyeOffset: -0.55
   crouchSpeedMultiplier: 0.5
   crouchSmoothTime: 0.15
-  slideStartSpeed: 9
+  slideStartSpeed: 6.5
   slideDuration: 0.9
   useSnapTurn: 1
   snapTurnDegrees: 45

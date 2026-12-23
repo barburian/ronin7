@@ -48,7 +48,7 @@ namespace Ronin7.Player
         [Tooltip("How far to the side a wall must be (from the capsule center) to count as adjacent.")]
         [SerializeField] private float wallProbeDistance = 0.9f;
         [Tooltip("Minimum horizontal speed to sustain a wall run (run-speed territory).")]
-        [SerializeField] private float wallRunMinSpeed = 3.5f;
+        [SerializeField] private float wallRunMinSpeed = 2.6f;
         [Tooltip("Horizontal push-off speed when jumping out of a wall run.")]
         [SerializeField] private float wallJumpPushSpeed = 3.5f;
         [Tooltip("Slowest allowed fall while wall-running, so the run reads as a run, not a slide.")]
@@ -61,7 +61,9 @@ namespace Ronin7.Player
 
         [Header("Run")]
         [Tooltip("Move-speed multiplier while run mode is toggled on.")]
-        [SerializeField] private float runMultiplier = 2.2f;
+        [SerializeField] private float runMultiplier = 1.6f; // 4 m/s
+        [Tooltip("How fast stick movement gains and loses speed (m/s per second): 16 = a run starts and stops in 0.25 s.")]
+        [SerializeField] private float moveRamp = 16f;
 
         [Header("Crouch")]
         [Tooltip("How far the viewpoint drops while crouched or sliding (metres, negative = down).")]
@@ -73,7 +75,7 @@ namespace Ronin7.Player
 
         [Header("Slide")]
         [Tooltip("Ground speed at the moment a run-dash slide starts; eases back down to run speed.")]
-        [SerializeField] private float slideStartSpeed = 9f;
+        [SerializeField] private float slideStartSpeed = 6.5f;
         [SerializeField] private float slideDuration = 0.9f;
 
         [Header("Turn")]
@@ -103,6 +105,7 @@ namespace Ronin7.Player
         private float verticalVelocity;
         private bool snapArmed = true;
         private ComfortVignette vignette;
+        private Vector3 stickVelocity;         // ramped stick movement (m/s, horizontal)
         private float turnRing, moveRing;      // this frame's comfort-ring requests; the stronger one wins
         private float snapRingUntil = -1f;
         private float dashEndTime = -1f;
@@ -228,6 +231,7 @@ namespace Ronin7.Player
             {
                 if (movementSuspended == value) return;
                 movementSuspended = value;
+                stickVelocity = Vector3.zero;
                 verticalVelocity = 0f;
                 airImpulse = Vector3.zero;
                 wallRunTimer = 0f;
@@ -442,6 +446,22 @@ namespace Ronin7.Player
 
         private void HandleNormalMove()
         {
+            // Teleport mode: the move stick aims the arc instead of walking.
+            Vector2 input = !teleportMode && !StickSuspended && moveAction != null && moveAction.action != null
+                ? moveAction.action.ReadValue<Vector2>()
+                : Vector2.zero;
+
+            Vector3 forward = cameraTransform != null ? cameraTransform.forward : transform.forward;
+            Vector3 right = cameraTransform != null ? cameraTransform.right : transform.right;
+            forward.y = 0f; right.y = 0f;
+            forward.Normalize(); right.Normalize();
+
+            float stickSpeed = isRunning ? moveSpeed * runMultiplier
+                : isCrouching ? moveSpeed * crouchSpeedMultiplier
+                : moveSpeed;
+            // Keeps ramping under a dash, so the dash hands over to whatever the stick asks for.
+            stickVelocity = Vector3.MoveTowards(stickVelocity, (forward * input.y + right * input.x) * stickSpeed, moveRamp * Time.deltaTime);
+
             Vector3 horizontal;
             if (IsSliding)
             {
@@ -449,28 +469,9 @@ namespace Ronin7.Player
                 float t = 1f - (slideEndTime - Time.time) / slideDuration;
                 float speed = Mathf.Lerp(slideStartSpeed, moveSpeed * runMultiplier, t * t);
                 horizontal = slideDirection * speed;
+                stickVelocity = horizontal; // the slide ends at run speed and ramps on from there
             }
-            else if (Time.time < dashEndTime)
-            {
-                horizontal = dashHorizontal;
-            }
-            else
-            {
-                // Teleport mode: the move stick aims the arc instead of walking.
-                Vector2 input = !teleportMode && !StickSuspended && moveAction != null && moveAction.action != null
-                    ? moveAction.action.ReadValue<Vector2>()
-                    : Vector2.zero;
-
-                Vector3 forward = cameraTransform != null ? cameraTransform.forward : transform.forward;
-                Vector3 right = cameraTransform != null ? cameraTransform.right : transform.right;
-                forward.y = 0f; right.y = 0f;
-                forward.Normalize(); right.Normalize();
-
-                float speed = isRunning ? moveSpeed * runMultiplier
-                    : isCrouching ? moveSpeed * crouchSpeedMultiplier
-                    : moveSpeed;
-                horizontal = (forward * input.y + right * input.x) * speed;
-            }
+            else horizontal = IsDashing ? dashHorizontal : stickVelocity;
 
             bool grounded = controller.isGrounded;
             if (grounded)
@@ -546,9 +547,7 @@ namespace Ronin7.Player
             Vector3 flat = horizontal + airImpulse;
             if (Time.deltaTime > 0f) // paused = standing still
             {
-                Vector3 side = cameraTransform != null ? cameraTransform.right : transform.right;
-                side.y = 0f;
-                moveRing = MoveRing(flat.magnitude, moveSpeed, moveSpeed * runMultiplier, Mathf.Abs(Vector3.Dot(flat.normalized, side.normalized)));
+                moveRing = MoveRing(flat.magnitude, moveSpeed, moveSpeed * runMultiplier, Mathf.Abs(Vector3.Dot(flat.normalized, right)));
             }
 
             Vector3 motion = flat + Vector3.up * verticalVelocity;

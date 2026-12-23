@@ -79,5 +79,18 @@ namespace Ronin7.Tests.EditMode
             Assert.AreEqual(ContinuousLocomotion.FastRing, ContinuousLocomotion.MoveRing(9f, walk, run, 1f), 1e-4f, "a slide goes no higher");
             Assert.Less(ContinuousLocomotion.MoveRing(1.25f, walk, run, 0f), ahead, "crouch-walking is lighter still");
         }
+
+        /// <summary>The scenes carry their own copy of these numbers, so changing only the code default does nothing.</summary>
+        [Test]
+        public void ShippedScenes_RunAtFourMetresPerSecond([Values("RunArena", "Training")] string scene)
+        {
+            string yaml = System.IO.File.ReadAllText($"Assets/Ronin7/Scenes/{scene}.unity");
+            float Value(string field) => float.Parse(System.Text.RegularExpressions.Regex.Match(yaml, $@"\n  {field}: ([\d.]+)").Groups[1].Value,
+                System.Globalization.CultureInfo.InvariantCulture);
+            float run = Value("moveSpeed") * Value("runMultiplier");
+            Assert.AreEqual(4f, run, 1e-3f);
+            Assert.Greater(Value("slideStartSpeed"), run, "a slide is a burst");
+            Assert.Less(Value("wallRunMinSpeed"), run, "a run can hold a wall run");
+        }
     }
 }
