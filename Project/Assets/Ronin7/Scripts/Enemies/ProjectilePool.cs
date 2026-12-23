@@ -117,12 +117,18 @@ namespace Ronin7.Enemies
                 return inst;
             }
 
-            // Grey-box bolt: a small unlit-ish sphere with a SphereCollider trigger + Rigidbody.
+            // Bolt: a glowing orb at the hit size with a SphereCollider trigger + Rigidbody and a short trail.
             // Projectile.Awake() configures the Rigidbody/collider; we only build the GameObject.
             var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             go.name = $"Bolt {index:00}";
             go.transform.SetParent(transform, false);
-            go.GetComponent<Renderer>().sharedMaterial = Ronin7.Core.VrUiMaterials.SharedUnlit; // no default material on player builds
+            go.GetComponent<Renderer>().sharedMaterial = Resources.Load<Material>("Vfx/BoltOrb");
+            go.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var trail = go.AddComponent<TrailRenderer>();
+            trail.sharedMaterial = Resources.Load<Material>("Vfx/BoltTrail");
+            trail.time = 0.2f;
+            trail.minVertexDistance = 0.08f;
+            trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
             // Replace the auto SphereCollider's role is fine, but ensure exactly the components
             // Projectile requires exist (CreatePrimitive already adds a SphereCollider).

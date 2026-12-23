@@ -19,6 +19,23 @@ namespace Ronin7.Tests.EditMode
             Assert.AreEqual(0f, Vector3.Distance(Vector3.forward, d), 1e-5f);
         }
 
+        [Test] public void PooledBolt_HasOrbAndTrail_AndKeepsItsHitSize()
+        {
+            var poolGo = new GameObject("pool");
+            try
+            {
+                var bolt = (Projectile)typeof(ProjectilePool).GetMethod("CreateBolt", Bf).Invoke(poolGo.AddComponent<ProjectilePool>(), new object[] { 0 });
+                typeof(Projectile).GetMethod("Awake", Bf).Invoke(bolt, null);
+                bolt.Launch(null, null, Vector3.zero, Quaternion.identity, 8f, 5f, 4f, 0.12f, Color.yellow, poolGo.transform);
+                var orb = bolt.GetComponent<MeshRenderer>();
+                Assert.AreEqual("Ronin7/BoltOrb", orb.sharedMaterial.shader.name);
+                Assert.IsNotNull(bolt.GetComponent<TrailRenderer>().sharedMaterial, "no material = magenta on the player");
+                Assert.AreEqual(0.24f, orb.bounds.size.x, 1e-3f, "drawn at the size you must hit");
+                Assert.AreEqual(0.12f, bolt.GetComponent<SphereCollider>().radius * bolt.transform.lossyScale.x, 1e-5f);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(poolGo); }
+        }
+
         [Test] public void ReflectDirection_ZeroDistance_Reverse()
         {
             Vector3 d = Projectile.ReflectDirection(Vector3.one, Vector3.one, Vector3.forward);

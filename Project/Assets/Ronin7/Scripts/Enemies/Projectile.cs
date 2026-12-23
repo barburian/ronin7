@@ -31,6 +31,7 @@ namespace Ronin7.Enemies
         private ProjectilePool pool;
         private Rigidbody body;
         private SphereCollider sphere;
+        private TrailRenderer trail;
 
         private GameObject owner;          // the firer, so a bolt can't damage its own shooter
         private float damage;
@@ -99,6 +100,7 @@ namespace Ronin7.Enemies
 
             sphere = GetComponent<SphereCollider>();
             sphere.isTrigger = true;            // overlap detection; we resolve damage ourselves
+            trail = GetComponent<TrailRenderer>();
         }
 
         /// <summary>
@@ -125,6 +127,14 @@ namespace Ronin7.Enemies
 
             ApplyTint(color);
             gameObject.SetActive(true);
+            if (trail != null)
+            {
+                trail.startWidth = radius * 1.7f;
+                trail.endWidth = 0f;
+                trail.startColor = new Color(color.r, color.g * 0.65f, color.b * 0.5f); // additive: pure gold reads green
+                trail.endColor = new Color(color.r, color.g * 0.4f, 0f, 0f);
+                trail.Clear(); // pooled: no streak from where the last bolt died
+            }
             live = true;
             OnLaunched();
         }

@@ -30,7 +30,7 @@ namespace Ronin7.Audio.Vfx
         private const int DamageBurst = 4;
         private const int DeathBurst = 22;
         private const int BloodBurst = 10;
-        private const int BoltBurst = 7;
+        private const int BoltBurst = 12;
         private const int TreasureBurst = 30;
         private const int ResistedBurst = DeflectBurst / 4;
         private static readonly Color32 ResistedTint = new Color32(120, 140, 170, 255); // blue-grey
