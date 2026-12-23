@@ -56,7 +56,7 @@ Each run draws 3 of the 9 sectors, so you need several runs to see everything. V
 - [ ] Garden wall piece: easy enough to see? It uses the same stone as the floor.
 - [ ] Shooters: straight bolts at a standing player often pass just over the body (older issue, not from cover). Do shooters feel harmless?
 
-## 0f. Fixes from your 0.18.4 playthrough (new in 0.18.5)
+## 0f. Fixes from your 0.18.4 playthrough (new in 0.18.5, on the headset since 2026-12-24)
 - [ ] Pillars: hide behind one, run round it. Do enemies walk round to you now, instead of standing there swinging through it?
 - [ ] Shooters hit you when you stand still. Sidestepping still avoids most bolts, ducking behind a low piece blocks them, standing behind it does not. Fair?
 - [ ] Bosses at 75% health, with shooters at the start and at every phase. Right length? Is the second-sector Kaelen now too short?
@@ -65,7 +65,7 @@ Each run draws 3 of the 9 sectors, so you need several runs to see everything. V
 - [ ] Double Katana: do the Kiai Palm and Spirit Blade texts now match what you do with your hands? Left-handed too
 - [ ] A bolt hitting a wall or pillar makes a quiet sound. Too loud, too quiet?
 
-## 0g. Enemy hands and swords (new in 0.18.5)
+## 0g. Enemy hands and swords (new in 0.18.5, on the headset since 2026-12-24)
 - [ ] Parry the Grunt's side cuts: do they slip past your blade more than before? This is the one that got a little harder in the test
 - [ ] Do the hands really hold the weapon, also during a swing and up close?
 - [ ] New sword: can you see it coming from the front, in dark rooms too? Does the orange warning still jump out?
