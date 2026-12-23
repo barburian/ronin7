@@ -16,8 +16,9 @@ namespace Ronin7.Editor.Art
         private const int LooseShell = 50; // welded vertices; smaller parts (buckles, holsters) follow their nearest big part
 
         /// <summary>New weights; <paramref name="cut"/> is the shoulder cut radius as a share of body height. Vertices the arms
-        /// used to own by more than <paramref name="trust"/> get their leg/torso split from their neighbours instead.</summary>
-        public static BoneWeight[] Solve(Mesh mesh, string[] bones, float cut, float trust, int smooth = 4)
+        /// used to own by more than <paramref name="trust"/> get their leg/torso split from their neighbours instead.
+        /// <paramref name="stiffShells"/>: every part that is not welded to the main shell (thorns, bands) moves whole with what it sits on.</summary>
+        public static BoneWeight[] Solve(Mesh mesh, string[] bones, float cut, float trust, int smooth = 4, bool stiffShells = false)
         {
             Vector3[] v = mesh.vertices;
             BoneWeight[] old = mesh.boneWeights;
@@ -52,7 +53,7 @@ namespace Ronin7.Editor.Art
             }
 
             int[] arms = { System.Array.IndexOf(bones, "Rig_ArmL"), System.Array.IndexOf(bones, "Rig_ArmR") };
-            float[][] arm = arms.Select(a => ArmShare(pos, near, mesh.bindposes[a].inverse.GetColumn(3), cut * height, smooth)).ToArray();
+            float[][] arm = arms.Select(a => ArmShare(pos, near, mesh.bindposes[a].inverse.GetColumn(3), cut * height, smooth, stiffShells)).ToArray();
 
             // Torso/leg split: keep it where the arms never reached, spread it from there over the rest.
             var trusted = new bool[n];
@@ -107,9 +108,10 @@ namespace Ronin7.Editor.Art
         }
 
         /// <summary>0..1 per vertex: 1 past the cut, 0 on the body, harmonic in between.</summary>
-        private static float[] ArmShare(Vector3[] pos, List<int>[] near, Vector3 joint, float radius, int smooth)
+        private static float[] ArmShare(Vector3[] pos, List<int>[] near, Vector3 joint, float radius, int smooth, bool stiffShells)
         {
             int n = pos.Length;
+            List<List<int>> shells = stiffShells ? Shells(near) : null;
             bool[] inCut = pos.Select(p => (p - joint).magnitude < radius).ToArray();
             var part = new int[n];
             var parts = new List<List<int>> { new List<int>() };
@@ -125,7 +127,7 @@ namespace Ronin7.Editor.Art
             }
             // The arm: the biggest part, short of a fifth of the body, lying outside its own shoulder.
             int armPart = Enumerable.Range(1, parts.Count - 1)
-                .Where(c => parts[c].Count > LooseShell && parts[c].Count < n / 5
+                .Where(c => (!stiffShells || shells[0].Contains(parts[c][0])) && parts[c].Count > LooseShell && parts[c].Count < n / 5
                             && parts[c].Average(i => pos[i].x) * Mathf.Sign(joint.x) > Mathf.Abs(joint.x) * 1.2f)
                 .OrderByDescending(c => parts[c].Count).DefaultIfEmpty(0).First();
             if (armPart == 0) throw new System.InvalidOperationException("[ArmWeightCleaner] The arm does not separate from the body at this cut.");
@@ -144,7 +146,33 @@ namespace Ronin7.Editor.Art
                     if (inCut[i] && near[i].Count > 0) share[i] = near[i].Average(j => share[j]);
             for (int pass = 0; pass < smooth; pass++)
                 share = share.Select((s, i) => near[i].Count == 0 ? s : 0.5f * s + 0.5f * near[i].Average(j => share[j])).ToArray();
+            if (stiffShells)
+            {
+                int[] main = shells[0].ToArray();
+                foreach (List<int> shell in shells.Skip(1))
+                {
+                    float whole = shell.Average(i => share[Nearest(pos, main, i)]);
+                    foreach (int i in shell) share[i] = whole;
+                }
+            }
             return share;
+        }
+
+        /// <summary>Connected parts, the biggest first.</summary>
+        private static List<List<int>> Shells(List<int>[] near)
+        {
+            var seen = new bool[near.Length];
+            var shells = new List<List<int>>();
+            for (int i = 0; i < near.Length; i++)
+            {
+                if (seen[i]) continue;
+                var members = new List<int> { i };
+                seen[i] = true;
+                for (int m = 0; m < members.Count; m++)
+                    foreach (int j in near[members[m]]) if (!seen[j]) { seen[j] = true; members.Add(j); }
+                shells.Add(members);
+            }
+            return shells.OrderByDescending(x => x.Count).ToList();
         }
 
         private static int Nearest(Vector3[] pos, int[] among, int i)

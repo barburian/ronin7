@@ -48,6 +48,7 @@ namespace Ronin7.Editor.Art
             /// were 15-20% torso, which breaks at the elbow with 2 bones). 0 keeps the source arm weights.</summary>
             public float armCut, armTrust = 0.3f;
             public int armSmooth = 4; // more passes spread a shoulder blend that still tears over a wider strip
+            public bool stiffShells; // with armCut: loose parts (thorns, bands) move whole with what they sit on
             /// <summary>0 keeps the source leg weights. Bone heat can smear both legs over each other and the torso (the monk's knee was
             /// 35% own leg, 42% other leg): then legs own everything below legFull, nothing above legNone, left and right by side.</summary>
             public float legFull, legNone, crotchBand = 0.02f;
@@ -55,6 +56,7 @@ namespace Ronin7.Editor.Art
             public bool oldLegs;
             /// <summary>With <see cref="oldLegs"/>: one stump or root ball instead of legs, RigMotion holds it still.</summary>
             public bool rooted;
+            public bool armStands; // the body stands on its arms: RigMotion keeps the free one down
             /// <summary>Height of the lip line; 0 keeps the source jaw weights (Blender-weighted bodies have none).</summary>
             public float mouth, mouthBand = 0.012f;
             public float jawHalfWidth = 9f; // past this far from the middle the jaw takes nothing, for a collar that turns with the head
@@ -340,7 +342,7 @@ namespace Ronin7.Editor.Art
             var binds = source.bindposes.ToList();
             Matrix4x4 meshToWorld = bones[0].localToWorldMatrix * binds[0];
             BoneWeight[] solved = body.armCut > 0f
-                ? ArmWeightCleaner.Solve(source, smr.bones.Select(t => t.name).ToArray(), body.armCut, body.armTrust, body.armSmooth) : source.boneWeights;
+                ? ArmWeightCleaner.Solve(source, smr.bones.Select(t => t.name).ToArray(), body.armCut, body.armTrust, body.armSmooth, body.stiffShells) : source.boneWeights;
             float[][] w = solved.Select(b =>
             {
                 var x = new float[16];
@@ -367,6 +369,7 @@ namespace Ronin7.Editor.Art
             Vector3 Middle(int bone, Vector3 p, Vector3 dir)
             {
                 Vector3[] near = v.Where((x, i) => w[i][bone] > 0.6f && Mathf.Abs(Vector3.Dot(x - p, dir)) < 0.015f * height).ToArray();
+                if (near.Length == 0 && body.oldLegs && bone != 0 && bone != NpcRigSolver.BoneArmL && bone != NpcRigSolver.BoneArmR) return p; // a body without legs: these bones carry nothing
                 if (near.Length == 0) throw new System.InvalidOperationException($"[EnemyRigSplitter] {name}: {bones[bone].name} owns nothing at {p}.");
                 var b = new Bounds(near[0], Vector3.zero);
                 foreach (Vector3 x in near) b.Encapsulate(x);
@@ -473,6 +476,7 @@ namespace Ronin7.Editor.Art
             var motion = new SerializedObject(root.AddComponent<RigMotion>());
             motion.FindProperty("oldLegs").boolValue = body.oldLegs;
             motion.FindProperty("rooted").boolValue = body.rooted;
+            motion.FindProperty("armStands").boolValue = body.armStands;
             motion.ApplyModifiedPropertiesWithoutUndo();
         }
 

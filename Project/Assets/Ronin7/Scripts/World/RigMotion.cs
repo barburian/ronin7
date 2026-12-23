@@ -26,6 +26,8 @@ namespace Ronin7.World
         [SerializeField] private bool oldLegs;
         [Tooltip("With oldLegs: the body stands on one stump. Its base never swings; the trunk heaves and rolls over it instead.")]
         [SerializeField] private bool rooted;
+        [Tooltip("The body stands on its arms: the free one steps with the gait, stays upright under the turning trunk and never lifts in an attack.")]
+        [SerializeField] private bool armStands;
 
         private const float FootSnap = 0.9f;   // m; farther behind than this the body was teleported
         private const float FaceRange = 12f;   // m; no face or muscle writes beyond it
@@ -230,7 +232,7 @@ namespace Ronin7.World
             // One signed coil drives hips and chest: + = right shoulder back. A right-to-left backhand coils the other way.
             float side = melee.PoseDirection == StrikeDirection.Right ? -1f : melee.PoseDirection == StrikeDirection.Aim ? 0f : 1f;
             float hipCoil = 0f, chestCoil = 0f, crouch = 0f, push = 0f, bend = 0f;
-            float elbowWant = 20f + 8f * moving, aimWant = guard ? 1f : 0f;
+            float elbowWant = armStands ? 14f * moving * (0.5f + 0.5f * gait) : 20f + 8f * moving, aimWant = guard ? 1f : 0f;
             float stanceWantL = 0.1f, stanceWantR = -0.1f;
             if (windup)
             {
@@ -287,6 +289,11 @@ namespace Ronin7.World
             Vector3 armLWant = shield ? Vector3.zero : new Vector3(20f * gait - 38f * coil + 26f * thrown - 24f * stagger, 35f - 15f * coil, -10f * coil - 10f * thrown - 14f * stagger - 1.5f * breath);
             armL = Vector3.Lerp(armL, armLWant * m * freeArm, Rate(9f, dt));
             elbowL = Mathf.Lerp(elbowL, (shield ? 0f : 18f + 14f * moving * (0.5f - 0.5f * gait) + 34f * coil + 12f * thrown + 20f * stagger) * freeArm, Rate(9f, dt));
+            if (armStands)
+            {
+                armL = new Vector3(20f * gait * m, 0f, 0f); // the gait is smooth already
+                elbowL = 14f * moving * (0.5f - 0.5f * gait);
+            }
             armR = Vector3.Lerp(armR, now == MeleeAttacker.PosePhase.None && !guard ? new Vector3(-20f * gait, 0f, 1.5f * breath) * m : Vector3.zero, Rate(9f, dt));
             elbowR = Mathf.Lerp(elbowR, elbowWant, Rate(windup ? 20f : 9f, dt));
             aim = strike && p < contact ? 1f : Mathf.MoveTowards(aim, aimWant, dt * 6f);
@@ -363,7 +370,7 @@ namespace Ronin7.World
             body.y -= melee.TorsoTwist * k;
             Set(B.Body, Quaternion.Euler(body.x + hit.x * k, body.y, body.z + hit.y * k));
             if (hold * k > 0f && grip != null) HoldShoulder(hold * k);
-            Set(B.ArmL, Quaternion.Euler(armL * k));
+            Set(B.ArmL, (armStands ? Quaternion.Inverse(Quaternion.Euler(chest * k)) : Quaternion.identity) * Quaternion.Euler(armL * k));
             Set(B.ArmR, Quaternion.Euler(armR * k));
             bones[(int)B.ForeL].localRotation = Quaternion.AngleAxis(elbowL * k, elbowAxis[0]) * gameRot[(int)B.ForeL];
             bones[(int)B.ForeR].localRotation = Quaternion.AngleAxis(elbowR * k, elbowAxis[1]) * gameRot[(int)B.ForeR];
