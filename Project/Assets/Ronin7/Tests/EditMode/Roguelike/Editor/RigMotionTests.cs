@@ -167,6 +167,14 @@ namespace Ronin7.Tests.EditMode
             Assert.IsFalse(motion.enabled);
             Assert.IsFalse(go.GetComponent<NpcWalkAnimator>().GaitOwned);
             Assert.IsNull(go.GetComponent<MeleeAttacker>().RestoreGamePose);
+            Assert.IsNull(DodgeEyes.HeadBone(go.GetComponentInChildren<SkinnedMeshRenderer>(true)));
+        }
+
+        [Test]
+        public void DodgeEyes_SitOnTheHeadOfASplitBody()
+        {
+            RigMotion motion = Make("Stance_Monk");
+            Assert.AreSame(motion.Bone("Rig_Head"), DodgeEyes.HeadBone(go.GetComponentInChildren<SkinnedMeshRenderer>(true)));
         }
 
         [Test]

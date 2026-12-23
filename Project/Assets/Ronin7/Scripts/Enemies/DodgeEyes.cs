@@ -106,6 +106,10 @@ namespace Ronin7.Enemies
 
         private DodgeEyes(MeshRenderer r) { renderer = r; }
 
+        /// <summary>The head of a split rig (it turns apart from the chest); null on a 6-bone body.</summary>
+        public static Transform HeadBone(Renderer body) =>
+            body is SkinnedMeshRenderer smr ? System.Array.Find(smr.bones, b => b != null && b.name == "Rig_Head") : null;
+
         /// <summary>Build the eye pair under <paramref name="parent"/> (the transform that moves with the head), placed
         /// once from <paramref name="body"/>'s bounds relative to <paramref name="root"/>. Starts hidden.</summary>
         public static DodgeEyes Create(Transform root, Transform parent, Renderer body)

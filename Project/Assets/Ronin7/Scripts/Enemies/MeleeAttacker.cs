@@ -556,7 +556,7 @@ namespace Ronin7.Enemies
             if (eyes == null)
             {
                 if (!dodge) return;
-                eyes = DodgeEyes.Create(transform, torso != null ? torso : transform, bodyRenderer);
+                eyes = DodgeEyes.Create(transform, DodgeEyes.HeadBone(bodyRenderer) ?? (torso != null ? torso : transform), bodyRenderer);
             }
             float elapsed = state == State.Windup ? timer : telegraph + timer;
             eyes.Set(dodge && DodgeEyes.BlinkOn(elapsed, GameSettings.Active.ReduceFlashes));
