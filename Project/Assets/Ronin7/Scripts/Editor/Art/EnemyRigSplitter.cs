@@ -311,6 +311,9 @@ namespace Ronin7.Editor.Art
             // Sculpted fox mask, armoured body: no face or flex shapes.
             ["Vane"] = new Body { mesh = "Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Vane_Skinned.asset",
                 armCut = 0.12f, armSmooth = 8, elbow = 0.45f, knee = 0.29f, ankle = 0.065f, ankleBand = 0.06f, legFull = 0.32f, legNone = 0.45f, crotchBand = 0.02f, waist = 0.6f, neck = 0.835f, neckBand = 0.03f, head = 0.865f, headBand = 0.03f, chinTilt = 30f },
+            // Smooth ember head without a mouth, bare thin limbs of glass: no face or flex shapes.
+            ["Maelgorn_Boss"] = new Body { mesh = "Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Maelgorn_Skinned.asset",
+                armCut = 0.12f, armSmooth = 8, elbow = 0.45f, knee = 0.275f, ankle = 0.065f, ankleBand = 0.06f, legFull = 0.34f, legNone = 0.47f, crotchBand = 0.02f, waist = 0.62f, neck = 0.84f, neckBand = 0.03f, head = 0.87f, headBand = 0.03f, chinTilt = 30f },
         };
 
         /// <summary>Splits the baked enemy prefab in place. Repeatable: it always starts from the source mesh.</summary>
