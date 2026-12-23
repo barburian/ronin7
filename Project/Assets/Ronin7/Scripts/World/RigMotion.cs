@@ -68,6 +68,7 @@ namespace Ronin7.World
 
         // Smoothed channels, degrees or metres.
         private Vector3 pelvis, chest, hips, armL, armR, head;
+        private readonly Vector3[] elbowAxis = new Vector3[2];
         private float elbowL, elbowR, jaw, aim, hold, gait, moving, stagger, alive = 1f, stanceL, stanceR;
         private Vector2 hit, hitSpeed, hitHead; // x pitch, y roll
         private float pain;
@@ -91,8 +92,16 @@ namespace Ronin7.World
             foreach (var s in GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (skin == null || s.name == "Visual_Skinned") skin = s;
             for (int i = 0; i < ShapeNames.Length; i++) shapeIndex[i] = skin != null ? skin.sharedMesh.GetBlendShapeIndex(ShapeNames[i]) : -1;
             for (int i = 0; i < 2; i++) footRest[i] = Quaternion.Inverse(transform.rotation) * (bones[(int)B.FootL + i].position - transform.position) / bones[0].lossyScale.y;
+            for (int i = 0; i < 2; i++) elbowAxis[i] = ElbowAxis(bones[(int)B.ForeL + i]);
             clock = UnityEngine.Random.value * 10f; // a group must not breathe in step
             melee.RestoreGamePose = Restore;
+        }
+
+        /// <summary>Positive turns about it bend the elbow forwards. An arm modelled near a T-pose lies along X, where a turn about X mostly twists it.</summary>
+        public static Vector3 ElbowAxis(Transform forearm)
+        {
+            Vector3 along = forearm.localPosition.normalized;
+            return Mathf.Abs(along.x) > 0.7f ? Vector3.Cross(along, Vector3.forward).normalized : Vector3.left;
         }
 
         private void OnEnable() { ResetMotion(); if (health != null) health.Damaged += OnDamaged; }
@@ -339,8 +348,8 @@ namespace Ronin7.World
             if (hold * k > 0f && grip != null) HoldShoulder(hold * k);
             Set(B.ArmL, Quaternion.Euler(armL * k));
             Set(B.ArmR, Quaternion.Euler(armR * k));
-            bones[(int)B.ForeL].localRotation = Quaternion.AngleAxis(-elbowL * k, Vector3.right) * gameRot[(int)B.ForeL];
-            bones[(int)B.ForeR].localRotation = Quaternion.AngleAxis(-elbowR * k, Vector3.right) * gameRot[(int)B.ForeR];
+            bones[(int)B.ForeL].localRotation = Quaternion.AngleAxis(elbowL * k, elbowAxis[0]) * gameRot[(int)B.ForeL];
+            bones[(int)B.ForeR].localRotation = Quaternion.AngleAxis(elbowR * k, elbowAxis[1]) * gameRot[(int)B.ForeR];
             AimBlade(gameTip);
 
             // Head: at the player, inside human limits, late on a hit.
@@ -404,15 +413,14 @@ namespace Ronin7.World
             Vector3 want = turn * (gameGrip.position - arm.position);
             Vector3 upper = fore.localPosition, lower = Quaternion.Inverse(arm.rotation) * (grip.position - fore.position) / arm.lossyScale.y;
             lower = Quaternion.Inverse(fore.localRotation) * lower; // free elbow off, relaxed elbow on
-            float relaxed = (upper + Quaternion.AngleAxis(-HeldElbow, Vector3.right) * gameRot[(int)B.ForeR] * lower).magnitude * arm.lossyScale.y;
+            float relaxed = (upper + Quaternion.AngleAxis(HeldElbow, elbowAxis[1]) * gameRot[(int)B.ForeR] * lower).magnitude * arm.lossyScale.y;
             want = want.normalized * Mathf.Clamp(relaxed, want.magnitude - HeldSlack, want.magnitude + HeldSlack);
 
             arm.rotation = gameArm;
             fore.localRotation = gameRot[(int)B.ForeR];
-            Vector3 mirror = new Vector3(1f, 1f, -1f); // the elbow bends about -X
-            float flex = RigMotionCurves.KneeFlex(Vector3.Scale(fore.localPosition, mirror),
-                Vector3.Scale(arm.InverseTransformPoint(grip.position) - fore.localPosition, mirror), want.magnitude / arm.lossyScale.y);
-            fore.localRotation = Quaternion.AngleAxis(-flex, Vector3.right) * gameRot[(int)B.ForeR];
+            Quaternion asKnee = Quaternion.AngleAxis(180f, Vector3.up) * Quaternion.FromToRotation(elbowAxis[1], Vector3.left); // the solver bends about +X
+            float flex = RigMotionCurves.KneeFlex(asKnee * fore.localPosition, asKnee * (arm.InverseTransformPoint(grip.position) - fore.localPosition), want.magnitude / arm.lossyScale.y);
+            fore.localRotation = Quaternion.AngleAxis(flex, elbowAxis[1]) * gameRot[(int)B.ForeR];
             arm.rotation = Quaternion.FromToRotation(grip.position - arm.position, want) * arm.rotation;
             Quaternion held = Quaternion.Inverse(fore.rotation) * turn * gameGrip.rotation;
 

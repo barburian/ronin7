@@ -2,6 +2,7 @@ using System.Linq;
 using NUnit.Framework;
 using Ronin7.Editor.Art;
 using Ronin7.Enemies;
+using Ronin7.World;
 using UnityEditor;
 using UnityEngine;
 
@@ -62,8 +63,8 @@ namespace Ronin7.Tests.EditMode
                     {
                         Turn("Rig_ArmR", arm.x, arm.y, arm.z);
                         Turn("Rig_ArmL", arm.x * 0.4f);
-                        Turn(EnemyRigSplitter.ForearmR, -110f);
-                        Turn(EnemyRigSplitter.ForearmL, -90f);
+                        bones[EnemyRigSplitter.ForearmR].localRotation = Quaternion.AngleAxis(110f, RigMotion.ElbowAxis(bones[EnemyRigSplitter.ForearmR]));
+                        bones[EnemyRigSplitter.ForearmL].localRotation = Quaternion.AngleAxis(90f, RigMotion.ElbowAxis(bones[EnemyRigSplitter.ForearmL]));
                         Turn("Rig_LegL", 40f * side);
                         Turn("Rig_LegR", -40f * side);
                         Turn(EnemyRigSplitter.ShinL, 70f);

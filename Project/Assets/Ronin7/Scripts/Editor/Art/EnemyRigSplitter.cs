@@ -25,6 +25,17 @@ namespace Ronin7.Editor.Art
             { this.shape = shape; this.at = at; this.radius = radius; this.push = push; this.mirror = mirror; }
         }
 
+        /// <summary>A box (mesh units) around welded cloth or a bag that hangs from the hips instead of bending with the knees.
+        /// Vertices up to <see cref="grow"/> along the mesh from it belong too, never above it: a sheet's rim is found
+        /// without reaching the leg behind it. Past that it fades out over 4% of the height, for sheets that are welded to the leg.
+        /// <see cref="follow"/> is how much of the thigh's share it keeps at the box's outer edge; none in the middle, so a panel does not split.</summary>
+        internal struct Hang
+        {
+            public Bounds box; public float follow, grow;
+            public Hang(Vector3 min, Vector3 max, float follow, float grow)
+            { box = new Bounds(); box.SetMinMax(min, max); this.follow = follow; this.grow = grow; }
+        }
+
         /// <summary>Per-body numbers. Heights are shares of the body height from the soles, bands are full blend widths as shares of it.</summary>
         internal class Body
         {
@@ -42,8 +53,15 @@ namespace Ronin7.Editor.Art
             public float legFull, legNone, crotchBand = 0.02f;
             /// <summary>Height of the lip line; 0 keeps the source jaw weights (Blender-weighted bodies have none).</summary>
             public float mouth, mouthBand = 0.012f;
+            /// <summary>Gives the source jaw weights back to the torso: on some bodies they reach the collar and the pauldrons, which would turn with the head.</summary>
+            public bool dropJaw;
+            /// <summary>The head is its own shell (neck stump inside a collar): it turns whole, and nothing else turns with it.</summary>
+            public bool headShell;
             public float neckHalfWidth = 0.055f; // past this far from the middle, collars and pauldrons stay with the chest
             public float neckYield; // arm share at which the neck takes nothing: chest, arm and neck on one vertex would be 3 bones. 0 = off
+            /// <summary>Loose shells at the hips (scabbards, holsters, pouches) each move as one stiff piece with the hips and the thigh.</summary>
+            public bool stiffHangers;
+            public Hang[] hangs = { };
             public Bump[] bumps = { };
         }
 
@@ -141,6 +159,7 @@ namespace Ronin7.Editor.Art
                 x[b.boneIndex0] += b.weight0; x[b.boneIndex1] += b.weight1; x[b.boneIndex2] += b.weight2; x[b.boneIndex3] += b.weight3;
                 return x;
             }).ToArray();
+            if (body.dropJaw) foreach (float[] x in w) { x[NpcRigSolver.BoneBody] += x[NpcRigSolver.BoneJaw]; x[NpcRigSolver.BoneJaw] = 0f; }
             float height = source.bounds.size.y, soles = source.bounds.min.y;
 
             if (body.legNone > 0f)
@@ -215,6 +234,13 @@ namespace Ronin7.Editor.Art
             Add(torso, Hips, null, pelvis, waist, Vector3.down, body.waistBand);
             Add(torso, Neck, torso, neck, neck, up, body.neckBand, body.neckHalfWidth);
             Add(Neck, Head, Neck, head, head, up, body.headBand);
+            if (body.headShell)
+            {
+                int[] own = Shells(v, source.triangles).OrderByDescending(s => s.Max(i => v[i].y)).First();
+                int chest = Index(torso), n = Index(Neck), h = Index(Head);
+                for (int i = 0; i < v.Length; i++) { w[i][chest] += w[i][n] + w[i][h]; w[i][n] = w[i][h] = 0f; }
+                foreach (int i in own) { System.Array.Clear(w[i], 0, w[i].Length); w[i][h] = 1f; }
+            }
             int jaw = Index(NpcWalkAnimator.JawBoneName), skull = Index(Head);
             bones[jaw].SetParent(bones[skull], true);
             if (body.mouth > 0f)
@@ -225,6 +251,23 @@ namespace Ronin7.Editor.Art
                     w[i][jaw] += open;
                     w[i][skull] -= open;
                 }
+
+            int hips = Index(Hips);
+            int[] legs = new[] { NpcWalkAnimator.LegLBoneName, NpcWalkAnimator.LegRBoneName, ShinL, ShinR, FootL, FootR }.Select(Index).ToArray();
+            foreach (Hang hang in body.hangs)
+            {
+                float[] inside = Reached(v, source.triangles, hang, 0.04f * height);
+                float edge = v.Where((x, i) => inside[i] > 0f).Max(x => Mathf.Abs(x.x));
+                for (int i = 0; i < v.Length; i++)
+                {
+                    if (inside[i] <= 0f || w[i][NpcRigSolver.BoneArmL] + w[i][NpcRigSolver.BoneArmR] > 0f) continue;
+                    float thigh = legs.Sum(b => w[i][b]) * hang.follow * Mathf.Abs(v[i].x) / edge;
+                    for (int b = 0; b < w[i].Length; b++) w[i][b] *= 1f - inside[i];
+                    w[i][v[i].x < 0f ? NpcRigSolver.BoneLegL : NpcRigSolver.BoneLegR] += thigh * inside[i];
+                    w[i][hips] += (1f - thigh) * inside[i];
+                }
+            }
+            if (body.stiffHangers) StiffenHangers(v, source.triangles, w, soles, height, hips, legs);
 
             string path = System.IO.Path.GetDirectoryName(body.mesh).Replace('\\', '/') + "/" + name + "_Split.asset";
             var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
@@ -255,6 +298,50 @@ namespace Ronin7.Editor.Art
             foreach (Transform t in new[] { ForearmL, ForearmR, ShinL, ShinR, Hips, Neck }.Select(Bone).ToArray()) Object.DestroyImmediate(t.gameObject);
             smr.sharedMesh = AssetDatabase.LoadAssetAtPath<Mesh>(Bodies[name].mesh);
             smr.bones = bones.Take(NpcRigSolver.BoneCount).ToArray();
+        }
+
+        /// <summary>One shared weight per loose shell whose middle lies at hip height: its mean, on the hips and the thigh of its side only.</summary>
+        private static void StiffenHangers(Vector3[] v, int[] tris, float[][] w, float soles, float height, int hips, int[] legs)
+        {
+            foreach (int[] shell in Shells(v, tris).Where(s => s.Length < v.Length / 5))
+            {
+                float middle = (shell.Average(i => v[i].y) - soles) / height, side = shell.Average(i => v[i].x);
+                if (middle < 0.3f || middle > 0.66f) continue;
+                int leg = side < 0f ? NpcRigSolver.BoneLegL : NpcRigSolver.BoneLegR;
+                float below = shell.Average(i => legs.Sum(b => w[i][b])); // thigh, shin and foot
+                foreach (int i in shell) { System.Array.Clear(w[i], 0, w[i].Length); w[i][leg] = below; w[i][hips] = 1f - below; }
+            }
+        }
+
+        /// <summary>1 in the hang's box and within its grow distance along the edges (across UV seams), then down to 0 over the fade.</summary>
+        private static float[] Reached(Vector3[] v, int[] tris, Hang hang, float fade)
+        {
+            var far = new Dictionary<Vector3, float>();
+            foreach (Vector3 p in v) far[p] = hang.box.Contains(p) ? 0f : float.MaxValue;
+            for (bool moved = true; moved;)
+            {
+                moved = false;
+                for (int i = 0; i < tris.Length; i++)
+                {
+                    Vector3 a = v[tris[i]], b = v[tris[i % 3 == 2 ? i - 2 : i + 1]];
+                    if (far[a] > far[b]) (a, b) = (b, a);
+                    float d = far[a] + (a - b).magnitude;
+                    if (d < far[b] && d <= hang.grow + fade && b.y <= hang.box.max.y) { far[b] = d; moved = true; }
+                }
+            }
+            return v.Select(p => Mathf.Clamp01(1f - (far[p] - hang.grow) / fade)).ToArray();
+        }
+
+        /// <summary>Vertex indices per connected part, joined across UV seams.</summary>
+        private static IEnumerable<int[]> Shells(Vector3[] v, int[] tris)
+        {
+            var ids = new Dictionary<Vector3, int>();
+            int[] weld = v.Select(p => { if (!ids.TryGetValue(p, out int k)) ids[p] = k = ids.Count; return k; }).ToArray();
+            int[] up = Enumerable.Range(0, ids.Count).ToArray();
+            int Top(int a) { while (up[a] != a) a = up[a] = up[up[a]]; return a; }
+            for (int i = 0; i < tris.Length; i += 3)
+                for (int k = 1; k < 3; k++) up[Top(weld[tris[i]])] = Top(weld[tris[i + k]]);
+            return Enumerable.Range(0, v.Length).GroupBy(i => Top(weld[i])).Select(g => g.ToArray());
         }
 
         private static BoneWeight Strongest2(float[] w)
