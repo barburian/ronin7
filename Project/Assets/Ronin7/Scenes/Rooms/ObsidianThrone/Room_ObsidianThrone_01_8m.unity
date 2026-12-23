@@ -2809,6 +2809,10 @@ PrefabInstance:
       propertyPath: m_ScaleInLightmap
       value: 0.6
       objectReference: {fileID: 0}
+    - target: {fileID: 444548484281574065, guid: e84816e5c82997a4c8c7cd06179d6720, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 71ffe098cafb4b645bf32925b7e9aea6, type: 2}
     - target: {fileID: 3724181543001675989, guid: e84816e5c82997a4c8c7cd06179d6720, type: 3}
       propertyPath: m_Name
       value: ObsidianThrone_Wall_Straight
@@ -2875,6 +2879,10 @@ PrefabInstance:
       propertyPath: m_ScaleInLightmap
       value: 0.6
       objectReference: {fileID: 0}
+    - target: {fileID: 444548484281574065, guid: e84816e5c82997a4c8c7cd06179d6720, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 71ffe098cafb4b645bf32925b7e9aea6, type: 2}
     - target: {fileID: 3724181543001675989, guid: e84816e5c82997a4c8c7cd06179d6720, type: 3}
       propertyPath: m_Name
       value: ObsidianThrone_Wall_Straight
@@ -6698,6 +6706,10 @@ PrefabInstance:
       propertyPath: m_ScaleInLightmap
       value: 0.6
       objectReference: {fileID: 0}
+    - target: {fileID: 444548484281574065, guid: e84816e5c82997a4c8c7cd06179d6720, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 71ffe098cafb4b645bf32925b7e9aea6, type: 2}
     - target: {fileID: 3724181543001675989, guid: e84816e5c82997a4c8c7cd06179d6720, type: 3}
       propertyPath: m_Name
       value: ObsidianThrone_Wall_Straight
@@ -7508,6 +7520,10 @@ PrefabInstance:
       propertyPath: m_ScaleInLightmap
       value: 0.6
       objectReference: {fileID: 0}
+    - target: {fileID: 444548484281574065, guid: e84816e5c82997a4c8c7cd06179d6720, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 71ffe098cafb4b645bf32925b7e9aea6, type: 2}
     - target: {fileID: 3724181543001675989, guid: e84816e5c82997a4c8c7cd06179d6720, type: 3}
       propertyPath: m_Name
       value: ObsidianThrone_Wall_Straight
@@ -9227,6 +9243,10 @@ PrefabInstance:
       propertyPath: m_ScaleInLightmap
       value: 0.6
       objectReference: {fileID: 0}
+    - target: {fileID: 444548484281574065, guid: e84816e5c82997a4c8c7cd06179d6720, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 71ffe098cafb4b645bf32925b7e9aea6, type: 2}
     - target: {fileID: 3724181543001675989, guid: e84816e5c82997a4c8c7cd06179d6720, type: 3}
       propertyPath: m_Name
       value: ObsidianThrone_Wall_Straight
@@ -9491,6 +9511,10 @@ PrefabInstance:
       propertyPath: m_ScaleInLightmap
       value: 0.6
       objectReference: {fileID: 0}
+    - target: {fileID: 444548484281574065, guid: e84816e5c82997a4c8c7cd06179d6720, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 71ffe098cafb4b645bf32925b7e9aea6, type: 2}
     - target: {fileID: 3724181543001675989, guid: e84816e5c82997a4c8c7cd06179d6720, type: 3}
       propertyPath: m_Name
       value: ObsidianThrone_Wall_Straight

@@ -238,6 +238,7 @@ namespace Ronin7.Editor.Art
                 foreach (var (side, t) in glyphs) Place("HoloGlyph", shell, SidePoint(side, h - 0.1f, t, 1.8f), SideYaw(side));
             }
 
+            ApplyFeatureWall(kit, layout, half, shell);
             BuildDecals(shell, h, 8 + 2 * layout - 2, rng);
 
             // Probes: 2 m grid at 0.3 / 1.5 / 3.0 m, inset 0.5 m from the walls; one baked box reflection probe.
@@ -357,6 +358,27 @@ namespace Ronin7.Editor.Art
             so.FindProperty("m_ScaleInLightmap").floatValue = LightmapScale;
             so.ApplyModifiedPropertiesWithoutUndo();
             return go;
+        }
+
+        /// <summary>The room's one special wall: the hero alcove's side wears the kit's feature trim, a frieze above head height.
+        /// Material swap only. Returns the wall pieces that changed (0 when already applied or the kit has no feature trim).</summary>
+        public static int ApplyFeatureWall(BiomeKit kit, int layout, int half, Transform shell)
+        {
+            if (kit.TrimPng == null || !(Alcove(kit, layout, half) is (int side, int _))) return 0;
+            var trim = AssetDatabase.LoadAssetAtPath<Material>(kit.SlotMaterials[(int)KitSlot.Trim]);
+            var feature = AssetDatabase.LoadAssetAtPath<Material>(kit.FeatureMat);
+            int changed = 0;
+            foreach (var r in shell.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (!r.name.StartsWith(kit.Name + "_Wall_") || (Quaternion.Inverse(SideRot(side)) * r.transform.position).z > -half) continue;
+                var mats = r.sharedMaterials;
+                int i = System.Array.IndexOf(mats, trim);
+                if (i < 0) continue;
+                mats[i] = feature;
+                r.sharedMaterials = mats;
+                changed++;
+            }
+            return changed;
         }
 
         /// <summary>One combined, inline (scene-serialized) quad mesh: count decals from the 4x4 atlas at +1 cm.

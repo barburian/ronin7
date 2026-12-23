@@ -1381,6 +1381,10 @@ PrefabInstance:
       propertyPath: m_ScaleInLightmap
       value: 0.6
       objectReference: {fileID: 0}
+    - target: {fileID: 5582866108835258478, guid: 4cf2ad25c96d7e94cb6e5df3ddde09e5, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: dbf6931fd9432bf4f8b9c8057dd59c1f, type: 2}
     - target: {fileID: 5865340087587086187, guid: 4cf2ad25c96d7e94cb6e5df3ddde09e5, type: 3}
       propertyPath: m_Name
       value: NinefoldMines_Wall_Straight
@@ -2173,6 +2177,10 @@ PrefabInstance:
       propertyPath: m_ScaleInLightmap
       value: 0.6
       objectReference: {fileID: 0}
+    - target: {fileID: 5582866108835258478, guid: 4cf2ad25c96d7e94cb6e5df3ddde09e5, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: dbf6931fd9432bf4f8b9c8057dd59c1f, type: 2}
     - target: {fileID: 5865340087587086187, guid: 4cf2ad25c96d7e94cb6e5df3ddde09e5, type: 3}
       propertyPath: m_Name
       value: NinefoldMines_Wall_Straight
@@ -6270,6 +6278,10 @@ PrefabInstance:
       propertyPath: m_ScaleInLightmap
       value: 0.6
       objectReference: {fileID: 0}
+    - target: {fileID: 5582866108835258478, guid: 4cf2ad25c96d7e94cb6e5df3ddde09e5, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: dbf6931fd9432bf4f8b9c8057dd59c1f, type: 2}
     - target: {fileID: 5865340087587086187, guid: 4cf2ad25c96d7e94cb6e5df3ddde09e5, type: 3}
       propertyPath: m_Name
       value: NinefoldMines_Wall_Straight
@@ -7580,6 +7592,10 @@ PrefabInstance:
       propertyPath: m_ScaleInLightmap
       value: 0.6
       objectReference: {fileID: 0}
+    - target: {fileID: 5582866108835258478, guid: 4cf2ad25c96d7e94cb6e5df3ddde09e5, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: dbf6931fd9432bf4f8b9c8057dd59c1f, type: 2}
     - target: {fileID: 5865340087587086187, guid: 4cf2ad25c96d7e94cb6e5df3ddde09e5, type: 3}
       propertyPath: m_Name
       value: NinefoldMines_Wall_Straight
@@ -7646,6 +7662,10 @@ PrefabInstance:
       propertyPath: m_ScaleInLightmap
       value: 0.6
       objectReference: {fileID: 0}
+    - target: {fileID: 5582866108835258478, guid: 4cf2ad25c96d7e94cb6e5df3ddde09e5, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: dbf6931fd9432bf4f8b9c8057dd59c1f, type: 2}
     - target: {fileID: 5865340087587086187, guid: 4cf2ad25c96d7e94cb6e5df3ddde09e5, type: 3}
       propertyPath: m_Name
       value: NinefoldMines_Wall_Straight
@@ -8042,6 +8062,10 @@ PrefabInstance:
       propertyPath: m_ScaleInLightmap
       value: 0.6
       objectReference: {fileID: 0}
+    - target: {fileID: 5582866108835258478, guid: 4cf2ad25c96d7e94cb6e5df3ddde09e5, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: dbf6931fd9432bf4f8b9c8057dd59c1f, type: 2}
     - target: {fileID: 5865340087587086187, guid: 4cf2ad25c96d7e94cb6e5df3ddde09e5, type: 3}
       propertyPath: m_Name
       value: NinefoldMines_Wall_Straight

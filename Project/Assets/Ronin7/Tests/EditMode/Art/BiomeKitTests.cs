@@ -158,6 +158,35 @@ namespace Ronin7.Tests.EditMode.Art
             Assert.That(LitShare(BiomeKitBuilder.BoneCanyonTrimPng()), Is.InRange(0.005f, 0.05f));
         }
 
+        /// <summary>Walls stay calm behind the fighters: no glow below 2.3 m in either trim, on any shipped wall or mine pillar.</summary>
+        [Test]
+        public void CalmWalls_NothingGlowsAtHeadHeight()
+        {
+            foreach (var kit in new[] { BiomeKitBuilder.BoneCanyon, BiomeKitBuilder.NinefoldMines, BiomeKitBuilder.ObsidianThrone })
+            {
+                foreach (bool feature in new[] { false, true })
+                {
+                    var tex = new Texture2D(2, 2);
+                    tex.LoadImage(kit.TrimPng(feature));
+                    int calm = (int)(BiomeKitBuilder.CalmTop * tex.height);
+                    foreach (var c in tex.GetPixels(0, 0, tex.width, calm))
+                        Assert.AreEqual(0f, (kit.TrimMask ?? BiomeKitBuilder.LampMask)(c).maxColorComponent, kit.Name);
+                    Object.DestroyImmediate(tex);
+                }
+                Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<Material>(kit.FeatureMat), kit.FeatureMat);
+                var neon = AssetDatabase.LoadAssetAtPath<Material>(kit.SlotMaterials[(int)KitSlot.Neon]);
+                foreach (var piece in new[] { "Wall_Straight", "Wall_Door", "Pillar" })
+                {
+                    if (kit == BiomeKitBuilder.BoneCanyon || (piece == "Pillar" && kit != BiomeKitBuilder.NinefoldMines)) continue;
+                    var go = AssetDatabase.LoadAssetAtPath<GameObject>($"{kit.PrefabDir}/{kit.Name}_{piece}.prefab");
+                    var mesh = go.GetComponent<MeshFilter>().sharedMesh;
+                    var v = mesh.vertices;
+                    foreach (int i in mesh.GetIndices(System.Array.IndexOf(go.GetComponent<MeshRenderer>().sharedMaterials, neon)))
+                        Assert.GreaterOrEqual(v[i].y, 2.19f, $"{kit.Name} {piece}");
+                }
+            }
+        }
+
         /// <summary>P13-08 Ninefold Mines base maps: only the violet crystal veins pass the crystal mask; the granite floor
         /// never glows, and the warm lamp mask finds nothing (the veins are violet, not amber).</summary>
         [Test]
@@ -191,7 +220,7 @@ namespace Ronin7.Tests.EditMode.Art
         public void ObsidianThrone_ProceduralBaseMaps_OnlyCrimsonCracksGlow()
         {
             Assert.AreEqual(0f, LitShare(BiomeKitBuilder.ObsidianFloorPng(), BiomeKitBuilder.CrimsonMask));
-            Assert.That(LitShare(BiomeKitBuilder.ObsidianTrimPng(), BiomeKitBuilder.CrimsonMask), Is.InRange(0.005f, 0.06f));
+            Assert.That(LitShare(BiomeKitBuilder.ObsidianTrimPng(), BiomeKitBuilder.CrimsonMask), Is.InRange(0.003f, 0.06f));
             Assert.AreEqual(0f, LitShare(BiomeKitBuilder.ObsidianTrimPng()));
         }
 

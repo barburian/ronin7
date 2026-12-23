@@ -49,6 +49,9 @@ namespace Ronin7.Editor.Art
         /// <summary>MaskedEmission only: base-map pixel -> emission mask. Trim defaults to the Rust lamp mask; a null
         /// floor mask leaves the floor non-emissive.</summary>
         public Func<Color, Color> TrimMask, FloorMask;
+        /// <summary>Procedural wall trim, null = AI base map. The argument picks the hero wall's version (<see cref="FeatureMat"/>).</summary>
+        public Func<bool, byte[]> TrimPng;
+        public string FeatureMat => SlotMaterials[(int)KitSlot.Trim].Replace(".mat", "_Feature.mat");
         public float Smoothness = 0.6f, Metallic = 0.5f;
         /// <summary>RoomShellBuilder's default (Program-style) path: fixture / alcove light and sun. Defaults = Program's.</summary>
         public Color Light = new Color(0.25f, 0.85f, 1f), Sun = new Color(0.7f, 0.8f, 1f);
@@ -287,6 +290,7 @@ namespace Ronin7.Editor.Art
         public static readonly BiomeKit BoneCanyon = new BiomeKit
         {
             Name = "BoneCanyon",
+            TrimPng = BoneCanyonTrimPng,
             Root = BoneCanyonRoot,
             SlotMaterials = new[]
             {
@@ -332,7 +336,7 @@ namespace Ronin7.Editor.Art
             EditorUtil.EnsureFolder(BoneCanyonRoot + "/Materials");
             EditorUtil.EnsureFolder(BoneCanyonRoot + "/Textures");
             ProceduralLitMat(BoneCanyon.SlotMaterials[(int)KitSlot.Floor], BoneCanyonRoot + "/Textures/BoneCanyon_DustFloor.png", BoneCanyonFloorPng());
-            ProceduralLitMat(BoneCanyon.SlotMaterials[(int)KitSlot.Trim], BoneCanyonRoot + "/Textures/BoneCanyon_StrataTrim.png", BoneCanyonTrimPng());
+            SaveTrim(BoneCanyon);
             if (AssetDatabase.LoadAssetAtPath<Material>(IvoryNeonMat) == null) AssetDatabase.CopyAsset(NeonMat, IvoryNeonMat);
             var ivory = AssetDatabase.LoadAssetAtPath<Material>(IvoryNeonMat);
             ivory.SetColor("_BaseColor", new Color(0.08f, 0.07f, 0.05f));
@@ -352,6 +356,7 @@ namespace Ronin7.Editor.Art
         public static readonly BiomeKit NinefoldMines = new BiomeKit
         {
             Name = "NinefoldMines",
+            TrimPng = NinefoldTrimPng,
             Root = NinefoldRoot,
             SlotMaterials = new[]
             {
@@ -398,7 +403,7 @@ namespace Ronin7.Editor.Art
             EditorUtil.EnsureFolder(NinefoldRoot + "/Materials");
             EditorUtil.EnsureFolder(NinefoldRoot + "/Textures");
             ProceduralLitMat(NinefoldMines.SlotMaterials[(int)KitSlot.Floor], NinefoldRoot + "/Textures/NinefoldMines_GraniteFloor.png", NinefoldFloorPng());
-            ProceduralLitMat(NinefoldMines.SlotMaterials[(int)KitSlot.Trim], NinefoldRoot + "/Textures/NinefoldMines_VeinRock.png", NinefoldTrimPng());
+            SaveTrim(NinefoldMines);
             if (AssetDatabase.LoadAssetAtPath<Material>(VioletNeonMat) == null) AssetDatabase.CopyAsset(NeonMat, VioletNeonMat);
             var violet = AssetDatabase.LoadAssetAtPath<Material>(VioletNeonMat);
             violet.SetColor("_BaseColor", new Color(0.05f, 0.02f, 0.08f));
@@ -534,6 +539,7 @@ namespace Ronin7.Editor.Art
         public static readonly BiomeKit ObsidianThrone = new BiomeKit
         {
             Name = "ObsidianThrone",
+            TrimPng = ObsidianTrimPng,
             Root = ThroneRoot,
             SlotMaterials = new[]
             {
@@ -562,7 +568,7 @@ namespace Ronin7.Editor.Art
             EditorUtil.EnsureFolder(ThroneRoot + "/Materials");
             EditorUtil.EnsureFolder(ThroneRoot + "/Textures");
             ProceduralLitMat(ObsidianThrone.SlotMaterials[(int)KitSlot.Floor], ThroneRoot + "/Textures/ObsidianThrone_GlassFloor.png", ObsidianFloorPng());
-            ProceduralLitMat(ObsidianThrone.SlotMaterials[(int)KitSlot.Trim], ThroneRoot + "/Textures/ObsidianThrone_FacetRock.png", ObsidianTrimPng());
+            SaveTrim(ObsidianThrone);
             NeonVariant(CrimsonNeonMat, new Color(0.08f, 0.004f, 0.006f), new Color(2.1f, 0.04f, 0.06f));
             Build(ObsidianThrone);
         }
@@ -1241,21 +1247,32 @@ namespace Ronin7.Editor.Art
 
         /// <summary>512² = one 2 x 4.5 m wall tile: wavy sandstone strata (ochre / pale / rust bands, all below the lamp
         /// mask) and four amber lantern niches that pass <see cref="LampMask"/> (the wall's only glow).</summary>
-        public static byte[] BoneCanyonTrimPng() => Png(512, (x, y) =>
+        public static byte[] BoneCanyonTrimPng(bool feature = false) => Png(512, (x, y) =>
         {
-            for (int n = 0; n < 4; n++)
+            const float Turn = 2 * Mathf.PI / 512;
+            if (feature) // fossil spine with ribs, one every 0.25 m (the strata bands' 0.37 offset is three of them, so it stays in one piece)
             {
-                int cx = 64 + n * 128, cy = n % 2 == 0 ? 300 : 170;
-                if (Mathf.Abs(x - cx) < 12 && Mathf.Abs(y - cy) < 20)
-                    return Mathf.Abs(x - cx) < 6 && Mathf.Abs(y - cy) < 12 ? new Color32(255, 240, 200, 255) : new Color32(255, 180, 100, 255);
+                float t = (398 - y) / 126f, bone = 0.85f + 0.15f * Hash(x / 3, y / 3);
+                float vx = (Mathf.Repeat(x, 64) - 32) / 25f, vy = (y - 402) / 13f, rib = Mathf.Abs(Mathf.Repeat(x - 52f * Mathf.Sin(t * 1.7f), 64) - 32);
+                if (vx * vx * vx * vx + vy * vy < 1 || (t >= 0 && t <= 1 && rib < Mathf.Lerp(9, 3, t)))
+                    return new Color32((byte)(226 * bone), (byte)(208 * bone), (byte)(172 * bone), 255);
             }
-            float v = y + 9f * Mathf.Sin(x * 0.025f) + 4f * Mathf.Sin(x * 0.07f + y * 0.01f);
+            else if (Mathf.Abs(x - 128) < 16 && Mathf.Abs(y - 385) < 24)
+                return Mathf.Abs(x - 128) < 8 && Mathf.Abs(y - 385) < 15 ? new Color32(255, 240, 200, 255) : new Color32(255, 180, 100, 255);
+            float v = y + 9f * Mathf.Sin(2 * Turn * x) + 4f * Mathf.Sin(6 * Turn * x + y * 0.01f), rich = Rich(y);
             int band = Mathf.FloorToInt(v / 37f) % 3;
-            if (Mathf.Repeat(v, 37f) < 1.5f) return new Color32(90, 62, 44, 255);
-            var c = band == 0 ? new Color(0.71f, 0.51f, 0.35f) : band == 1 ? new Color(0.84f, 0.74f, 0.6f) : new Color(0.63f, 0.37f, 0.27f);
+            var c = Mathf.Repeat(v, 37f) < 1.5f ? new Color(0.35f, 0.24f, 0.17f) :
+                band == 0 ? new Color(0.71f, 0.51f, 0.35f) : band == 1 ? new Color(0.84f, 0.74f, 0.6f) : new Color(0.63f, 0.37f, 0.27f);
+            c = Color.Lerp(new Color(0.66f, 0.47f, 0.35f), c, Mathf.Lerp(0.1f, feature ? 0.35f : 0.8f, rich));
             float g = 0.88f + 0.12f * Hash(x / 2, y);
+            if (feature && y > 262 && y < 425) g *= 0.6f; // shadowed bed, so the pale bones read
             return new Color32((byte)(255 * c.r * g), (byte)(255 * c.g * g), (byte)(255 * c.b * g), 255);
         });
+
+        /// <summary>Wall trims (tile 4.5 m, so v is wall height): 0 = the calm part behind the fighters, 1 = full detail above their heads.</summary>
+        private static float Rich(int y) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(CalmTop * 512, CalmTop * 512 + 60, y));
+        /// <summary>Top of the calm part as a share of the 4.5 m wall (2.3 m). Nothing glows below it.</summary>
+        public const float CalmTop = 2.3f / 4.5f;
 
         // ---------------- Ninefold Mines pieces + procedural base maps ----------------
 
@@ -1283,8 +1300,8 @@ namespace Ronin7.Editor.Art
                 Block(a, b, y0, y1, front[3 * k + 1], off);
                 Block(b, 2, y0, y1, front[3 * k + 2], off);
             }
-            // crystal shards, rotated in the wall plane only (z extent stays inside the wall)
-            foreach (var (x, y, deg) in new[] { (-1.5f, 1.1f, 25f), (1.45f, 2.3f, -30f), (-0.3f, 3.7f, 15f) })
+            // crystal shards above head height, rotated in the wall plane only (z extent stays inside the wall)
+            foreach (var (x, y, deg) in new[] { (-0.65f, 2.95f, 25f), (1.45f, 3.2f, -30f), (-0.3f, 3.7f, 15f) })
             {
                 m.Xf = Matrix4x4.TRS(V(x, y, 0), Quaternion.Euler(0, 0, deg), Vector3.one);
                 m.Box(V(-0.06f, -0.3f, 0.05f), V(0.06f, 0.3f, 0.2f), KitSlot.Neon, RackTile);
@@ -1302,7 +1319,7 @@ namespace Ronin7.Editor.Art
             for (int i = 0; i < 4; i++)
             {
                 m.Xf = Matrix4x4.Rotate(Quaternion.Euler(0, 90 * i, 0));
-                m.Box(V(-0.05f, 0.6f + 0.4f * i, 0.26f), V(0.05f, 1.4f + 0.4f * i, 0.36f), KitSlot.Neon, RackTile);
+                m.Box(V(-0.05f, 2.2f + 0.4f * i, 0.26f), V(0.05f, 3f + 0.4f * i, 0.36f), KitSlot.Neon, RackTile);
             }
             m.Xf = Matrix4x4.identity;
         }
@@ -1342,19 +1359,29 @@ namespace Ronin7.Editor.Art
 
         /// <summary>512² = one 2 x 4.5 m wall tile: dark mottled rock with chisel streaks and two slanted, tapering, broken
         /// violet crystal veins that pass <see cref="CrystalMask"/> (the wall's only glow).</summary>
-        public static byte[] NinefoldTrimPng() => Png(512, (x, y) =>
+        public static byte[] NinefoldTrimPng(bool feature = false) => Png(512, (x, y) =>
         {
-            for (int n = 0; n < 2; n++)
+            float rich = Rich(y);
+            if (feature) // a fan of crystals per metre, rooted on the 2.7 m ledge and kept inside its 0.9 m block row
             {
-                if (Hash(x / 48, 7 + n) < 0.3f) continue; // gaps: the vein breaks up into fractured runs
-                float vy = 150 + n * 230 + (x - 256) * (n == 0 ? 0.35f : -0.25f) + 40f * Mathf.Sin(x * 0.011f + n * 3f) + 6f * Mathf.Sin(x * 0.05f + n);
-                float w = 1.6f + 1.6f * Mathf.Sin(x * 0.03f + n * 1.7f), d = Mathf.Abs(y - vy);
+                float px = (Mathf.Repeat(x, 256) - 128) / 256f, py = (y - 308) / 113.8f;
+                foreach (var (deg, len, w) in new[] { (3f, 0.85f, 0.075f), (-17f, 0.68f, 0.06f), (21f, 0.62f, 0.06f), (-38f, 0.5f, 0.05f), (42f, 0.45f, 0.05f) })
+                {
+                    float s = Mathf.Sin(deg * Mathf.Deg2Rad), c = Mathf.Cos(deg * Mathf.Deg2Rad), along = px * s + py * c, across = px * c - py * s;
+                    if (py < 0 || along > len || Mathf.Abs(across) > w * Mathf.Min(1, (len - along) / 0.15f)) continue;
+                    return across < 0 ? new Color32(225, 105, 255, 255) : new Color32(140, 48, 220, 255);
+                }
+            }
+            else if (Hash(x / 48, 8) >= 0.3f) // gaps: the vein breaks up into fractured runs
+            {
+                float vy = 390 - (x - 256) * 0.15f + 30f * Mathf.Sin(x * 0.011f + 3f) + 6f * Mathf.Sin(x * 0.05f + 1);
+                float w = 2.6f + 1.8f * Mathf.Sin(x * 0.03f + 1.7f), d = Mathf.Abs(y - vy);
                 if (d < w * 0.4f) return new Color32(245, 120, 255, 255);
                 if (d < w) return new Color32(170, 60, 240, 255);
             }
             float streak = 0.92f + 0.08f * Mathf.Sin(x * 0.4f + 3f * Mathf.Sin(y * 0.05f));
             float mottle = 0.12f * Mathf.Sin(x * 0.05f + 2f * Mathf.Sin(y * 0.03f)) * Mathf.Sin(y * 0.045f + x * 0.01f);
-            float g = (0.82f + mottle + 0.12f * Hash(x / 2, y / 2)) * streak;
+            float g = (0.82f + mottle * Mathf.Lerp(0.4f, 1, rich) + 0.12f * Hash(x / 2, y / 2)) * streak * Mathf.Lerp(1.9f, 1, rich); // paler low down: dark bodies stand out
             return new Color32((byte)(70 * g), (byte)(66 * g), (byte)(78 * g), 255);
         });
 
@@ -1620,7 +1647,7 @@ namespace Ronin7.Editor.Art
             }
             m.Xf = xf;
             foreach (float x in door ? new[] { -1.24f, 1.24f } : new[] { -1.336f, 0f, 1.336f })
-                m.Box(V(x - 0.015f, 0.5f, ZB), V(x + 0.015f, 3.2f, 0.02f), KitSlot.Neon, RackTile);
+                m.Box(V(x - 0.015f, 2.4f, ZB), V(x + 0.015f, 3.2f, 0.02f), KitSlot.Neon, RackTile);
             if (door)
             {
                 foreach (float x in new[] { -1.16f, 1f }) m.Box(V(x, 0, ZB), V(x + 0.16f, 3.16f, 0.22f), t, RackTile);
@@ -1685,14 +1712,21 @@ namespace Ronin7.Editor.Art
 
         /// <summary>512² = one 2 x 4.5 m wall tile: angular facets of dark glass in four greys, split by two branching crimson
         /// cracks (jagged and broken) that pass <see cref="CrimsonMask"/>.</summary>
-        public static byte[] ObsidianTrimPng() => Png(512, (x, y) =>
+        public static byte[] ObsidianTrimPng(bool feature = false) => Png(512, (x, y) =>
         {
-            for (int k = 0; k < 2; k++)
+            float rich = Rich(y);
+            if (feature) // a crown of ember blades, one every 0.25 m
+            {
+                float tip = 335 + 60 * Hash(x / 64, 3), half = 9 * Mathf.Min(Mathf.InverseLerp(tip, tip - 45, y), Mathf.InverseLerp(285, 300, y)), d = Mathf.Abs(x % 64 - 32);
+                if (d < half) return new Color32(255, 46, 40, 255);
+                if (half > 0 && d < half + 4f) return new Color32(96, 14, 18, 255);
+            }
+            for (int k = 0; k < 2 && !feature && y > 285; k++)
             {
                 int seg = y / 37, next = seg + 1;
                 if (Hash(seg, 31 + k) < 0.3f) continue; // gaps: the crack comes and goes
                 float xa = 130 + 250 * k + 70 * (Hash(seg % 14, 11 + 37 * k) - 0.5f), xb = 130 + 250 * k + 70 * (Hash(next % 14, 11 + 37 * k) - 0.5f);
-                float d = Mathf.Abs(x - Mathf.Lerp(xa, xb, y % 37 / 37f)), w = 1.2f + 2.2f * Hash(seg, 5 + k);
+                float d = Mathf.Abs(x - Mathf.Lerp(xa, xb, y % 37 / 37f)), w = 1.8f + 2.2f * Hash(seg, 5 + k);
                 if (d < w) return new Color32(255, 46, 40, 255);
                 if (d < w + 3f) return new Color32(96, 14, 18, 255);
             }
@@ -1708,7 +1742,7 @@ namespace Ronin7.Editor.Art
                     if (d < d1) { d2 = d1; d1 = d; id = gx * 8 + gy; } else if (d < d2) d2 = d;
                 }
             bool bevel = Mathf.Sqrt(d2) - Mathf.Sqrt(d1) < 2.5f;
-            float g = (bevel ? 1.5f : 0.75f + 0.5f * Hash(id, 77)) * (0.95f + 0.05f * Hash(x, y));
+            float g = Mathf.Lerp(1, bevel ? 1.5f : 0.75f + 0.5f * Hash(id, 77), Mathf.Lerp(0.35f, 1, rich)) * (0.95f + 0.05f * Hash(x, y));
             return new Color32((byte)(72 * g), (byte)(64 * g), (byte)(72 * g), 255);
         });
 
@@ -1757,6 +1791,21 @@ namespace Ronin7.Editor.Art
         });
 
         /// <summary>Writes a generated base map and points a URP/Lit material at it (created on first run).</summary>
+        /// <summary>Writes a <see cref="BiomeKit.TrimPng"/> kit's wall trim and its feature-wall twin: base map, glow mask, material.</summary>
+        public static void SaveTrim(BiomeKit kit)
+        {
+            foreach (bool feature in new[] { false, true })
+            {
+                string path = feature ? kit.FeatureMat : kit.SlotMaterials[(int)KitSlot.Trim];
+                ProceduralLitMat(path, $"{kit.Root}/Textures/{Path.GetFileNameWithoutExtension(path)}.png", kit.TrimPng(feature));
+                var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+                MakeEmissive(mat, ExtractTexture(mat.GetTexture("_BaseMap"), $"{kit.Root}/Textures/{kit.Name}_{(feature ? "Feature" : "Trim")}EmissionMask.png", true,
+                    kit.TrimMask ?? LampMask), kit.EmissionTint);
+                mat.SetFloat("_Smoothness", kit.Smoothness);
+                mat.SetFloat("_Metallic", kit.Metallic);
+            }
+        }
+
         private static void ProceduralLitMat(string matPath, string texPath, byte[] png)
         {
             File.WriteAllBytes(texPath, png);

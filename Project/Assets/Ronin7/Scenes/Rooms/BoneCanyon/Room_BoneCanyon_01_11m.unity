@@ -3673,6 +3673,10 @@ PrefabInstance:
       propertyPath: m_ScaleInLightmap
       value: 0.6
       objectReference: {fileID: 0}
+    - target: {fileID: 8100060826902151696, guid: 7b74cf9ad9ed0c34cbc3a08f2aba063d, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 21b129b7c95b9304b84bf09d05202992, type: 2}
     - target: {fileID: 9178043548344819095, guid: 7b74cf9ad9ed0c34cbc3a08f2aba063d, type: 3}
       propertyPath: m_Name
       value: BoneCanyon_Wall_Straight
@@ -5304,6 +5308,10 @@ PrefabInstance:
       propertyPath: m_ScaleInLightmap
       value: 0.6
       objectReference: {fileID: 0}
+    - target: {fileID: 8100060826902151696, guid: 7b74cf9ad9ed0c34cbc3a08f2aba063d, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 21b129b7c95b9304b84bf09d05202992, type: 2}
     - target: {fileID: 9178043548344819095, guid: 7b74cf9ad9ed0c34cbc3a08f2aba063d, type: 3}
       propertyPath: m_Name
       value: BoneCanyon_Wall_Straight
@@ -8067,6 +8075,10 @@ PrefabInstance:
       propertyPath: m_ScaleInLightmap
       value: 0.6
       objectReference: {fileID: 0}
+    - target: {fileID: 8100060826902151696, guid: 7b74cf9ad9ed0c34cbc3a08f2aba063d, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 21b129b7c95b9304b84bf09d05202992, type: 2}
     - target: {fileID: 9178043548344819095, guid: 7b74cf9ad9ed0c34cbc3a08f2aba063d, type: 3}
       propertyPath: m_Name
       value: BoneCanyon_Wall_Straight
@@ -8603,6 +8615,10 @@ PrefabInstance:
       propertyPath: m_ScaleInLightmap
       value: 0.6
       objectReference: {fileID: 0}
+    - target: {fileID: 8100060826902151696, guid: 7b74cf9ad9ed0c34cbc3a08f2aba063d, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 21b129b7c95b9304b84bf09d05202992, type: 2}
     - target: {fileID: 9178043548344819095, guid: 7b74cf9ad9ed0c34cbc3a08f2aba063d, type: 3}
       propertyPath: m_Name
       value: BoneCanyon_Wall_Straight
@@ -10365,6 +10381,10 @@ PrefabInstance:
       propertyPath: m_ScaleInLightmap
       value: 0.6
       objectReference: {fileID: 0}
+    - target: {fileID: 8100060826902151696, guid: 7b74cf9ad9ed0c34cbc3a08f2aba063d, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 21b129b7c95b9304b84bf09d05202992, type: 2}
     - target: {fileID: 9178043548344819095, guid: 7b74cf9ad9ed0c34cbc3a08f2aba063d, type: 3}
       propertyPath: m_Name
       value: BoneCanyon_Wall_Straight
@@ -10497,6 +10517,10 @@ PrefabInstance:
       propertyPath: m_ScaleInLightmap
       value: 0.6
       objectReference: {fileID: 0}
+    - target: {fileID: 8100060826902151696, guid: 7b74cf9ad9ed0c34cbc3a08f2aba063d, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 21b129b7c95b9304b84bf09d05202992, type: 2}
     - target: {fileID: 9178043548344819095, guid: 7b74cf9ad9ed0c34cbc3a08f2aba063d, type: 3}
       propertyPath: m_Name
       value: BoneCanyon_Wall_Straight
@@ -10835,6 +10859,10 @@ PrefabInstance:
       propertyPath: m_ScaleInLightmap
       value: 0.6
       objectReference: {fileID: 0}
+    - target: {fileID: 8100060826902151696, guid: 7b74cf9ad9ed0c34cbc3a08f2aba063d, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 21b129b7c95b9304b84bf09d05202992, type: 2}
     - target: {fileID: 9178043548344819095, guid: 7b74cf9ad9ed0c34cbc3a08f2aba063d, type: 3}
       propertyPath: m_Name
       value: BoneCanyon_Wall_Straight
@@ -11484,6 +11512,10 @@ PrefabInstance:
       propertyPath: m_ScaleInLightmap
       value: 0.6
       objectReference: {fileID: 0}
+    - target: {fileID: 8100060826902151696, guid: 7b74cf9ad9ed0c34cbc3a08f2aba063d, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 21b129b7c95b9304b84bf09d05202992, type: 2}
     - target: {fileID: 9178043548344819095, guid: 7b74cf9ad9ed0c34cbc3a08f2aba063d, type: 3}
       propertyPath: m_Name
       value: BoneCanyon_Wall_Straight
