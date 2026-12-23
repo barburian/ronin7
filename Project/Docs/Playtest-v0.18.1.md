@@ -23,6 +23,10 @@ Each run draws 3 of the 9 sectors, so you need several runs to see everything. V
 - [ ] Rooms feel more mixed, and a new run opens on a sector you did not just play
 - [ ] Grunt, Chain Marshal, Sever, Vane: a gold arrow floats over the shoulder to hit next. Do you follow it without thinking?
 - [ ] First resisted hit of each kind: a short gold call-out ("WAIT FOR THE GOLD GLOW"). Helpful, or in the way?
+- [ ] The nine new boons: can you tell each one is working? Flow Initiate, Sunder Beat, Reversal, Follow Through, Momentum Keeper, Whetstone, Quickened, Lacquered Armor, Iron Dojo Wall
+- [ ] Sunder Beat: the enemy slides 2 m back. Fun, or does it push your next hit out of reach?
+- [ ] Iron Dojo Wall: does it save you when your blade is almost there, or fire when you did not expect it?
+- [ ] Whetstone plus damage boons: do normal enemies die too fast now?
 
 ## 1. Must pass
 - [ ] The app starts, shows version 0.18.1, and your older save still loads: Echoes and unlocks intact

@@ -1899,9 +1899,15 @@ Added 2026-12-22 (user): enemies "move like wood puppets", the movement feels sl
 - [x] Relics (`7a2537f8`): buying equips into a free slot; the START panel warns about empty slots while relics are owned.
 - [x] Variety (`8a932798`): one enemy takes at most about a third of a room (worst case 5 of 12); six sectors got one more regular. A new run's seed is picked to open on sectors not played in the last 3 runs; same seed = same run.
 - [x] Weakness (`87a1897a`): gold arrow over the side to hit (Sever and Vane had no mark), and a call-out at the first resisted hit of each kind per run.
-- [ ] Boons: replacements for the small-percentage ones proposed, waiting for the user's OK.
+- [x] Boons (`05aad1c4`): nine small-percentage boons replaced, one stack each, ids unchanged:
+  - Flow Initiate: every 3rd perfect parry in a row staggers enemies within 3 m.
+  - Sunder Beat: a perfect parry throws the attacker back 2 m and staggers enemies within 1.5 m of where it lands (bosses hold their ground).
+  - Reversal: a reversed swing counts as two combo hits. Follow Through: every 5th combo hit sends a blade wave for 60% of that hit. Momentum Keeper: a kill keeps the combo alive for 5 s.
+  - Whetstone: first hit on a full-health enemy x2, not on bosses, on top of the 2x boon cap (like Quick Draw).
+  - Quickened: each kill takes 3 s off skill cooldowns. Mirror, Phase Step and Overdrive do not use those cooldowns, so it no longer helps them.
+  - Lacquered Armor: first hit in each room does nothing; stacks with Paper Ward. Iron Dojo Wall: every 10 s, one strike is parried if your blade is within 0.6 m of it, not red ones. It is a normal parry; only a very fast strike makes it a perfect one.
 - [x] Final Aldric fighting on with an almost empty bar: not a bug. The video shows a thin sliver left while the player fights Scavengers (20:40 to 20:44); the next hits kill him.
-- Baseline: EditMode **2436/0/0**, PlayMode **23/23** at `87a1897a`. Arena render: Quest 82 draws / 43 SetPass, PC 114 / 56, PASS.
+- Baseline: EditMode **2446/0/0**, PlayMode **23/23** at `05aad1c4`. Arena render: Quest 82 draws / 43 SetPass, PC 113 / 57, PASS.
 
 ## PHASE 14 — Dialogue and voice (any time)
 - Lines written with personality for the existing narrative hooks (P6-04 `KesslerRunLines`, `RunVoice`) and new ones (sector intros, skill unlocks).
