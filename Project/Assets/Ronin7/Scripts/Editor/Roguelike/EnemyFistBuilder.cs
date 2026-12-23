@@ -25,7 +25,7 @@ namespace Ronin7.EditorTools
         };
         private const float HandleRadius = 0.018f, WristTilt = 25f; // m, degrees
 
-        [Serializable] private class Source { public string mesh; public Vector3 mainPos, offPos; public Quaternion mainRot, offRot; }
+        [Serializable] internal class Source { public string mesh; public Vector3 mainPos, offPos; public Quaternion mainRot, offRot; }
 
         [MenuItem("Tools/Space Samurai/Roguelike/Close Enemy Fists (additive)")]
         public static void ApplyAll() { foreach (var b in Bodies) Apply(b); AssetDatabase.SaveAssets(); }
@@ -36,27 +36,7 @@ namespace Ronin7.EditorTools
             var root = PrefabUtility.LoadPrefabContents(prefab);
             try
             {
-                var smr = root.GetComponentsInChildren<SkinnedMeshRenderer>(true).First(r => r.name == "Visual_Skinned");
-                var main = SettingsPanelBuilder.FindChildByName(root.transform, EnemyWeaponDefinition.MainSocket);
-                var off = SettingsPanelBuilder.FindChildByName(root.transform, EnemyWeaponDefinition.OffSocket);
-                string current = AssetDatabase.GetAssetPath(smr.sharedMesh);
-                var src = current == path ? JsonUtility.FromJson<Source>(AssetImporter.GetAtPath(path).userData)
-                    : new Source { mesh = current, mainPos = main.localPosition, mainRot = main.localRotation, offPos = off.localPosition, offRot = off.localRotation };
-                main.localPosition = src.mainPos; main.localRotation = src.mainRot; off.localPosition = src.offPos; off.localRotation = src.offRot;
-
-                var original = AssetDatabase.LoadAssetAtPath<Mesh>(src.mesh);
-                var mesh = UnityEngine.Object.Instantiate(original);
-                mesh.name = body + "_Fist";
-                var sword = SettingsPanelBuilder.FindChildByName(main.parent, "Sword"); // Kerrax and the Edition: baked, not equipped at spawn
-                // Level handle: the Broker's barrel is square to it and would aim at the floor; a baked sword's tip is that boss's parry line.
-                float drop = body == "Broker" || sword != null ? 0f : WristTilt;
-                bool grunt = body == "Program_Operative_Grunt"; // at the full tilt his blade passes under a guard on right-side cuts
-                if (grunt) main.localRotation = Quaternion.Euler(0f, 6f, 0f) * main.localRotation;
-                Close(mesh, smr, main, true, grunt ? 14f : drop);
-                Close(mesh, smr, off, false, drop);
-                SmoothNormals(mesh, original);
-                if (sword != null) HoldKatana(sword, main, src);
-
+                var (mesh, src, smr) = Build(root, body);
                 EditorUtil.EnsureFolder(Folder);
                 var saved = AssetDatabase.LoadAssetAtPath<Mesh>(path);
                 if (saved == null) { AssetDatabase.CreateAsset(mesh, path); saved = mesh; }
@@ -74,6 +54,33 @@ namespace Ronin7.EditorTools
                 PrefabUtility.SaveAsPrefabAsset(root, prefab);
             }
             finally { PrefabUtility.UnloadPrefabContents(root); }
+        }
+
+        /// <summary>Closes the fists of a loaded prefab into a new mesh; nothing is saved.</summary>
+        internal static (Mesh mesh, Source src, SkinnedMeshRenderer smr) Build(GameObject root, string body)
+        {
+            string path = Folder + "/" + body + "_Fist.asset";
+            var smr = root.GetComponentsInChildren<SkinnedMeshRenderer>(true).First(r => r.name == "Visual_Skinned");
+            var main = SettingsPanelBuilder.FindChildByName(root.transform, EnemyWeaponDefinition.MainSocket);
+            var off = SettingsPanelBuilder.FindChildByName(root.transform, EnemyWeaponDefinition.OffSocket);
+            string current = AssetDatabase.GetAssetPath(smr.sharedMesh);
+            var src = current == path ? JsonUtility.FromJson<Source>(AssetImporter.GetAtPath(path).userData)
+                : new Source { mesh = current, mainPos = main.localPosition, mainRot = main.localRotation, offPos = off.localPosition, offRot = off.localRotation };
+            main.localPosition = src.mainPos; main.localRotation = src.mainRot; off.localPosition = src.offPos; off.localRotation = src.offRot;
+
+            var original = AssetDatabase.LoadAssetAtPath<Mesh>(src.mesh);
+            var mesh = UnityEngine.Object.Instantiate(original);
+            mesh.name = body + "_Fist";
+            var sword = SettingsPanelBuilder.FindChildByName(main.parent, "Sword"); // Kerrax and the Edition: baked, not equipped at spawn
+            // Level handle: the Broker's barrel is square to it and would aim at the floor; a baked sword's tip is that boss's parry line.
+            float drop = body == "Broker" || sword != null ? 0f : WristTilt;
+            bool grunt = body == "Program_Operative_Grunt"; // at the full tilt his blade passes under a guard on right-side cuts
+            if (grunt) main.localRotation = Quaternion.Euler(0f, 6f, 0f) * main.localRotation;
+            Close(mesh, smr, main, true, grunt ? 14f : drop);
+            Close(mesh, smr, off, false, drop);
+            SmoothNormals(mesh, original);
+            if (sword != null) HoldKatana(sword, main, src);
+            return (mesh, src, smr);
         }
 
         /// <summary>Seats a baked sword in the closed fist and swaps its cubes for the EW_Sword model. The point stays where the open hand had it: shoulder to BladeTip is that boss's parry line.</summary>

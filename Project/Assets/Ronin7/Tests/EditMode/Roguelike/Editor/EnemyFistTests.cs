@@ -35,6 +35,23 @@ namespace Ronin7.Tests.EditMode
             Assert.Less(Vector3.Angle(socket.localRotation * Vector3.forward, Quaternion.Euler(14f, 6f, 0f) * Vector3.forward), 1f);
         }
 
+        // The Broker shipped with an old hand once: his socket had moved, his saved vertices had not.
+        [TestCaseSource(typeof(EnemyFistBuilder), nameof(EnemyFistBuilder.Bodies))]
+        public void SavedFist_IsWhatTheBuilderMakes(string body)
+        {
+            var root = PrefabUtility.LoadPrefabContents("Assets/Ronin7/Prefabs/Roguelike/Enemies/" + body + ".prefab");
+            try
+            {
+                var saved = root.GetComponentsInChildren<SkinnedMeshRenderer>(true).First(r => r.name == "Visual_Skinned").sharedMesh.vertices;
+                var mesh = EnemyFistBuilder.Build(root, body).mesh;
+                var fresh = mesh.vertices;
+                Object.DestroyImmediate(mesh);
+                Assert.AreEqual(fresh.Length, saved.Length);
+                Assert.Less(Enumerable.Range(0, saved.Length).Max(i => Vector3.Distance(saved[i], fresh[i])), 1e-4f);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+        }
+
         [TestCaseSource(typeof(EnemyFistBuilder), nameof(EnemyFistBuilder.Bodies))]
         public void ArmedBody_BothHandsCloseRoundTheHandle(string body)
         {
