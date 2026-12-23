@@ -34,6 +34,23 @@ namespace Ronin7.EditorTools
             }
         }
 
+        /// <summary>Additive patch for shipped rooms: writes the kits' low cover pieces and stands them where <see cref="RoomShellBuilder.CoverSpots"/>
+        /// says. Nothing else in a room changes, no re-bake. Idempotent.</summary>
+        [MenuItem("Tools/Space Samurai/Roguelike/Patch Room Cover (additive)", priority = 519)]
+        public static void RoguePatchRoomCover()
+        {
+            var kits = new HashSet<BiomeKit>();
+            foreach (var spot in RoomShellBuilder.CoverSpots) if (kits.Add(spot.kit)) BiomeKitBuilder.SaveCover(spot.kit);
+            AssetDatabase.SaveAssets();
+            foreach (var kit in kits)
+                for (int layout = 1; layout <= RoomShellBuilder.LayoutCount; layout++)
+                {
+                    int l = layout, n = 0;
+                    PatchScene(RoomShellBuilder.ScenePath(kit, l, 8), () => (n = RoomShellBuilder.ApplyCover(kit, l, 8, GameObject.Find("Shell").transform)) > 0);
+                    if (n > 0) Debug.Log($"[RoomCover] {RoomShellBuilder.SceneName(kit, l, 8)}: {n} piece(s)");
+                }
+        }
+
         /// <summary>Moves a shipped kit mesh's neon vertices up, once: skipped when nothing glows below 1.7 m.</summary>
         private static void LiftNeon(BiomeKit kit, string piece, System.Func<Vector3, Vector3> lift)
         {

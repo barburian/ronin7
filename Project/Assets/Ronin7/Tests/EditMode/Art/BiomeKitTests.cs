@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using Ronin7.Editor.Art;
 using UnityEditor;
@@ -28,7 +29,7 @@ namespace Ronin7.Tests.EditMode.Art
 
         private static IEnumerable<(KitPiece piece, GameObject prefab)> Prefabs(BiomeKit kit)
         {
-            foreach (var p in kit.Pieces)
+            foreach (var p in kit.Pieces.Concat(BiomeKitBuilder.CoverPieces(kit)))
             {
                 var go = AssetDatabase.LoadAssetAtPath<GameObject>(kit.PrefabPath(p));
                 Assert.IsNotNull(go, $"missing prefab {kit.PrefabPath(p)}");
@@ -56,7 +57,7 @@ namespace Ronin7.Tests.EditMode.Art
                 Assert.IsEmpty(go.GetComponentsInChildren<MeshCollider>(true), piece.Name);
                 Assert.IsNotEmpty(go.GetComponents<BoxCollider>(), piece.Name);
                 var flags = GameObjectUtility.GetStaticEditorFlags(go);
-                bool hero = piece.SourceModel != null;
+                bool hero = piece.SourceModel != null || piece.CoverRadius > 0; // probe-lit
                 Assert.AreEqual(!hero, (flags & StaticEditorFlags.ContributeGI) != 0, piece.Name);
                 Assert.IsTrue((flags & StaticEditorFlags.BatchingStatic) != 0, piece.Name);
                 if (hero) Assert.AreEqual(ReceiveGI.LightProbes, go.GetComponent<MeshRenderer>().receiveGI, piece.Name);
@@ -89,7 +90,7 @@ namespace Ronin7.Tests.EditMode.Art
                     Assert.AreEqual(1, go.GetComponent<Renderer>().sharedMaterials.Length, piece.Name);
                     continue; // the hero's own material is the single allowed exception
                 }
-                foreach (var r in go.GetComponentsInChildren<Renderer>())
+                foreach (var r in go.GetComponents<Renderer>()) // a cover's contact shadow uses the enemies' blob material
                     foreach (var m in r.sharedMaterials)
                     {
                         Assert.IsNotNull(m, $"{piece.Name} has an empty material slot");

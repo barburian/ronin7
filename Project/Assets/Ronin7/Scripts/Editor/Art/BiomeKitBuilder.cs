@@ -19,6 +19,7 @@ namespace Ronin7.Editor.Art
         public int MaxTris;
         public bool Occluder;         // walls / pillars get OccluderStatic
         public Bounds[] Colliders;    // null = one box over the mesh bounds
+        public float CoverRadius;     // > 0: low cover on the combat floor. Probe-lit (no re-bake), Cover marker, contact shadow
         public Vector3? Mount;        // optional "LightMount" child (baked light anchor for the room shells)
         /// <summary>Hero prop: imported model path (read every build, so a re-imported/retopo'd source is picked up).
         /// Gets its own material (the one exception to the 4-material cap) and is probe-lit, not lightmapped.</summary>
@@ -627,8 +628,21 @@ namespace Ronin7.Editor.Art
                 totalTris += mesh.triangles.Length / 3;
                 SavePrefab(kit, piece, mesh, Array.ConvertAll(slots, s => mats[(int)s]));
             }
+            SaveCover(kit);
             AssetDatabase.SaveAssets();
             Debug.Log($"[BiomeKitBuilder] {kit.Name}: {kit.Pieces.Length} prefabs, {totalTris} tris total -> {kit.PrefabDir}");
+        }
+
+        /// <summary>Writes the kit's two low cover pieces only, from its existing materials: no shipped mesh is touched.</summary>
+        public static void SaveCover(BiomeKit kit)
+        {
+            foreach (var piece in CoverPieces(kit))
+            {
+                var km = new KitMesh();
+                piece.Build(km);
+                var mesh = SaveMesh($"{kit.MeshDir}/{kit.Name}_{piece.Name}.asset", km, out var slots);
+                SavePrefab(kit, piece, mesh, Array.ConvertAll(slots, s => AssetDatabase.LoadAssetAtPath<Material>(kit.SlotMaterials[(int)s])));
+            }
         }
 
         /// <summary>Swaps in the six AI hero props of the 13B/13C biomes. Only the hero mesh, material and prefab are written: walls and
@@ -1841,7 +1855,7 @@ namespace Ronin7.Editor.Art
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
                 var mr = go.AddComponent<MeshRenderer>();
                 mr.sharedMaterials = mats;
-                bool hero = piece.SourceModel != null;
+                bool hero = piece.SourceModel != null || piece.CoverRadius > 0; // probe-lit either way
                 mr.receiveGI = hero ? ReceiveGI.LightProbes : ReceiveGI.Lightmaps;
                 foreach (var b in piece.Colliders ?? new[] { mesh.bounds })
                 {
@@ -1853,6 +1867,22 @@ namespace Ronin7.Editor.Art
                     var mount = new GameObject("LightMount");
                     mount.transform.SetParent(go.transform, false);
                     mount.transform.localPosition = piece.Mount.Value;
+                }
+                if (piece.CoverRadius > 0)
+                {
+                    go.AddComponent<Ronin7.Core.Cover>().Radius = piece.CoverRadius;
+                    var shadow = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                    UnityEngine.Object.DestroyImmediate(shadow.GetComponent<Collider>());
+                    shadow.name = "ContactShadow";
+                    shadow.transform.SetParent(go.transform, false);
+                    shadow.transform.SetLocalPositionAndRotation(V(0, 0.02f, 0), Quaternion.Euler(90, 0, 0));
+                    shadow.transform.localScale = V(piece.Size.x * 1.5f, piece.Size.z * 1.7f, 1);
+                    var sr = shadow.GetComponent<MeshRenderer>();
+                    sr.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/Ronin7/Resources/Vfx/BlobShadow.mat");
+                    sr.shadowCastingMode = ShadowCastingMode.Off;
+                    sr.receiveGI = ReceiveGI.LightProbes;
+                    sr.lightProbeUsage = LightProbeUsage.Off;
+                    sr.reflectionProbeUsage = ReflectionProbeUsage.Off;
                 }
                 // The hero is probe-lit so its mesh can be swapped / retopo'd without a rebake.
                 var flags = hero ? StaticEditorFlags.BatchingStatic : StaticEditorFlags.ContributeGI | StaticEditorFlags.BatchingStatic;
@@ -2104,6 +2134,68 @@ namespace Ronin7.Editor.Art
             var png = tex.EncodeToPNG();
             UnityEngine.Object.DestroyImmediate(tex);
             return png;
+        }
+
+        // ---------------- low cover ----------------
+
+        /// <summary>A stub pillar and a broken wall, 1.1 m high, wearing what the kit's own pillars wear. No glow in the kits whose
+        /// neon is red (it would read as an attack warning) or that already have glowing crystals to stay away from: those dark rooms get
+        /// one of their floor glyphs carved in instead, so the piece is seen.</summary>
+        public static KitPiece[] CoverPieces(BiomeKit kit)
+        {
+            bool rock = kit == BoneCanyon || kit == Garden, planks = kit == IronDojo, gold = kit == Velorum;
+            var body = rock || planks || gold || kit == Tide ? KitSlot.Floor : KitSlot.Trim;
+            var frame = gold ? KitSlot.Trim : body == KitSlot.Floor ? KitSlot.Floor : kit == NinefoldMines || kit == ObsidianThrone ? KitSlot.Floor : KitSlot.Trim;
+            var slab = kit == BoneCanyon ? KitSlot.Trim : body; // a piece of the strata wall, not another sand block
+            float tile = gold ? 1000 : 2;
+            bool glow = kit == Program || kit == Rust || gold || kit == Tide, glyph = !glow && !rock;
+            var glyphUV = new Rect(0, 0, 0.25f, 0.25f); // atlas cell 0
+            return new[]
+            {
+                new KitPiece { Name = "Cover_Pillar", Size = V(0.9f, 1.1f, 0.9f), MaxTris = 400, CoverRadius = 0.64f, Build = m =>
+                {
+                    m.Prism(Chamfered(0.45f, 0.13f), 0, 0.2f, frame, tile);
+                    if (kit == BoneCanyon) // two vertebrae, like the tall ones on the rim
+                    {
+                        m.Prism(Chamfered(0.28f, 0.08f), 0.2f, 1, body, 2);
+                        m.Prism(Chamfered(0.42f, 0.14f), 0.28f, 0.6f, body, 2);
+                        m.Prism(Chamfered(0.4f, 0.14f), 0.7f, 1, body, 2);
+                    }
+                    else
+                    {
+                        m.Prism(Chamfered(0.36f, 0.1f), 0.2f, 0.86f, body, 2);
+                        if (glow) m.Prism(Chamfered(0.375f, 0.1f), 0.74f, 0.77f, KitSlot.Neon, 2);
+                        m.Prism(Chamfered(0.43f, 0.12f), 0.86f, 1, frame, tile);
+                    }
+                    m.Box(V(-0.3f, 1, -0.3f), V(0.12f, 1.1f, 0.26f), body, FloorTile); // where the shaft snapped off
+                    m.Box(V(0.12f, 1, -0.24f), V(0.27f, 1.05f, 0.1f), body, FloorTile);
+                    for (int i = 0; glyph && i < 4; i++)
+                    {
+                        m.Xf = Matrix4x4.Rotate(Quaternion.Euler(0, 90 * i, 0));
+                        m.Pane(V(-0.18f, 0.36f, 0.365f), V(0.18f, 0.72f, 0.365f), KitSlot.Decal, glyphUV);
+                    }
+                    m.Xf = Matrix4x4.identity;
+                    if (kit == Garden) { Vine(m, V(0.05f, 1.02f, 0.45f), 0.4f, 0.8f); Vine(m, V(-0.1f, 1.02f, -0.45f), 0.35f, 0.6f); }
+                } },
+                new KitPiece { Name = "Cover_Wall", Size = V(1.6f, 1.1f, 0.5f), MaxTris = 400, CoverRadius = 0.84f,
+                    Colliders = new[] { B(-0.8f, 0, -0.25f, 0.3f, 1.1f, 0.25f), B(0.3f, 0, -0.25f, 0.8f, 0.75f, 0.25f) },
+                    Build = m =>
+                {
+                    m.Box(V(-0.8f, 0, -0.25f), V(0.8f, 0.14f, 0.25f), frame, V(tile, tile, 0));
+                    m.Box(V(-0.74f, 0.14f, -0.17f), V(0.3f, 0.98f, 0.17f), slab, FloorTile);
+                    m.Box(V(0.3f, 0.14f, -0.17f), V(0.52f, 0.75f, 0.17f), slab, FloorTile, new Vector2(0.03f, 0.05f)); // the broken end steps down
+                    m.Box(V(0.52f, 0.14f, -0.15f), V(0.7f, 0.5f, 0.17f), slab, FloorTile, new Vector2(0.06f, 0.02f));
+                    m.Box(V(-0.8f, 0.14f, -0.22f), V(-0.62f, 0.98f, 0.22f), frame, V(tile, tile, 0));
+                    m.Box(V(-0.8f, 0.98f, -0.23f), V(0.12f, 1.1f, 0.23f), frame, V(tile, tile, 0));
+                    m.Box(V(0.12f, 0.98f, -0.23f), V(0.24f, 1.07f, 0.06f), frame, V(tile, tile, 0));
+                    if (glow) foreach (float z in new[] { -0.18f, 0.17f }) m.Box(V(-0.6f, 0.84f, z), V(0.28f, 0.87f, z + 0.01f), KitSlot.Neon, RackTile);
+                    m.Xf = Matrix4x4.TRS(V(0.6f, 0.5f, 0.03f), Quaternion.Euler(8, 24, 14), Vector3.one); // a fallen block
+                    m.Box(V(-0.1f, 0, -0.09f), V(0.1f, 0.16f, 0.09f), slab, FloorTile);
+                    m.Xf = Matrix4x4.identity;
+                    if (glyph) foreach (float z in new[] { -0.175f, 0.175f }) m.Pane(V(-0.36f, 0.38f, z), V(0.04f, 0.78f, z), KitSlot.Decal, glyphUV);
+                    if (kit == Garden) { Vine(m, V(-0.35f, 1.02f, 0.25f), 0.45f, 0.85f); Vine(m, V(0.02f, 1.02f, 0.25f), 0.35f, 0.5f); Vine(m, V(-0.2f, 1.02f, -0.25f), 0.45f, 0.75f); }
+                } },
+            };
         }
 
         private static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);

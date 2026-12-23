@@ -239,6 +239,7 @@ namespace Ronin7.Editor.Art
             }
 
             ApplyFeatureWall(kit, layout, half, shell);
+            ApplyCover(kit, layout, half, shell);
             BuildDecals(shell, h, 8 + 2 * layout - 2, rng);
 
             // Probes: 2 m grid at 0.3 / 1.5 / 3.0 m, inset 0.5 m from the walls; one baked box reflection probe.
@@ -379,6 +380,38 @@ namespace Ronin7.Editor.Art
                 changed++;
             }
             return changed;
+        }
+
+        /// <summary>Which 8 m rooms have low cover, and where. Beside a room axis, 3.7 to 4 m out: the hazards sit on the diagonals, the player
+        /// arrives in the centre, the gates rise at the walls. The 11 m rooms (bosses, Training) stay open.</summary>
+        public static readonly (BiomeKit kit, int layout, string piece, Vector3 pos, float yaw)[] CoverSpots =
+        {
+            (BiomeKitBuilder.Program, 2, "Cover_Wall", new Vector3(0.9f, 0, 3.8f), 12),
+            (BiomeKitBuilder.Program, 3, "Cover_Pillar", new Vector3(-3.9f, 0, 0.6f), 0),
+            (BiomeKitBuilder.Rust, 1, "Cover_Wall", new Vector3(-0.8f, 0, 3.9f), -10),
+            (BiomeKitBuilder.Rust, 3, "Cover_Pillar", new Vector3(3.8f, 0, -0.5f), 20),
+            (BiomeKitBuilder.Garden, 2, "Cover_Wall", new Vector3(-3.8f, 0, 0.7f), 100),
+            (BiomeKitBuilder.IronDojo, 1, "Cover_Pillar", new Vector3(3.8f, 0, 0.4f), 0),
+            (BiomeKitBuilder.IronDojo, 1, "Cover_Pillar", new Vector3(-3.8f, 0, -0.4f), 0),
+            (BiomeKitBuilder.BoneCanyon, 1, "Cover_Pillar", new Vector3(0.7f, 0, 3.9f), 25),
+            (BiomeKitBuilder.BoneCanyon, 3, "Cover_Wall", new Vector3(3.8f, 0, 0.6f), 78),
+            (BiomeKitBuilder.NinefoldMines, 2, "Cover_Wall", new Vector3(0.3f, 0, 3.8f), 6),
+            (BiomeKitBuilder.Velorum, 1, "Cover_Pillar", new Vector3(-0.8f, 0, 3.8f), 0),
+            (BiomeKitBuilder.Velorum, 1, "Cover_Pillar", new Vector3(0.8f, 0, -3.8f), 0),
+            (BiomeKitBuilder.Tide, 2, "Cover_Wall", new Vector3(-3.8f, 0, -0.6f), 80),
+            (BiomeKitBuilder.ObsidianThrone, 1, "Cover_Wall", new Vector3(-0.9f, 0, 3.9f), 170),
+        };
+
+        /// <summary>Stands the room's cover from <see cref="CoverSpots"/>. Probe-lit, so no re-bake. Returns the pieces added (0 when the
+        /// room has none planned or already has them).</summary>
+        public static int ApplyCover(BiomeKit kit, int layout, int half, Transform shell)
+        {
+            if (half != 8 || shell.GetComponentInChildren<Ronin7.Core.Cover>(true) != null) return 0;
+            kitPrefabs = kit;
+            int n = 0;
+            foreach (var c in CoverSpots)
+                if (c.kit == kit && c.layout == layout) { Place(c.piece, shell, c.pos, c.yaw); n++; }
+            return n;
         }
 
         /// <summary>One combined, inline (scene-serialized) quad mesh: count decals from the 4x4 atlas at +1 cm.
