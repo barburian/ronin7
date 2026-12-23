@@ -1882,6 +1882,7 @@ Added 2026-12-22 (user): enemies "move like wood puppets", the movement feels sl
 - Hero props for the six new biomes (`fd0dd219`).
 - Baseline: EditMode **2410/0/0**, PlayMode **23/23** at `fd0dd219`. Quest render check of the six new sectors: 54-79 draws, 26-37 SetPass, luma 0.16-0.39, magenta 0, all PASS. Pictures: `Backups/v0181/` (local).
 - **Parked:** proof that the Hunter Drone's bolt hits a player who stands still. In an empty test scene it fired 6 times and hit 0 times, in 3 tries: plain dummy, dummy with the player's collider, dummy plus a projectile pool. Aim, range and hit rules read correctly in the code, so the test scene is suspected but not proven. On the playtest list.
+- **Built 2026-12-23: 0.18.1 / Android code 24**, code at `fd0dd219`. Windows 0 errors, not launched. Quest release APK 0 errors, 210.1 MB (0.18.0: 205.1), same signing certificate, installed on the Quest 3S as an update, not launched yet. The version lines in `ProjectSettings.asset` are uncommitted, for the user.
 - One checklist for everything still owed: `Playtest-v0.18.1.md`.
 
 ## PHASE 14 — Dialogue and voice (any time)
