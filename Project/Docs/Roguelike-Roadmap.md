@@ -1836,6 +1836,21 @@ Added 2026-12-22 (user): enemies "move like wood puppets", the movement feels sl
 - [x] **P13-18 Tempo.** Walk speed about +35%, stride matched so feet do not slide, shorter hold after the strike. This also shortens the time to punish after a swing: re-check the Recovery weakness, and list old and new numbers per enemy.
   **Done 2026-12-23 (`b9c367b1`), EditMode 2365/0/0, PlayMode 23/23.** Every enemy, old and new: `Tempo-P13-18.md`. Walk +35%, capped at 2.8 m/s (Swift elite 3.2); drones and the three bodies out of the draw unchanged. The strike is held 0.2 s after the hit instead of 0.65 x Active; ranged strikes are not cut. Recover (the Recovery window) is unchanged; hit to end of Recover is up to 0.32 s shorter; cycles shrink by at most 15%, so no cooldown changed. Combos add the saved time to the cooldown at the end. Old-legs stride 0.65 to 0.88: Voll's foot slide 88 to 77 cm/s at the higher speed. Live: hits on the player +8% from the shorter hold alone. Assumptions: the 2.8 and 3.2 caps, the 0.2 s hold, drones left alone. Not measured: Kerrax's stride (he charges), boss fights at the new speed except Kaelen. Headset feel is still to check.
 - [ ] **P13-19 Exit 13D:** as P13-14, plus before/after pictures of each body and `Playtest-v0.17.0.md`.
+  *2026-12-23, v0.17.0 (Android code 22), code at `b9c367b1`. G1 EditMode 2365/0/0, G2 PlayMode 23/23. G3 Windows release built, 0 errors, 460 MB, not launched. G4 Quest release APK built, 0 errors, **205.1 MB** (0.16.2: 204.9), same signing certificate as 0.16.2, not installed. G7 only as far as the EditMode save tests cover it. Render check PASS at both tiers, magenta 0, no spawn fade active, pictures looked at:*
+
+    | Frame (seed 2026) | Mobile draws / SetPass / luma | PC draws / SetPass / luma |
+    |---|---|---|
+    | Shrine | 40 / 26 / 0.208 | 70 / 45 / 0.213 |
+    | late wave Obsidian Throne | 68 / 29 / 0.227 | 111 / 50 / 0.227 |
+    | late wave The Tide | 62 / 25 / 0.228 | 98 / 42 / 0.223 |
+    | late wave Velorum | 74 / 33 / 0.268 | 118 / 54 / 0.257 |
+    | late wave Silent Garden | 77 / 30 / 0.298 | 140 / 53 / 0.291 |
+    | late wave Rust (darkest) | 53 / 32 / 0.152 | 89 / 55 / 0.147 |
+    | boss Rust | 70 / 28 / 0.158 | 117 / 48 / 0.126 |
+    | boss Velorum | 94 / 34 / 0.269 | 150 / 53 / 0.263 |
+    | boss Obsidian Throne | 94 / 32 / 0.256 | 149 / 55 / 0.250 |
+
+    *Limits: Mobile 175 / 50, PC 600 / 150. Late wave = Elite, depth 12, 3 live enemies, sector forced; bosses in phase 1. Texture memory 366-397 MB on Mobile: inside Quest 3 (600), over the Quest 2 line (350). Pictures: `Backups/13d-animation/PICTURES.md` (local). **The 0.17.0 / code 22 lines in `ProjectSettings.asset` are uncommitted, for the user to commit** (the file also holds the local keystore path). **OWED by the user: G5 device smoke run, G6 OVR Metrics, G7 old save on the device, G8 VRC checks, headset playtest (`Playtest-v0.17.0.md`).** Box stays open until those pass.*
 
 **Order after 13D (user 2026-12-22, "finish this phase plan"):** Phase 12 (the user asked for 20 relics), then Phase 14. The open headset checks (P13-06, P13-10, P13-14, P13-19) need the user and stay unticked.
 
