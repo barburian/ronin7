@@ -95,6 +95,9 @@ namespace Ronin7.Editor.Art
                     new Bump("FlexL", new Vector3(-0.200f, 0.180f, 0.042f), 0.045f, new Vector3(0f, 0f, 0.008f)),
                     new Bump("FlexL", new Vector3(-0.220f, 0.187f, -0.066f), 0.045f, new Vector3(0f, 0f, -0.005f)),
                 } },
+            // Closed helmet, armoured arms: no face or flex shapes.
+            ["Chain_Marshal"] = new Body { mesh = "Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Chain_Marshal_Skinned.asset",
+                armCut = 0.12f, elbow = 0.45f, knee = 0.29f, ankle = 0.065f, ankleBand = 0.06f, legFull = 0.34f, legNone = 0.5f, waist = 0.57f, neck = 0.82f, neckBand = 0.03f, head = 0.845f, headBand = 0.045f, chinTilt = 12f, neckHalfWidth = 0.06f },
         };
 
         /// <summary>Splits the baked enemy prefab in place. Repeatable: it always starts from the source mesh.</summary>
