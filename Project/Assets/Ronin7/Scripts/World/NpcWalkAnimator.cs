@@ -165,8 +165,9 @@ namespace Ronin7.World
             LegSwing = Mathf.Sin(phase) * amp;
             float swing = GaitOwned ? 0f : LegSwing; // arms
 
-            legL.localRotation = legLRest * Quaternion.AngleAxis(LegSwing * legSwingDegrees, Vector3.right);
-            legR.localRotation = legRRest * Quaternion.AngleAxis(-LegSwing * legSwingDegrees, Vector3.right);
+            float legs = KeepsLegs ? PlantedSwing(phase, legSwingDegrees) * amp : LegSwing;
+            legL.localRotation = legLRest * Quaternion.AngleAxis(legs * legSwingDegrees, Vector3.right);
+            legR.localRotation = legRRest * Quaternion.AngleAxis(-legs * legSwingDegrees, Vector3.right);
             if (armL != null)
             {
                 // P8-02c: a shield arm holds its guard; copying the swing tipped the shield ~60 deg back on windup.
@@ -186,6 +187,13 @@ namespace Ronin7.World
                 float bob = bobHeight * amp * 0.5f * (1f - Mathf.Cos(2f * phase));
                 body.localPosition = bodyRestPos + Vector3.up * bob;
             }
+        }
+
+        /// <summary>Pure: like sin(phase), but a stiff leg's foot travels at an even pace, so the planted one does not slide.</summary>
+        internal static float PlantedSwing(float phase, float maxDegrees)
+        {
+            float max = maxDegrees * Mathf.Deg2Rad;
+            return Mathf.Asin(Mathf.Asin(Mathf.Sin(phase)) / (0.5f * Mathf.PI) * Mathf.Sin(max)) / max;
         }
 
         internal static Transform FindDeep(Transform t, string name)

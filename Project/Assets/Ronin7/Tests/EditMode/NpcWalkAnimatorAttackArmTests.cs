@@ -53,6 +53,36 @@ namespace Ronin7.Tests.EditMode
         [TearDown]
         public void TearDown() => Object.DestroyImmediate(root);
 
+        // Coat welded to the boots: no knees, so an even step is all that keeps the planted foot still (was 48% slide).
+        [TestCase("Voll_variant_01", 1.6f)] [TestCase("Kerrax", 2f)]
+        public void StiffLegs_PlantedFootHardlySlides(string body, float speed)
+        {
+            var go = Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Ronin7/Prefabs/Roguelike/Enemies/" + body + ".prefab"));
+            try
+            {
+                go.GetComponent<Enemy>().Configure(ScriptableObject.CreateInstance<EnemyDefinition>());
+                var w = go.GetComponent<NpcWalkAnimator>();
+                typeof(NpcWalkAnimator).GetMethod("Awake", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(w, null);
+                w.GaitOwned = w.KeepsLegs = true; // as its RigMotion sets them
+                Transform leg = NpcWalkAnimator.FindDeep(go.transform, NpcWalkAnimator.LegLBoneName);
+                Vector3 sole = leg.InverseTransformPoint(new Vector3(leg.position.x, go.transform.position.y, leg.position.z));
+                float slide = 0f, walked = 0f, last = 0f, most = 0f, dt = 1f / 72f;
+                Quaternion rest = leg.localRotation;
+                for (int i = 0; i < 720; i++)
+                {
+                    go.transform.position += Vector3.forward * (speed * dt);
+                    w.Tick(dt);
+                    float foot = go.transform.InverseTransformPoint(leg.TransformPoint(sole)).z * go.transform.localScale.z;
+                    if (i > 144) { slide += Mathf.Abs(speed * dt - Mathf.Abs(foot - last)); walked += speed * dt; } // the legs mirror each other: one is always planted
+                    last = foot;
+                    most = Mathf.Max(most, Quaternion.Angle(rest, leg.localRotation));
+                }
+                Assert.Less(slide / walked, 0.1f);
+                Assert.That(most, Is.InRange(25f, 32.1f), "never wider than the swing the coat was tested at");
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
         [Test]
         public void Windup_ArmKeepsAttackPose_AfterWalkTick()
         {
