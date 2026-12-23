@@ -85,6 +85,16 @@ namespace Ronin7.Editor.Art
                     new Bump("FlexL", new Vector3(-0.153f, 0.152f, -0.017f), 0.034f, new Vector3(0f, 0f, 0.007f)),
                     new Bump("FlexL", new Vector3(-0.142f, 0.153f, -0.075f), 0.034f, new Vector3(0f, 0f, -0.004f)),
                 } },
+            // Closed helmet, bare upper arms.
+            ["Slag_Hauler"] = new Body { mesh = "Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Slag_Hauler_Skinned.asset",
+                armCut = 0.12f, elbow = 0.45f, knee = 0.275f, ankle = 0.075f, ankleBand = 0.06f, legFull = 0.3f, legNone = 0.44f, waist = 0.57f, neck = 0.84f, neckBand = 0.03f, head = 0.88f, headBand = 0.045f, chinTilt = 20f, neckHalfWidth = 0.07f,
+                bumps = new[]
+                {
+                    new Bump("FlexR", new Vector3(0.200f, 0.180f, 0.042f), 0.045f, new Vector3(0f, 0f, 0.008f)),
+                    new Bump("FlexR", new Vector3(0.220f, 0.187f, -0.066f), 0.045f, new Vector3(0f, 0f, -0.005f)),
+                    new Bump("FlexL", new Vector3(-0.200f, 0.180f, 0.042f), 0.045f, new Vector3(0f, 0f, 0.008f)),
+                    new Bump("FlexL", new Vector3(-0.220f, 0.187f, -0.066f), 0.045f, new Vector3(0f, 0f, -0.005f)),
+                } },
         };
 
         /// <summary>Splits the baked enemy prefab in place. Repeatable: it always starts from the source mesh.</summary>
