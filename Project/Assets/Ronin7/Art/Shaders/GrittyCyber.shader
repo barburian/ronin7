@@ -148,9 +148,9 @@ Shader "Ronin7/GrittyCyber"
                 half pulse = 1.0 - _EdgePulse * (0.5 - 0.5 * sin(_Time.y * 6.0));
                 half3 emission = _EmissionColor.rgb * max(mask, fres) * pulse;
 
-                // P1-11: telegraph rim (MPB) and hit flash (lerp to white + HDR emission past Bloom).
+                // P1-11: telegraph rim (MPB) and hit flash (lerp to white + the body lit up).
                 half rim = pow(saturate(1.0 - saturate(dot(normalWS, V))), _RimPower);
-                emission += _RimColor.rgb * rim + _FlashAmount * 1.5;
+                emission += _RimColor.rgb * rim + _FlashAmount * (albedo.rgb * 1.5 + 0.15); // mostly the body's own colour: flat white hid the model
                 albedo.rgb = lerp(albedo.rgb, 1.0, _FlashAmount);
 
                 SurfaceData surface = (SurfaceData)0;

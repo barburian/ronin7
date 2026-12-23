@@ -20,6 +20,8 @@ namespace Ronin7.Core
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int BaseColorFactorId = Shader.PropertyToID("baseColorFactor"); // glTFast stop-gap
         private static readonly int RimColorId = Shader.PropertyToID("_RimColor");
+        private static readonly int RimPowerId = Shader.PropertyToID("_RimPower");
+        private const float RimPower = 4f; // an outline: the materials' 2.5 spreads the colour over the whole body
         private static readonly int FlashAmountId = Shader.PropertyToID("_FlashAmount");
         private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
         private static readonly int FresnelColorId = Shader.PropertyToID("_FresnelColor");
@@ -63,8 +65,12 @@ namespace Ronin7.Core
             _mpb.SetColor(BaseColorId, c);
             _mpb.SetColor(BaseColorFactorId, c);
             _mpb.SetColor(RimColorId, ComfortOptions.Rim(rim, GameSettings.Active.ReduceFlashes)); // P6-02: steady, capped rim
+            _mpb.SetFloat(RimPowerId, RimPower);
             r.SetPropertyBlock(_mpb);
         }
+
+        /// <summary>Peak hit flash: bright enough to confirm the hit, low enough that the body stays a body and not a white cut-out.</summary>
+        public const float HitFlash = 0.4f;
 
         /// <summary>GrittyCyber hit flash: <c>_FlashAmount</c> 0..1 (lerp to white + emission) on the same MPB.</summary>
         public static void Flash(Renderer r, float amount)

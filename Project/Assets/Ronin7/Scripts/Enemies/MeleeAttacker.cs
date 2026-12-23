@@ -468,7 +468,7 @@ namespace Ronin7.Enemies
             if (flashTimer > 0f)
             {
                 flashTimer = Mathf.Max(0f, flashTimer - Time.deltaTime);
-                if (bodyHasRim) RendererTint.Flash(bodyRenderer, flashTimer / FlashTime);
+                if (bodyHasRim) RendererTint.Flash(bodyRenderer, RendererTint.HitFlash * flashTimer / FlashTime);
             }
 
             if (state == State.Dead) { TickTopple(); TickCorpse(); return; }
@@ -983,12 +983,13 @@ namespace Ronin7.Enemies
 
         protected void Tint(Color c) => Tint(c, state == State.Dead ? IdleRim : RestRim);
 
-        /// <summary>Body base tint plus HDR rim; the blade takes the base tint only.</summary>
+        /// <summary>A living body with a rim keeps its own texture and lets the rim carry the colour; one without a rim takes the tint,
+        /// or it would lose its warning. The blade always takes the tint.</summary>
         protected void Tint(Color c, Color rim)
         {
             if (state != State.Dead && WeakOpen) rim = SightRim; // BUG-39: open beats the telegraph rim
             lastRim = rim;
-            if (bodyHasRim) RendererTint.Apply(bodyRenderer, c, rim);
+            if (bodyHasRim) RendererTint.Apply(bodyRenderer, state == State.Dead ? c : IdleColor, rim);
             else RendererTint.Apply(bodyRenderer, c);
             RendererTint.Apply(bladeRenderer, EnemySwordVisual.BladeTint(c));
         }

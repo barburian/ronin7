@@ -237,7 +237,7 @@ namespace Ronin7.Audio.Vfx
             HandledCount++;
             Emit(spark, e.Point, SparkMax, WeaknessTint);
             var body = e.Victim != null ? e.Victim.GetComponentInParent<MeleeAttacker>() : null;
-            if (body != null) RendererTint.Flash(body.BodyRenderer, 1f);
+            if (body != null) RendererTint.Flash(body.BodyRenderer, RendererTint.HitFlash);
         }
 
         // P5-03: white shards + a blue rim ring. Particle billboards only: no screen flash, no shake.

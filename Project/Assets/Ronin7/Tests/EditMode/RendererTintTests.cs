@@ -67,6 +67,23 @@ namespace Ronin7.Tests.EditMode
             Assert.AreEqual(Color.red, mpb.GetColor("_BaseColor"));
         }
 
+        [TestCase(true, TestName = "LivingBody_WithRim_KeepsItsTexture_RimCarriesTheWarning")]
+        [TestCase(false, TestName = "LivingBody_WithoutRim_StillTakesTheWarningTint")]
+        public void MeleeAttacker_WarningTint(bool hasRim)
+        {
+            const System.Reflection.BindingFlags F = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            var T = typeof(Ronin7.Enemies.MeleeAttacker);
+            _go = Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Ronin7/Prefabs/Roguelike/Enemies/Ash-World_Scavenger.prefab"));
+            var enemy = _go.GetComponent<Ronin7.Enemies.MeleeAttacker>();
+            T.GetField("bodyHasRim", F).SetValue(enemy, hasRim);
+            T.GetMethod("Tint", F, null, new[] { typeof(Color), typeof(Color) }, null).Invoke(enemy, new object[] { Color.red, Color.red * 2f });
+
+            var mpb = new MaterialPropertyBlock();
+            enemy.BodyRenderer.GetPropertyBlock(mpb);
+            Assert.AreEqual(hasRim ? Color.white : Color.red, mpb.GetColor("_BaseColor"));
+            Assert.AreEqual(hasRim, mpb.HasColor("_RimColor"));
+        }
+
         [Test]
         public void Flash_NullRenderer_DoesNotThrow()
         {
