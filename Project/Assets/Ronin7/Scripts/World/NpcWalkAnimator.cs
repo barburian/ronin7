@@ -38,7 +38,10 @@ namespace Ronin7.World
         [SerializeField] private float armsDownDegrees = DefaultArmsDownDegrees;
         public const float DefaultArmsDownDegrees = 75f;
         [Tooltip("Share of the right-arm attack swing the left arm follows so it is not frozen.")]
-        [SerializeField] private float leftArmAttackScale = 0.4f;
+        [SerializeField] private float leftArmAttackScale = DefaultLeftArmAttackScale;
+        private const float DefaultLeftArmAttackScale = 0.4f;
+        /// <summary>1 on a normal body, 0 where the baked value holds the left arm still.</summary>
+        internal float FreeArmShare => Mathf.Clamp01(leftArmAttackScale / DefaultLeftArmAttackScale);
 
         [Tooltip("Torso bob height in meters at full walk speed.")]
         [SerializeField] private float bobHeight = 0.02f;

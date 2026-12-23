@@ -147,6 +147,19 @@ namespace Ronin7.Tests.EditMode
             Assert.Less(worst, 0.1f, at);
         }
 
+        [TestCase(0f, true)] [TestCase(0.4f, false)]
+        public void LeftArmScaleZero_HoldsTheFreeArmStill(float scale, bool still)
+        {
+            RigMotion motion = Make("Stance_Monk");
+            var walk = new SerializedObject(go.GetComponent<NpcWalkAnimator>());
+            walk.FindProperty("leftArmAttackScale").floatValue = scale;
+            walk.ApplyModifiedPropertiesWithoutUndo();
+            motion.Bind();
+            Quaternion game = motion.Bone("Rig_ArmL").localRotation;
+            for (int i = 0; i < 40; i++) motion.Tick(1f / 72f);
+            Assert.AreEqual(still, Quaternion.Angle(game, motion.Bone("Rig_ArmL").localRotation) < 0.1f);
+        }
+
         [Test]
         public void SixBoneBody_IsLeftAlone()
         {

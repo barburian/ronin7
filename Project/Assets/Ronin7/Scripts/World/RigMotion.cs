@@ -63,6 +63,7 @@ namespace Ronin7.World
         private readonly Foot[] feet = new Foot[2];
         private readonly Vector3[] footRest = new Vector3[2]; // ankle rest from the body's floor point, in rig units
         private bool feetReady;
+        private float freeArm = 1f; // share of the free arm's swing (NpcWalkAnimator.FreeArmShare)
         private Vector3 lastPos, velocity;
         private float lastYaw, yawRate, clock, drop;
 
@@ -89,6 +90,7 @@ namespace Ronin7.World
             for (int i = 0; i < bones.Length; i++) bones[i] = NpcWalkAnimator.FindDeep(transform, Names[i]);
             if (melee == null || walk == null || Array.IndexOf(bones, null) >= 0) { enabled = false; return; }
             walk.GaitOwned = true;
+            freeArm = walk.FreeArmShare;
             foreach (var s in GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (skin == null || s.name == "Visual_Skinned") skin = s;
             for (int i = 0; i < ShapeNames.Length; i++) shapeIndex[i] = skin != null ? skin.sharedMesh.GetBlendShapeIndex(ShapeNames[i]) : -1;
             for (int i = 0; i < 2; i++) footRest[i] = Quaternion.Inverse(transform.rotation) * (bones[(int)B.FootL + i].position - transform.position) / bones[0].lossyScale.y;
@@ -269,8 +271,8 @@ namespace Ronin7.World
             float coil = Mathf.Max(0f, chestCoil), thrown = Mathf.Max(0f, -chestCoil);
             bool shield = melee.HasShield;
             Vector3 armLWant = shield ? Vector3.zero : new Vector3(20f * gait - 38f * coil + 26f * thrown - 24f * stagger, 35f - 15f * coil, -10f * coil - 10f * thrown - 14f * stagger - 1.5f * breath);
-            armL = Vector3.Lerp(armL, armLWant * m, Rate(9f, dt));
-            elbowL = Mathf.Lerp(elbowL, shield ? 0f : 18f + 14f * moving * (0.5f - 0.5f * gait) + 34f * coil + 12f * thrown + 20f * stagger, Rate(9f, dt));
+            armL = Vector3.Lerp(armL, armLWant * m * freeArm, Rate(9f, dt));
+            elbowL = Mathf.Lerp(elbowL, (shield ? 0f : 18f + 14f * moving * (0.5f - 0.5f * gait) + 34f * coil + 12f * thrown + 20f * stagger) * freeArm, Rate(9f, dt));
             armR = Vector3.Lerp(armR, now == MeleeAttacker.PosePhase.None && !guard ? new Vector3(-20f * gait, 0f, 1.5f * breath) * m : Vector3.zero, Rate(9f, dt));
             elbowR = Mathf.Lerp(elbowR, elbowWant, Rate(windup ? 20f : 9f, dt));
             aim = strike && p < contact ? 1f : Mathf.MoveTowards(aim, aimWant, dt * 6f);
