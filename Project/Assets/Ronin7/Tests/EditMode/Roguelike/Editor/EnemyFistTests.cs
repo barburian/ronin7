@@ -43,11 +43,14 @@ namespace Ronin7.Tests.EditMode
             try
             {
                 var saved = root.GetComponentsInChildren<SkinnedMeshRenderer>(true).First(r => r.name == "Visual_Skinned").sharedMesh.vertices;
+                var socket = SettingsPanelBuilder.FindChildByName(root.transform, EnemyWeaponDefinition.MainSocket);
+                Vector3 grip = socket.position, line = socket.forward;
                 var mesh = EnemyFistBuilder.Build(root, body).mesh;
                 var fresh = mesh.vertices;
                 Object.DestroyImmediate(mesh);
                 Assert.AreEqual(fresh.Length, saved.Length);
                 Assert.Less(Enumerable.Range(0, saved.Length).Max(i => Vector3.Distance(saved[i], fresh[i])), 1e-4f);
+                Assert.Less(Vector3.Distance(grip, socket.position) + Vector3.Distance(line, socket.forward), 1e-3f, "the weapon would move");
             }
             finally { PrefabUtility.UnloadPrefabContents(root); }
         }
