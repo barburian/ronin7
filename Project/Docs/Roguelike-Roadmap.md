@@ -1783,7 +1783,56 @@ Added 2026-12-22 (user): enemies "move like wood puppets", the movement feels sl
   - **Quest wave** (RunArena room, 8 split monks + hands, Mobile_RPAsset, PerfBudgetProbe): 94 draws, 34 SetPass, 89k tris with motion; 89 / 30 / 89k without (live fight, so telegraph lines differ). Limits Quest 3: 175 / 50 / 800k; Quest 2: 120 / 35 / 500k, so SetPass is 1 under the Quest 2 limit. RigMotion 0.046 ms for 8 bodies and 0 allocations in the EDITOR; that is not a Quest CPU number.
   - **Mesh:** 0 torn edges live in all three swings, hit and stagger, at 2 bones. Pause holds still, death hands over to the death code within 0.28 s, pooled bodies start from rest. Revert + Apply gives the same prefab.
   - **Assumption:** the wave was 8 monks placed in the first room of seed 2026, not a rolled late wave.
-- [ ] **P13-17 Rollout to every enemy in the draw**, one body at a time, bosses last. Full face: Aldric, Kaelen, Broker, Kerrax, Iron Warden, Program Grunt, Ronin Edition, Samurai-4, Voll; Sever gets eyes and brows only (mask). Bare-arm muscles: Ash Scavenger, Bone Caller. Check Rust Jackal, Slag Hauler and Chain Marshal for skin as well. Drones and the root-legged Grave Guardian get their own motion, not knees. Juggernaut, Automaton and Coil Ganger are out of the draw: skip them.
+- [x] **P13-17 Rollout to every enemy in the draw**, one body at a time, bosses last. Full face: Aldric, Kaelen, Broker, Kerrax, Iron Warden, Program Grunt, Ronin Edition, Samurai-4, Voll; Sever gets eyes and brows only (mask). Bare-arm muscles: Ash Scavenger, Bone Caller. Check Rust Jackal, Slag Hauler and Chain Marshal for skin as well. Drones and the root-legged Grave Guardian get their own motion, not knees. Juggernaut, Automaton and Coil Ganger are out of the draw: skip them.
+  - **DONE 2026-12-23**, EditMode 2320/0/0, PlayMode 23/23. Torn = edges over 6 cm and 3x their rest length, live at 2 bones.
+
+    | body | result | hash | note |
+    |---|---|---|---|
+    | Stance_Monk | PASS | `5b405aa6`, `60f9d6d4`, `a10e3a5b`, `8128382d` | the P13-16 pilot; full face, flex |
+    | Collector | PASS | `155f8e49` | helmet; torn 0 |
+    | Glass_Knight | PASS | `20649333` | helmet; torn 0 |
+    | Diver | PASS | `423c780c` | helmet; torn 14 -> 0 |
+    | Sapper | PASS | `05344f44` | gas mask; torn 8 -> 0; throw timing and aim unchanged |
+    | Rust_Jackal | PASS | `91a002f5` | mask, flex; only the main blade measured |
+    | Slag_Hauler | PASS | `7d2fc8b7` | helmet, flex; bodyMotion 0.6 |
+    | Chain_Marshal | PASS | `afcb097c` | helmet; torn 0 |
+    | Bone_Caller | PASS | `949e8c05` | skull jaw, flex; shot and raise times unchanged |
+    | Samurai-4 | PASS | `35d1a5cd` | full face + jaw |
+    | Program_Operative_Grunt | PASS | `86e27c65` | full face + jaw; arms stay wide (T-pose model) |
+    | Dominion_Trooper | PASS | `958d2baa` | helmet; baton + shield |
+    | Iron_Dojo_Warden-Cadre | PASS | `edab6420` | full face + jaw; left thigh pokes through the apron edge in a lunge |
+    | Ash-World_Scavenger | PASS | `a6a465bd` | mask, flex; left arm held still, satchel swings with the thigh |
+    | Obsidian-Synod_variant_03 | PASS | `13b9d55e` | mask; leap identical on/off |
+    | Dream_Ghost_Manifestation | PASS | `59fbb8bf` | small face + jaw; hit time not compared (its strikes missed the test player on and off) |
+    | Redaction_Construct | PASS | `7aec8fb2` | no face; arms stay wide |
+    | Voll_variant_01 | PASS, upper body only | `9f58f641` | full face + jaw; torn 264 -> 20, all on the coat hem in the old walk |
+    | Hunter_Drone | PASS, own motion | `0260d33c` | shipped bug left alone: flies and shoots side-on, muzzle 0.91 m to the side |
+    | Dominion_Scan-Drone | PASS, own motion | `67738f80` | bank and bob; never attacks |
+    | Spectral_Grave-Guardian | PASS, own motion | `63d62125` | rooted stump; torn 16 -> 0 |
+    | Kaelen | PASS | `db9528b3` | full face + jaw; both phases |
+    | Aldric | PASS | `879a8aca` | full face + jaw; raise times unchanged |
+    | Sever | PASS | `a0e93e92` | brows and eyes only (mask); P2 blink strike misses a standing player, on and off |
+    | Broker | PASS | `676ad76d` | brows, snarl, jaw, no squint (glasses); gun and baton |
+    | Ronin-7_Edition_Clone | PASS | `f4eb37a1` | full face + jaw; both phases |
+    | Kerrax | PASS, upper body only | `070a8099` | full face + jaw; torn 320 -> 0, charge included |
+    | Vane | PASS | `99f9d036` | fox mask, no face shapes; P2 blink strike misses a standing player, on and off |
+    | Maelgorn_Boss | PASS | `061535dc` | no mouth, no face shapes; three phases |
+    | The-Warden | PASS | `c6fa39ac` | stands on its arms, no legs or head: stiff trunk, claw arm swings, the other arm stays down; torn 130 -> 0; both phases |
+
+  - Known looks: the drawn blade is up to 8.5 cm from the game blade while a parry is possible (limit 10 cm). Early in a windup the game blade itself can differ by up to 3.6 cm (Broker 4.4 cm) from before, because these bodies no longer swing the arms in the game pose; hit times are the same.
+  - Assumptions: Vane wears a mask (the plan said a smooth ember face, that is Maelgorn), so neither gets face shapes. Everything was measured in the editor at Quest settings: headset feel and frame time are OWED.
+  - Closing checks (live, editor, Mobile_RPAsset): Stance_Monk and Grave Guardian unchanged after the last shared change (`274f2d0e`). Aldric in RunArena with his 2 adds: phase change, one clear, no errors (his sector was forced; the fight itself is the real one, damage was dealt by the check).
+  - Found and fixed on the way (`4f1941a5`): an enemy raised by a Bone Caller stayed invisible, because its death dissolve had hidden the renderers. In the game since P13-09.
+  - Perf, Quest 3 budget 175 draws / 50 SetPass / 800k tris:
+
+    | RunArena, Mobile tier | draws | SetPass | tris |
+    |---|---|---|---|
+    | real late wave (Elite, depth 12, 3 mixed bodies) | 69 | 31 | 42k |
+    | 4 different bodies (the concurrency cap) | 72 | 27 | 33k |
+    | 8 different bodies (stress, twice the cap) | 94 | 32 | 58k |
+
+    Same frozen frame, motion on / off: SetPass 28 / 30, 27 / 27, 34 / 32. Motion script: 0.021 / 0.024 / 0.044 ms editor CPU for 3 / 4 / 8 bodies, 0 GC allocations. Texture memory 379 MB: inside Quest 3 (600), over the Quest 2 line (350); already 422-449 MB in the probes of 2026-12-22/23.
+  - Open decisions for the user: (1) Hunter_Drone flies and shoots side-on, turn the mesh? (2) Sever's and Vane's phase 2 blink strike lands behind a player who stands still and misses: intended?
 - [ ] **P13-18 Tempo.** Walk speed about +35%, stride matched so feet do not slide, shorter hold after the strike. This also shortens the time to punish after a swing: re-check the Recovery weakness, and list old and new numbers per enemy.
 - [ ] **P13-19 Exit 13D:** as P13-14, plus before/after pictures of each body and `Playtest-v0.17.0.md`.
 
