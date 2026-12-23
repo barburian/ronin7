@@ -1,6 +1,6 @@
 # Playtest: relics (Phase 12)
 
-**The v0.17.0 builds do not contain relics.** They were built before Phase 12. This list needs a new build (next free version: 0.18.0, Android code 23). None has been made.
+**Use `Playtest-v0.18.1.md` instead: this list is merged into it.** The relics are in the builds since 0.18.0.
 All 20 relics passed in the editor, numbers in `Relic-Check-P12.md`. Nothing here was felt in a headset. Most important first.
 
 ## 1. Must pass
@@ -24,7 +24,7 @@ All 20 relics passed in the editor, numbers in `Relic-Check-P12.md`. Nothing her
 - [ ] Spirit Lantern, Echoing Scroll, Quicksilver Vial: skills come back sooner
 - [ ] Rice Bowl, Red Thread, Rust Heart: visible on the HP bar
 - [ ] Duelist's Ribbon, Giant's Knuckle, Crowd Drum: no cue at all today. Do they need one?
-- [ ] Polished Tsuba (+0.02 s): too small to feel?
+- [ ] Polished Tsuba (+0.04 s): too small to feel?
 
 ## 4. Your decisions
 - [ ] Is any relic an automatic pick, or never worth a slot?

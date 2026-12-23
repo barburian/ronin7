@@ -30,7 +30,7 @@ lanes l-1..l+1 of the next row.
 |---|---|---|
 | 0 | 1 | `Combat` (guaranteed soft opener) |
 | 1 | 2-3 | weighted: Combat 40 / Elite 25 / Event 15 / Treasure 10 / Shop 10 |
-| 2 | 2-3 | same weights; at most 1 Treasure and 1 Shop per sector |
+| 2 | 2-3 | same weights; at most 1 Treasure per sector; a rolled Shop becomes an Event (one Shop per sector: row 3) |
 | 3 | 2 | `Forge` + `Shop` |
 | 4 | 1 | `Boss` |
 
@@ -1336,9 +1336,9 @@ Binding as of Phase 2 (`0.3.0`). Each item names the task that landed it.
   half-angle front arc (substream `RunRng.ForNode(seed, nodeId*31+k)`; pre-rolled point if none fits),
   telegraphed by a floor disc and audio for 1.2 s before activating.
 - **A10.5 Branching map (P2-04).** Rows and weights as in section 1 (rows 1-2 weights 40/25/15/10/10 for
-  Combat/Elite/Event/Treasure/Shop; <= 1 Treasure and <= 1 Shop per sector across rows 1-2; row 3 = Forge +
+  Combat/Elite/Event/Treasure/Shop; <= 1 Treasure per sector; a Shop rolled in rows 1-2 becomes an Event since 2026-12-23; row 3 = Forge +
   Shop). Golden kinds, seed 2026 (`|` separates rows, 3 sectors, 27 nodes):
-  `CBT | ELT SHP | CBT TRS ELT | FRG SHP | BOS | CBT | ELT ELT | EVT CBT CBT | FRG SHP | BOS | CBT | CBT SHP CBT | ELT TRS | FRG SHP | BOS`.
+  `CBT | ELT EVT | CBT TRS ELT | FRG SHP | BOS | CBT | ELT ELT | EVT CBT CBT | FRG SHP | BOS | CBT | CBT EVT CBT | ELT TRS | FRG SHP | BOS`.
   `RoomKind` appends `Shop`, `Event`; `RunNode` gains `Lane` and `Depth`. Snapshot v2 adds `path`, `depth`,
   `maxHealthBonus`; v1 runs are discarded and their Echoes banked (A8.8). Fixture `TestData/saves_phase2`.
 - **A10.6 Shop and events (P2-04).** Boons cost 30 / 60 / 120 run-Echoes by Common / Rare / Epic; MEND 25%
@@ -1540,7 +1540,7 @@ Binding as of Phase 3. The Phase 3 brief called this "Amendment 9"; 9 (Phase 1) 
 - **A12.3 Stat slots and sheet (P4-01/02).** `BoonEffectKind` is append-only and pinned by
   `BoonEffectKind_ExistingValues_ArePinned`. `PlayerCombatModifiers.Boon(kind)` holds a bonus fraction (0 = neutral)
   per kind, written on every load and pick; consumers read at use time, never cached in `Awake`. Caps, enforced by
-  each consumer: EdgeSensitivity thresholds x0.70; PostureDamage x2.0; Precision x2.0; ParryWindow +0.04 s;
+  each consumer: EdgeSensitivity thresholds x0.70; PostureDamage x2.0; Precision x2.0; ParryWindow +0.08 s (was +0.04 s until 2026-12-23);
   StaggerDuration x1.5; DamageReduction 40%; AbilityHaste 40%; PhaseCharges 3 (base 1); EchoGain x1.5; Luck 3
   (+4 Rare / +2 Epic weight per point). Excluded on purpose: move speed, attack speed, reach, random crit, flat armor.
 - **A12.4 Art input slots and the modal gate (P4-03).** Weapon Art = right trigger with the sword held; Off-hand Art
@@ -1592,7 +1592,7 @@ Binding as of Phase 3. The Phase 3 brief called this "Amendment 9"; 9 (Phase 1) 
   `EchoReward` (now `ShardReward`), Shop and event prices keep the same numbers, shown live on the HUD, lost at run
   end, never banked. **Echoes** are paid once at the result: `EchoResult` = **win 320, loss 60 + 6 x depth** (60 at
   depth 0 to 144 at depth 14, dying to the final boss; clearing it is the 320 win); `EchoGain` (cap x1.5) and the heat multiplier apply at the result, not per room.
-- **A12.12 D-12: two Shops per sector are allowed** (one mid-row Shop in rows 1-2, plus the row 3 Forge + Shop).
+- **A12.12 D-12 (changed by the user 2026-12-23): one Shop per sector**, in row 3. A Shop rolled in rows 1-2 becomes an Event.
 - **A12.13 Save format.** `RunSnapshot.CurrentVersion` = **3**. New v3 fields: `shards`, `weaponArtId`,
   `offhandArtId`, `temperLevels`, `loadoutId`, `heatRanks`; `echoesEarned` is written as 0. **Per-version migration**
   (`RunSnapshot.DiscardEchoes`): v1 and v2 snapshots bank their stored `echoesEarned`; any other version mismatch

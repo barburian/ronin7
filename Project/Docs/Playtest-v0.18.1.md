@@ -1,0 +1,76 @@
+# Playtest v0.18.1: the one list
+
+This replaces the v0.16.0, v0.17.0 and relic lists: everything still owed is here, most important first.
+It closes the open boxes P13-06, P13-14, P13-19 and P12-05 in the roadmap. They stay unticked until you have played.
+Each run draws 3 of the 9 sectors, so you need several runs to see everything. Version 0.18.1, Android code 24.
+
+## 1. Must pass
+- [ ] The app starts, shows version 0.18.1, and your older save still loads: Echoes and unlocks intact
+- [ ] Frame rate holds in late rooms and boss fights (OVR Metrics: 90 FPS, at most 1% stale frames, GPU 10 ms or less). Tightest in the editor: Rust boss, Velorum boss
+- [ ] No nausea after a full run; no judder when a boss changes phase
+- [ ] **Hunter Drone (Program, The Tide): stand still and let it shoot. Does the shot hit you?** In my test scene it fired 6 times and never hit. I could not find out why, so this one needs your eyes
+- [ ] Parry feels right against the new arm motion, above all early in an overhead swing
+- [ ] No arm, coat or leg stretches on any attack
+- [ ] Save & Quit mid-run, then resume: same place, same relics, nothing granted twice
+- [ ] Beat a boss, pick a reward, choose the next sector, walk through the gate
+
+## 2. New in 0.18.1
+- [ ] Sever and Vane, phase 2: they blink closer behind you now, and the strike hits if you stand still. Fair, or cheap?
+- [ ] Hunter Drone flies and aims nose-first
+- [ ] Banner Commander and Kerrax: feet stay put when they walk, the coat does not tear
+- [ ] One Shop per sector (always right before the boss). Too few? Early Shops are Events now
+- [ ] Polished Tsuba (+0.04 s): do you notice more perfect parries? With the Iron Dojo Wall boon on top, is it too easy?
+- [ ] New centrepieces: torii (Iron Dojo), ribcage (Bone Canyon), crystals (Ninefold Mines), scales (Velorum), diving bell (The Tide), throne (Obsidian Throne). Right size, sharp up close, glow not too strong?
+
+## 3. Device checks
+- [ ] The menu button pauses; taking the headset off pauses; losing a controller gives no phantom swings; resume works
+- [ ] PC over Link: the Windows build starts and one room plays
+- [ ] Glow looks right (Quest uses a cheaper glow filter)
+- [ ] The comfort ring shows while moving (it did not show in editor captures)
+
+## 4. How the enemies move
+- [ ] They no longer move like puppets: knees, elbows, head, breathing
+- [ ] The walk is 35% faster: better, or too much with 3 or 4 around you?
+- [ ] After a hit they recover sooner (0.2 s). Still enough time to punish?
+- [ ] Faces and jaws look alive, not odd, up close
+- [ ] Weapons sit in the hand (the Broker's rests in an open palm)
+- [ ] Bone Caller: the enemy it raises is visible
+
+## 5. Bosses at the new speed
+- [ ] Kerrax, Ronin-7 Edition, the Warden, Kaelen, Aldric, Sever: fair and readable
+- [ ] The Broker: batting shots back feels doable; the baton phase is fair with two Collectors
+- [ ] Vane: the blink is readable
+- [ ] Maelgorn: easy to see; one Glass Knight feels right
+
+## 6. Sectors (mechanics start in the second sector of a run)
+- [ ] Rust steam vents, Program scan beam, Garden pollen: clear what they do
+- [ ] Iron Dojo cold and braziers, Bone Canyon restless bones, Ninefold Mines explosive crystals: clear what they do
+- [ ] Velorum: the bounty light reads as "kill this one now"; Collectors steal Shards and drop them on death
+- [ ] The Tide: the 2.5 s warning is enough to cross the room; Divers can be spotted before they surface
+- [ ] Obsidian Throne: cracked plates are clear before they burn; Glass Knight armour shatters
+- [ ] Sector names on the arches are readable, and the panel hides no arch
+- [ ] Music in the six new sectors (nobody has listened to it yet)
+
+## 7. Relics
+- [ ] Shrine, RELICS tab: buying takes the right Echoes, and the relic is still owned after an app restart
+- [ ] Equip 3; a 4th does nothing. The run starts with exactly those 3 (pause panel, YOUR RELICS)
+- [ ] Frame rate holds in a late room with Temple Bell, Crowd Drum and First Blood
+- [ ] LOCKED / OWNED / EQUIPPED are clear at panel distance; the 10 rows per page are easy to hit with the laser
+- [ ] The pop-up explains each relic well enough to choose, and does not cover its row
+- [ ] You notice them. Paper Ward eats the first hit, Temple Bell staggers the others near you, First Blood and Headsman's Cord kill sooner, Third Stroke breaks posture, Storm Nail and Leech Fang work from room one, Spirit Lantern, Echoing Scroll and Quicksilver Vial bring skills back sooner, Rice Bowl, Red Thread and Rust Heart show on the HP bar
+- [ ] Duelist's Ribbon, Giant's Knuckle, Crowd Drum: no cue at all today. Do they need one?
+
+## 8. Boons and pop-ups
+- [ ] Mirror (hold B; left-handed: hold Y) is clearly worth taking
+- [ ] The Zanshin slow motion on a perfect parry is noticeable
+- [ ] Pointing at a card, shop item, Forge, Shrine, weapon or pause-menu boon opens a readable pop-up that does not cover the card
+- [ ] Left-handed: the texts name the right buttons, the wrist pop-up sits right
+- [ ] Skill panel: the stick reaches the passives; closing after 5 s is long enough to read
+- [ ] The 8 skill gestures; Coil Tithe at the Forge; Hollow Oath gives Epics; Reckless Flow breaks the streak
+
+## 9. Your decisions
+- [ ] Is any relic an automatic pick, or never worth a slot? Is 3 slots the right number?
+- [ ] Prices: 3,850 Echoes for all 20, roughly 15 to 20 runs
+- [ ] Damage relics add nothing once damage boons reach the 2x cap: fine, or should they sit outside it?
+
+## Notes

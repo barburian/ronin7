@@ -67,7 +67,7 @@ Foot slide of the planted foot, as a share of the distance walked:
 | Program Grunt | 2% at 1.40 | 3% at 1.90 |
 | Ash Scavenger | 1% at 2.00 | 2% at 2.70 |
 | Rust Jackal | 4% at 2.20 | 5% at 2.80 |
-| Banner Commander (Voll, old legs) | 74% at 1.20, 88 cm/s, 2.0 steps/s | 48% at 1.60, 77 cm/s, 2.0 steps/s |
+| Banner Commander (Voll, old legs) | 74% at 1.20, 88 cm/s, 2.0 steps/s | 48% at 1.60, 77 cm/s, 2.0 steps/s. **Fixed 2026-12-23 (`d3826deb`): under 10%, same for Kerrax (calculated, unit-tested)** |
 
 Kerrax charges instead of walking in the probe, so his stride was not measured. The Warden and the Grave Guardian stand on a base that does not step.
 

@@ -1,5 +1,7 @@
 # Playtest v0.17.0 (Phase 13D: enemy animation, boons, tempo)
 
+**Use `Playtest-v0.18.1.md` instead: this list is merged into it.**
+
 Quest APK: `Builds/Quest/Ronin7_0.17.0.apk` (Android code 22, same signing key as 0.16.2, not installed yet).
 Windows: `Builds/Windows/Ronin7_0.17.0.exe` (built, never launched).
 The version lines in `ProjectSettings.asset` are not committed: that file also holds your keystore path. Commit them yourself.

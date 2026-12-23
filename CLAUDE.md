@@ -28,7 +28,7 @@ Scenes (all in Build Settings, nothing else exists): `Phase6_Boot` (main menu + 
 
 ## Build / Run / Test
 
-EditMode gate (baseline: **2406 tests green, 0 skips** at `roguelike`, Phase 12 + 14 lines, commit `08435d55`; PlayMode: **23/23 green**; run it via the `test-gate` skill). The drop from 2461 is the deleted campaign/ship tests, not regressions:
+EditMode gate (baseline: **2410 tests green, 0 skips** at `roguelike`, 0.18.1 changes, commit `fd0dd219`; PlayMode: **23/23 green**; run it via the `test-gate` skill). The drop from 2461 is the deleted campaign/ship tests, not regressions:
 
 ```
 Unity.exe -runTests -batchmode -projectPath "Project" -testPlatform EditMode -testResults res.xml

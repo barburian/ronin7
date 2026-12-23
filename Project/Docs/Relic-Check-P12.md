@@ -11,7 +11,7 @@ Headset feel is not checked.
 | 3 | Rust Heart | +30 max HP, Shop +20% | 100 HP; MEND 40, Common 30 | 130 HP; MEND 48, Common 36 | Yes | PASS |
 | 4 | Red Thread | parry heals 5 below 30% HP | 20 -> 20 | 20 -> 25; at 30 no heal | Yes when low, small steps | PASS |
 | 5 | Temple Bell | perfect parry staggers others within 3 m | 2 m: no | 2 m: Stagger; 4 m: no | Yes, very visible | PASS |
-| 6 | Polished Tsuba | perfect window 0.12 -> 0.14 s | parry at 0.121 s: normal, 4 of 4 | PERFECT, 4 of 4 | Hardly: about 1.5 frames at 72 Hz, it only shows as more perfect parries over a run | PASS |
+| 6 | Polished Tsuba (measured at +0.02 s; **+0.04 s since 2026-12-23**, unit-tested only) | perfect window 0.12 -> 0.14 s | parry at 0.121 s: normal, 4 of 4 | PERFECT, 4 of 4 | Hardly: about 1.5 frames at 72 Hz, it only shows as more perfect parries over a run | PASS |
 | 7 | Duelist's Ribbon | next hit within 2 s +40% | 4.0 | 5.6; second hit and after 2.2 s: no bonus | Yes in numbers, no cue on the hit | PASS |
 | 8 | Third Stroke | 3 perfect parries, next hit x3 posture | boss posture +89 of 105, no break | posture break | Yes on elites and bosses. No on small enemies: one normal hit already breaks a Rust Jackal | PASS |
 | 9 | First Blood | first hit +50% | 20 | 30; second hit 20 | Yes, a hit less on small enemies | PASS |
@@ -33,7 +33,7 @@ Headset feel is not checked.
 ## Edge cases
 - Resume after Save & Quit: loadout, max HP, rerolls and start boons were the same, nothing was granted twice, and the run kept its relics after the Shrine pick was emptied.
 - Two relics on one hit: Duelist's Ribbon + First Blood = 2.1, held at x2.0 (4.0 -> 8.0). Crowd Drum + First Blood multiply (20 -> 32.4 at the old 8%).
-- **The 2x cap swallows relics:** with damage boons at 2x, First Blood added nothing (40 and 40). The same goes for Duelist's Ribbon, Giant's Knuckle and Crowd Drum. Third Stroke is posture and is not capped. Quicksilver Vial shares the 40% haste cap, Polished Tsuba the +0.04 s cap, Echo Jar the x1.5 cap.
+- **The 2x cap swallows relics:** with damage boons at 2x, First Blood added nothing (40 and 40). The same goes for Duelist's Ribbon, Giant's Knuckle and Crowd Drum. Third Stroke is posture and is not capped. Quicksilver Vial shares the 40% haste cap, Polished Tsuba the +0.08 s cap, Echo Jar the x1.5 cap.
 - Rust Heart + Merchant's Seal: MEND 36, Common 27.
 - Training: no relics, 100 max HP, save files unchanged.
 - Old saves (the Phase 4 meta.json and run.json, real JsonUtility): both load, no relics, the run resumes at depth 4 with 71 of 120 HP.
