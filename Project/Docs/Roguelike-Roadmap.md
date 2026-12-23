@@ -1894,7 +1894,7 @@ Added 2026-12-22 (user): enemies "move like wood puppets", the movement feels sl
 - **Built 2026-12-23: 0.18.2 / Android code 25.** Quest release APK 0 errors, 209.6 MB, same signing certificate, installed on the Quest 3S as an update, not launched by Claude. Windows 0 errors, not launched. The version lines in `ProjectSettings.asset` are uncommitted, for the user.
 - Baseline: EditMode **2424/0/0**, PlayMode **23/23** at `155e815c`. **Played by the user 2026-12-23: no sickness at all.**
 
-**0.18.3 phase 2, fights and progress (2026-12-23), code only, not built:**
+**0.18.3 phase 2, fights and progress (2026-12-23), built for Quest (code 26, installed) and Windows:**
 - [x] Bosses (`db9d4b77`): one opening takes at most 1/14 of a boss's health, then it guards until its next strike; at each phase change it breaks free, blinks away and changes pattern; two-phase bosses get a third act. Cause: hits on a staggered boss kept re-staggering it. A bot that never misses needed 32-55 s at 1/12; not measured again at 1/14.
 - [x] Relics (`7a2537f8`): buying equips into a free slot; the START panel warns about empty slots while relics are owned.
 - [x] Variety (`8a932798`): one enemy takes at most about a third of a room (worst case 5 of 12); six sectors got one more regular. A new run's seed is picked to open on sectors not played in the last 3 runs; same seed = same run.

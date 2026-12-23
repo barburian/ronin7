@@ -15,7 +15,7 @@ Each run draws 3 of the 9 sectors, so you need several runs to see everything. V
 - [ ] Doors appear where you are looking, never on top of you, and do not flash colour as you walk in
 - [ ] After the session, keep the headset plugged in: the log now says the real refresh rate (90 or 72)
 
-## 0b. Fights and progress, new in 0.18.3 (needs a new build)
+## 0b. Fights and progress, new in 0.18.3 (on the headset since 2026-12-23)
 - [ ] Bosses: does a fight last about 45 to 90 seconds? Too long for the Warden or the Ronin-7 Edition?
 - [ ] After a good opening the boss guards (blue-grey glow) until its next strike. Clear, or does it feel like your hits stopped working?
 - [ ] When a boss breaks free and blinks away: exciting or confusing? Can you find it again right away?
