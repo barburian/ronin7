@@ -294,6 +294,20 @@ namespace Ronin7.Editor.Art
                     new Bump("Squint", new Vector3(0.02f, 0.43f, 0.054f), 0.012f, new Vector3(0f, -0.003f, 0f), true),
                 },
             },
+            // Coat welded to the legs: upper body only. The legs fade in towards the coat's sides and hem, so its front does not split.
+            // The high collar turns with the head; the lower tusks and the chin go with the jaw.
+            ["Kerrax"] = new Body { mesh = "Assets/Ronin7/Art/Generated/Characters3D/Named/Rigged/Kerrax_Skinned.asset",
+                armCut = 0.14f, armSmooth = 40, elbow = 0.5f, waist = 0.47f, waistBand = 0.12f, oldLegs = true, legFull = 0.15f, legNone = 0.45f, crotchBand = 0.2f, neck = 0.81f, neckBand = 0.12f, neckYield = 0.11f, neckHalfWidth = 0.19f, head = 0.9f, headBand = 0.09f, chinTilt = 31f, mouth = 0.888f, mouthBand = 0.03f, jawHalfWidth = 0.1f, dropJaw = true,
+                bumps = new[]
+                {
+                    new Bump("BrowDown", new Vector3(0.022f, 0.45f, 0.112f), 0.028f, new Vector3(-0.003f, -0.007f, 0.001f), true),
+                    new Bump("BrowUp", new Vector3(0.032f, 0.455f, 0.106f), 0.028f, new Vector3(0f, 0.007f, 0f), true),
+                    new Bump("Snarl", new Vector3(0.02f, 0.404f, 0.129f), 0.018f, new Vector3(0.001f, 0.006f, 0.002f), true),
+                    new Bump("Snarl", new Vector3(0.045f, 0.408f, 0.116f), 0.024f, new Vector3(0f, 0.005f, 0.003f), true),
+                    new Bump("Squint", new Vector3(0.034f, 0.429f, 0.1f), 0.014f, new Vector3(0f, 0.004f, 0.001f), true),
+                    new Bump("Squint", new Vector3(0.034f, 0.447f, 0.106f), 0.013f, new Vector3(0f, -0.004f, 0f), true),
+                },
+            },
         };
 
         /// <summary>Splits the baked enemy prefab in place. Repeatable: it always starts from the source mesh.</summary>
