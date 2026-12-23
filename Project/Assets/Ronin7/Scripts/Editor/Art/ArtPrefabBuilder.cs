@@ -1,6 +1,4 @@
 using Ronin7.Enemies;
-using System.Collections.Generic;
-using System.IO;
 using Ronin7.Combat;
 using UnityEditor;
 using UnityEngine;
@@ -203,87 +201,6 @@ namespace Ronin7.Editor.Art
             }
         }
 
-        // ---------------- Hands ----------------
-
-        internal static bool BuildHandPrefab(bool isLeft)
-        {
-            var mat = LoadMaterial(HandMatPath);
-            if (mat == null) return false;
-
-            string path = isLeft ? HandLeftPrefabPath : HandRightPrefabPath;
-            string meshPath = $"{ArtMeshFolder}/{(isLeft ? "Hand_L" : "Hand_R")}_Combined.asset";
-            // The greybox factory in XRRigBuilder returns a wrapper GO with a sphere palm and a
-            // forward cube. Prefab root mirrors that. P5-02: every rigid part is baked into ONE
-            // mesh (part colours go in vertex colours, which SamuraiToon multiplies into albedo),
-            // so each hand is 1 renderer = 2 draws (toon + outline) instead of ~26 renderers.
-            var root = new GameObject(isLeft ? "Hand_L" : "Hand_R");
-            try
-            {
-                // Tekko glove cloth wrap — slightly off-white wrap with darker accent.
-                var wrap = new Color(0.95f, 0.92f, 0.88f);
-                var skin = new Color(0.93f, 0.78f, 0.62f);
-                var cord = new Color(0.55f, 0.18f, 0.18f);
-
-                var parts = new List<CombineInstance>();
-                var chamfer = LowPolyMeshes.ChamferCube();
-                void Part(Mesh m, Color c, Vector3 pos, Vector3 scale, Quaternion? rot = null)
-                {
-                    var tinted = UnityEngine.Object.Instantiate(m);
-                    var cols = new Color[tinted.vertexCount];
-                    for (int k = 0; k < cols.Length; k++) cols[k] = c.linear; // shader reads vertex colour raw (linear)
-                    tinted.colors = cols;
-                    parts.Add(new CombineInstance
-                    {
-                        mesh = tinted,
-                        transform = Matrix4x4.TRS(pos, rot ?? Quaternion.identity, scale),
-                    });
-                }
-
-                // Palm — flattened sphere reads more like a hand than a sphere.
-                Part(LowPolyMeshes.ForType(PrimitiveType.Sphere), wrap,
-                    new Vector3(0f, 0f, 0f), new Vector3(0.07f, 0.045f, 0.085f));
-
-                // Knuckle ridge — small rounded ridge on top.
-                Part(chamfer, wrap, new Vector3(0f, 0.022f, 0.025f), new Vector3(0.065f, 0.012f, 0.045f));
-
-                // Four finger stubs (skin tone at tip, wrap on base — single segment each).
-                float baseZ = 0.055f;
-                for (int i = 0; i < 4; i++)
-                {
-                    float x = (-1.5f + i) * 0.018f; // spread across knuckles
-                    Part(chamfer, wrap, new Vector3(x, 0.005f, baseZ), new Vector3(0.015f, 0.018f, 0.025f));
-                    Part(chamfer, skin, new Vector3(x, 0.005f, baseZ + 0.025f), new Vector3(0.014f, 0.016f, 0.025f));
-                }
-                // Thumb (mirrored by hand) — offset to the outer side of the palm.
-                float thumbX = isLeft ? 0.045f : -0.045f;
-                var thumbRot = Quaternion.Euler(0f, isLeft ? -35f : 35f, 0f);
-                Part(chamfer, wrap, new Vector3(thumbX, 0.005f, 0.02f), new Vector3(0.018f, 0.018f, 0.045f), thumbRot);
-                Part(chamfer, skin, new Vector3(thumbX * 1.4f, 0.005f, 0.04f), new Vector3(0.016f, 0.016f, 0.022f), thumbRot);
-
-                // Cord-lacing accent on the wrist.
-                Part(chamfer, cord, new Vector3(0f, 0f, -0.02f), new Vector3(0.08f, 0.05f, 0.012f));
-
-                var combined = new Mesh { name = Path.GetFileNameWithoutExtension(meshPath) };
-                combined.CombineMeshes(parts.ToArray(), mergeSubMeshes: true, useMatrices: true);
-                foreach (var p in parts) UnityEngine.Object.DestroyImmediate(p.mesh);
-
-                // Overwrite in place so prefab references to the mesh asset survive re-runs.
-                EditorUtil.EnsureFolder(ArtMeshFolder);
-                var asset = AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);
-                if (asset == null) { AssetDatabase.CreateAsset(combined, meshPath); asset = combined; }
-                else { EditorUtility.CopySerialized(combined, asset); UnityEngine.Object.DestroyImmediate(combined); }
-
-                root.AddComponent<MeshFilter>().sharedMesh = asset;
-                // White base so the vertex colours carry the tint (the stock hand mat is dark navy).
-                root.AddComponent<MeshRenderer>().sharedMaterial = TintInstance(mat, Color.white);
-
-                AddOutline(root);
-                PrefabUtility.SaveAsPrefabAsset(root, path);
-                return true;
-            }
-            finally { UnityEngine.Object.DestroyImmediate(root); }
-        }
-
         // ---------------- Sword ----------------
 
         // A13.5 world blade lengths (m), scaled by the in-game Katana (0.62 prefab x the arena's 1.35 = 0.837 m) / 0.70.
@@ -350,7 +267,7 @@ namespace Ronin7.Editor.Art
                 // P5-04 (BUG-28): the hero blade is lit-metal CyberSword, not the SamuraiToon plasma stand-in.
                 blade.GetComponent<Renderer>().sharedMaterial = EnsureCyberSwordMaterial();
 
-                AddOutline(root);
+                StyleKatana(root.transform);
                 PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
                 return true;
             }
