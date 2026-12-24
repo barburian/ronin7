@@ -153,7 +153,7 @@ First list (24):
 | Collection | Buy a relic · Fill all relic slots · Own every weapon on sale · Defeat 500 enemies |
 
 ### B6. Readability and speed
-- [ ] B6-1 Enemies in your face (F7)
+- [x] B6-1 Enemies in your face (F7): measured, closed without a change. User decision 2026-12-24: no step back, no aiming at the head
 - [ ] B6-2 Measure weak-spot hits again (F9). If they are still under half, improve the marks
 - [x] B6-3 Bring Maelgorn, Rust and Bone Canyon under 50 material switches (K1). Done 2026-12-24: worst moment with four enemies on Quest settings Rust 48 -> 40, Bone Canyon 51 -> 45, Maelgorn 44 -> 40, same picture (draw order only: Tools/Space Samurai/Perf/Apply Fight Draw Order). Headset not measured
 - [ ] B6-4 Thumbs and the axe handle (K4)
