@@ -28,7 +28,6 @@ namespace Ronin7.EditorTools
                 return Diamonds(u, (v - 0.25f) / 0.75f);
             });
             var blade = Mat("EnemySword_Blade", "Universal Render Pipeline/Unlit", steel);
-            blade.SetFloat("_QueueOffset", -5f); // see EnemyWeaponBuilder: before the room shell
             var hilt = Lit("EnemySword_Hilt", wrap);
             Part(parent, "Blade", Save(Blade()), blade);
             Part(parent, "Hilt", Save(Hilt()), hilt);
@@ -65,7 +64,8 @@ namespace Ronin7.EditorTools
         {
             string path = MatFolder + "/" + name + ".mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (m == null) { m = new Material(Shader.Find(shader)); AssetDatabase.CreateAsset(m, path); }
-            m.SetTexture("_BaseMap", map); m.renderQueue = 1995; m.enableInstancing = true; EditorUtility.SetDirty(m); return m;
+            m.SetTexture("_BaseMap", map); if (m.HasProperty("_QueueOffset")) m.SetFloat("_QueueOffset", -5f); // see EnemyWeaponBuilder: before the room shell
+            m.renderQueue = 1995; m.enableInstancing = true; EditorUtility.SetDirty(m); return m;
         }
         internal static Texture2D Tex(string name, int w, int h, Func<float, float, Color> f)
         {
