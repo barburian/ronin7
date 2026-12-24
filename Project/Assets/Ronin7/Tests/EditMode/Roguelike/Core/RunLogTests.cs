@@ -140,6 +140,21 @@ namespace Ronin7.Tests.EditMode.Roguelike.Core
             Assert.AreEqual(9, back.kills);
             Assert.IsTrue(string.IsNullOrEmpty(back.evt));
             Assert.AreEqual(0, back.elites);
+            Assert.IsTrue(back.weakByKind == null || back.weakByKind.Length == 0);
+        }
+
+        [Test]
+        public void HitsPerWeaknessKind_AddUpToTheTotals()
+        {
+            RunTally.Reset();
+            RunTally.NoteWeak("Recovery");
+            RunTally.NoteResisted("Backstab"); RunTally.NoteResisted("Backstab"); RunTally.NoteResisted("Guard");
+            Assert.AreEqual(1, RunTally.Exploited);
+            Assert.AreEqual(3, RunTally.Resisted);
+            CollectionAssert.AreEqual(new[] { "Recovery:1" }, RunTally.WeakByKind());
+            CollectionAssert.AreEqual(new[] { "Backstab:2", "Guard:1" }, RunTally.ResistedByKind());
+            RunTally.Reset();
+            Assert.AreEqual(0, RunTally.ResistedByKind().Length + RunTally.WeakByKind().Length);
         }
 
         [Test]

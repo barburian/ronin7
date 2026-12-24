@@ -37,6 +37,9 @@ namespace Ronin7.Core
         public int hitsTaken;        // P9-03 (append-only): PlayerHits this run (A15.12); old lines read 0
         public string difficulty;    // R13 (append-only): "Easy" | "Normal" | "Hard"; old lines are empty (played as Normal)
         public string[] sectors;     // 0.18.3 (append-only): every sector the run entered, in order (SectorId names)
+        // B6-2 (append-only): the two hit counters per weakness kind, "Recovery:12"; "Guard" = blocked by a raised guard, no weakness to find
+        public string[] weakByKind;
+        public string[] resistedByKind;
     }
 
     /// <summary>P4-00a: per-run counters behind the extra <see cref="RunLogEntry"/> fields. Reset at run start.</summary>
@@ -46,13 +49,15 @@ namespace Ronin7.Core
         private static readonly Dictionary<string, int> kills = new Dictionary<string, int>();
         private static readonly List<string> offers = new List<string>();
         private static readonly Dictionary<string, int> affixes = new Dictionary<string, int>();
+        private static readonly Dictionary<string, int> weakKinds = new Dictionary<string, int>();
+        private static readonly Dictionary<string, int> resistedKinds = new Dictionary<string, int>();
         public static int Elites, Resisted, Exploited;
         /// <summary>P6-03: sticks once any assist was on during the run, even if the player turns it off again.</summary>
         public static bool Assisted;
 
         public static void Reset()
         {
-            spawns.Clear(); kills.Clear(); affixes.Clear(); RoomAffixes.Clear(); offers.Clear();
+            spawns.Clear(); kills.Clear(); weakKinds.Clear(); resistedKinds.Clear(); affixes.Clear(); RoomAffixes.Clear(); offers.Clear();
             Elites = Resisted = Exploited = 0;
             Assisted = false;
         }
@@ -88,6 +93,11 @@ namespace Ronin7.Core
         {
             if (spawns.ContainsKey(archetype)) Bump(kills, archetype);
         }
+
+        public static void NoteWeak(string kind) { Exploited++; Bump(weakKinds, kind); }
+        public static void NoteResisted(string kind) { Resisted++; Bump(resistedKinds, kind); }
+        public static string[] WeakByKind() => Format(weakKinds);
+        public static string[] ResistedByKind() => Format(resistedKinds);
 
         public static string[] Spawns() => Format(spawns);
         public static string[] Kills() => Format(kills);

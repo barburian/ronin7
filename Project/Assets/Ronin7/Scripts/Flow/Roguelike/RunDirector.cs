@@ -1318,8 +1318,9 @@ namespace Ronin7.Flow
         }
 
         private static void OnPlayerHit(PlayerHit e) => RunState.NoteHitTaken(); // P9-03: only PlayerHit counts (not hazards, blasts, guard chip)
-        private static void OnHitResisted(HitResisted e) { if (RunState.InRun) RunTally.Resisted++; }
-        private static void OnWeaknessExploited(WeaknessExploited e) { if (RunState.InRun) RunTally.Exploited++; }
+        private static readonly string[] KindNames = System.Enum.GetNames(typeof(Ronin7.Enemies.WeaknessKind)); // cached: no string per hit
+        private static void OnHitResisted(HitResisted e) { if (RunState.InRun) RunTally.NoteResisted(e.Kind == 0 ? "Guard" : KindNames[e.Kind]); }
+        private static void OnWeaknessExploited(WeaknessExploited e) { if (RunState.InRun) RunTally.NoteWeak(KindNames[e.Kind]); }
 
         private static string BuildTag() => Application.version + (Debug.isDebugBuild ? "-dev" : "");
 
@@ -1350,6 +1351,8 @@ namespace Ronin7.Flow
                 elites = RunTally.Elites,
                 resistedHits = RunTally.Resisted,
                 weaknessHits = RunTally.Exploited,
+                weakByKind = RunTally.WeakByKind(),
+                resistedByKind = RunTally.ResistedByKind(),
                 spawnCounts = RunTally.Spawns(),
                 killCounts = RunTally.Kills(),
                 affixCounts = RunTally.Affixes(),

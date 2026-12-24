@@ -69,6 +69,12 @@ def report(ends):
     resisted = sum(e.get("resistedHits", 0) for e in ends)
     weak = sum(e.get("weaknessHits", 0) for e in ends)
     lines.append(f"\nresisted hits: {resisted}   weakness hits: {weak}")
+
+    good, bad = counts(ends, "weakByKind"), counts(ends, "resistedByKind")
+    if good or bad:  # runs before B6-2 lack them
+        lines.append(f"\n{'weakness kind':16} {'weak':>6} {'resisted':>9} {'rate':>7}")
+        for k in sorted(good.keys() | bad.keys()):
+            lines.append(f"{k:16} {good[k]:>6} {bad[k]:>9} {good[k] / (good[k] + bad[k]):>6.0%}")
     return "\n".join(lines)
 
 

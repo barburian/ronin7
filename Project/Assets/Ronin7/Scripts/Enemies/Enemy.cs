@@ -1202,7 +1202,7 @@ namespace Ronin7.Enemies
 
             if (result == WeaknessResult.Resisted)
             {
-                EventBus.Publish(new HitResisted(info.Point, gameObject));
+                EventBus.Publish(new HitResisted(info.Point, gameObject, (int)kind));
                 ResistHint.TryShow(kind, result, info.Point);
                 if (kind == WeaknessKind.HeavyBreak && ArchetypeMark != null
                     && !(weakSpot != null && GameSettings.Active.ReduceFlashes)) // P8-05: weak spot stays steady

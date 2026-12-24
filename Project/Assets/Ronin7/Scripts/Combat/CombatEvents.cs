@@ -141,7 +141,9 @@ namespace Ronin7.Combat
     {
         public readonly Vector3 Point;
         public readonly GameObject Victim;
-        public HitResisted(Vector3 point, GameObject victim) { Point = point; Victim = victim; }
+        /// <summary><c>(int)Ronin7.Enemies.WeaknessKind</c>; 0 = blocked by a guard, not by the weakness rule.</summary>
+        public readonly int Kind;
+        public HitResisted(Vector3 point, GameObject victim, int kind = 0) { Point = point; Victim = victim; Kind = kind; }
     }
 
     /// <summary>P3-02: a hit exploited an enemy's weakness. <see cref="Kind"/> is the
