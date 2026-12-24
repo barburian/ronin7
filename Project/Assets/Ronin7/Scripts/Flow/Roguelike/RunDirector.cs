@@ -1482,7 +1482,7 @@ namespace Ronin7.Flow
             {
                 StartCoroutine(DeathFeedback(seconds));
                 if (RunSummary.Killer != null)
-                    RunTitleCard.Show(Camera.main, "KILLED BY\n" + RunSummary.Killer.ToUpperInvariant(), RunSummary.OutcomeAccent(false), seconds);
+                    RunTitleCard.Show(Camera.main, "KILLED BY\n" + RunSummary.Killer.ToUpperInvariant(), RunSummary.OutcomeAccent(false), seconds, onTop: true); // the killer stands right there
             }
             StartCoroutine(DelayThen(seconds, () => StartSceneLoad(runEndScene)));
         }

@@ -1,3 +1,4 @@
+using Ronin7.Core;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -11,7 +12,7 @@ namespace Ronin7.Flow
     /// </summary>
     public static class RunTitleCard
     {
-        public static GameObject Show(Camera cam, string text, Color color, float seconds)
+        public static GameObject Show(Camera cam, string text, Color color, float seconds, bool onTop = false)
         {
             if (cam == null) return null;
             var go = new GameObject("Run Title Card");
@@ -35,6 +36,7 @@ namespace Ronin7.Flow
             label.enableAutoSizing = true;
             label.fontSizeMin = UiKit.MinTitle;
             label.fontSizeMax = 110f;
+            if (onTop) label.fontSharedMaterial = VrUiMaterials.OnTopText(label.fontSharedMaterial); // text only: the frame may still go behind an enemy
 
             Object.Destroy(go, seconds);
             return go;
