@@ -90,9 +90,9 @@ namespace Ronin7.Player
                 }
             }
 
-            if (state.IsActive && Time.time >= nextScanTime)
+            if (state.IsActive && TimeScaleArbiter.PlayerTime >= nextScanTime)
             {
-                nextScanTime = Time.time + ScanInterval;
+                nextScanTime = TimeScaleArbiter.PlayerTime + ScanInterval;
                 RefreshMarkers();
             }
         }

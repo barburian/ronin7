@@ -89,13 +89,13 @@ namespace Ronin7.Player
 
         private void OnDisable()
         {
-            if (logic.Active(Time.time) || (mods != null && mods.Imbued != ImbueElement.None)) Clear();
+            if (logic.Active(TimeScaleArbiter.PlayerTime) || (mods != null && mods.Imbued != ImbueElement.None)) Clear();
         }
 
         private void Update()
         {
             float now = Time.unscaledTime;
-            if (logic.Expired(Time.time, now)) Clear();
+            if (logic.Expired(TimeScaleArbiter.PlayerTime, now)) Clear();
             if (ArtSlots.Armed != ArtId.ElementImbue || ArtSlots.Blocked)
             {
                 if (wasArmed && !fired)
@@ -125,7 +125,7 @@ namespace Ronin7.Player
             if (element == ImbueElement.None) { noElement = true; Haptics.Pulse(HandednessRig.OffHand(GameSettings.Active.LeftHanded), 0.15f, 0.03f); return; }
             last = element;
             mods.Imbued = element;
-            logic.Begin(Time.time, SkillRig.CastCooldownScale(mods));
+            logic.Begin(TimeScaleArbiter.PlayerTime, SkillRig.CastCooldownScale(mods));
             fired = true;
             Color rim = element == ImbueElement.Bleed ? BleedRim : StormRim;
             for (int i = 0; i < swordRenderers.Length; i++)

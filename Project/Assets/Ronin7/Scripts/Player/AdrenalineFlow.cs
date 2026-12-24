@@ -65,14 +65,14 @@ namespace Ronin7.Player
             if (VRRig.Instance != null && evt.Entity == VRRig.Instance.gameObject) return;
             if (playerHealth == null || !playerHealth.IsAlive) return;
 
-            streak = RegisterKill(streak, Time.time, killWindowSeconds, maxStreak);
+            streak = RegisterKill(streak, TimeScaleArbiter.PlayerTime, killWindowSeconds, maxStreak);
 
             float amount = HealForStreak(streak.Count, healPerStreakFraction, playerHealth.Max, minStreakToHeal);
             if (amount <= 0f) return;
-            if (Time.time - lastHealTime < minTickInterval) return;
+            if (TimeScaleArbiter.PlayerTime - lastHealTime < minTickInterval) return;
 
             playerHealth.Heal(amount);
-            lastHealTime = Time.time;
+            lastHealTime = TimeScaleArbiter.PlayerTime;
             Haptics.Pulse(XRNode.LeftHand, 0.2f, 0.05f);
             Haptics.Pulse(XRNode.RightHand, 0.2f, 0.05f);
         }

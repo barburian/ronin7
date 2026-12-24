@@ -77,7 +77,7 @@ namespace Ronin7.Player
             postureScale = 1f;
             if (victim == null || !victim.TryGetComponent<Enemy>(out var enemy)) return 1f;
             float scale = 1f;
-            if (Time.time <= ribbonUntil) { scale *= 1f + A(RelicId.DuelistsRibbon); ribbonUntil = -1f; }
+            if (TimeScaleArbiter.PlayerTime <= ribbonUntil) { scale *= 1f + A(RelicId.DuelistsRibbon); ribbonUntil = -1f; }
             if (thirdStrokeReady) { postureScale = RelicTable.Find(RelicId.ThirdStroke).B; thirdStrokeReady = false; Pulse(0.8f); }
             if (RunState.HasRelic(RelicId.FirstBlood) && struck.Add(victim)) scale *= 1f + A(RelicId.FirstBlood);
             if (enemy.IsEliteOrBoss) scale *= 1f + A(RelicId.GiantsKnuckle);
@@ -138,7 +138,7 @@ namespace Ronin7.Player
             perfectFrame = -1;
             if (!perfect) perfectRow = 0;
 
-            if (RunState.HasRelic(RelicId.DuelistsRibbon)) ribbonUntil = Time.time + RelicTable.Find(RelicId.DuelistsRibbon).B;
+            if (RunState.HasRelic(RelicId.DuelistsRibbon)) ribbonUntil = TimeScaleArbiter.PlayerTime + RelicTable.Find(RelicId.DuelistsRibbon).B;
             if (health != null && RunState.HasRelic(RelicId.RedThread) && (float)(health.Current / health.Max) < RelicTable.Find(RelicId.RedThread).B)
                 health.Heal(A(RelicId.RedThread));
         }

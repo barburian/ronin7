@@ -385,7 +385,7 @@ namespace Ronin7.Combat
             // Don't damage whoever is holding the sword (sword is parented under them).
             if (((Component)health).transform.root == OwnerRoot) return;
 
-            if (!TryRegisterHit(lastHitTimes, health, Time.time, definition.hitCooldown)) return;
+            if (!TryRegisterHit(lastHitTimes, health, TimeScaleArbiter.PlayerTime, definition.hitCooldown)) return;
 
             // Resolve the wielder's modifiers at hit time: while held, transform.root is the rig, so its
             // PlayerCombatModifiers (e.g. Ch7 weakpoint-sight) is reachable. Null (unheld / no rig) => 1x.

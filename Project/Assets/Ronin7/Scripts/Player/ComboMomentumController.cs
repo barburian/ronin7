@@ -25,10 +25,8 @@ namespace Ronin7.Player
     ///     bookkeeping still updates so the NEXT hit's window/fresh-chain decision measures from this one.
     /// Multiplier: 1 + Count * perStack (Count 0..4, perStack 0.15 -> 1.0..1.6, i.e. cap +60%).
     ///
-    /// TIME BASE: <see cref="Time.time"/> (scaled), matching the convention the rest of combat timing
-    /// uses (MeleeAttacker's state timers, Enemy's attack cooldown, WeaponDefinition/BladeDamager's hit
-    /// cooldown) — unlike Overdrive/CombatFeedbackController, this system doesn't itself drive
-    /// Time.timeScale, so there's no self-referential-dilation reason to use unscaled time.
+    /// TIME BASE: <see cref="TimeScaleArbiter.PlayerTime"/>, like the blade's hit cooldown: slow-motion slows the
+    /// enemies, not the player's own windows; the pause and the skill panel still hold it.
     ///
     /// DECAY: the multiplier resets lazily on the next hit (an expired-window hit starts a fresh Count-1
     /// chain, overwriting the old value) AND proactively in <see cref="Update"/>, so a buff from the last
@@ -86,14 +84,14 @@ namespace Ronin7.Player
         private void OnDied(EntityDied e)
         {
             float keep = Boon(BoonEffectKind.ComboKeepOnKill);
-            if (keep > 0f && e.Killer == gameObject) keepUntil = Time.time + keep;
+            if (keep > 0f && e.Killer == gameObject) keepUntil = TimeScaleArbiter.PlayerTime + keep;
         }
 
         private void Update()
         {
             wave.Tick(Time.unscaledTime, gameObject);
             if (state.Count == 0) return;
-            if (Time.time - state.LastHitTime >= Window)
+            if (TimeScaleArbiter.PlayerTime - state.LastHitTime >= Window)
             {
                 state = default;
                 ApplyMultiplier();
@@ -108,7 +106,7 @@ namespace Ronin7.Player
             int targetId = e.Victim != null ? e.Victim.GetEntityId().GetHashCode() : 0;
             int reversal = IsReversal(lastVelocity, e.Velocity) ? Mathf.RoundToInt(Boon(BoonEffectKind.ComboReversal)) : 0;
             lastVelocity = e.Velocity;
-            state = RegisterHit(state, targetId, Time.time, Window, maxCombo, reversal, Time.time < keepUntil);
+            state = RegisterHit(state, targetId, TimeScaleArbiter.PlayerTime, Window, maxCombo, reversal, TimeScaleArbiter.PlayerTime < keepUntil);
             ApplyMultiplier();
 
             // Follow Through: its own count, since the combo stops at maxCombo. A count of 1 is always a fresh chain's single hit.

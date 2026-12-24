@@ -72,7 +72,7 @@ namespace Ronin7.Player
         private void Fire()
         {
             if (mods == null) mods = GetComponentInParent<PlayerCombatModifiers>();
-            logic.Begin(Time.time, SkillRig.CastCooldownScale(mods));
+            logic.Begin(TimeScaleArbiter.PlayerTime, SkillRig.CastCooldownScale(mods));
             WhipController.CrackCooldownOverride = RapidLashLogic.CrackCooldown;
             fired = true;
             EventBus.Publish(new AbilityActivated(ArtId.RapidLash));
@@ -80,7 +80,7 @@ namespace Ronin7.Player
 
         private void Update()
         {
-            if (logic.Expired(Time.time, Time.unscaledTime)) WhipController.CrackCooldownOverride = -1f;
+            if (logic.Expired(TimeScaleArbiter.PlayerTime, Time.unscaledTime)) WhipController.CrackCooldownOverride = -1f;
             bool armed = ArtSlots.Armed == ArtId.RapidLash && !ArtSlots.Blocked;
             if (armed)
             {

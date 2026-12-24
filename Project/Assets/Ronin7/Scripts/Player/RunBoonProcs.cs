@@ -168,7 +168,7 @@ namespace Ronin7.Player
             float multi = B(BoonEffectKind.MultiHitBonus);
             if (multi > 0f)
             {
-                if (lastVictim != null && lastVictim != victim && Time.time - lastVictimTime <= WhirlwindWindow)
+                if (lastVictim != null && lastVictim != victim && TimeScaleArbiter.PlayerTime - lastVictimTime <= WhirlwindWindow)
                 {
                     if (victim.IsAlive) Status(victim, amount * multi);
                     if (!lastVictimBonused && lastVictim.IsAlive) Status(lastVictim, lastVictimAmount * multi);
@@ -176,7 +176,7 @@ namespace Ronin7.Player
                 }
                 else lastVictimBonused = false;
                 if (lastVictim != victim) { lastVictim = victim; lastVictimAmount = amount; }
-                lastVictimTime = Time.time;
+                lastVictimTime = TimeScaleArbiter.PlayerTime;
             }
 
             // Overclock lifesteal while Overdrive is live.

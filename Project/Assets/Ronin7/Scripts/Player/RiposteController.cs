@@ -73,12 +73,12 @@ namespace Ronin7.Player
             }
             mods.RiposteBonus = bonus; // lazily: RunDirector may add the modifiers after Awake
             logic.Scale = RiposteLogic.ScaleFor(mods.Boon(BoonEffectKind.RiposteDamage));
-            logic.Arm(e.Attacker, Time.time);
+            logic.Arm(e.Attacker, TimeScaleArbiter.PlayerTime);
         }
 
         private float Bonus(GameObject victim, out float postureScale)
         {
-            float scale = logic.Consume(victim, Time.time, out postureScale);
+            float scale = logic.Consume(victim, TimeScaleArbiter.PlayerTime, out postureScale);
             if (scale > 1f)
             {
                 Haptics.Pulse(HandednessRig.MainHand(GameSettings.Active.LeftHanded), 0.9f, 0.08f);
