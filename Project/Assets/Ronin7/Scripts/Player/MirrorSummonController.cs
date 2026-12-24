@@ -82,8 +82,9 @@ namespace Ronin7.Player
 
         private bool? boundLeft;
 
-        /// <summary>Left-handed: Hold Y (left), because B toggles the skill panel there. Right-handed goes back to the asset's Hold B.</summary>
-        private void BindToHand(InputAction action)
+        /// <summary>Left-handed: Y (left), because B toggles the skill panel there. Right-handed goes back to the asset's B.
+        /// Only the button moves: the asset's Hold (Mirror) or Tap (<see cref="PhaseStepController"/>) stays.</summary>
+        internal static void BindToHand(InputAction action, ref bool? boundLeft)
         {
             bool lh = GameSettings.Active.LeftHanded;
             if (action == null || boundLeft == lh) return;
@@ -99,7 +100,7 @@ namespace Ronin7.Player
             if (logic == null) return;
 
             var action = activateAction != null ? activateAction.action : null;
-            BindToHand(action);
+            BindToHand(action, ref boundLeft);
             if (!logic.IsActive && action != null && action.WasPerformedThisFrame())
             {
                 if (logic.TrySummon(Ronin7.Combat.PlayerCombatModifiers.CooldownScale(HasteBonus()), // also resolves mods

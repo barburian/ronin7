@@ -49,7 +49,7 @@ namespace Ronin7.Core
                 case AbilityId.Mirror: return leftHanded ? "Hold Y" : "Hold B"; // B is the panel button when left-handed (MirrorSummonController)
                 case AbilityId.Overdrive: return "Hold A";
                 case AbilityId.WeakpointSight: return "Hold X";
-                case AbilityId.PhaseStep: return "Tap B";
+                case AbilityId.PhaseStep: return leftHanded ? "Tap Y" : "Tap B";
                 case AbilityId.Unbroken: return "Automatic";
                 case AbilityId.Zanshin:
                 case AbilityId.Riposte: return "Perfect parry";

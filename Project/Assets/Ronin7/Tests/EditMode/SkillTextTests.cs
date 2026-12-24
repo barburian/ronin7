@@ -85,6 +85,32 @@ namespace Ronin7.Tests.EditMode
             Assert.AreEqual("<XRController>{LeftHand}/secondaryButton", MirrorSummonController.LeftHandedPath);
         }
 
+        // B6-5: Phase Step left the panel's B button too; both sit on Y there, told apart by tap and hold as on B.
+        [Test]
+        public void LeftHandedPhaseStep_TapsY_AndGoesBackToB()
+        {
+            Assert.AreEqual("Tap Y", SkillText.Trigger(AbilityId.PhaseStep, true));
+            var input = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<InputActionAsset>("Assets/Ronin7/Settings/Ronin7Input.inputactions"));
+            var saved = GameSettings.Active;
+            try
+            {
+                foreach (string name in new[] { "Phase Step", "Summon Mirror" })
+                {
+                    var action = input.FindAction(name, true);
+                    string press = action.bindings[0].effectiveInteractions;
+                    bool? bound = null;
+                    foreach (bool left in new[] { true, false })
+                    {
+                        var s = saved; s.LeftHanded = left; GameSettings.Active = s;
+                        MirrorSummonController.BindToHand(action, ref bound);
+                        Assert.AreEqual(left ? MirrorSummonController.LeftHandedPath : "<XRController>{RightHand}/secondaryButton", action.bindings[0].effectivePath);
+                        Assert.AreEqual(press, action.bindings[0].effectiveInteractions, "tap and hold stay apart");
+                    }
+                }
+            }
+            finally { GameSettings.Active = saved; UnityEngine.Object.DestroyImmediate(input); }
+        }
+
         [Test]
         public void ControlsNameTheOffHandButtons()
         {
