@@ -134,12 +134,12 @@ The Coil Ganger can also roll them, but no sector uses it, so it is left out (se
 **Done when:** no two pairs in the tables play the same, and a video shows all 16.
 
 ### B5. Achievements (U4)
-- [ ] B5-1 Save them in `meta.json` as added fields, so old saves still load
-- [ ] B5-2 One listener on the existing game events; no Training or editor kills
-- [ ] B5-3 Count what is already saved (wins, best depth, weapons, relics), so past runs are not lost
-- [ ] B5-4 A small notice after the room, never in front of your eyes mid-fight
-- [ ] B5-5 A board in the menu with progress ("67 / 500")
-- [ ] B5-6 Stable names, so Meta or Steam achievements can be connected later
+- [x] B5-1 Save them in `meta.json` as added fields, so old saves still load
+- [x] B5-2 One listener on the existing game events; no Training or editor kills
+- [x] B5-3 Count what is already saved (wins, best depth, weapons, relics), so past runs are not lost
+- [x] B5-4 A small notice after the room, never in front of your eyes mid-fight
+- [x] B5-5 A board in the menu with progress ("67 / 500")
+- [x] B5-6 Stable names, so Meta or Steam achievements can be connected later
 
 First list (24):
 

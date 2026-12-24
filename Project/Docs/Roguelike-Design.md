@@ -1923,3 +1923,16 @@ Background found in the code: `RunNode.Sector` (0-2) means both "position in the
 
 - A18.9. *Default:* **choosing.** All 9 sectors are in the draw from the start. The offers come from the run seed on their own RNG stream, so quitting cannot reroll them and existing maps do not change. A sector never repeats in a run. With fewer than 2 unvisited sectors built, the choice shows what is left.
 - A18.10. *Default:* **saves.** `RunSnapshot` v4 adds the sector order. A v3 save is migrated to Rust, Program, Garden and resumes; v1 and v2 keep today's discard-and-bank. SAVE & QUIT before choosing brings back the same choice on resume.
+
+## Amendment 19: Beta B5 achievements (2026-12-24)
+
+24 badges, no reward, no store connection. The table with ids, texts and conditions is `Core/Roguelike/Achievements.cs`; **ids and saved marks are never renamed** (a test pins them), a store achievement can use the same id later.
+
+- **Listening:** `Flow/Roguelike/AchievementTracker.cs` hears the run's events (`ShotReflected` is new, published by `Projectile.Reflect`). Nothing counts outside a run, in Training or in the editor unless a test sets `CountInEditor`.
+- **Saving:** `meta.json` gains `achievements`, `achievementMarks`, `achievementCounts` (version stays 1); `run.json` gains `perfectParries`. Counts are written with the room autosave, SAVE & QUIT, a Shrine purchase and the run end, never per kill.
+- **A hit** is the run's own hit count (`RunState.HitsTaken`): a strike, shot or bomb that got through. Blocked and parried attacks, guard chip, sector hazards and the Volatile blast are not hits. "Clear a fight room" is Combat, Elite or Boss.
+- **A kill** has the player as its source (blade, skill, ghost, boon). Killed by another enemy, a Volatile blast or a hazard does not count.
+- **Past runs** give what the save proves: best depth, wins, BEST hits (kept on Normal and up only), relics, weapons. A past win counts for the Katana, because the other weapons are only sold after a win. Everything else starts at zero.
+- **Every active skill** is the six of the Katana, Double Katana and Polearm + Shield, over all runs. The Whip's two are not part of it while it is COMING SOON.
+- **Notice:** one card under the reward panel for 5 s once the room is cleared, silent; several unlocks share it. What was unlocked in the Shrine, by past runs or in a lost run shows as "2 NEW" on the menu button.
+- **Board:** ACHIEVEMENTS under TRAINING in the main menu, one tab per group. The button is made at runtime, the scene is unchanged.
