@@ -79,6 +79,7 @@ namespace Ronin7.Enemies
                 if (!h.TryGetComponent(out Enemy e) || e.Definition == null) continue; // a destroyed runtime clone cannot be raised
                 float sqr = (e.transform.position - transform.position).sqrMagnitude;
                 if (sqr >= bestSqr || !CanRaise(!h.IsAlive, h.gameObject.activeInHierarchy, e.Definition.isBoss, e is BoneCaller, sqr, alive)) continue;
+                if (e.CorpseLeft < ChannelSeconds + 0.1f) continue; // it would be gone before the raise ends
                 best = e; bestSqr = sqr;
             }
             return best;

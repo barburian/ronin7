@@ -173,6 +173,20 @@ namespace Ronin7.Tests
             Assert.IsTrue(Asks(bow));
         }
 
+        [TestCase(0.5f, true)]
+        [TestCase(1.3f, true)]
+        [TestCase(1.6f, false)] // a body lies for 3 s, a raise takes 1.5
+        [TestCase(2.9f, false)]
+        public void ARaise_OnlyStartsOnABodyThatStaysUntilItEnds(float deadFor, bool raises)
+        {
+            var caller = Body<BoneCaller>("Chase", Vector3.forward * 6f);
+            var body = Shooter("Bow", "Dead");
+            body.gameObject.SetActive(true);
+            body.GetComponent<Health>().SetCurrent(0f);
+            Set(body, "diedAt", Time.unscaledTime - deadFor);
+            Assert.AreEqual(raises ? body : null, typeof(BoneCaller).GetMethod("PickBody", Private).Invoke(caller, null));
+        }
+
         [Test]
         public void AWaitingShooter_Walks_ButOnlyInARoomOverTheLimit()
         {

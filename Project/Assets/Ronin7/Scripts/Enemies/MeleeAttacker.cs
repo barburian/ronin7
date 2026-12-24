@@ -950,6 +950,8 @@ namespace Ronin7.Enemies
         private const float CorpseSinkSeconds = 1f; // the last second sinks the body into the floor
         private const float CorpseSinkDepth = 1f;   // m
         private float diedAt, corpseSunk;
+        /// <summary>Real seconds until this dead body is gone from the map.</summary>
+        internal float CorpseLeft => CorpseSeconds - (Time.unscaledTime - diedAt);
 
         /// <summary>How far (m) a corpse of the given age (s) has sunk: 0 until the last <c>CorpseSinkSeconds</c>, then a linear ramp. Pure.</summary>
         internal static float CorpseSunkAt(float age) =>
