@@ -1953,3 +1953,11 @@ Looks only: windup, damage, dodge window and muzzle of the Bow are unchanged.
 - **Pose:** `World/RigMotion.cs` DrawBow puts both hands and the bow by two-bone reach over the windup (`RigMotionCurves.HandToString`, `BowDraw`): hand to the string, pull, hold, release, lower. It runs only for a weapon with a string and a Draw strike. Stagger, death and a cancelled shot drop the arrow and the pull.
 - **Limits of the bodies:** the arms are 0.42 to 0.46 m, so the pull is about 0.25 m. The chest opens only half side-on (hips -24, chest -16 degrees): farther round the string arm sinks into the chest and leaves a stump.
 - **String:** `EW_Bow.prefab` has a child `String` (one blend shape, 1.0 = 1 m of pull, the bow's own material), made by `EnemyWeaponBuilder`. The drawn arrow is the flying arrow's mesh and material. No allocation per frame, no new material, one more material switch.
+
+## Amendment 21: Beta B6-4 and B6-5 (2026-12-24)
+
+- **Left-handed buttons:** B opens the skill panel, so Phase Step is a tap on Y and Mirror stays a hold on Y (`MirrorSummonController.BindToHand`, used by both). Right-handed is unchanged: tap B, hold B, panel on Y. No runtime code reads the `Recenter`, `Talk` and `Hack` actions.
+- **Headhunter** adds to Weakpoint Sight too: precision is x1.25, or x2 with Sight, plus the boon bonus (0.75 at most). A Polearm head thrust can therefore pass the old cap of 60 (R3) when both are active.
+- **Riposte's** card names the shared limit: all damage boons together stop at x2.
+- **Paper Ward** also stops the Volatile blast. Guards and Lacquered Armor do not.
+- **Heavy axe:** the haft is slimmed to 55 % in a mesh copy (`EW_HeavyAxe_Grip.asset`, menu "Slim Axe Grip (additive)"); tip, edge and head are unchanged.
