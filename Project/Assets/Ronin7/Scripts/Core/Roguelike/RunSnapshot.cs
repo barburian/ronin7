@@ -79,6 +79,9 @@ namespace Ronin7.Core
         /// <summary>P9-03: PlayerHits taken this run (A15.12 Whip challenge). APPENDED (version stays 3); legacy saves load 0.</summary>
         public int hitsTaken;
 
+        /// <summary>B5: perfect parries this run. APPENDED (no version bump); legacy saves load 0.</summary>
+        public int perfectParries;
+
         /// <summary>R13: the run's <see cref="DifficultyMode"/>. APPENDED (version stays 3); legacy saves load Normal.</summary>
         public int difficulty = (int)DifficultyMode.Normal;
 

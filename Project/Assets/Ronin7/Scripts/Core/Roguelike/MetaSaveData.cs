@@ -51,5 +51,11 @@ namespace Ronin7.Core
         public List<string> ownedRelics = new List<string>();
         /// <summary>P12-01: the relics the next run carries, at most <see cref="RelicTable.MaxEquipped"/>. Appended field (version stays 1).</summary>
         public List<string> equippedRelics = new List<string>();
+        /// <summary>B5: unlocked <see cref="Achievement.Id"/>s. Appended field (version stays 1): an old meta.json loads none, then unlocks what it already proves.</summary>
+        public List<string> achievements = new List<string>();
+        /// <summary>B5: things done at least once (sectors, bosses, skills...), see <see cref="Achievements"/>. Appended field (version stays 1).</summary>
+        public List<string> achievementMarks = new List<string>();
+        /// <summary>B5: lifetime counts (kills, treasures...). Appended field (version stays 1).</summary>
+        public List<MetaUpgradeEntry> achievementCounts = new List<MetaUpgradeEntry>();
     }
 }

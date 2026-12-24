@@ -294,6 +294,7 @@ namespace Ronin7.Flow
             snapshot.runKills = CampaignStats.EnemiesDefeated - enemiesDefeatedAtRunStart;
             snapshot.assisted = RunTally.Assisted;
             RunSnapshot.Write(snapshot);
+            if (Achievements.Dirty) MetaProgression.Save();
         }
 
         /// <summary>Give up the current run early: same loss bookkeeping as permadeath (echoes
@@ -317,6 +318,7 @@ namespace Ronin7.Flow
             // own SAVE & QUIT) kept the boss-entry snapshot: resume meant refighting the boss and abandoning paid a depth less.
             if (CheckpointOnSuspend(RunState.CurrentNode.Kind, lastClearedNode == RunState.NodeIndex, pathChoices != null, RunState.AtCheckpoint))
                 SaveCheckpoint();
+            if (Achievements.Dirty) MetaProgression.Save();
             DismissOfferPanel();
             DismissChoicePanel();
             pathChoices = null;

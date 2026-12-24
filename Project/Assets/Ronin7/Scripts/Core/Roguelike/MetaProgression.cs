@@ -93,6 +93,9 @@ namespace Ronin7.Core
         public static bool IsWeaponUnlocked(string weaponId) =>
             weaponId == WeaponId.Katana || !WeaponId.ComingSoon(weaponId) && (DevUnlockAllWeapons || !string.IsNullOrEmpty(weaponId) && unlockedWeapons.Contains(weaponId));
 
+        /// <summary>Really bought: neither the free katana nor a dev unlock.</summary>
+        internal static bool OwnsWeapon(string weaponId) => unlockedWeapons.Contains(weaponId);
+
         /// <summary>Marks a weapon unlocked in memory; the caller (P4-10 Shrine purchase) saves.</summary>
         public static void UnlockWeapon(string weaponId)
         {
@@ -115,6 +118,7 @@ namespace Ronin7.Core
         private static readonly List<string> equippedRelics = new();
 
         public static IReadOnlyList<string> EquippedRelics => equippedRelics;
+        public static int RelicsOwned => ownedRelics.Count;
         public static bool IsRelicOwned(string id) => ownedRelics.Contains(id);
         public static bool IsRelicEquipped(string id) => equippedRelics.Contains(id);
 
@@ -355,6 +359,7 @@ namespace Ronin7.Core
                     }
                 }
             }
+            Achievements.ApplyFrom(data); // last: it reads the values above
         }
 
         /// <summary>Writes current meta state into a MetaSaveData for persistence. Upgrades are
@@ -395,6 +400,7 @@ namespace Ronin7.Core
                 entries.Add(new MetaUpgradeEntry { id = id, level = upgradeLevels[id] });
             }
             data.metaUpgrades = entries;
+            Achievements.WriteTo(data);
         }
 
         /// <summary>
@@ -444,10 +450,12 @@ namespace Ronin7.Core
             }
             try
             {
+                Achievements.Check(); // purchases and wins
                 MetaSaveData data = new MetaSaveData();
                 WriteTo(data);
                 string json = JsonUtility.ToJson(data, true);
                 SaveSystem.WriteAtomic(SaveSystem.MetaPath, json);
+                Achievements.Saved();
             }
             catch (Exception ex)
             {
@@ -481,6 +489,7 @@ namespace Ronin7.Core
             equippedRelics.Clear();
             System.Array.Clear(heatRanks, 0, Heat.Count);
             upgradeLevels.Clear();
+            Achievements.Reset();
         }
 
         // Editor sessions with "Enter Play Mode (no domain reload)" keep static state across Play

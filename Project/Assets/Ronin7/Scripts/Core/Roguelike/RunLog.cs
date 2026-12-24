@@ -52,7 +52,7 @@ namespace Ronin7.Core
 
         public static void Reset()
         {
-            spawns.Clear(); kills.Clear(); affixes.Clear(); offers.Clear();
+            spawns.Clear(); kills.Clear(); affixes.Clear(); RoomAffixes.Clear(); offers.Clear();
             Elites = Resisted = Exploited = 0;
             Assisted = false;
         }
@@ -71,7 +71,17 @@ namespace Ronin7.Core
 
         public static string[] Offers() => offers.ToArray();
 
-        public static void NoteAffix(string affix) => Bump(affixes, affix);
+        /// <summary>B5: the elite affixes of the room being fought (the run-wide counts go to the log).</summary>
+        public static readonly HashSet<string> RoomAffixes = new HashSet<string>();
+        private static int affixNode = -1;
+
+        public static void NoteAffix(string affix)
+        {
+            if (affixNode != RunState.NodeIndex) RoomAffixes.Clear();
+            affixNode = RunState.NodeIndex;
+            RoomAffixes.Add(affix);
+            Bump(affixes, affix);
+        }
 
         /// <summary>Counts only archetypes that were spawned this run, so the player, allies and props are ignored.</summary>
         public static void NoteKill(string archetype)

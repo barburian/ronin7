@@ -36,6 +36,7 @@ namespace Ronin7.Enemies
         private Mesh orbMesh;              // the pool's sphere: drones and anything without a weapon
 
         private GameObject owner;          // the firer, so a bolt can't damage its own shooter
+        private GameObject shooter;        // the firer of a reflected bolt
         private float damage;
         private float gravity;             // P8-02c: m/s^2 downward arc (0 = straight)
         private float speed;               // units/sec along transform.forward
@@ -320,7 +321,7 @@ namespace Ronin7.Enemies
                     if (i >= Health.Active.Count) continue; // a death took more than one off the list
                     Health h = Health.Active[i];
                     if (h == player || !h.IsAlive || !ShotRules.InBlast(at, h.transform.position, blastRadius)) continue;
-                    h.ApplyDamage(new DamageInfo(damage, at, (h.transform.position - at).normalized, owner, DamageType.Projectile));
+                    Hurt(h, at, (h.transform.position - at).normalized);
                     OnHit(at, h);
                 }
             }
@@ -444,13 +445,23 @@ namespace Ronin7.Enemies
                 return true;
             }
 
-            damageable.ApplyDamage(new DamageInfo(damage, point, dir, owner, DamageType.Projectile));
+            Hurt(damageable, point, dir);
             OnHit(point, damageable);
             if (other.GetComponentInParent<CharacterController>() != null && !(damageable is Health h && h.IsInvulnerable))
                 EventBus.Publish(new PlayerHit(damage, point, owner != null ? owner.transform.position : point));
             EventBus.Publish(new ProjectileImpact(point, shape, reflected));
             Recycle();
             return true;
+        }
+
+        /// <summary>B5: who fired the shot that is doing damage right now, if the player had sent it back. Read while a death is announced.</summary>
+        public static GameObject ReturnedTo { get; private set; }
+
+        private void Hurt(Health h, Vector3 point, Vector3 dir)
+        {
+            ReturnedTo = reflected ? shooter : null;
+            try { h.ApplyDamage(new DamageInfo(damage, point, dir, owner, DamageType.Projectile)); }
+            finally { ReturnedTo = null; }
         }
 
         /// <summary>Pure (P3-05): unit direction from the bolt to its target; zero distance reverses the current direction.</summary>
@@ -472,12 +483,14 @@ namespace Ronin7.Enemies
                 : firer.TryGetComponent(out Collider c) ? c.bounds.center : firer.transform.position + Vector3.up;
             transform.rotation = Quaternion.LookRotation(ReflectDirection(transform.position, aim, transform.forward));
             owner = playerRoot;
+            shooter = firer;
             if (ring != null) ring.enabled = false;
             speed *= 2f;
             damage *= ReflectDamage;
             gravity = 0f;
             homing = null;
             reflected = true;
+            EventBus.Publish(new ShotReflected());
             SetColor(ReflectedColor, ReflectedColor, new Color(ReflectedColor.r, ReflectedColor.g, ReflectedColor.b, 0f));
         }
 
@@ -512,6 +525,9 @@ namespace Ronin7.Enemies
         /// <summary>Called when the bolt strikes a damageable. Hook impact VFX / hit SFX here.</summary>
         protected virtual void OnHit(Vector3 point, Health target) { }
     }
+
+    /// <summary>B5: the player sent an enemy shot back.</summary>
+    public readonly struct ShotReflected { }
 
     /// <summary>Published when any bolt (player or enemy) strikes a damageable. For impact SFX + VFX.</summary>
     public readonly struct ProjectileImpact

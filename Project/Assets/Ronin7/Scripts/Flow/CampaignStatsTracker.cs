@@ -27,10 +27,11 @@ namespace Ronin7.Flow
             // friendly fire, or an enemy killing a protected NPC must not advance career defeats (the player can just stand and watch Ch10's tier-4 brawl). The killer
             // is the lethal DamageInfo's Source; combatant sources carry MeleeAttacker (enemies,
             // dummies) or FactionCombatant. Same string-GetComponent decoupling idiom as above.
-            if (evt.Killer != null &&
-                (evt.Killer.GetComponent("MeleeAttacker") != null || evt.Killer.GetComponent("FactionCombatant") != null))
-                return;
+            if (KilledByCombatant(evt)) return;
             CampaignStats.RecordEnemyDefeated();
         }
+
+        internal static bool KilledByCombatant(EntityDied evt) => evt.Killer != null &&
+            (evt.Killer.GetComponent("MeleeAttacker") != null || evt.Killer.GetComponent("FactionCombatant") != null);
     }
 }

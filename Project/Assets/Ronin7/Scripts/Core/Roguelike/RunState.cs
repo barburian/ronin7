@@ -100,6 +100,10 @@ namespace Ronin7.Core
         public static int HitsTaken => hitsTaken;
         public static void NoteHitTaken() { if (InRun) hitsTaken++; }
 
+        /// <summary>B5: perfect parries this run. Survives Save &amp; Quit via the snapshot.</summary>
+        public static int PerfectParries { get; private set; }
+        public static void NotePerfectParry() { if (InRun) PerfectParries++; }
+
         /// <summary>P1-07: Unbroken is once per run in the roguelike; durable across node reloads.</summary>
         /// <summary>P10-00b: resist call-outs already shown this run, one bit per WeaknessKind (resets at Begin and ClearRun).</summary>
         public static int ResistHintsShown;
@@ -215,6 +219,7 @@ namespace Ronin7.Core
             rerollTokens = 0;
             revivesSpent = 0;
             hitsTaken = 0;
+            PerfectParries = 0;
             unbrokenUsed = false;
             ResistHintsShown = 0;
             playerHealth = -1f;
@@ -339,6 +344,7 @@ namespace Ronin7.Core
                 rerollTokens = rerollTokens,
                 revivesSpent = revivesSpent,
                 hitsTaken = hitsTaken,
+                perfectParries = PerfectParries,
                 unbrokenUsed = unbrokenUsed,
                 playerHealth = playerHealth,
                 difficulty = (int)difficultyMode,
@@ -380,6 +386,7 @@ namespace Ronin7.Core
             rerollTokens = snapshot.rerollTokens;
             revivesSpent = snapshot.revivesSpent;
             hitsTaken = snapshot.hitsTaken;
+            PerfectParries = snapshot.perfectParries;
             unbrokenUsed = snapshot.unbrokenUsed;
             playerHealth = snapshot.playerHealth;
             foreach (string boonId in snapshot.boons) AddBoon(boonId);
@@ -459,6 +466,7 @@ namespace Ronin7.Core
             rerollTokens = 0;
             revivesSpent = 0;
             hitsTaken = 0;
+            PerfectParries = 0;
             unbrokenUsed = false;
             ResistHintsShown = 0;
             playerHealth = -1f;
