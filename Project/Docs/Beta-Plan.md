@@ -156,6 +156,7 @@ First list (24):
 - [ ] B6-3 Bring Maelgorn, Rust and Bone Canyon under 50 material switches (K1)
 - [ ] B6-4 Thumbs and the axe handle (K4)
 - [ ] B6-5 Test left-handed play and the untested rooms (K5)
+- [ ] B6-6 Weird poses (user, 2026-12-24, with a picture): one body stands with its elbows out and its hands dangling. Check every enemy, boss and weapon pair standing, walking, warning, attacking, reloading, staggered and dying, front and side, and fix each odd pose. A test measures the arm angle of every body at rest, so it cannot come back
 
 ### B7. Release 0.19.0
 - [ ] Both test gates, Quest render check, 16-pair video
