@@ -40,7 +40,17 @@ namespace Ronin7.Flow
         private void Start()
         {
             canvas = GetComponent<Canvas>();
+            ShowBuildLabel();
             StartCoroutine(RecenterOnFirstHeadPose());
+        }
+
+        private const string BakedTitle = "RONIN 7";
+
+        /// <summary>The panel's own title repeated the big backdrop title: it names the build instead.</summary>
+        private void ShowBuildLabel()
+        {
+            foreach (var t in GetComponentsInChildren<Text>(true))
+                if (t.text == BakedTitle) t.text = "BETA " + Application.version;
         }
 
         internal const float MenuDistance = 1.5f; // m in front of the head; tuned with the render check
