@@ -3,7 +3,6 @@ using Ronin7.Player;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.XR;
 
 namespace Ronin7.Flow
 {
@@ -73,11 +72,11 @@ namespace Ronin7.Flow
         {
             if (!persist)
             {
-                if (MetaProgression.IsWeaponUnlocked(id)) { picked = id; Haptics.Pulse(XRNode.RightHand, 0.4f, 0.06f); }
+                if (MetaProgression.IsWeaponUnlocked(id)) { picked = id; Haptics.Pulse(HandednessRig.MainHand(GameSettings.Active.LeftHanded), 0.4f, 0.06f); }
             }
             else if (MetaProgression.TrySelectLoadout(id))
             {
-                Haptics.Pulse(XRNode.RightHand, 0.4f, 0.06f);
+                Haptics.Pulse(HandednessRig.MainHand(GameSettings.Active.LeftHanded), 0.4f, 0.06f);
                 MetaProgression.Save();
             }
             Refresh();
@@ -88,7 +87,7 @@ namespace Ronin7.Flow
         {
             if (persist && MetaProgression.SelectedDifficulty != mode)
             {
-                Haptics.Pulse(XRNode.RightHand, 0.4f, 0.06f);
+                Haptics.Pulse(HandednessRig.MainHand(GameSettings.Active.LeftHanded), 0.4f, 0.06f);
                 MetaProgression.SelectDifficulty(mode);
                 MetaProgression.Save();
             }

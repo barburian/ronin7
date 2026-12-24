@@ -3,7 +3,6 @@ using Ronin7.Player;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.XR;
 
 namespace Ronin7.Flow
 {
@@ -105,7 +104,7 @@ namespace Ronin7.Flow
         {
             if (bought)
             {
-                Haptics.Pulse(XRNode.RightHand, 0.6f, 0.1f);
+                Haptics.Pulse(HandednessRig.MainHand(GameSettings.Active.LeftHanded), 0.6f, 0.1f);
                 // AudioDirector (which references Flow, so we can't call it) plays its boonChosen cue on this event.
                 EventBus.Publish(new BoonChosen(id));
             }
@@ -122,7 +121,7 @@ namespace Ronin7.Flow
         internal void ClickRelic(string id)
         {
             if (!MetaProgression.IsRelicOwned(id)) { AfterBuy(MetaProgression.TryBuyRelic(id), id); return; }
-            if (MetaProgression.TryToggleRelic(id)) Haptics.Pulse(XRNode.RightHand, 0.4f, 0.06f);
+            if (MetaProgression.TryToggleRelic(id)) Haptics.Pulse(HandednessRig.MainHand(GameSettings.Active.LeftHanded), 0.4f, 0.06f);
             Refresh();
         }
 
@@ -157,7 +156,7 @@ namespace Ronin7.Flow
             if (RunEntryOptions.HasSavedRun()) { Refresh(); return; }
             if (MetaProgression.TrySetHeatRank(r, NextHeatRank(MetaProgression.HeatRankOf(r), Heat.Max(r))))
             {
-                Haptics.Pulse(XRNode.RightHand, 0.4f, 0.06f);
+                Haptics.Pulse(HandednessRig.MainHand(GameSettings.Active.LeftHanded), 0.4f, 0.06f);
                 MetaProgression.Save();
             }
             Refresh();

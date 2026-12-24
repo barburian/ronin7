@@ -1,7 +1,6 @@
 using Ronin7.Combat;
 using Ronin7.Core;
 using UnityEngine;
-using UnityEngine.XR;
 
 namespace Ronin7.Player
 {
@@ -81,7 +80,7 @@ namespace Ronin7.Player
             float scale = logic.Consume(victim, TimeScaleArbiter.PlayerTime, out postureScale);
             if (scale > 1f)
             {
-                Haptics.Pulse(HandednessRig.MainHand(GameSettings.Active.LeftHanded), 0.9f, 0.08f);
+                Haptics.Pulse(HandednessRig.StrikeHand(), 0.9f, 0.08f);
                 PassiveProcs.Notify(AbilityId.Riposte);
                 if (victim != null) EventBus.Publish(new SkillVfx(SkillVfx.Riposte, victim.transform.position + Vector3.up, Vector3.zero));
             }

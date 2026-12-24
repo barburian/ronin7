@@ -148,7 +148,7 @@ namespace Ronin7.Audio
             if (initializing || SettingsService.Instance == null) return;
             SettingsService.Instance.SetHapticIntensity(v);
             UpdateOptionLabels(SettingsService.Instance.Current);
-            Ronin7.Player.Haptics.Pulse(UnityEngine.XR.XRNode.RightHand, 0.6f, 0.08f); // let the player feel the new level
+            Ronin7.Player.Haptics.Pulse(Ronin7.Player.HandednessRig.MainHand(GameSettings.Active.LeftHanded), 0.6f, 0.08f); // let the player feel the new level
         }
 
         private void OnReduceFlashesChanged(bool v)

@@ -29,6 +29,16 @@ namespace Ronin7.Player
 
         /// <summary>The main (sword) hand: the one the off-hand is not.</summary>
         public static XRNode MainHand(bool leftHanded) => leftHanded ? XRNode.LeftHand : XRNode.RightHand;
+
+        /// <summary>The hand whose blade is landing a hit right now (Double Katana cuts with both), else the main hand.</summary>
+        public static XRNode StrikeHand()
+        {
+            bool lh = Ronin7.Core.GameSettings.Active.LeftHanded;
+            var blade = Ronin7.Combat.BladeDamager.Striking;
+            var off = blade != null && VRRig.Instance != null ? OffHand(VRRig.Instance, lh) : null;
+            return off != null && blade.transform.IsChildOf(off) ? OffHand(lh) : MainHand(lh);
+        }
+
         public static Transform OffHand(VRRig rig, bool leftHanded) => leftHanded ? rig.RightHand : rig.LeftHand;
         public static Transform MainHand(VRRig rig, bool leftHanded) => leftHanded ? rig.LeftHand : rig.RightHand;
 

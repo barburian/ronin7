@@ -374,8 +374,18 @@ namespace Ronin7.Combat
             => TryHit(other, other.ClosestPoint(box != null && definition != null && definition.thrustDamage > 0f
                 ? transform.TransformPoint(box.center) : transform.position));
 
+        /// <summary>The blade whose hit is being applied right now (null otherwise): tells the haptics which hand struck.</summary>
+        public static BladeDamager Striking { get; internal set; }
+
         // Shared by the trigger and the sweep so both go through the same per-swing dedup.
         private void TryHit(Collider other, Vector3 point)
+        {
+            Striking = this;
+            try { Hit(other, point); }
+            finally { Striking = null; }
+        }
+
+        private void Hit(Collider other, Vector3 point)
         {
             if (definition == null || definition.maxDamage <= 0f) return; // A15.7: a shield deals nothing (and must not spend a Riposte)
 

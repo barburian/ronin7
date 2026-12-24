@@ -163,6 +163,6 @@ namespace Ronin7.Player
                 SkillCooldown.Credit += A(RelicId.SpiritLantern);
         }
 
-        private static void Pulse(float amp) => Haptics.Pulse(HandednessRig.MainHand(GameSettings.Active.LeftHanded), amp, 0.05f);
+        private static void Pulse(float amp) => Haptics.Pulse(HandednessRig.StrikeHand(), amp, 0.05f);
     }
 }

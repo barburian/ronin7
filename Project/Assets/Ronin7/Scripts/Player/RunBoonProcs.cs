@@ -2,7 +2,6 @@ using Ronin7.Combat;
 using Ronin7.Core;
 using Ronin7.Enemies;
 using UnityEngine;
-using UnityEngine.XR;
 
 namespace Ronin7.Player
 {
@@ -385,7 +384,7 @@ namespace Ronin7.Player
 
         private static void Pulse(float amp)
         {
-            Haptics.Pulse(GameSettings.Active.LeftHanded ? XRNode.LeftHand : XRNode.RightHand, amp, 0.04f);
+            Haptics.Pulse(HandednessRig.StrikeHand(), amp, 0.04f);
         }
 
         /// <summary>Test hook: true while <paramref name="h"/> has a live bleed slot.</summary>
