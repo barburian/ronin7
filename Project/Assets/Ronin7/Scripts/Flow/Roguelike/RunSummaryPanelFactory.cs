@@ -40,6 +40,8 @@ namespace Ronin7.Flow
             AddText(rt, RunSummary.FormatOutcomeDetail(won, RunSummary.Depth), 28, false,
                 new Color(0.85f, 0.85f, 0.85f), ref y, 70f);
 
+            if (RunSummary.Killer != null)
+                AddText(rt, "Killed by " + RunSummary.Killer, 32, true, accent, ref y, 50f);
             if (RunSummary.Assisted)
                 AddText(rt, RunSummary.AssistedLabel, 30, true, new Color(1f, 0.85f, 0.4f), ref y, 44f); // P6-03
             y -= 20f;

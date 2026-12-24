@@ -138,7 +138,7 @@ namespace Ronin7.Flow
         private RunRng eventRng;
 
         // ---- P2-02 reveal cards / beats ----
-        internal const float DeathBeatSeconds = 1.2f;
+        internal const float DeathBeatSeconds = 2.5f; // long enough to read what killed you
         internal const float WinBeatSeconds = 2f;
         internal const float SectorTitleSeconds = 2.5f;
         private BoonDefinition treasureBoon;
@@ -1450,7 +1450,7 @@ namespace Ronin7.Flow
                 depth, won,
                 CampaignStats.EnemiesDefeated - enemiesDefeatedAtRunStart,
                 RunState.Boons.Count,
-                echoes, RunTally.Assisted, RunState.HeatTotal, firstRun);
+                echoes, RunTally.Assisted, RunState.HeatTotal, firstRun, won ? null : RunSummary.KillerLabel(deathBy));
             MetaProgression.Save();
             RunLog.Append(BuildLogEntry(depth, won, echoes));
             // After the bank is saved (a crash in between must not lose the Echoes): the run is over,
@@ -1471,7 +1471,12 @@ namespace Ronin7.Flow
             }
             float seconds = won ? WinBeatSeconds : DeathBeatSeconds;
             if (won) RunTitleCard.Show(Camera.main, "FRACTURE CLOSED", new Color(1f, 0.85f, 0.4f), seconds);
-            else StartCoroutine(DeathFeedback(seconds));
+            else
+            {
+                StartCoroutine(DeathFeedback(seconds));
+                if (RunSummary.Killer != null)
+                    RunTitleCard.Show(Camera.main, "KILLED BY\n" + RunSummary.Killer.ToUpperInvariant(), RunSummary.OutcomeAccent(false), seconds);
+            }
             StartCoroutine(DelayThen(seconds, () => StartSceneLoad(runEndScene)));
         }
 

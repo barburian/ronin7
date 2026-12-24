@@ -13,6 +13,25 @@ namespace Ronin7.Tests.EditMode
         [TearDown]
         public void TearDown() => RunSummary.Clear();
 
+        [TestCase("Ash-World_Scavenger", "Ash-World Scavenger")]
+        [TestCase("Maelgorn_Boss", "Maelgorn")]
+        [TestCase("Voll_variant_01", "Voll")]
+        [TestCase("Sever", "Sever")]
+        [TestCase("unknown", null)]
+        [TestCase(RunLog.AbandonedMarker, null)]
+        [TestCase(null, null)]
+        public void KillerLabel_ReadsAsAName_OrIsNull(string logged, string expected) =>
+            Assert.AreEqual(expected, RunSummary.KillerLabel(logged));
+
+        [Test]
+        public void Killer_IsCaptured_AndCleared()
+        {
+            RunSummary.Capture(3, false, 1, 1, 1, killer: "Sever");
+            Assert.AreEqual("Sever", RunSummary.Killer);
+            RunSummary.Capture(3, true, 1, 1, 1);
+            Assert.IsNull(RunSummary.Killer, "a new result never keeps the last killer");
+        }
+
         [Test]
         public void Capture_SetsHasResultAndValues()
         {

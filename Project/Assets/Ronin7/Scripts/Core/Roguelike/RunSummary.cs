@@ -36,14 +36,26 @@ namespace Ronin7.Core
         public static int Heat { get; private set; }
         public static bool FirstRun { get; private set; }
 
+        /// <summary>Display name of what ended the run; null when won, abandoned or unknown.</summary>
+        public static string Killer { get; private set; }
+
+        /// <summary>A logged killer name ("Ash-World_Scavenger", "Maelgorn_Boss", "Voll_variant_01") as the player reads it. Null when
+        /// there is nobody to name.</summary>
+        public static string KillerLabel(string deathBy)
+        {
+            if (string.IsNullOrEmpty(deathBy) || deathBy == "unknown" || deathBy == RunLog.AbandonedMarker) return null;
+            return System.Text.RegularExpressions.Regex.Replace(deathBy, "(_variant_\\d+|_Boss)$", "").Replace('_', ' ');
+        }
+
         public const string AssistedLabel = "ASSISTED RUN";
 
         /// <summary>P6-03: win/lose accent without a red/green pair: blue vs amber (distinct for all common colour-blindness).</summary>
         public static Color OutcomeAccent(bool won) => won ? new Color(0.4f, 0.75f, 1f) : new Color(1f, 0.7f, 0.25f);
 
         /// <summary>Records a finished run. Called by RunDirector.EndRun BEFORE RunState.End() runs.</summary>
-        public static void Capture(int depth, bool won, int enemiesKilled, int boonsHeld, int echoesEarned, bool assisted = false, int heat = 0, bool firstRun = false)
+        public static void Capture(int depth, bool won, int enemiesKilled, int boonsHeld, int echoesEarned, bool assisted = false, int heat = 0, bool firstRun = false, string killer = null)
         {
+            Killer = killer;
             Heat = Mathf.Max(0, heat);
             FirstRun = firstRun;
             Assisted = assisted;
@@ -68,6 +80,7 @@ namespace Ronin7.Core
             Assisted = false;
             Heat = 0;
             FirstRun = false;
+            Killer = null;
         }
 
         // ---- Pure formatters. Public, not internal: the summary panel that consumes them lives in
