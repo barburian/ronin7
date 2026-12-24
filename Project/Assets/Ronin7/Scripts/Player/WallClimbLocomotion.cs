@@ -1,3 +1,4 @@
+using Ronin7.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.XR;
@@ -100,9 +101,9 @@ namespace Ronin7.Player
             // Pull the rig by the inverse hand delta. Velocity is sampled BEFORE the move — the
             // hands are rig children, so moving the rig cancels the hand's world delta.
             Vector3 handDelta = anchorHand.position - lastAnchorPos;
-            if (Time.deltaTime > 0f)
+            if (TimeScaleArbiter.PlayerDeltaTime > 0f)
             {
-                velocityHistory[velocityHead] = handDelta / Time.deltaTime;
+                velocityHistory[velocityHead] = handDelta / TimeScaleArbiter.PlayerDeltaTime;
                 velocityHead = (velocityHead + 1) % velocityHistory.Length;
                 if (velocityCount < velocityHistory.Length) velocityCount++;
             }

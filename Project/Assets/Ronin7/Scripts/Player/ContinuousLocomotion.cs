@@ -136,8 +136,8 @@ namespace Ronin7.Player
 
         private static readonly RaycastHit[] WallProbeHits = new RaycastHit[4];
 
-        private bool IsSliding => Time.time < slideEndTime;
-        private bool IsDashing => Time.time < dashEndTime;
+        private bool IsSliding => TimeScaleArbiter.PlayerTime < slideEndTime;
+        private bool IsDashing => TimeScaleArbiter.PlayerTime < dashEndTime;
         /// <summary>True while a dash or slide burst is in progress. Posture toggles are ignored
         /// during this window so the burst is uninterruptible and sub-state transitions stay
         /// well-defined (no crouching mid-dash; slide takes precedence until it ends).</summary>
@@ -376,7 +376,8 @@ namespace Ronin7.Player
         private void UpdateEyeHeight()
         {
             float target = (isCrouching || IsSliding) ? crouchEyeOffset : 0f;
-            currentEyeOffset = Mathf.SmoothDamp(currentEyeOffset, target, ref eyeOffsetVelocity, crouchSmoothTime);
+            currentEyeOffset = Mathf.SmoothDamp(currentEyeOffset, target, ref eyeOffsetVelocity, crouchSmoothTime,
+                Mathf.Infinity, Mathf.Max(TimeScaleArbiter.PlayerDeltaTime, 1e-5f)); // SmoothDamp divides by it: 0 while paused
 
             var rig = VRRig.Instance;
             if (rig == null || rig.EyeHeightRoot == null) return;
@@ -394,7 +395,7 @@ namespace Ronin7.Player
             // the same button (Ch9) — read WasPerformedThisFrame so a held press (Overdrive) doesn't
             // also dash.
             if (!dashAction.action.WasPerformedThisFrame()) return;
-            if (Time.time < nextDashTime) return;
+            if (TimeScaleArbiter.PlayerTime < nextDashTime) return;
 
             Vector2 input = moveAction != null && moveAction.action != null
                 ? moveAction.action.ReadValue<Vector2>()
@@ -415,13 +416,13 @@ namespace Ronin7.Player
             {
                 // Dashing at a run becomes a ground slide: locked direction, eased speed.
                 slideDirection = dir;
-                slideEndTime = Time.time + slideDuration;
+                slideEndTime = TimeScaleArbiter.PlayerTime + slideDuration;
                 nextDashTime = slideEndTime + dashCooldown;
             }
             else
             {
                 dashHorizontal = dir * dashSpeed;
-                dashEndTime = Time.time + dashDuration;
+                dashEndTime = TimeScaleArbiter.PlayerTime + dashDuration;
                 nextDashTime = dashEndTime + dashCooldown;
             }
         }
@@ -460,13 +461,13 @@ namespace Ronin7.Player
                 : isCrouching ? moveSpeed * crouchSpeedMultiplier
                 : moveSpeed;
             // Keeps ramping under a dash, so the dash hands over to whatever the stick asks for.
-            stickVelocity = Vector3.MoveTowards(stickVelocity, (forward * input.y + right * input.x) * stickSpeed, moveRamp * Time.deltaTime);
+            stickVelocity = Vector3.MoveTowards(stickVelocity, (forward * input.y + right * input.x) * stickSpeed, moveRamp * TimeScaleArbiter.PlayerDeltaTime);
 
             Vector3 horizontal;
             if (IsSliding)
             {
                 // Ease-out from the slide burst back into run speed so the exit has no velocity pop.
-                float t = 1f - (slideEndTime - Time.time) / slideDuration;
+                float t = 1f - (slideEndTime - TimeScaleArbiter.PlayerTime) / slideDuration;
                 float speed = Mathf.Lerp(slideStartSpeed, moveSpeed * runMultiplier, t * t);
                 horizontal = slideDirection * speed;
                 stickVelocity = horizontal; // the slide ends at run speed and ramps on from there
@@ -532,9 +533,9 @@ namespace Ronin7.Player
                 }
             }
 
-            if (wallRunActive) wallRunTimer += Time.deltaTime;
+            if (wallRunActive) wallRunTimer += TimeScaleArbiter.PlayerDeltaTime;
 
-            verticalVelocity += gravity * gravityScale * Time.deltaTime;
+            verticalVelocity += gravity * gravityScale * TimeScaleArbiter.PlayerDeltaTime;
             if (wallRunActive && verticalVelocity < wallRunMaxFallSpeed)
                 verticalVelocity = wallRunMaxFallSpeed;
 
@@ -542,16 +543,16 @@ namespace Ronin7.Player
             // only — touchdown kills them outright. Residual impulse on the ground reads as
             // uncommanded sliding in VR (comfort violation) and drags landings off small pads.
             if (grounded) airImpulse = Vector3.zero;
-            else airImpulse *= Mathf.Exp(-2.5f * Time.deltaTime);
+            else airImpulse *= Mathf.Exp(-2.5f * TimeScaleArbiter.PlayerDeltaTime);
 
             Vector3 flat = horizontal + airImpulse;
-            if (Time.deltaTime > 0f) // paused = standing still
+            if (TimeScaleArbiter.PlayerDeltaTime > 0f) // paused = standing still
             {
                 moveRing = MoveRing(flat.magnitude, moveSpeed, moveSpeed * runMultiplier, Mathf.Abs(Vector3.Dot(flat.normalized, right)));
             }
 
             Vector3 motion = flat + Vector3.up * verticalVelocity;
-            controller.Move(motion * Time.deltaTime);
+            controller.Move(motion * TimeScaleArbiter.PlayerDeltaTime);
         }
 
         /// <summary>True when solid geometry sits within <see cref="wallProbeDistance"/> directly to
@@ -630,8 +631,8 @@ namespace Ronin7.Player
             }
             else if (Mathf.Abs(x) >= snapTurnThreshold * 0.3f) // small live deadzone for continuous turn
             {
-                transform.RotateAround(pivot, Vector3.up, continuousTurnSpeed * x * Time.deltaTime);
-                if (Time.deltaTime > 0f) turnRing = Mathf.Abs(x); // tunnel scales with turn rate
+                transform.RotateAround(pivot, Vector3.up, continuousTurnSpeed * x * TimeScaleArbiter.PlayerDeltaTime);
+                if (TimeScaleArbiter.PlayerDeltaTime > 0f) turnRing = Mathf.Abs(x); // tunnel scales with turn rate
             }
         }
 

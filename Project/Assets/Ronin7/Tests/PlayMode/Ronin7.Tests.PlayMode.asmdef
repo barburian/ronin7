@@ -9,6 +9,7 @@
         "Ronin7.World",
         "Ronin7.Flow",
         "Unity.TextMeshPro",
+        "Unity.InputSystem",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
