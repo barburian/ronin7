@@ -137,7 +137,7 @@ namespace Ronin7.Flow
         internal static string RelicState(Relic relic) =>
             MetaProgression.IsRelicEquipped(relic.Id) ? "● EQUIPPED"
             : !MetaProgression.RelicOffered(relic.Id) ? "NEEDS A PARRY"
-            : MetaProgression.IsRelicOwned(relic.Id) ? "OWNED" : "LOCKED ♦ " + relic.Price;
+            : MetaProgression.IsRelicOwned(relic.Id) ? "OWNED" : PriceText(relic.Price);
 
         /// <summary>An equipped relic can always come off; the rest need a free slot (owned) or the Echoes (locked).</summary>
         internal static bool RelicInteractable(Relic relic) =>
@@ -146,7 +146,7 @@ namespace Ronin7.Flow
                 ? MetaProgression.EquippedRelics.Count < RelicTable.MaxEquipped : MetaProgression.Echoes >= relic.Price);
 
         internal static string OwnedText(string name, bool owned, bool selected, int cost) =>
-            name + "\n" + (!owned ? "♦ " + cost : selected ? "● EQUIPPED" : "OWNED");
+            name + "\n" + (!owned ? PriceText(cost) : selected ? "● EQUIPPED" : "OWNED");
 
         /// <summary>P4-09: next rank on a click, wrapping max -> 0.</summary>
         internal static int NextHeatRank(int current, int max) => current >= max ? 0 : current + 1;
@@ -181,7 +181,7 @@ namespace Ronin7.Flow
             if (WeaponId.ComingSoon(id)) return "COMING SOON";
             if (id == WeaponId.Whip) return "NORMAL+ WIN, " + MetaProgression.WhipMaxHits + " HITS MAX";
             int cost = MetaProgression.UpgradeCost(id, 1), wins = MetaProgression.WinsRequired(id);
-            return (cost > 0 ? "♦ " + cost : "") + (wins > 0 ? " + " + wins + "W" : "");
+            return (cost > 0 ? PriceText(cost) : "") + (wins > 0 ? " + " + wins + "W" : "");
         }
 
         /// <summary>A15.13: a loadout button only buys. Cost 0 is not for sale (A15.12, the Whip); an owned weapon is done.</summary>
@@ -195,7 +195,7 @@ namespace Ronin7.Flow
                 int level = MetaProgression.UpgradeLevel(r.id), max = MetaProgression.MaxLevel(r.id);
                 int cost = MetaProgression.UpgradeCost(r.id, level + 1);
                 r.pipsText.text = Pips(level, max);
-                r.costText.text = level >= max ? "MAX" : "♦ " + cost;
+                r.costText.text = level >= max ? "MAX" : PriceText(cost);
                 r.buy.interactable = level < max && MetaProgression.Echoes >= cost;
                 string info = InfoText.Upgrade(r.id, level, max);
                 foreach (var part in new Component[] { r.nameText, r.pipsText, r.costText, r.buy }) InfoPopup.Set(part.gameObject, r.nameText.text, info);
@@ -214,7 +214,7 @@ namespace Ronin7.Flow
                 s.button.interactable = RelicInteractable(s.relic);
                 InfoPopup.Set(s.button.gameObject, s.relic.Name, InfoText.Relic(s.relic, state));
             }
-            if (relicTitle != null) relicTitle.text = MetaProgression.EquippedRelics.Count + " OF " + RelicTable.MaxEquipped + " EQUIPPED FOR THE NEXT RUN";
+            if (relicTitle != null) relicTitle.text = MetaProgression.EquippedRelics.Count + " OF " + RelicTable.MaxEquipped + " EQUIPPED FOR THE NEXT RUN\nRelics give a bonus for the whole run.";
             if (heat.Length == 0) return;
             bool saved = RunEntryOptions.HasSavedRun();
             int total = 0;
@@ -233,6 +233,9 @@ namespace Ronin7.Flow
         }
 
         internal static string EchoesText(int n) => "ECHOES " + n; // P4-11: ♦ is the Shard glyph now
+
+        /// <summary>A Shrine price: always in Echoes, never with the Shard glyph.</summary>
+        internal static string PriceText(int n) => n + " ECHOES";
 
         internal static string Pips(int level, int max) =>
             new string('●', Mathf.Clamp(level, 0, max)) + new string('○', Mathf.Max(0, max - level));

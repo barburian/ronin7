@@ -41,7 +41,9 @@ namespace Ronin7.Tests
         {
             Assert.AreEqual(20, panel.relics.Length);
             Assert.IsFalse(panel.relics[0].button.interactable, "no Echoes");
-            StringAssert.Contains("LOCKED ♦ 150", panel.relics[0].label.text);
+            StringAssert.Contains("150 ECHOES", panel.relics[0].label.text);
+
+            foreach (var t in panel.GetComponentsInChildren<TMPro.TMP_Text>(true)) StringAssert.DoesNotContain("♦", t.text, "Shrine prices are Echoes, not Shards");
 
             MetaProgression.AddEchoes(5000);
             for (int i = 0; i < 4; i++) panel.ClickRelic(panel.relics[i].relic.Id);
