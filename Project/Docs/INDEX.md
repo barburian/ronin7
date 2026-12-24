@@ -10,6 +10,7 @@ code is tagged `story-campaign-final`).
 | Doc | What it covers |
 |---|---|
 | `Project/Docs/Roguelike-Design.md` | Authoritative API contract + amendments for the seeded run mode (rooms, boons, weapons, skills, meta-progression, Training). Read before changing run flow or balance. |
+| `Project/Docs/Beta-Plan.md` | **Current plan.** Beta phases B0 to B7 for 0.19.0: 0.18.6 video findings, slow time, ranged attacks and bullets, achievements. |
 | `Project/Docs/Roguelike-Roadmap.md` | Phase plan P0→P14 with per-phase export gates, bug ledger and decisions. The current test baseline lives here and in `CLAUDE.md`. |
 | `Project/Docs/Relic-Check-P12.md` | Phase 12: each of the 20 relics measured with and without it, caps, edge cases. |
 | `Project/Docs/Playtest-relics.md` | Older relic checklist, merged into `Playtest-v0.18.1.md`. |

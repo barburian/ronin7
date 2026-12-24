@@ -1,0 +1,184 @@
+# Ronin7 Beta Plan
+
+**Date:** 2026-12-24. **Status:** plan only, nothing built yet. Alpha closed with v0.18.6 (`77f82be0`).
+**Target release:** 0.19.0 (Android code 30), the first Beta.
+**Sources:** the user's four points; the 0.18.6 headset session (`playtests/20261224-083044`: 12:52 of video, log, run log); the code; open items from the 2026-12-24 night shift.
+
+How sure each finding is: **[C]** seen in the video and the cause found in code. **[V]** seen in the video, cause not checked. **[K]** known from earlier work.
+
+---
+
+## 1. Findings
+
+### The user's points
+
+| # | Point | What the code does today |
+|---|---|---|
+| U1 | Slow-time boons must slow only the enemies | Two boons slow time: **Overdrive** (0.35x, about 3 s) and **Zanshin** (0.3x, 1.5 s). Both slow the whole game through `TimeScaleArbiter`, so walking, dashing and jumping slow down too. Hands already move in real time. |
+| U2 | Each ranged weapon + enemy pair attacks its own way | Patterns belong to the weapon only (`EnemyWeaponBuilder.PatternsFor`). Every shooter walks to 7 m, stands, warns, and fires at the chest. A Scavenger and a Trooper with a bow behave the same. |
+| U3 | Each ranged weapon has its own bullet | One shared bullet: a gold ball with an orange trail. Only its size, speed and drop change (`Projectile.Launch`). |
+| U4 | Achievements | None exist. The game already announces most events they need (kills, parries, guard breaks, room clears, run end). |
+
+### From the video
+
+| # | Time | Finding | Cause / fix | Sure |
+|---|---|---|---|---|
+| F1 | 10:04 | A bright pink ball floats at the left hand after picking a skill | The "ghost palm" in `GesturePopup.Awake` never gets a material, and default materials are missing on the headset. Use `VrUiMaterials.SharedUnlit` like the other markers | C |
+| F2 | 2:51, 6:16 | Door names cannot be read: "THE NINEFOLD MINES" loses its last line behind the door frame; "ELITE" sits on a pink light strip | Label box is 1.1 m high, but long names wrap to 3 lines (`ArenaGeometryBuilder`, gate label). Grow upward, shrink long names, dark plate behind | C |
+| F3 | 5:40, 12:23 | You die, the view turns grey, and about 2 s later you are in the menu. Nothing says what killed you | `RunDirector` knows the killer but `RunSummary` never receives it. Show "Killed by Sever" and hold the moment a little longer | C |
+| F4 | 10:04, 11:57 | The skill hint lies over the wrist display, runs out of view and repeats the card's text | `GesturePopup` position is marked as a first guess. Move it, shorten it, hide the wrist text while it shows | C |
+| F5 | 4:48, 10:36 | The yellow marks above enemies fill the view when the enemy is close | Limit their size by distance (`Enemy.TickWeakMarks`) | V |
+| F6 | 0:30, 6:16, 10:24 | The big yellow lessons ("PARRY FIRST THEN STRIKE") are cut off at the edge of view and hidden behind enemies | Smaller, further away, always inside the view (`WeaknessTeach`) | V |
+| F7 | 5:04, 10:38 | Enemies end up in your face; the screen is one head | Find out who closes the gap, you or them, then give regular enemies a small step back | V |
+| F8 | 2:52 | The CHECKPOINT panel is almost empty and opens beside the doors you want to look at | Make it small, or fill it with run progress | V |
+| F9 | all | Many hits land on the wrong spot: 219 resisted against 100 weak-spot hits in run 3; 70 against 51 in run 2 | Weaknesses are not read well in the fight. Re-measure after F5 and F6 | V |
+| F10 | 5:28 | Enemies appear in hot pink, which looks like a broken shader | Use the sector's own colour | V |
+| F11 | 12:01, 12:21 | Red floor circles mean "enemy arrives here". Check that no attack uses the same red circle | Check first, then give one of them another colour | V |
+| F12 | 5:43 | All three relic slots were empty, with over 1,000 Echoes banked | Check that the Shrine explains relics. Its prices show the Shard sign although they cost Echoes | C (sign) |
+| F13 | 0:21 | The menu says RONIN 7 twice | Replace the small one with "BETA 0.19.0" | C |
+
+Good news from the same session: no crashes, no game errors, no freezes in the video, and doors took about a second or less.
+
+### Still open from before
+
+| # | Item | Sure |
+|---|---|---|
+| K1 | Too many material switches in some fights (limit 50): Maelgorn 52, Rust and Bone Canyon up to 57 to 59 when last measured | K |
+| K2 | Bomb looks like a grey striped ball (solved by phase B2) | K |
+| K3 | Shooters with a staff walk up close (solved by phase B3) | K |
+| K4 | Loose thumbs on Kerrax and the Ronin-7 Edition; the Monk's axe handle pokes through his fist | K |
+| K5 | Left-handed play, and the Forge, Treasure, Event and Double Elite rooms, are not fully tested | K |
+
+---
+
+## 2. Phases
+
+Each phase ends the same way: EditMode gate green, a played before/after check, one commit per topic. PlayMode gate and Quest render check at the end of B2, B4 and B7. Shipped scenes are patched, never rebuilt. Old saves must load.
+
+### B0. Quick fixes from the video
+- [ ] B0-1 Pink ball (F1), plus a test that no player object made in code keeps the default material
+- [ ] B0-2 Door labels (F2); check all 9 sector names and every room type in a picture
+- [ ] B0-3 "Killed by ..." on the death screen (F3)
+- [ ] B0-4 Skill hint position and text (F4)
+- [ ] B0-5 Yellow marks and lesson texts (F5, F6)
+- [ ] B0-6 Checkpoint panel (F8), spawn colour (F10), floor circle check (F11), Echo sign in the Shrine (F12)
+- [ ] B0-7 "BETA 0.19.0" in the menu (F13)
+
+**Done when:** every item has a before/after picture at Quest settings.
+
+### B1. Slow time only for enemies (U1)
+- [ ] B1-1 `TimeScaleArbiter` also reports a **player clock**: real time, still stopped by pause, still slowed by the skill panel, not slowed by Overdrive or Zanshin
+- [ ] B1-2 Walking, running, dashing, jumping, falling, turning, climbing and the player's timers use that clock (about 40 places in `Scripts/Player` and `Scripts/Combat`; enemies and bullets stay as they are)
+- [ ] B1-3 The short slow-down after a parry follows the same rule. It fires together with Zanshin, so without this the boon would start with a hitch
+- [ ] B1-4 Boon texts: "Enemies slow down for 1.5 s"
+- [ ] B1-5 Tests: same walking distance and jump height with and without each boon; pause still stops everything; two slow effects at once
+
+**Why this way:** changing about 40 player places is much smaller than giving every enemy, bullet and hazard its own clock (129 places).
+**Watch:** walking at normal speed in a slow world must feel comfortable. Balance: both boons get stronger.
+**Done when:** you cover the same distance in 1.5 s with Zanshin on and off, while enemies move at 30 %.
+
+### B2. A bullet for every ranged weapon (U3)
+| Weapon | Bullet | Flight | On impact |
+|---|---|---|---|
+| Bow | Long arrow with feathers | Arc, turns with its path | Sticks for a moment |
+| Crossbow | Short, thick steel bolt | Flat and fast, thin straight streak | Hard spark |
+| Blaster | Stretched energy bolt; charged shot is a big crackling one | Straight | Small burst |
+| Staff | Slow swirling orb with a tail | Curves gently toward you | Ripple |
+| Bomb | Round grenade with a blinking fuse | High lob, tumbles | Blast with a ground ring |
+
+- [ ] B2-1 The weapon's data names its bullet: mesh, trail, spin, impact, sound
+- [ ] B2-2 Five models made in code like the new enemy weapons (no paid tools); this also replaces the grey bomb (K2)
+- [ ] B2-3 Keep one shared rule: a **gold glow means "you can hit it back"**; after a hit-back it takes the player's blue
+- [ ] B2-4 One shared material for all five, still pooled
+
+**Done when:** you can name the weapon from a picture of the bullet alone, and material switches do not go up.
+
+### B3. Each ranged weapon fights its own way (U2, part 1)
+| Weapon | How it attacks | How you beat it |
+|---|---|---|
+| Bow | Stops, draws, the string glows, one arcing arrow | Step aside or bat it back |
+| Crossbow | Thin aiming line locks on, one very fast bolt, then a long reload | Move when the line locks, rush during the reload |
+| Blaster | Walks sideways while firing short bursts | Block the rhythm, cut off its path |
+| Staff | Plants the staff and sends slow orbs that follow you; no more walking up close (K3) | Cut the orb or break the cast |
+| Bomb | Lobs to where you will be; a ring shows the blast, a fuse gives you time | Bat it back or leave the ring |
+
+- [ ] B3-1 Attack data gains: movement while attacking, number and spread of shots, aim (at you, ahead of you, at the floor), distance, reload
+- [ ] B3-2 The five base styles above
+- [ ] B3-3 A different warning pose and sound per weapon
+- [ ] B3-4 Tests for each new aim and spread rule
+
+### B4. Weapon + enemy pairs (U2, part 2)
+Three enemies can roll any of four ranged weapons (12 pairs) and four more have a fixed one: **16 pairs**.
+The Coil Ganger can also roll them, but no sector uses it, so it is left out (see D8).
+
+| | Bow | Crossbow | Blaster | Staff |
+|---|---|---|---|---|
+| **Scavenger** (sneaky) | Shoots, then runs to a new spot | Hides behind cover to reload | Wild spray, then retreats | Orb, then backs away |
+| **Trooper** (disciplined) | Slow, fully drawn, strong shot | Kneels; two Troopers take turns | Three clean shots, sidestep, repeat | One big orb that holds the lane |
+| **Grunt** (machine-like) | Two arrows, left and right of you | Aims ahead of your movement | Fan of three | Ring of small orbs |
+
+| Fixed pair | Attack |
+|---|---|
+| Warden-Cadre + staff | Slams the staff, orbs rise around him and fire one by one |
+| Bone Caller + staff | Bone orbs, and one while raising the dead |
+| Sapper + bomb | Two lobs: one at you, one where you would dodge |
+| Broker + blaster (boss) | Volley pattern that changes with his phase |
+
+- [ ] B4-1 to B4-3 One enemy at a time, all four weapons
+- [ ] B4-4 The four fixed pairs
+- [ ] B4-5 A limit on shooters firing at the same moment, so five patterns in one room stay readable
+- [ ] B4-6 Scripted fights for all 16 pairs: hits on a standing and on a moving player, compared with 0.18.6
+
+**Watch:** this is the biggest phase and the easiest to make unfair. Damage per second per shooter stays at today's level unless the user wants otherwise.
+**Done when:** no two pairs in the tables play the same, and a video shows all 16.
+
+### B5. Achievements (U4)
+- [ ] B5-1 Save them in `meta.json` as added fields, so old saves still load
+- [ ] B5-2 One listener on the existing game events; no Training or editor kills
+- [ ] B5-3 Count what is already saved (wins, best depth, weapons, relics), so past runs are not lost
+- [ ] B5-4 A small notice after the room, never in front of your eyes mid-fight
+- [ ] B5-5 A board in the menu with progress ("67 / 500")
+- [ ] B5-6 Stable names, so Meta or Steam achievements can be connected later
+
+First list (24):
+
+| Group | Achievements |
+|---|---|
+| Progress | First room cleared · First boss beaten · First run won · Win 5 runs · Win on Normal · Win on Hard |
+| Skill | 10 perfect parries in one run · Clear a room without being hit · Beat a boss without being hit · Win with 3 hits or fewer · Hit 25 shots back · Kill a shooter with its own bullet |
+| Weapons | Win with the Katana · with the Double Katana · with the Polearm and Shield · Use every active skill once |
+| World | Visit all 9 sectors · Beat all 9 bosses · Beat every elite type · Open 10 treasures |
+| Collection | Buy a relic · Fill all relic slots · Own every weapon on sale · Defeat 500 enemies |
+
+### B6. Readability and speed
+- [ ] B6-1 Enemies in your face (F7)
+- [ ] B6-2 Measure weak-spot hits again (F9). If they are still under half, improve the marks
+- [ ] B6-3 Bring Maelgorn, Rust and Bone Canyon under 50 material switches (K1)
+- [ ] B6-4 Thumbs and the axe handle (K4)
+- [ ] B6-5 Test left-handed play and the untested rooms (K5)
+
+### B7. Release 0.19.0
+- [ ] Both test gates, Quest render check, 16-pair video
+- [ ] Update the design doc, the playtest checklist and the test baseline
+- [ ] One signed Quest build, installed only on the user's word
+
+---
+
+## 3. Order
+
+B0 and B1 first: small, and felt right away. B2 before B3 because attacks need their bullets. B3 before B4 because the pairs build on the weapon styles. B5 is independent and can move forward. B6 comes after B4 because new shooters change speed and readability.
+
+Suggested extra test build after B2, so slow time and bullets get a headset check before the big attack work.
+
+## 4. Decisions for the user (the plan uses the default)
+
+| # | Question | Default |
+|---|---|---|
+| D1 | Do achievements give a reward? | No, only the badge. Echo rewards would change the balance |
+| D2 | Connect to Meta or Steam achievements now? | Later. It needs the store app and an extra package |
+| D3 | Are the slow-time boons too strong once you move normally? | Keep the numbers, judge in the headset |
+| D4 | Left-handed: B opens the skill panel and is also Phase Step | Needs a button choice |
+| D5 | Headhunter adds nothing when you have Weakpoint Sight | Make them add up |
+| D6 | Riposte's +75 % is cut by the shared damage limit | Say so on the card |
+| D7 | Should Paper Ward stop the Volatile elite's death blast? | Yes |
+| D8 | The Coil Ganger is finished but appears in no sector. Bring it back? | Leave it out of 0.19.0 |
