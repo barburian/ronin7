@@ -1916,7 +1916,7 @@ Background found in the code: `RunNode.Sector` (0-2) means both "position in the
   - **Bounty light:** marks an enemy. Killed in time it pays bonus Shards, otherwise it enrages.
   - **Charged tide:** half the floor floods and shocks, then the side swaps. Hurts enemies too.
   - **Molten cracks:** floor plates turn to lava for the rest of the fight, at most 40% of the floor. Hurts enemies too.
-- A18.8. *Default:* **rosters.** About 4-5 types each, from the 15 shipped regulars plus the new ones. (E) = elite-only. Every roster needs at least 2 regulars available from its first room and at least 1 elite, because any sector can come first; other types still unlock with depth. Elite variants use the existing affixes. *0.18.3:* one more regular each for Rust, Garden, Throne (ProgramGrunt), Dojo, Tide (DominionTrooper) and Bone Canyon (Rust Jackal), so no enemy fills more than about a third of a room. *Beta B6-9 (user, 2026-12-24):* the Program Grunt left the game (weight 0, files kept). In his place, from the first room: DominionTrooper in Rust and Silent Garden, AshScavenger in Program, Iron Dojo and Obsidian Throne; the Edition's shooters are Troopers. *Beta B6-10:* Scrap Mantis in Rust (from depth 1) and Iron Dojo, Void Jelly in Program, Silent Garden and Obsidian Throne (from the first room).
+- A18.8. *Default:* **rosters.** About 4-5 types each, from the 15 shipped regulars plus the new ones. (E) = elite-only. Every roster needs at least 2 regulars available from its first room and at least 1 elite, because any sector can come first; other types still unlock with depth. Elite variants use the existing affixes. *Beta: the table below is the P13 plan; today's rosters are in A22.6.* *0.18.3:* one more regular each for Rust, Garden, Throne (ProgramGrunt), Dojo, Tide (DominionTrooper) and Bone Canyon (Rust Jackal), so no enemy fills more than about a third of a room. *Beta B6-9 (user, 2026-12-24):* the Program Grunt left the game (weight 0, files kept). In his place, from the first room: DominionTrooper in Rust and Silent Garden, AshScavenger in Program, Iron Dojo and Obsidian Throne; the Edition's shooters are Troopers. *Beta B6-10:* Scrap Mantis in Rust (from depth 1) and Iron Dojo, Void Jelly in Program, Silent Garden and Obsidian Throne (from the first room).
 
   | Sector | Roster |
   |---|---|
@@ -1962,3 +1962,52 @@ Looks only: windup, damage, dodge window and muzzle of the Bow are unchanged.
 - **Paper Ward** also stops the Volatile blast. Guards and Lacquered Armor do not.
 - **Haptics hand:** a hit (and a boon, relic or Riposte pulse it sets off) buzzes the hand whose blade landed it (`HandednessRig.StrikeHand`), so both Double Katana hands feel their own cuts. Menu clicks buzz the hand that points. A parry still buzzes both hands.
 - **Heavy axe:** the haft is slimmed to 55 % in a mesh copy (`EW_HeavyAxe_Grip.asset`, menu "Slim Axe Grip (additive)"); tip, edge and head are unchanged.
+
+## Amendment 22: Beta B2 to B4 shooters, call-outs and rosters (written 2026-12-25, code `65eabe8c`)
+
+Read from the code and the assets. Sapper lobs, Iron Warden, the Broker's phase 2, the shooter limit, Mantis and Jelly are in A18.6; batted-back damage is in A11.4.
+
+- A22.1. **Bullets (B2).** The weapon's data names the shape (`EnemyWeaponDefinition.bullet`); meshes are made in code (`Enemies/BulletModels.cs`), all on one shared material, pooled.
+
+  | Weapon | Bullet | Flight | Landing |
+  |---|---|---|---|
+  | Bow | Arrow with feathers | Arcs, turns with its path | Sticks 0.8 s |
+  | Crossbow | Short steel bolt | Flat and fast | Hard spark |
+  | Blaster | Stretched energy bolt; the charged shot is a big crackling one | Straight | Small burst |
+  | Staff | Swirling orb with a tail (the Bone Caller's holds a tumbling bone) | Bends toward you, 12 degrees a second, 15 in all, straight inside 2.5 m | Ripple |
+  | Bomb | Round grenade with a blinking fuse | High lob, tumbles | Blast, 1.3 m ring |
+
+  Drones and the Void Jelly fire the plain orb; the Jelly's zap is not a bullet.
+- A22.2. **Gold = you can hit it back.** Every enemy shot glows gold. Batted back (blade at 2.5 m/s or faster) it turns the player's blue, trail too.
+- A22.3. **Base style per ranged weapon (B3).** Used by any shooter with no pair of its own. Windup is before the body's and difficulty scaling.
+
+  | Weapon | Windup | What it does |
+  |---|---|---|
+  | Bow | 1.2 s | Draws (full draw and release, Amendment 20), one arcing arrow |
+  | Crossbow | 0.75 s | Aim line locks, one very fast bolt (x1.25), long reload, stands 6 to 8 m away |
+  | Blaster | 0.8 s / 1.4 s | Walks sideways at 4 to 6 m: burst of three (twice as often), or one slow charged shot |
+  | Staff | 1.2 s | Plants the staff, two slow curving orbs; jabs only if you are already in reach |
+  | Bomb | 1.65 s | Lobs where you will be, 1.1 s in the air, ring shows the blast |
+
+- A22.4. **Weapon pairs (B4).** `EnemyWeaponBuilder.PairFor`, saved in `EnemyDefinition.styles`. Two rank and file enemies roll the four ranged weapons (8 pairs in play) and four bodies have a fixed one: 12.
+
+  | | Bow | Crossbow | Blaster | Staff |
+  |---|---|---|---|---|
+  | Ash Scavenger | Shoots, runs to a new spot | Bolt, then hides behind cover to reload | Wild spray of seven, then retreats | Orb, then backs away |
+  | Dominion Trooper | Slow full draw, fast strong arrow | Kneels; two Troopers take turns | Three clean shots, sidestep | One big slow orb that holds the lane |
+
+  Fixed: Warden-Cadre staff (rising orbs), Bone Caller staff (bone orbs), Sapper bomb (two lobs), Broker blaster (base style in phase 1, five-shot volley in phase 2). The Program Grunt's four pairs are still in his definition but he is in no room (A18.8).
+- A22.5. **One call-out at a time.** The big gold lesson ("STRIKE ITS BACK") shows the first time per run each weakness kind resists a hit, 1.5 s. All float in the same spot, so while one is up no other starts; that kind shows on its next resisted hit (`Enemies/ResistHint.cs`).
+- A22.6. **Rosters today** (`Data/Roguelike/Sectors/*.asset`, the same as `SectorDefinitionBuilder`). (E) = elite-only. Rust Jackal, Slag Hauler and Chain Marshal replaced Coil Ganger, Juggernaut and Humanoid Automaton (2026-12-22); those three and the Program Grunt have weight 0.
+
+  | Sector | Roster |
+  |---|---|
+  | Rust | Ash Scavenger, Rust Jackal, Slag Hauler, Chain Marshal (E), Dominion Trooper, Scrap Mantis |
+  | Program | Dominion Trooper, Hunter Drone, Scan Drone, Redaction Construct (E), Ash Scavenger, Void Jelly |
+  | Silent Garden | Ash Scavenger, Leaper, Duelist, Grave Guardian (E), Dream Ghost (E), Dominion Trooper, Void Jelly |
+  | Iron Dojo | Stance Monk, Duelist, Banner Commander, Warden-Cadre (E), Dominion Trooper, Ash Scavenger, Scrap Mantis |
+  | Bone Canyon | Bone Caller, Ash Scavenger, Leaper, Grave Guardian (E), Dream Ghost (E), Rust Jackal |
+  | Ninefold Mines | Sapper, Ash Scavenger, Dominion Trooper, Slag Hauler, Chain Marshal (E) |
+  | Velorum | Collector, Rust Jackal, Dominion Trooper, Banner Commander, Chain Marshal (E) |
+  | The Tide | Diver, Rust Jackal, Leaper, Hunter Drone, Grave Guardian (E), Dominion Trooper |
+  | Obsidian Throne | Glass Knight, Leaper, Dominion Trooper, Duelist, Banner Commander, Redaction Construct (E), Ash Scavenger, Void Jelly |
