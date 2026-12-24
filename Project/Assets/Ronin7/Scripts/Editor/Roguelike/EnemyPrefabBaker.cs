@@ -558,6 +558,8 @@ namespace Ronin7.EditorTools
                 d.weakness = WeaknessKind.Alternating; d.resistMultiplier = 0.5f; d.exploitMultiplier = 1.5f;
                 d.postureMaxFraction = 0.5f; d.materialClass = MaterialClass.Armored; d.naturalWeapon = true;
             }), "MantisBlades", 0, 0, 2, off: "MantisBlades", height: 1.9f);
+            LightMantis(AssetDatabase.LoadAssetAtPath<Material>(MaterialFolder + "/Scrap_Mantis_Rigged_Enemy.mat"));
+            AssetDatabase.SaveAssets();
         }
 
         /// <summary>Steps as long as the straight legs really sweep, so planted feet stay put (the 0.65 m default slides them).</summary>
@@ -630,8 +632,16 @@ namespace Ronin7.EditorTools
         /// <summary>P13-13: the new Maelgorn body; "Maelgorn" is the old prefab.</summary>
         internal const string MaelgornBody = "Maelgorn_Boss";
 
-        /// <summary>Maelgorn is black glass in a black room: his painted lava veins glow, with a thin edge light (after BakeOne, which writes a black mask).</summary>
-        private static void LightVeins(Material mat)
+        /// <summary>Maelgorn is black glass in a black room: his painted lava veins glow, with a thin edge light. Orange only: grey glass stays dark.</summary>
+        private static void LightVeins(Material mat) => BakeGlow(mat, c => (c.r - c.b - 0.25f) * 2f, new Color(1.8f, 0.45f, 0.08f), 4f);
+
+        /// <summary>The Scrap Mantis vanished into the Rust wall: amber eyes, and the bright worn metal lifted a little.</summary>
+        private static void LightMantis(Material mat) => BakeGlow(mat, c => Mathf.Max((c.r - c.b - 0.35f) * 4f, c.grayscale * MantisLift), MantisGlow, 16f);
+        private const float MantisLift = 1.15f;
+        private static readonly Color MantisGlow = new Color(0.65f, 0.41f, 0.24f);
+
+        /// <summary>Writes a glow mask from the painted texture (after BakeOne, which writes a black mask).</summary>
+        private static void BakeGlow(Material mat, System.Func<Color, float> mask, Color glow, float edge)
         {
             string src = AssetDatabase.GetAssetPath(mat.GetTexture("_BaseMap")), png = System.IO.Path.GetDirectoryName(src).Replace('\\', '/') + "/Glow.png";
             if (AssetDatabase.LoadAssetAtPath<Texture2D>(png) == null) AssetDatabase.CopyAsset(src, png); // keeps the Quest import settings
@@ -640,7 +650,7 @@ namespace Ronin7.EditorTools
             var px = tex.GetPixels();
             for (int i = 0; i < px.Length; i++)
             {
-                float v = Mathf.Clamp01((px[i].r - px[i].b - 0.25f) * 2f); // orange only: grey glass stays dark
+                float v = Mathf.Clamp01(mask(px[i]));
                 px[i] = new Color(v, v, v, 1f);
             }
             tex.SetPixels(px);
@@ -648,8 +658,8 @@ namespace Ronin7.EditorTools
             Object.DestroyImmediate(tex);
             AssetDatabase.ImportAsset(png, ImportAssetOptions.ForceUpdate);
             mat.SetTexture("_EmissionMap", AssetDatabase.LoadAssetAtPath<Texture2D>(png));
-            mat.SetColor("_EmissionColor", new Color(1.8f, 0.45f, 0.08f));
-            mat.SetFloat("_EdgeFresnel", 4f);
+            mat.SetColor("_EmissionColor", glow);
+            mat.SetFloat("_EdgeFresnel", edge);
             EditorUtility.SetDirty(mat);
         }
 
