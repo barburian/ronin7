@@ -29,8 +29,7 @@ MonoBehaviour:
   poseLeanDegrees: 12
   poseWholeBody: 0
   damage: 8
-  healthAddedPerGalaxy: 0
-  damageAddedPerGalaxy: 0
+  naturalWeapon: 0
   superArmor: 0
   postureGainMultiplier: 1
   weakness: 0
@@ -41,6 +40,131 @@ MonoBehaviour:
   postureBreakBonusFraction: 0
   chainHits: 1
   blinkBehind: 0
+  hyperArmourWindup: 0
+  groundSlamRadius: 0
   postureMaxFraction: 0.6
+  styles:
+  - weapon: {fileID: 11400000, guid: 394957bc6fbb36940b6e68f172db314b, type: 2}
+    patterns:
+    - name: Full draw
+      weight: 1
+      inReachOnly: 0
+      strikes:
+      - direction: 6
+        windup: 2.6
+        active: 1
+        recovery: 1
+        boltSpeed: 11
+        boltGravity: 6
+        boltRadius: 0.1
+        unparryable: 0
+        aoeRadius: 0
+        charged: 0
+        lockAim: 0
+        aimAhead: 0
+        shots: 0
+        shotGap: 0
+        spread: 0
+        strafe: 0
+        rangeMin: 6
+        rangeMax: 8
+        reload: 1.04
+        power: 1.8
+        blastRadius: 0
+        move: 0
+        takeTurns: 0
+        wild: 0
+  - weapon: {fileID: 11400000, guid: 6af95a7efa729f24bbf4d5a5fff85c64, type: 2}
+    patterns:
+    - name: Kneeling bolt
+      weight: 1
+      inReachOnly: 0
+      strikes:
+      - direction: 10
+        windup: 1
+        active: 1
+        recovery: 1
+        boltSpeed: 16
+        boltGravity: 0
+        boltRadius: 0.06
+        unparryable: 0
+        aoeRadius: 0
+        charged: 0
+        lockAim: 1
+        aimAhead: 0
+        shots: 0
+        shotGap: 0
+        spread: 0
+        strafe: 0
+        rangeMin: 6
+        rangeMax: 8
+        reload: 1.08
+        power: 1.25
+        blastRadius: 0
+        move: 0
+        takeTurns: 1
+        wild: 0
+  - weapon: {fileID: 11400000, guid: 2508f314956a19d4ba00f0d465168d03, type: 2}
+    patterns:
+    - name: Three clean shots
+      weight: 1
+      inReachOnly: 0
+      strikes:
+      - direction: 1
+        windup: 0.8
+        active: 1
+        recovery: 1
+        boltSpeed: 7
+        boltGravity: 0
+        boltRadius: 0.1
+        unparryable: 0
+        aoeRadius: 0
+        charged: 0
+        lockAim: 0
+        aimAhead: 0
+        shots: 3
+        shotGap: 0.4
+        spread: 0
+        strafe: 0
+        rangeMin: 0
+        rangeMax: 0
+        reload: 0.78
+        power: 0.55
+        blastRadius: 0
+        move: 5
+        takeTurns: 0
+        wild: 0
+  - weapon: {fileID: 11400000, guid: a0b9b32be036d6f48b6f30a17d93814e, type: 2}
+    patterns:
+    - name: Lane orb
+      weight: 1
+      inReachOnly: 0
+      strikes:
+      - direction: 8
+        windup: 1.5
+        active: 1
+        recovery: 1
+        boltSpeed: 2.5
+        boltGravity: 0
+        boltRadius: 0.35
+        unparryable: 0
+        aoeRadius: 0
+        charged: 0
+        lockAim: 0
+        aimAhead: 0
+        shots: 0
+        shotGap: 0
+        spread: 0
+        strafe: 0
+        rangeMin: 0
+        rangeMax: 0
+        reload: 1.2
+        power: 1.5
+        blastRadius: 0
+        move: 0
+        takeTurns: 0
+        wild: 0
   vampiric: 0
   eliteRim: {r: 0, g: 0, b: 0, a: 1}
+  isElite: 0
+  isBoss: 0

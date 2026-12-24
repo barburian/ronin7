@@ -162,7 +162,7 @@ namespace Ronin7.EditorTools
         internal static System.Action<EnemyDefinition> Overrides(string rlName)
         {
             var inner = OverridesCore(rlName);
-            return d => { inner(d); if (IsBoss(rlName)) d.damage = BossBaseDamage; d.postureMaxFraction = PostureFraction(rlName); MovementAndPose(d, rlName); d.naturalWeapon = IsNatural(rlName); };
+            return d => { inner(d); if (IsBoss(rlName)) d.damage = BossBaseDamage; d.postureMaxFraction = PostureFraction(rlName); MovementAndPose(d, rlName); d.naturalWeapon = IsNatural(rlName); EnemyWeaponBuilder.SetPairStyles(d, "RL_" + rlName); };
         }
 
         internal static bool IsNaturalPrefab(string prefabName)

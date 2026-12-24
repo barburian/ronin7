@@ -6,8 +6,12 @@ namespace Ronin7.Enemies
     /// <summary>P8-02: strike direction. Serialized: append-only. P8-03 adds the horizontal slashes (Left = blade
     /// sweeps toward the body's left, Right = toward its right), Thrust (straight forward) and Low (knee-height sweep).
     /// Beta B3, one warning pose per ranged weapon: Draw (bow, side-on), Level (crossbow, held still along its aiming line), Plant (staff,
-    /// raised, then set down) and Lob (bomb, arm thrown back). Aim stays the blaster.</summary>
-    public enum StrikeDirection { Overhead, Aim, Left, Right, Thrust, Low, Draw, Level, Plant, Lob }
+    /// raised, then set down) and Lob (bomb, arm thrown back). Aim stays the blaster. B4: Kneel is Level on one knee.</summary>
+    public enum StrikeDirection { Overhead, Aim, Left, Right, Thrust, Low, Draw, Level, Plant, Lob, Kneel }
+
+    /// <summary>Beta B4: where a shooter goes while it reloads (<see cref="ShotMoves"/>). Serialized: append-only. It turns and runs to a new
+    /// spot at the same distance, runs away, walks backwards, hides behind cover, or takes a step sideways.</summary>
+    public enum ShotMove { None, NewSpot, Retreat, BackOff, Cover, Sidestep }
 
     /// <summary>P8-02: one strike of a pattern. Timings are multipliers of the body's own
     /// <see cref="EnemyDefinition"/> telegraph/active/recover times (1 = today's chop), so sector and Heat
@@ -46,6 +50,13 @@ namespace Ronin7.Enemies
         public float power;
         /// <summary>&gt; 0 = lands on the floor and goes off after <see cref="Projectile.FuseSeconds"/>, hitting only inside this radius (m).</summary>
         public float blastRadius;
+        // Beta B4. All 0 / false = as before.
+        /// <summary>What the shooter does after the last shot, until its next attack is due.</summary>
+        public ShotMove move;
+        /// <summary>Waits while another shooter with this flag is winding up or firing.</summary>
+        public bool takeTurns;
+        /// <summary>The spread comes out in a jumbled order instead of a sweep. Needs a shot count that is not a multiple of 3.</summary>
+        public bool wild;
         public int Shots => Mathf.Max(1, shots);
         public float Power => power > 0f ? power : 1f;
         public float KiteMin => rangeMin > 0f ? rangeMin : Enemy.KiteMin;
@@ -62,6 +73,14 @@ namespace Ronin7.Enemies
         [Tooltip("Beta B3: never rolled; used instead of the others while the player stands in reach (the staff's jab).")]
         public bool inReachOnly;
         public List<Strike> strikes = new List<Strike> { Strike.Chop };
+    }
+
+    /// <summary>Beta B4: how one enemy fights with one weapon; its patterns replace the weapon's rolled ones (<see cref="EnemyDefinition.styles"/>).</summary>
+    [System.Serializable]
+    public class WeaponStyle
+    {
+        public EnemyWeaponDefinition weapon;
+        public List<AttackPattern> patterns = new List<AttackPattern>();
     }
 
     /// <summary>

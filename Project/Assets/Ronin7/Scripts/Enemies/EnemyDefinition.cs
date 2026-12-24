@@ -79,6 +79,21 @@ namespace Ronin7.Enemies
                  "its own serialized postureMax unchanged (default).")]
         public float postureMaxFraction = 0f;
 
+        [Header("Weapon styles (Beta B4)")]
+        [Tooltip("Own attacks with these weapons. A weapon that is not listed keeps its base style.")]
+        public System.Collections.Generic.List<WeaponStyle> styles = new System.Collections.Generic.List<WeaponStyle>();
+
+        /// <summary>This enemy's attacks with <paramref name="weapon"/>: its own style if it has one, else the weapon's. Close-range
+        /// patterns (the staff's jab) always come from the weapon.</summary>
+        public System.Collections.Generic.List<AttackPattern> PatternsFor(EnemyWeaponDefinition weapon)
+        {
+            var own = styles.Find(s => s.weapon == weapon);
+            if (own == null || own.patterns.Count == 0) return weapon.patterns;
+            var all = new System.Collections.Generic.List<AttackPattern>(own.patterns);
+            all.AddRange(weapon.patterns.FindAll(p => p.inReachOnly));
+            return all;
+        }
+
         [Header("Elite (P3-06, set on runtime clones only)")]
         [Tooltip("Heals the enemy for 50% of damage it lands on the player.")]
         public bool vampiric;

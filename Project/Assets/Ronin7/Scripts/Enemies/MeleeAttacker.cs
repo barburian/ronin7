@@ -115,7 +115,7 @@ namespace Ronin7.Enemies
         internal const float StrikeFraction = 0.35f;
         private const float StrikeLunge = 0.6f; // torso follow-through past rest, as a fraction of the draw-back
         private const string RigArmRName = "Rig_ArmR"; // NpcWalkAnimator.ArmRBoneName
-        private const string TorsoBoneName = "Rig_Body"; // NpcWalkAnimator.BodyBoneName (World is not referenced here)
+        private const string NpcRootBone = "Rig_Root", TorsoBoneName = "Rig_Body"; // NpcWalkAnimator.BodyBoneName (World is not referenced here)
 
         /// <summary>Pure (P1-15): eased windup draw-back 0..1, scaled from this attack's telegraph and
         /// reaching 1 at <see cref="FullDrawFraction"/> x telegraph (before the parry window opens).</summary>
@@ -173,12 +173,12 @@ namespace Ronin7.Enemies
         {
             StrikeDirection.Aim => AimEuler, StrikeDirection.Left => LeftWind, StrikeDirection.Right => RightWind,
             StrikeDirection.Thrust => ThrustWind, StrikeDirection.Low => LowWind,
-            StrikeDirection.Draw => AimEuler, StrikeDirection.Level => AimEuler, StrikeDirection.Plant => PlantWind, _ => windupEuler,
+            StrikeDirection.Draw => AimEuler, StrikeDirection.Level => AimEuler, StrikeDirection.Kneel => AimEuler, StrikeDirection.Plant => PlantWind, _ => windupEuler,
         }, strike.unparryable, heavyArmScale);
         // P8-04: a dodge-only strike draws back 1.5x as far (arm and torso), so it reads without colour.
         private const float HeavyPoseScale = 1.5f;
         private float WindBody => strike.unparryable ? HeavyPoseScale
-            : strike.direction == StrikeDirection.Level ? 0f : strike.direction == StrikeDirection.Draw ? -0.4f : 1f; // square behind the crossbow, bow shoulder forward
+            : strike.direction is StrikeDirection.Level or StrikeDirection.Kneel ? 0f : strike.direction == StrikeDirection.Draw ? -0.4f : 1f; // square behind the crossbow, bow shoulder forward
         /// <summary>Pure (P8-04): the windup pose, exaggerated from rest for a dodge-only (unparryable) strike.</summary>
         public static Vector3 WindupPose(Vector3 rest, Vector3 wind, bool unparryable, float scale = HeavyPoseScale)
             => unparryable ? rest + (wind - rest) * scale : wind;
@@ -221,7 +221,7 @@ namespace Ronin7.Enemies
         {
             StrikeDirection.Aim => AimEuler, StrikeDirection.Left => LeftHit, StrikeDirection.Right => RightHit,
             StrikeDirection.Thrust => ThrustHit, StrikeDirection.Low => LowHit,
-            StrikeDirection.Draw => AimEuler, StrikeDirection.Level => AimEuler, StrikeDirection.Lob => AimEuler, StrikeDirection.Plant => PlantHit, _ => strikeEuler,
+            StrikeDirection.Draw => AimEuler, StrikeDirection.Level => AimEuler, StrikeDirection.Kneel => AimEuler, StrikeDirection.Lob => AimEuler, StrikeDirection.Plant => PlantHit, _ => strikeEuler,
         };
         /// <summary>P8-03 preview hook (editor captures, P8-04 telegraph tuning): hold a direction's full windup or landed
         /// strike pose without touching the state machine.</summary>
@@ -251,17 +251,44 @@ namespace Ronin7.Enemies
         /// <summary>Beta B3: extra seconds of Recover after this strike.</summary>
         protected virtual float ReloadTime => 0f;
         /// <summary>A shooter lowers its weapon at the usual speed and keeps it down for the rest of a long reload.</summary>
-        private float SettleTime => strike.Ranged && weaponKit != null ? Mathf.Min(RecoverTime, StrikeRecover) : StrikeRecover;
+        protected float SettleTime => strike.Ranged && weaponKit != null ? Mathf.Min(RecoverTime, StrikeRecover) : StrikeRecover;
+
+        // Beta B4: one knee down. The whole rig sinks in the game pose, so the muzzle and the aiming line sink with it; RigMotion's legs do the rest.
+        private const float KneelDepth = 0.38f, KneelRate = 2.6f;
+        private Transform kneelRoot;
+        private float kneelRestY, kneel;
+        /// <summary>0 = standing, 1 = one knee on the floor.</summary>
+        internal float Kneel => Mathf.SmoothStep(0f, 1f, kneel);
+        /// <summary>Enemy: also crouched behind cover.</summary>
+        protected virtual bool WantsKneel => strike.direction == StrikeDirection.Kneel
+            && (state == State.Windup || state == State.Active || (state == State.Recover && timer < StrikeRecover * 0.6f));
+
+        private void TickKneel()
+        {
+            bool want = RestoreGamePose != null && WantsKneel; // without the leg solver the feet would go through the floor
+            if (kneel <= 0f && !want) return;
+            if (kneelRoot == null)
+            {
+                if (torso == null || torso.parent == null) return;
+                kneelRoot = torso;
+                while (kneelRoot.parent != null && kneelRoot.name != NpcRootBone) kneelRoot = kneelRoot.parent;
+                kneelRestY = kneelRoot.localPosition.y;
+            }
+            kneel = Mathf.MoveTowards(kneel, want ? 1f : 0f, KneelRate * Time.deltaTime);
+            Vector3 p = kneelRoot.localPosition;
+            p.y = kneelRestY - KneelDepth * Kneel / Mathf.Max(0.01f, kneelRoot.lossyScale.y);
+            kneelRoot.localPosition = p;
+        }
 
         /// <summary>P8-02: bind the composed kit. A guard renderer (the shield) becomes the archetype mark. P8-03: the
         /// off-hand's patterns (Shield bash) join the main hand's for picking, in a per-enemy copy (the assets are shared);
         /// the same asset in both hands (twin daggers) is not doubled.</summary>
-        protected void SetWeaponKit(EnemyWeaponDefinition main, EnemyWeaponDefinition off, Renderer guardMark)
+        protected void SetWeaponKit(EnemyWeaponDefinition main, EnemyWeaponDefinition off, Renderer guardMark, System.Collections.Generic.List<AttackPattern> patterns)
         {
             weaponKit = main;
             HasShield = guardMark != null;
             if (guardMark != null) archetypeMark = guardMark;
-            var all = new System.Collections.Generic.List<AttackPattern>(main.patterns);
+            var all = new System.Collections.Generic.List<AttackPattern>(patterns);
             if (off != null && off != main) all.AddRange(off.patterns);
             var near = all.FindAll(p => p.inReachOnly);
             all.RemoveAll(p => p.inReachOnly);
@@ -496,6 +523,7 @@ namespace Ronin7.Enemies
         protected virtual void Update()
         {
             RestoreGamePose?.Invoke();
+            TickKneel();
             // Hit flash 1 -> 0 over FlashTime; ticks before the Dead return so a killing blow still fades.
             if (flashTimer > 0f)
             {

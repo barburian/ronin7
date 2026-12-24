@@ -231,8 +231,8 @@ namespace Ronin7.World
 
             // One signed coil drives hips and chest: + = right shoulder back. A right-to-left backhand coils the other way.
             float side = melee.PoseDirection is StrikeDirection.Right or StrikeDirection.Draw ? -1f // an archer stands side-on behind the bow arm
-                : melee.PoseDirection is StrikeDirection.Aim or StrikeDirection.Level or StrikeDirection.Plant ? 0f : 1f;
-            bool still = melee.PoseDirection is StrikeDirection.Draw or StrikeDirection.Level; // the aim is held from the windup until the shot leaves, no lunge
+                : melee.PoseDirection is StrikeDirection.Aim or StrikeDirection.Level or StrikeDirection.Kneel or StrikeDirection.Plant ? 0f : 1f;
+            bool still = melee.PoseDirection is StrikeDirection.Draw or StrikeDirection.Level or StrikeDirection.Kneel; // the aim is held from the windup until the shot leaves, no lunge
             float hipCoil = 0f, chestCoil = 0f, crouch = 0f, push = 0f, bend = 0f;
             float elbowWant = armStands ? 14f * moving * (0.5f + 0.5f * gait) : 20f + 8f * moving, aimWant = guard ? 1f : 0f;
             float stanceWantL = 0.1f, stanceWantR = -0.1f;
@@ -301,8 +301,9 @@ namespace Ronin7.World
             elbowR = Mathf.Lerp(elbowR, elbowWant, Rate(windup ? 20f : 9f, dt));
             aim = strike && p < contact ? 1f : Mathf.MoveTowards(aim, aimWant, dt * 6f);
             hold = still ? Mathf.MoveTowards(hold, 0f, dt * 7f) : Mathf.Max(windup ? RigMotionCurves.BladeHold(p) : strike && p <= contact ? 1f : 0f, Mathf.MoveTowards(hold, 0f, dt * 7f));
-            stanceL = stanceWantL * (1f - moving);
-            stanceR = stanceWantR * (1f - moving);
+            float down = melee.Kneel; // left foot forward, right knee on the floor
+            stanceL = Mathf.Lerp(stanceWantL, 0.25f, down) * (1f - moving);
+            stanceR = Mathf.Lerp(stanceWantR, -0.35f, down) * (1f - moving);
         }
 
         private void StepFeet(float dt, float scale)

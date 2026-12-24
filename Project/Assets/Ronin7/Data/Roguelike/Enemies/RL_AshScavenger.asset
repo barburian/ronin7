@@ -29,8 +29,7 @@ MonoBehaviour:
   poseLeanDegrees: 12
   poseWholeBody: 0
   damage: 8
-  healthAddedPerGalaxy: 0
-  damageAddedPerGalaxy: 0
+  naturalWeapon: 0
   superArmor: 0
   postureGainMultiplier: 1
   weakness: 0
@@ -41,6 +40,131 @@ MonoBehaviour:
   postureBreakBonusFraction: 0
   chainHits: 1
   blinkBehind: 0
+  hyperArmourWindup: 0
+  groundSlamRadius: 0
   postureMaxFraction: 0.6
+  styles:
+  - weapon: {fileID: 11400000, guid: 394957bc6fbb36940b6e68f172db314b, type: 2}
+    patterns:
+    - name: Shoot and run
+      weight: 1
+      inReachOnly: 0
+      strikes:
+      - direction: 6
+        windup: 1.2
+        active: 1
+        recovery: 1
+        boltSpeed: 8
+        boltGravity: 6
+        boltRadius: 0.1
+        unparryable: 0
+        aoeRadius: 0
+        charged: 0
+        lockAim: 0
+        aimAhead: 0
+        shots: 0
+        shotGap: 0
+        spread: 0
+        strafe: 0
+        rangeMin: 0
+        rangeMax: 0
+        reload: 1.86
+        power: 1.7
+        blastRadius: 0
+        move: 1
+        takeTurns: 0
+        wild: 0
+  - weapon: {fileID: 11400000, guid: 6af95a7efa729f24bbf4d5a5fff85c64, type: 2}
+    patterns:
+    - name: Bolt from hiding
+      weight: 1
+      inReachOnly: 0
+      strikes:
+      - direction: 7
+        windup: 0.75
+        active: 1
+        recovery: 1
+        boltSpeed: 16
+        boltGravity: 0
+        boltRadius: 0.06
+        unparryable: 0
+        aoeRadius: 0
+        charged: 0
+        lockAim: 1
+        aimAhead: 0
+        shots: 0
+        shotGap: 0
+        spread: 0
+        strafe: 0
+        rangeMin: 5
+        rangeMax: 7
+        reload: 4.3
+        power: 1.8
+        blastRadius: 0
+        move: 4
+        takeTurns: 0
+        wild: 0
+  - weapon: {fileID: 11400000, guid: 2508f314956a19d4ba00f0d465168d03, type: 2}
+    patterns:
+    - name: Wild spray
+      weight: 1
+      inReachOnly: 0
+      strikes:
+      - direction: 1
+        windup: 0.8
+        active: 1.5
+        recovery: 1
+        boltSpeed: 6
+        boltGravity: 0
+        boltRadius: 0.1
+        unparryable: 0
+        aoeRadius: 0
+        charged: 0
+        lockAim: 0
+        aimAhead: 0
+        shots: 7
+        shotGap: 0.08
+        spread: 21
+        strafe: 0
+        rangeMin: 3
+        rangeMax: 4.5
+        reload: 4
+        power: 1.2
+        blastRadius: 0
+        move: 2
+        takeTurns: 0
+        wild: 1
+  - weapon: {fileID: 11400000, guid: a0b9b32be036d6f48b6f30a17d93814e, type: 2}
+    patterns:
+    - name: Orb and away
+      weight: 1
+      inReachOnly: 0
+      strikes:
+      - direction: 8
+        windup: 1.2
+        active: 1
+        recovery: 1
+        boltSpeed: 4
+        boltGravity: 0
+        boltRadius: 0.12
+        unparryable: 0
+        aoeRadius: 0
+        charged: 0
+        lockAim: 0
+        aimAhead: 0
+        shots: 0
+        shotGap: 0
+        spread: 0
+        strafe: 0
+        rangeMin: 4
+        rangeMax: 6
+        reload: 1.67
+        power: 1.6
+        blastRadius: 0
+        move: 3
+        takeTurns: 0
+        wild: 0
   vampiric: 0
   eliteRim: {r: 0, g: 0, b: 0, a: 1}
+  isElite: 0
+  isBoss: 0

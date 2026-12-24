@@ -197,6 +197,52 @@ namespace Ronin7.EditorTools
             _ => new[] { new AttackPattern() },
         };
 
+        /// <summary>Beta B4: how one enemy fights with one weapon; null = the weapon's base style. Rank and file differ in what they do between
+        /// shots, not in how much they hurt: damage per second stays at the weapon's old level (PairStyleTests pins it).</summary>
+        internal static AttackPattern[] PairFor(string body, string weapon) => (body, weapon) switch
+        {
+            // Scavenger: sneaky, never stays where it shot from.
+            ("RL_AshScavenger", "Bow") => Pair("Shoot and run", Shot(1.2f, 1f, 8f, 6f, 0.1f), StrikeDirection.Draw, (ref Strike s) => { s.power = 1.7f; s.reload = 1.86f; s.move = ShotMove.NewSpot; }),
+            ("RL_AshScavenger", "Crossbow") => Pair("Bolt from hiding", Shot(0.75f, 1f, 16f, 0f, 0.06f), StrikeDirection.Level, (ref Strike s) => { s.lockAim = true; s.power = 1.8f; s.reload = 4.3f; s.rangeMin = 5f; s.rangeMax = 7f; s.move = ShotMove.Cover; }),
+            ("RL_AshScavenger", "Blaster") => Pair("Wild spray", Shot(0.8f, 1f, 6f, 0f, 0.1f), StrikeDirection.Aim, (ref Strike s) => { s.active = 1.5f; s.shots = 7; s.shotGap = 0.08f; s.spread = 21f; s.wild = true; s.power = 1.2f; s.reload = 4f; s.rangeMin = 3f; s.rangeMax = 4.5f; s.move = ShotMove.Retreat; }),
+            ("RL_AshScavenger", "Staff") => Pair("Orb and away", Shot(1.2f, 1f, 4f, 0f, 0.12f), StrikeDirection.Plant, (ref Strike s) => { s.power = 1.6f; s.reload = 1.67f; s.rangeMin = 4f; s.rangeMax = 6f; s.move = ShotMove.BackOff; }),
+            // Trooper: drilled, slow and exact.
+            ("RL_DominionTrooper", "Bow") => Pair("Full draw", Shot(2.6f, 1f, 11f, 6f, 0.1f), StrikeDirection.Draw, (ref Strike s) => { s.power = 1.8f; s.reload = 1.04f; s.rangeMin = 6f; s.rangeMax = 8f; }),
+            ("RL_DominionTrooper", "Crossbow") => Pair("Kneeling bolt", Shot(1f, 1f, 16f, 0f, 0.06f), StrikeDirection.Kneel, (ref Strike s) => { s.lockAim = true; s.power = 1.25f; s.reload = 1.08f; s.rangeMin = 6f; s.rangeMax = 8f; s.takeTurns = true; }),
+            ("RL_DominionTrooper", "Blaster") => Pair("Three clean shots", Shot(0.8f, 1f, 7f, 0f, 0.1f), StrikeDirection.Aim, (ref Strike s) => { s.shots = 3; s.shotGap = 0.4f; s.power = 0.55f; s.reload = 0.78f; s.move = ShotMove.Sidestep; }),
+            ("RL_DominionTrooper", "Staff") => Pair("Lane orb", Shot(1.5f, 1f, 2.5f, 0f, 0.35f), StrikeDirection.Plant, (ref Strike s) => { s.power = 1.5f; s.reload = 1.2f; }),
+            // Grunt: a machine, stands still and covers angles.
+            ("RL_ProgramGrunt", "Bow") => Pair("Two arrows", Shot(1.15f, 1f, 8f, 6f, 0.1f), StrikeDirection.Draw, (ref Strike s) => { s.shots = 2; s.spread = 4f; s.power = 0.5f; }),
+            ("RL_ProgramGrunt", "Crossbow") => Pair("Leading bolt", Shot(0.75f, 1f, 16f, 0f, 0.06f), StrikeDirection.Level, (ref Strike s) => { s.lockAim = true; s.aimAhead = true; s.power = 1.25f; s.reload = 1.6f; s.rangeMin = 6f; s.rangeMax = 8f; }),
+            ("RL_ProgramGrunt", "Blaster") => Pair("Fan", Shot(0.9f, 1f, 6f, 0f, 0.1f), StrikeDirection.Aim, (ref Strike s) => { s.shots = 3; s.spread = 20f; s.power = 1.3f; }),
+            ("RL_ProgramGrunt", "Staff") => Pair("Orb ring", Shot(1.2f, 1f, 4.5f, 0f, 0.08f), StrikeDirection.Plant, (ref Strike s) => { s.shots = 6; s.spread = 360f; }),
+            _ => null,
+        };
+        private static AttackPattern[] Pair(string name, Strike s, StrikeDirection pose, Tune tune) => new[] { Pat(name, 1, Style(s, pose, tune)) };
+
+        internal static readonly string[] PairBodies = { "RL_AshScavenger", "RL_DominionTrooper", "RL_ProgramGrunt" };
+        internal static readonly string[] PairWeapons = { "Bow", "Crossbow", "Blaster", "Staff" };
+
+        /// <summary>Beta B4 (additive, idempotent): writes <see cref="PairFor"/> into the enemies' definitions, nothing else.</summary>
+        [MenuItem("Tools/Space Samurai/Roguelike/Apply Weapon Pair Styles (additive)")]
+        public static void ApplyPairStyles()
+        {
+            foreach (var body in PairBodies)
+            {
+                var d = AssetDatabase.LoadAssetAtPath<EnemyDefinition>("Assets/Ronin7/Data/Roguelike/Enemies/" + body + ".asset");
+                SetPairStyles(d, body);
+                EditorUtility.SetDirty(d);
+                AssetDatabase.SaveAssetIfDirty(d);
+            }
+        }
+
+        internal static void SetPairStyles(EnemyDefinition d, string body)
+        {
+            d.styles.Clear();
+            foreach (var w in PairWeapons)
+                if (PairFor(body, w) is { } p) d.styles.Add(new WeaponStyle { weapon = Load(w), patterns = new System.Collections.Generic.List<AttackPattern>(p) });
+        }
+
         internal static BulletShape BulletFor(string weapon) => weapon switch
         {
             "Bow" => BulletShape.Arrow,

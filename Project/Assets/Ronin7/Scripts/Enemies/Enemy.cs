@@ -466,11 +466,12 @@ namespace Ronin7.Enemies
         // original per-case FacePlayer placement.
         protected override void BeforeStateTick()
         {
-            if (state == State.Idle || state == State.Chase || state == State.Windup || (CurrentStrike.strafe > 0f && (state == State.Active || state == State.Recover)))
+            if (state == State.Idle || state == State.Chase || state == State.Windup || (CurrentStrike.strafe > 0f && (state == State.Active || state == State.Recover)) || (move != ShotMove.None && state == State.Recover))
                 FacePlayer();
             StrafeTick();
+            MoveTick();
             aroundCover = false; // the chase tick sets it again while a piece stands in the way
-            if (state != State.Chase)
+            if (state != State.Chase && move == ShotMove.None)
             {
                 hoverWant = Vector3.zero;
                 CoastOrStop(); // every Chase entry ramps up from a standstill
@@ -482,7 +483,7 @@ namespace Ronin7.Enemies
         private const float CoverPushSpeed = 12f; // faster than any walk; a spawn or blink that lands inside eases out
         private bool aroundCover;
         private Vector3 wayPoint;
-        protected override Vector3 FacePoint => aroundCover && state == State.Chase ? wayPoint : base.FacePoint;
+        protected override Vector3 FacePoint => (aroundCover && state == State.Chase) || (ShotMoves.Turns(move) && !arrived) ? wayPoint : base.FacePoint;
 
         // ---- P3-09 (BUG-38) ----
         private Vector3 hoverVel, hoverWant;
@@ -527,7 +528,7 @@ namespace Ronin7.Enemies
 
         private void CoastOrStop()
         {
-            if (!(IsBoss || CoastsIntoWindup) || chaseSpeed <= 0f || state == State.Stagger || state == State.Dead) { chaseSpeed = 0f; return; }
+            if (!(IsBoss || CoastsIntoWindup || (CurrentStrike.move != ShotMove.None && state == State.Windup)) || chaseSpeed <= 0f || state == State.Stagger || state == State.Dead) { chaseSpeed = 0f; return; }
             float dt = Time.deltaTime;
             chaseSpeed = MovementSmoothing.StepSpeed(chaseSpeed, 0f, definition.acceleration,
                 definition.deceleration * MovementSmoothing.BossBrakeScale, dt);
@@ -546,6 +547,71 @@ namespace Ronin7.Enemies
             strafeSpeed = MovementSmoothing.StepSpeed(strafeSpeed, CurrentStrike.strafe * definition.moveSpeed, definition.acceleration, definition.deceleration, Time.deltaTime);
             if (displaceLeft <= 0f) transform.position = p + transform.right * (strafeSide * strafeSpeed * Time.deltaTime);
         }
+
+        // Beta B4: the way to the ShotMove goal while the weapon reloads. Turning moves walk where the body faces, as the chase does.
+        private ShotMove move;
+        private Vector3 moveGoal;
+        private float moveUntil;
+        private bool arrived;
+
+        private void StartMove(Strike s)
+        {
+            move = s.move;
+            arrived = false;
+            if (move == ShotMove.None) return;
+            moveGoal = ShotMoves.Goal(ref move, transform.position, target.transform.position, Random.value < 0.5f ? -1f : 1f, s.KiteMin, s.KiteMax, arenaHalfExtent, BodyRadius);
+            wayPoint = moveGoal;
+            moveUntil = Time.time + (nextAttackTime - Time.time) * ShotMoves.Share(move);
+            chaseSpeed = 0f;
+        }
+
+        private void MoveTick()
+        {
+            if (move == ShotMove.None) return;
+            float left = moveUntil - Time.time;
+            if ((state != State.Recover && state != State.Chase) || left <= 0f)
+            {
+                if (!ShotMoves.Turns(move) || arrived) chaseSpeed = 0f; // it was not walking forwards
+                move = ShotMove.None;
+                if (state == State.Recover && timer >= SettleTime) Enter(State.Chase); // walks back into range while the reload runs out
+                return;
+            }
+            Vector3 p = transform.position, to = moveGoal - p;
+            to.y = 0f;
+            float dist = to.magnitude;
+            if (dist < 0.12f)
+            {
+                chaseSpeed = 0f;
+                arrived = true; // stays there, facing the player, until the time is up
+            }
+            if (arrived) return;
+            wayPoint = Cover.Way(p, moveGoal, BodyRadius);
+            Vector3 dir = wayPoint - p;
+            dir.y = 0f;
+            dir.Normalize();
+            float align = 1f;
+            if (ShotMoves.Turns(move))
+            {
+                Vector3 fwd = transform.forward;
+                align = Mathf.Clamp01(Vector3.Dot(fwd, dir));
+                dir = fwd;
+            }
+            float want = Mathf.Min(MovementSmoothing.ArrivalSpeed(definition.moveSpeed, dist - chaseSpeed * Time.deltaTime, definition.deceleration), definition.deceleration * left);
+            chaseSpeed = MovementSmoothing.StepSpeed(chaseSpeed, align * want, definition.acceleration, definition.deceleration, Time.deltaTime);
+            if (displaceLeft <= 0f) transform.position = p + dir * Mathf.Min(chaseSpeed * Time.deltaTime, dist);
+        }
+
+        protected override bool WantsKneel => (arrived && move == ShotMove.Cover) || base.WantsKneel;
+
+        /// <summary>Another turn-taker is mid-attack. Read live, never stored: one that dies, staggers or walks off frees the turn at once.
+        /// shortcut: first come, first served; from four on, one of them may wait longer (B4-5 limits shooters anyway).</summary>
+        internal bool PartnerShooting()
+        {
+            for (int i = 0; i < Health.Active.Count; i++)
+                if (Health.Active[i] != health && Health.Active[i].TryGetComponent(out Enemy e) && e.HoldsTurn) return true;
+            return false;
+        }
+        internal bool HoldsTurn => CurrentStrike.takeTurns && (state == State.Windup || state == State.Active);
 
         protected override void OnIdleTick()
         {
@@ -590,6 +656,7 @@ namespace Ronin7.Enemies
 
         protected override void OnChaseTick()
         {
+            if (move != ShotMove.None) return; // MoveTick walks
             if (Time.time <= chainDeadline && FollowUpBlocked) DropChain(); // the player got behind a piece between two hits: walk round
             else if (Time.time <= chainDeadline) { BeginAttack(); chainDeadline = float.NegativeInfinity; return; } // next hit of a chain (clear AFTER: OnBeginAttack keeps chainDone while the deadline is live)
             Vector3 to = target.transform.position - transform.position;
@@ -606,7 +673,9 @@ namespace Ronin7.Enemies
             }
 
             // In reach is not enough: with a pillar in between it used to stop there and swing through it.
-            if (dist > range || (!ranged && Cover.Between(transform.position, target.transform.position)))
+            bool blocked = (!ranged || next.move == ShotMove.Cover) && Cover.Between(transform.position, target.transform.position);
+            bool fromAfar = ranged && !blocked && dist > range && dist <= range + ShotMoves.Slack(next.move) && Time.time >= nextAttackTime;
+            if ((dist > range && !fromAfar) || blocked)
             {
                 // P2-11: walk where the body faces (turn first, no sideways/backwards slide), ramp the
                 // speed up and brake into attackRange instead of jumping between full speed and zero.
@@ -630,8 +699,8 @@ namespace Ronin7.Enemies
             }
             else
             {
-                chaseSpeed = 0f; // arrival braking already brought it to ~0 here
-                if (Time.time >= nextAttackTime && (ranged || dist <= definition.attackRange)) BeginAttack();
+                if (!fromAfar) chaseSpeed = 0f; // arrival braking already brought it to ~0 here
+                if (Time.time >= nextAttackTime && (ranged || dist <= definition.attackRange) && !(next.takeTurns && PartnerShooting())) BeginAttack();
             }
         }
 
@@ -774,7 +843,7 @@ namespace Ronin7.Enemies
             Vector3 aim = chest;
             if (s.blastRadius > 0f) aim.y = groundY;
             Vector3 dir = BallisticDirection(muzzle, aim, s.boltSpeed, s.boltGravity);
-            if (!s.aimAhead) return dir;
+            if (!s.aimAhead || aimLocked) return dir; // a locked aim already holds the lead
             Vector3 still = aim;
             for (int i = 0; i < 3; i++) // the lead changes the flight time a little, so settle it
             {
@@ -786,6 +855,17 @@ namespace Ronin7.Enemies
             return dir;
         }
 
+        /// <summary>Where a locked aim points: the chest, or with a lead where it will be once the bolt gets there, <paramref name="wait"/> s before it leaves.</summary>
+        private Vector3 LockPoint(Strike s, Vector3 muzzle, float wait) => s.aimAhead
+            ? ClampToArena(LockLead(muzzle, AimPoint(muzzle), headVelocity, s.boltSpeed, wait), arenaHalfExtent) : AimPoint(muzzle);
+
+        internal static Vector3 LockLead(Vector3 muzzle, Vector3 chest, Vector3 velocity, float speed, float wait)
+        {
+            Vector3 aim = chest;
+            for (int i = 0; i < 3; i++) aim = ShotRules.Lead(chest, velocity, wait + Vector3.Distance(muzzle, aim) / speed);
+            return aim;
+        }
+
         protected override float ReloadTime => CurrentStrike.reload > 0f ? NextCooldown() * CurrentStrike.reload : 0f;
 
         protected override Vector3 AimLineEnd
@@ -793,7 +873,7 @@ namespace Ronin7.Enemies
             get
             {
                 Vector3 from = SwingTrackPoint.position;
-                if (!aimLocked) return AimPoint(from);
+                if (!aimLocked) return LockPoint(CurrentStrike, from, ActiveTime * CurrentStrike.active);
                 return lockedAim + (lockedAim - from).normalized * 4f; // past the player: it shows the path to stay out of
             }
         }
@@ -801,7 +881,7 @@ namespace Ronin7.Enemies
         protected override void OnShotTick()
         {
             Strike s = CurrentStrike;
-            if (s.lockAim && !aimLocked) { lockedAim = AimPoint(transform.position); aimLocked = true; }
+            if (s.lockAim && !aimLocked) { lockedAim = LockPoint(s, bladeTip != null ? bladeTip.position : transform.position, ActiveTime * s.active - timer); aimLocked = true; }
             while (shotsFired < s.Shots - 1 && s.shotGap > 0f && timer >= ShotRules.FireAt(shotsFired, s.Shots, s.shotGap, ActiveTime * s.active)) FireStrike(s);
         }
 
@@ -811,7 +891,7 @@ namespace Ronin7.Enemies
             if (!s.Ranged || FireProjectile == null) return;
             Vector3 muzzle = bladeTip != null ? bladeTip.position : weapon != null ? weapon.position : transform.position + Vector3.up;
             Vector3 dir = AimDirection(s, muzzle, aimLocked ? lockedAim : AimPoint(muzzle));
-            float yaw = ShotRules.Yaw(shotsFired++, s.Shots, s.spread);
+            float yaw = ShotRules.Yaw(shotsFired++, s.Shots, s.spread, s.wild);
             if (yaw != 0f) dir = Quaternion.AngleAxis(yaw, Vector3.up) * dir;
             BulletShape shape = s.charged ? BulletShape.Charged : WeaponKit != null ? WeaponKit.bullet : BulletShape.Orb;
             FireProjectile(gameObject, muzzle, Quaternion.LookRotation(dir), s.boltSpeed, AttackDamage * s.Power, 4f, s.boltRadius, OpenColor, s.boltGravity, shape, s.blastRadius); // BUG-39: gold = "send it back" (Reflect)
@@ -822,7 +902,7 @@ namespace Ronin7.Enemies
         {
             if (CurrentStrike.Ranged) do FireStrike(CurrentStrike); while (shotsFired < CurrentStrike.Shots);
             if (ComboPending) { comboCut += StrikeCut; chainDeadline = Time.time + StrikeRecover + ChainGrace; return; } // P8-03: next strike of the pattern
-            if (CurrentStrike.Ranged) { nextAttackTime = Time.time + NextCooldown() + ReloadTime; return; }
+            if (CurrentStrike.Ranged) { nextAttackTime = Time.time + NextCooldown() + ReloadTime; StartMove(CurrentStrike); return; }
             if (++chainDone < definition.chainHits) { comboCut += StrikeCut; chainDeadline = Time.time + RecoverTime + ChainGrace; return; }
             chainDone = 0;
             nextAttackTime = Time.time + NextCooldown() + comboCut;
@@ -1020,7 +1100,7 @@ namespace Ronin7.Enemies
                                              ?? FindChild(EnemyWeaponDefinition.OffSocket) ?? transform).GetComponentsInChildren<Renderer>(true))
                     if (r.name == "Shield") shield = r;
                     else if (r.name == WeakSpotName) weakSpot = r;
-            SetWeaponKit(main, off, shield);
+            SetWeaponKit(main, off, shield, definition != null ? definition.PatternsFor(main) : main.patterns);
             if (definition != null && definition.groundSlamRadius > 0f) Strikes.Patterns.Add(GroundSlamPattern(definition.groundSlamRadius)); // P8-06: per-enemy list
             if (shield == null) { weakSpot = null; return; }
             if (bodyRenderer != null) shield.sharedMaterial = bodyRenderer.sharedMaterial; // shared: no new material/SetPass
@@ -1051,7 +1131,7 @@ namespace Ronin7.Enemies
             root.gameObject.SetActive(true);
             bladeTip = root.Find(EnemyWeaponDefinition.TipName);
             bladeBase = root.Find(EnemyWeaponDefinition.EdgeBaseName);
-            SetWeaponKit(kit, null, null);
+            SetWeaponKit(kit, null, null, definition != null ? definition.PatternsFor(kit) : kit.patterns);
         }
 
         /// <summary>P8-05: the shield's weak-spot renderer name (EW_Shield prefab).</summary>
