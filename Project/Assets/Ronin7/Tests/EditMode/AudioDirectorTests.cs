@@ -52,6 +52,17 @@ namespace Ronin7.Tests.EditMode
             Assert.Greater(AudioDirector.DeflectPitch(true), 1.2f);
         }
 
+        [Test]
+        public void FightSounds_VaryALittle_AndAPerfectParryStaysClearlyHigher()
+        {
+            float min = float.MaxValue, max = 0f;
+            for (int i = 0; i < 500; i++) { float v = AudioDirector.Vary(); min = Mathf.Min(min, v); max = Mathf.Max(max, v); }
+            Assert.GreaterOrEqual(min, 1f - AudioDirector.PitchSpread);
+            Assert.LessOrEqual(max, 1f + AudioDirector.PitchSpread);
+            Assert.Greater(max - min, 0.05f, "repeats must not sound identical");
+            Assert.Greater(AudioDirector.DeflectPitch(true) * min, AudioDirector.DeflectPitch(false) * max * 1.1f);
+        }
+
         // An empty slot is silent without an error, so look at the shipped scene itself.
         [TestCase("postureBroken")]
         [TestCase("boltFired")]

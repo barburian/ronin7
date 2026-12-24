@@ -415,12 +415,16 @@ namespace Ronin7.Audio
 
         private int perfectFrame = -1; // PerfectParry publishes just before the SwordDeflected of the same hit
         private void OnPerfectParry(PerfectParry _) => perfectFrame = Time.frameCount;
-        private void OnDeflect(SwordDeflected e) => PlayAt(swordDeflect, e.Point, 1f, DeflectPitch(perfectFrame == Time.frameCount));
+        private void OnDeflect(SwordDeflected e) => PlayAt(swordDeflect, e.Point, 1f, DeflectPitch(perfectFrame == Time.frameCount) * Vary());
+        // Repeated fight sounds differ a little each time; warnings never do. Own generator: UnityEngine.Random is shared with gameplay.
+        private static readonly System.Random pitchRandom = new System.Random();
+        internal const float PitchSpread = 0.06f;
+        internal static float Vary() => 1f + PitchSpread * (2f * (float)pitchRandom.NextDouble() - 1f);
         internal static float DeflectPitch(bool perfect) => perfect ? 1.3f : 1f;
         private void OnImpact(SwordImpact e)
         {
             if (latch.Suppresses(e.Victim)) return; // BUG-39: the resist/exploit clip is that hit's only sound
-            PlayAt(swordImpact, e.Point);
+            PlayAt(swordImpact, e.Point, 1f, Vary());
         }
         private void OnPlayerHit(PlayerHit e) => PlayAt(playerHit, e.Point);
 
@@ -459,7 +463,7 @@ namespace Ronin7.Audio
             var voice = FindAnyObjectByType<RunVoice>();
             if (voice != null && voice.TryGetComponent(out AudioSource src)) src.outputAudioMixerGroup = sfxGroup;
         }
-        private void OnHitResisted(HitResisted e) { latch.Mark(e.Victim); PlayAt(hitResisted, e.Point); }
+        private void OnHitResisted(HitResisted e) { latch.Mark(e.Victim); PlayAt(hitResisted, e.Point, 1f, Vary()); }
         private void OnWeaknessExploited(WeaknessExploited e) { duck.Trigger(Time.unscaledTime); latch.Mark(e.Victim); PlayAt(weaknessHit, e.Point, ExploitGain); }
 
         private void OnAttackWindup(AttackWindupStarted e) => PlayAt(PickWindup(e.Heavy, e.Ranged, windupHeavy, windupRanged, WindupFor(e.Attacker)), e.Point, 1f, e.Pitch);
@@ -490,7 +494,7 @@ namespace Ronin7.Audio
             if (playerObj != null && e.Entity == playerObj) return;
             if (!ShouldPlaySameClip(Time.unscaledTime, lastDefeatCue, SameClipGap)) return;
             lastDefeatCue = Time.unscaledTime;
-            PlayAt(enemyDefeated, e.Entity != null ? e.Entity.transform.position : ListenerPoint());
+            PlayAt(enemyDefeated, e.Entity != null ? e.Entity.transform.position : ListenerPoint(), 1f, Vary());
         }
 
         // A wave publishes one EnemySpawning per enemy in the same frame, and area skills kill several at once: N copies of
@@ -570,13 +574,13 @@ namespace Ronin7.Audio
             };
         }
 
-        private void OnBoltImpact(ProjectileImpact e) => PlayAt(boltImpact, e.WorldPoint, 0.4f); // quiet: several shooters can hit cover at once
+        private void OnBoltImpact(ProjectileImpact e) => PlayAt(boltImpact, e.WorldPoint, 0.4f, Vary()); // quiet: several shooters can hit cover at once
         private void OnBoltFired(BoltFired e)
         {
             if (!ShouldPlaySameClip(Time.unscaledTime, lastShotCue, SameClipGap)) return; // a volley is one bang
             lastShotCue = Time.unscaledTime;
-            if (e.Loosed) PlayAt(skillKiaiPalm, e.Point, 0.8f, 1.6f); // the palm's air blast, pitched up: a short whoosh
-            else PlayAt(boltFired, e.Point, 0.6f);
+            if (e.Loosed) PlayAt(skillKiaiPalm, e.Point, 0.8f, 1.6f * Vary()); // the palm's air blast, pitched up: a short whoosh
+            else PlayAt(boltFired, e.Point, 0.6f, Vary());
         }
 
         private void OnModeChanged(GameModeChanged e)
