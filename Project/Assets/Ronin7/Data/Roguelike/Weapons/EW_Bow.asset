@@ -21,8 +21,8 @@ MonoBehaviour:
   ranged: 1
   loosed: 1
   bullet: 1
-  stringTop: {x: 0, y: 0.19, z: 0.64}
-  stringBottom: {x: 0, y: 0.19, z: -0.64}
+  stringTop: {x: 0, y: 0.215, z: 0.6}
+  stringBottom: {x: 0, y: 0.215, z: -0.6}
   patterns:
   - name: Draw
     weight: 1
@@ -49,3 +49,10 @@ MonoBehaviour:
       reload: 0
       power: 0
       blastRadius: 0
+      airTime: 0
+      move: 0
+      takeTurns: 0
+      wild: 0
+      risen: 0
+      forked: 0
+      bone: 0

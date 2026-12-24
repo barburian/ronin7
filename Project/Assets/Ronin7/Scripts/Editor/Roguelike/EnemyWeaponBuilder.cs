@@ -147,7 +147,7 @@ namespace Ronin7.EditorTools
         };
 
         /// <summary>Beta B3: upper end of the bow's string (local; the lower one mirrors it).</summary>
-        public static readonly Vector3 BowString = new Vector3(0f, 0.19f, 0.64f);
+        public static readonly Vector3 BowString = new Vector3(0f, 0.215f, 0.6f);
 
         private delegate void Tune(ref Strike s);
         private static Strike Style(Strike s, StrikeDirection pose, Tune tune = null) { s.direction = pose; tune?.Invoke(ref s); return s; }
@@ -375,6 +375,7 @@ namespace Ronin7.EditorTools
                     else if (EnemyWeaponModels.Build(spec.name, root.transform)) { }
                     else if (gen != null) MakeMesh(root.transform, gen, fit, mats[(int)M.Brass]);
                     else foreach (var p in spec.parts) MakePart(root.transform, p, mats[(int)p.mat]);
+                    if (gen != null && spec.name == "Bow") SplitString(root.transform, gen);
                     var built = PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
                     Object.DestroyImmediate(root);
                     // A user mesh swapped into def.prefab survives a re-run.
@@ -417,6 +418,92 @@ namespace Ronin7.EditorTools
             r.reflectionProbeUsage = ReflectionProbeUsage.Off;
             // Band: full width, ~0.1 of the height at mid-face, face top at z 0.144 (mesh units).
             if (f.node == "Shield") MakePart(parent, new Part(Enemy.WeakSpotName, PrimitiveType.Cube, M.Brass, new Vector3(0f, 0f, 0.144f * f.scale + f.at.z + 0.004f), new Vector3(0.34f, 0.05f, 0.01f)), strip);
+        }
+
+        /// <summary>B6-8: the modelled string becomes its own renderer with one blend shape that pulls its middle back 1 m, so a drawn bow shows one string.</summary>
+        private static void SplitString(Transform root, GameObject gen)
+        {
+            var blade = root.Find("Mesh").GetComponentInChildren<MeshFilter>(true);
+            Mesh source = gen.GetComponentInChildren<MeshFilter>(true).sharedMesh;
+            Matrix4x4 toRoot = root.worldToLocalMatrix * blade.transform.localToWorldMatrix;
+            Vector3[] all = source.vertices, at = System.Array.ConvertAll(all, v => toRoot.MultiplyPoint3x4(v));
+            var limbs = new System.Collections.Generic.List<int>();
+            var used = new System.Collections.Generic.List<int>(); // string vertex -> source vertex
+            var line = new System.Collections.Generic.List<int>();
+            int[] tris = source.triangles;
+            for (int i = 0; i < tris.Length; i += 3)
+            {
+                bool cord = false;
+                for (int k = 0; k < 3; k++) cord |= Mathf.Abs(at[tris[i + k]].z) < 0.3f && at[tris[i + k]].y > 0.2f; // no limb there
+                for (int k = 0; k < 3; k++)
+                {
+                    int v = tris[i + k];
+                    if (!cord) { limbs.Add(v); continue; }
+                    if (!used.Contains(v)) used.Add(v);
+                    line.Add(used.IndexOf(v));
+                }
+            }
+            Mesh bare = Object.Instantiate(source), cordMesh = new Mesh();
+            bare.triangles = limbs.ToArray();
+            Vector3[] normals = source.normals;
+            Vector2[] uv = source.uv;
+            cordMesh.vertices = used.ConvertAll(v => all[v]).ToArray();
+            cordMesh.normals = used.ConvertAll(v => normals[v]).ToArray();
+            cordMesh.uv = used.ConvertAll(v => uv[v]).ToArray();
+            cordMesh.triangles = line.ToArray();
+            cordMesh.RecalculateTangents();
+            float middle = 0f; // the vertices nearest the middle all take the full pull
+            foreach (int v in used) if (Mathf.Abs(at[v].z) < 0.3f) middle = Mathf.Max(middle, Mathf.Abs(at[v].z));
+            Vector3 back = toRoot.inverse.MultiplyVector(Vector3.up);
+            cordMesh.AddBlendShapeFrame("Pull", 100f, used.ConvertAll(v => back * Mathf.Clamp01(Mathf.InverseLerp(BowString.z, middle, Mathf.Abs(at[v].z)))).ToArray(), null, null);
+
+            var strung = root.Find(MeleeAttacker.BowStringName);
+            if (strung == null) { strung = new GameObject(MeleeAttacker.BowStringName, typeof(SkinnedMeshRenderer)).transform; strung.SetParent(root, false); }
+            strung.localPosition = toRoot.GetColumn(3);
+            strung.localRotation = toRoot.rotation;
+            strung.localScale = toRoot.lossyScale;
+            var skin = strung.GetComponent<SkinnedMeshRenderer>();
+            var look = blade.GetComponent<MeshRenderer>();
+            blade.sharedMesh = SaveMesh(bare, "EW_Bow_Limbs");
+            skin.sharedMesh = SaveMesh(cordMesh, "EW_Bow_String");
+            skin.sharedMaterial = look.sharedMaterial;
+            Bounds b = cordMesh.bounds;
+            b.Encapsulate(b.center + back * 0.6f);
+            skin.localBounds = b;
+            skin.shadowCastingMode = look.shadowCastingMode;
+            skin.receiveShadows = false;
+            skin.lightProbeUsage = LightProbeUsage.Off;
+            skin.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            skin.skinnedMotionVectors = false;
+        }
+
+        private static Mesh SaveMesh(Mesh mesh, string name)
+        {
+            string path = PrefabFolder + "/" + name + ".asset";
+            mesh.name = name;
+            var old = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (old == null) { AssetDatabase.CreateAsset(mesh, path); return mesh; }
+            EditorUtility.CopySerialized(mesh, old);
+            Object.DestroyImmediate(mesh);
+            return old;
+        }
+
+        /// <summary>Only the bow prefab and its two string ends; nothing else is rebuilt.</summary>
+        [MenuItem("Tools/Space Samurai/Roguelike/Split Bow String (additive)")]
+        public static void SplitBowString()
+        {
+            string path = PrefabFolder + "/EW_Bow.prefab";
+            var root = PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                SplitString(root.transform, AssetDatabase.LoadAssetAtPath<GameObject>(GenFolder + "/Bow.prefab"));
+                PrefabUtility.SaveAsPrefabAsset(root, path);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+            var def = Load("Bow");
+            def.stringTop = BowString; def.stringBottom = Vector3.Scale(BowString, new Vector3(1f, 1f, -1f));
+            EditorUtility.SetDirty(def);
+            AssetDatabase.SaveAssets();
         }
 
         /// <summary>The Tripo textures are 2048 px (DXT1 + normal): cap them for Quest (512 ASTC) and PC (1024).</summary>

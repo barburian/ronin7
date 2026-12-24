@@ -57,6 +57,24 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
         [TestCase("Staff", false)]
         public void OnlyArrowsAndThrowsWhoosh(string weapon, bool loosed) => Assert.AreEqual(loosed, EnemyWeaponBuilder.Load(weapon).loosed);
 
+        /// <summary>B6-8: the string that is pulled is the only one; it runs between the points the glow line uses.</summary>
+        [Test]
+        public void Bow_HasOneString_ThatCanBePulled()
+        {
+            var bow = EnemyWeaponBuilder.Load("Bow");
+            var cord = bow.prefab.transform.Find(MeleeAttacker.BowStringName).GetComponent<SkinnedMeshRenderer>();
+            Assert.AreEqual(1, cord.sharedMesh.blendShapeCount);
+            Assert.AreEqual(EnemyWeaponBuilder.BowString, bow.stringTop);
+            var limbs = bow.prefab.GetComponentInChildren<MeshFilter>();
+            Assert.AreSame(limbs.GetComponent<Renderer>().sharedMaterial, cord.sharedMaterial, "no extra material");
+            Vector3[] at = limbs.sharedMesh.vertices;
+            foreach (int i in limbs.sharedMesh.triangles)
+            {
+                Vector3 p = bow.prefab.transform.InverseTransformPoint(limbs.transform.TransformPoint(at[i]));
+                Assert.IsFalse(Mathf.Abs(p.z) < 0.3f && p.y > 0.2f, "the straight string is gone from the limbs");
+            }
+        }
+
         /// <summary>A humanoid with a bow must warn as a shooter: the windup event carries it, not the body's components.</summary>
         [TestCase("Bow", true)]
         [TestCase("Blaster", true)]
