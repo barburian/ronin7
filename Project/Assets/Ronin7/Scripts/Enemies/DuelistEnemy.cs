@@ -60,8 +60,7 @@ namespace Ronin7.Enemies
             if (RipostePending && Time.time >= RiposteAt)
             {
                 RipostePending = false;
-                BeginAttack();
-                return;
+                if (!Cover.Between(transform.position, target.transform.position)) { BeginAttack(); return; } // behind a piece the chance is gone
             }
             Vector3 to = target.transform.position - transform.position; to.y = 0f;
             if (to.magnitude <= Definition.attackRange + 1f && Time.time >= nextSidestep)

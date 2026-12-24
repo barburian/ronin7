@@ -286,6 +286,40 @@ namespace Ronin7.Tests.EditMode
             finally { if (c != null) Remove(c); Object.DestroyImmediate(player); }
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ChargerOpeningDash_WaitsBehindAPiece(bool blocked)
+        {
+            var e = NewEnemy<ChargerEnemy>(out _);
+            AimAtPlayer(e, out GameObject player);
+            var c = blocked ? Piece(new Vector3(0f, 0f, 2f)) : null;
+            try
+            {
+                typeof(ChargerEnemy).GetField("activeSince", Bf).SetValue(e, Time.time - 10f);
+                Call(e, "OnChaseTick");
+                Assert.AreEqual(blocked ? Enemy.PosePhase.None : Enemy.PosePhase.Windup, ((Enemy)e).Phase);
+            }
+            finally { if (c != null) Remove(c); Object.DestroyImmediate(player); }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void DuelistRiposte_BehindAPiece_IsLost(bool blocked)
+        {
+            var e = NewEnemy<DuelistEnemy>(out _);
+            AimAtPlayer(e, out GameObject player);
+            var c = blocked ? Piece(new Vector3(0f, 0f, 2f)) : null;
+            try
+            {
+                typeof(DuelistEnemy).GetProperty("RipostePending", Bf).SetValue(e, true);
+                e.RiposteAt = float.NegativeInfinity;
+                Call(e, "OnChaseTick");
+                Assert.AreEqual(blocked ? Enemy.PosePhase.None : Enemy.PosePhase.Windup, ((Enemy)e).Phase);
+                Assert.IsFalse(e.RipostePending);
+            }
+            finally { if (c != null) Remove(c); Object.DestroyImmediate(player); }
+        }
+
         private static void AimAtPlayer(Enemy e, out GameObject player)
         {
             player = new GameObject("player");
