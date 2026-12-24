@@ -56,22 +56,22 @@ Good news from the same session: no crashes, no game errors, no freezes in the v
 Each phase ends the same way: EditMode gate green, a played before/after check, one commit per topic. PlayMode gate and Quest render check at the end of B2, B4 and B7. Shipped scenes are patched, never rebuilt. Old saves must load.
 
 ### B0. Quick fixes from the video
-- [ ] B0-1 Pink ball (F1), plus a test that no player object made in code keeps the default material
-- [ ] B0-2 Door labels (F2); check all 9 sector names and every room type in a picture
-- [ ] B0-3 "Killed by ..." on the death screen (F3)
-- [ ] B0-4 Skill hint position and text (F4)
-- [ ] B0-5 Yellow marks and lesson texts (F5, F6)
-- [ ] B0-6 Checkpoint panel (F8), spawn colour (F10), floor circle check (F11), Echo sign in the Shrine (F12)
-- [ ] B0-7 "BETA 0.19.0" in the menu (F13)
+- [x] B0-1 Pink ball (F1), plus a test that no player object made in code keeps the default material
+- [x] B0-2 Door labels (F2); check all 9 sector names and every room type in a picture
+- [x] B0-3 "Killed by ..." on the death screen (F3)
+- [x] B0-4 Skill hint position and text (F4)
+- [x] B0-5 Yellow marks and lesson texts (F5, F6)
+- [x] B0-6 Checkpoint panel (F8), spawn colour (F10), floor circle check (F11: spawn circles are violet now; the brazier's safe ring is still dim orange), Echo sign in the Shrine (F12)
+- [x] B0-7 "BETA 0.19.0" in the menu (F13). It shows the real version, so it reads "BETA 0.18.6" until B7 raises it
 
 **Done when:** every item has a before/after picture at Quest settings.
 
 ### B1. Slow time only for enemies (U1)
-- [ ] B1-1 `TimeScaleArbiter` also reports a **player clock**: real time, still stopped by pause, still slowed by the skill panel, not slowed by Overdrive or Zanshin
-- [ ] B1-2 Walking, running, dashing, jumping, falling, turning, climbing and the player's timers use that clock (about 40 places in `Scripts/Player` and `Scripts/Combat`; enemies and bullets stay as they are)
-- [ ] B1-3 The short slow-down after a parry follows the same rule. It fires together with Zanshin, so without this the boon would start with a hitch
-- [ ] B1-4 Boon texts: "Enemies slow down for 1.5 s"
-- [ ] B1-5 Tests: same walking distance and jump height with and without each boon; pause still stops everything; two slow effects at once
+- [x] B1-1 `TimeScaleArbiter` also reports a **player clock**: real time, still stopped by pause, still slowed by the skill panel, not slowed by Overdrive or Zanshin
+- [x] B1-2 Walking, running, dashing, jumping, falling, turning, climbing and the player's timers use that clock (about 40 places in `Scripts/Player` and `Scripts/Combat`; enemies and bullets stay as they are)
+- [x] B1-3 The short slow-down after a parry follows the same rule. It fires together with Zanshin, so without this the boon would start with a hitch
+- [x] B1-4 Boon texts: "Enemies slow down for 1.5 s"
+- [x] B1-5 Tests: same walking distance and jump height with and without each boon; pause still stops everything; two slow effects at once
 
 **Why this way:** changing about 40 player places is much smaller than giving every enemy, bullet and hazard its own clock (129 places).
 **Watch:** walking at normal speed in a slow world must feel comfortable. Balance: both boons get stronger.
