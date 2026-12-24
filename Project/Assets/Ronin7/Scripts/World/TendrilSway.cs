@@ -25,6 +25,19 @@ namespace Ronin7.World
         private bool tracking;
         private JellyEnemy jelly;
         private JellyArcs arcs;
+        private static readonly int DissolveId = Shader.PropertyToID("_Dissolve");
+        private static MaterialPropertyBlock block;
+
+        /// <summary>The body is still fading in after its spawn (DeathDissolve runs its amount from 1 to 0).</summary>
+        internal bool FadingIn
+        {
+            get
+            {
+                if (!skin.HasPropertyBlock()) return false;
+                skin.GetPropertyBlock(block ??= new MaterialPropertyBlock());
+                return block.GetFloat(DissolveId) > 0f;
+            }
+        }
 
         private void Awake()
         {
@@ -62,7 +75,8 @@ namespace Ronin7.World
         {
             if (!skin.isVisible && !jelly.Zapping) { tracking = false; arcs.Hide(); return; }
             Tick(Time.deltaTime);
-            arcs.Tick(Time.deltaTime);
+            if (FadingIn) arcs.Hide(); // no lightning in empty air
+            else arcs.Tick(Time.deltaTime);
         }
 
         internal void Tick(float dt)

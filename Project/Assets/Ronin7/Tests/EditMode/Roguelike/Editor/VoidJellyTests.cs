@@ -271,5 +271,23 @@ namespace Ronin7.Tests.EditMode
                 Assert.AreEqual(0, JellyArcs.Count(p, 1f), p.ToString());
             for (int i = 0; i < 3; i++) Assert.AreEqual(BulletModels.ArcLength, BulletModels.ArcMesh(i).vertices.Max(v => v.z) - BulletModels.ArcMesh(i).vertices.Min(v => v.z), 0.01f);
         }
+
+        [Test]
+        public void Arcs_WaitUntilTheBodyHasFadedIn()
+        {
+            var sway = go.GetComponent<TendrilSway>();
+            sway.Bind();
+            Assert.IsFalse(sway.FadingIn, "at rest");
+            var mat = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+            Ronin7.Audio.Vfx.DeathDissolve.BeginReverse(go, mat);
+            Assert.IsTrue(sway.FadingIn, "spawning");
+            var fade = go.GetComponent<Ronin7.Audio.Vfx.DeathDissolve>();
+            FieldOf(fade, "t").SetValue(fade, 10f);
+            // Update ends in Destroy, which edit mode refuses with an error
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex("Destroy may not be called from edit mode"));
+            Call(fade, "Update");
+            Assert.IsFalse(sway.FadingIn, "faded in");
+            Object.DestroyImmediate(mat);
+        }
     }
 }
