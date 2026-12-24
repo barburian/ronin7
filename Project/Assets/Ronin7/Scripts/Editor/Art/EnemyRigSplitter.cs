@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Ronin7.EditorTools;
+using Ronin7.Enemies;
 using Ronin7.World;
 using UnityEditor;
 using UnityEngine;
@@ -14,7 +15,7 @@ namespace Ronin7.Editor.Art
     /// </summary>
     public static class EnemyRigSplitter
     {
-        public const string Hips = "Rig_Hips", Neck = "Rig_Neck", Head = "Rig_Head", ForearmL = "Rig_ForearmL", ForearmR = "Rig_ForearmR",
+        public const string Hips = "Rig_Hips", Neck = "Rig_Neck", Head = "Rig_Head", ForearmL = "Rig_ForearmL", ForearmR = "Rig_ForearmR", BladeL = "Rig_BladeL", BladeR = "Rig_BladeR",
             ShinL = "Rig_ShinL", ShinR = "Rig_ShinR", FootL = "Rig_FootL", FootR = "Rig_FootR";
 
         /// <summary>One smooth push on a blend shape: full at <see cref="at"/>, zero at <see cref="radius"/> (mesh units).</summary>
@@ -66,6 +67,9 @@ namespace Ronin7.Editor.Art
             public float hock;
             /// <summary>Knee with a visible drum, mesh units: height, depth, radius. The shin turns around it, the thigh keeps it.</summary>
             public Vector3 kneeDrum;
+            /// <summary>Right wrist, mesh units: the forearm ends in a blade that turns there on its own bone. 0 = none.</summary>
+            public Vector3 wrist;
+            public float wristBand;
             public bool plates; // a machine: arms, thighs and shins are pieces of their own with a rounded stub in the joint, nothing stretches
             public Vector2 stubColour; // with plates: a dark, even spot on the texture for those stubs
             public float stepLength = 0.55f, bodyMotion = 1f, skitter; // RigMotion's own numbers
@@ -254,7 +258,7 @@ namespace Ronin7.Editor.Art
             },
             // Beta B6-10. Armoured insect machine: narrow bands everywhere, metal does not bend. Shoulder and hip plates go with the limb.
             ["Scrap_Mantis"] = new Body { mesh = "Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Scrap_Mantis_Rigged_Skinned.asset",
-                shoulder = new Vector3(0.09f, 0.245f, 0f), armSide = 0.085f, elbow = 0.28f, elbowBand = 0.02f,
+                shoulder = new Vector3(0.09f, 0.245f, 0f), armSide = 0.085f, elbow = 0.28f, elbowBand = 0.02f, wrist = new Vector3(0.342f, 0.016f, 0.061f), wristBand = 0.008f,
                 hip = new Vector3(0.066f, -0.028f, 0f), legFull = 0.56f, legNone = 0.575f, hipCut = 0.056f, thighCut = 0.048f, crotchBand = 0.008f,
                 knee = 0.307f, kneeBand = 0.04f, hock = 0.205f, ankle = 0.055f, ankleBand = 0.015f,
                 waist = 0.6f, waistBand = 0.08f, neck = 0.835f, neckBand = 0.03f, head = 0.885f, headBand = 0.03f, chinTilt = 35f, neckHalfWidth = 0.12f, dropJaw = true,
@@ -385,7 +389,7 @@ namespace Ronin7.Editor.Art
                 ? ArmWeightCleaner.Solve(source, smr.bones.Select(t => t.name).ToArray(), body.armCut, body.armTrust, body.armSmooth, body.stiffShells) : source.boneWeights;
             float[][] w = solved.Select(b =>
             {
-                var x = new float[18]; // most bones a split rig can have
+                var x = new float[20]; // most bones a split rig can have
                 x[b.boneIndex0] += b.weight0; x[b.boneIndex1] += b.weight1; x[b.boneIndex2] += b.weight2; x[b.boneIndex3] += b.weight3;
                 return x;
             }).ToArray();
@@ -461,6 +465,11 @@ namespace Ronin7.Editor.Art
                 Add(arm, forearm, arm, elbow, elbow, hand.normalized, body.elbowBand);
                 Transform bone = bones[bones.Count - 1];
                 foreach (Transform held in bones[a].Cast<Transform>().Where(t => t != bone).ToArray()) held.SetParent(bone, true);
+                if (body.wrist == Vector3.zero) continue;
+                Vector3 wrist = Vector3.Scale(body.wrist, new Vector3(Mathf.Sign(shoulder.x), 1f, 1f));
+                Add(forearm, forearm == ForearmL ? BladeL : BladeR, forearm, wrist, wrist, (wrist - elbow).normalized, body.wristBand);
+                foreach (Transform held in bone.Cast<Transform>().Where(t => t.name == EnemyWeaponDefinition.MainSocket || t.name == EnemyWeaponDefinition.OffSocket).ToArray())
+                    held.SetParent(bones[bones.Count - 1], true); // the blade is the weapon, the shield strap stays on the forearm
             }
             foreach (var (leg, shin, foot) in new[] { (NpcWalkAnimator.LegLBoneName, ShinL, FootL), (NpcWalkAnimator.LegRBoneName, ShinR, FootR) })
             {
@@ -527,8 +536,8 @@ namespace Ronin7.Editor.Art
             if (!body.plates) mesh.boneWeights = w.Select(Strongest2).ToArray(); // after the copy: skin data set before it is not carried over
             if (body.plates)
             {
-                // The trunk bends, and so do elbow, hock and ankle: those bands stay whole. Shoulder, hip and knee are cut.
-                int Part(string bone) => bone.StartsWith("Rig_Arm") || bone.StartsWith("Rig_Leg") || bone == ShinL || bone == ShinR ? Index(bone)
+                // The trunk bends, and so do elbow, hock and ankle: those bands stay whole. Shoulder, wrist, hip and knee are cut.
+                int Part(string bone) => bone.StartsWith("Rig_Arm") || bone.StartsWith("Rig_Leg") || bone == ShinL || bone == ShinR || bone == BladeL || bone == BladeR ? Index(bone)
                     : bones[Index(bone)].parent is Transform up && bones.Contains(up) && !bone.StartsWith("Rig_Body") && bone != Hips && bone != Neck && bone != Head ? Part(up.name) : 0;
                 CutPlates(source, mesh, w, bones.Select(b => Part(b.name)).ToArray(), body.stubColour);
             }
@@ -544,6 +553,7 @@ namespace Ronin7.Editor.Art
             motion.FindProperty("stepLength").floatValue = body.stepLength;
             motion.FindProperty("bodyMotion").floatValue = body.bodyMotion;
             motion.FindProperty("skitter").floatValue = body.skitter;
+            motion.FindProperty("armsCarried").boolValue = body.wrist != Vector3.zero;
             motion.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -556,6 +566,14 @@ namespace Ronin7.Editor.Art
             if (Bone(Hips) == null) return;
             Object.DestroyImmediate(root.GetComponent<RigMotion>());
             Bone(ForearmL).localRotation = Bone(ForearmR).localRotation = Quaternion.identity; // EnemyPrefabBaker.HungByEye opens elbows
+            foreach (var (arm, forearm, blade) in new[] { (NpcWalkAnimator.ArmLBoneName, ForearmL, BladeL), (NpcWalkAnimator.ArmRBoneName, ForearmR, BladeR) })
+            {
+                if (Bone(blade) == null) continue;
+                Bone(arm).localRotation = Bone(blade).localRotation = Quaternion.identity; // EnemyPrefabBaker.MantisRest folds them
+                foreach (Transform held in Bone(blade).Cast<Transform>().ToArray()) held.SetParent(Bone(forearm), true);
+                Object.DestroyImmediate(Bone(blade).gameObject);
+                bones = bones.Where(t => t != null).ToArray();
+            }
             foreach (var (arm, forearm) in new[] { (NpcWalkAnimator.ArmLBoneName, ForearmL), (NpcWalkAnimator.ArmRBoneName, ForearmR) })
                 foreach (Transform held in Bone(forearm).Cast<Transform>().ToArray()) held.SetParent(Bone(arm), true);
             Bone(NpcWalkAnimator.JawBoneName).SetParent(Bone(NpcWalkAnimator.BodyBoneName), true);

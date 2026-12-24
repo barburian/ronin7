@@ -30,6 +30,8 @@ namespace Ronin7.World
         [SerializeField] private bool armStands;
         [Tooltip("Insect gait, 0..1: the foot hangs, then snaps to its next spot, and lifts higher.")]
         [SerializeField] private float skitter;
+        [Tooltip("Both arms are held up and folded at rest (an insect's blades): they only sway a little, against each other.")]
+        [SerializeField] private bool armsCarried;
 
         private const float ShareOfReach = 0.5f; // a foot lands this share of a step ahead of the hips and leaves as far behind them
         private const float FootSnap = 0.9f;   // m; farther behind than this the body was teleported
@@ -352,6 +354,14 @@ namespace Ronin7.World
                 elbowL = 14f * moving * (0.5f - 0.5f * gait);
             }
             armR = Vector3.Lerp(armR, now == MeleeAttacker.PosePhase.None && !guard ? new Vector3(armStands ? -20f * gait : -26f * swagger * gaitLate, 0f, 1.5f * breath) * m : Vector3.zero, Rate(9f, dt));
+            if (armsCarried)
+            {
+                float bob = 1.5f * breath, nod = 4f * gaitLate;
+                armL = new Vector3(bob + 5f * gait, 0f, 0f) * m;
+                elbowL = (bob + nod) * m;
+                if (now == MeleeAttacker.PosePhase.None) { armR.x = (bob - 5f * gait) * m; elbowWant = (bob - nod) * m; }
+                else elbowWant = 0f; // the fold is in the rest already
+            }
             elbowR = Mathf.Lerp(elbowR, elbowWant, Rate(windup ? 20f : 9f, dt));
             aim = strike && p < contact ? 1f : Mathf.MoveTowards(aim, aimWant, dt * 6f);
             hold = still ? Mathf.MoveTowards(hold, 0f, dt * 7f) : Mathf.Max(windup ? RigMotionCurves.BladeHold(p) : strike && p <= contact ? 1f : 0f, Mathf.MoveTowards(hold, 0f, dt * 7f));

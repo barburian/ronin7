@@ -1,3 +1,4 @@
+using System.Linq;
 using NUnit.Framework;
 using Ronin7.Combat;
 using Ronin7.Core;
@@ -54,13 +55,13 @@ namespace Ronin7.Tests.EditMode
                 seen++;
                 float down = new UnityEditor.SerializedObject(p.GetComponent<World.NpcWalkAnimator>()).FindProperty("armsDownDegrees").floatValue;
                 Assert.Greater(down, 0f, p.name);
-                bool mantis = p.name == EditorTools.EnemyPrefabBaker.MantisBody; // an insect: long blades held out from the hips, hanging they would cut his thigh plates
+                bool mantis = p.name == EditorTools.EnemyPrefabBaker.MantisBody; // an insect: folded arms, blades in front, see MantisCarriesHisBlades_InFrontOfHisBody
                 foreach (bool right in new[] { false, true })
                 {
                     string bone = right ? World.NpcWalkAnimator.ArmRBoneName : World.NpcWalkAnimator.ArmLBoneName;
                     var smr = (SkinnedMeshRenderer)e.BodyRenderer;
                     Assert.IsTrue(EditorTools.EnemyPrefabBaker.MeasureArm(smr, bone, out Vector3 dir, out _), p.name + " " + bone);
-                    Assert.That(World.NpcWalkAnimator.ArmElevation(dir, right) - down, Is.InRange(mantis ? -56f : -85f, mantis ? -44f : -72f), p.name + " " + bone + " rest elevation");
+                    if (!mantis) Assert.That(World.NpcWalkAnimator.ArmElevation(dir, right) - down, Is.InRange(-85f, -72f), p.name + " " + bone + " rest elevation");
                     // The socket undoes the roll, so a held weapon is body-aligned at rest, lowered by the closed fist's 25 degree wrist tilt.
                     var socket = EditorTools.SettingsPanelBuilder.FindChildByName(System.Array.Find(smr.bones, b => b.name == bone), right ? EnemyWeaponDefinition.MainSocket : EnemyWeaponDefinition.OffSocket);
                     Quaternion atRest = Quaternion.AngleAxis(right ? -down : down, Vector3.forward) * socket.localRotation;
@@ -68,6 +69,40 @@ namespace Ronin7.Tests.EditMode
                 }
             }
             Assert.GreaterOrEqual(seen, 9);
+        }
+
+        /// <summary>B6-10: elbows in front, forearms folded up, blades forward and down, clear of everything that is not an arm.</summary>
+        [Test]
+        public void MantisCarriesHisBlades_InFrontOfHisBody()
+        {
+            GameObject go = Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Ronin7/Prefabs/Roguelike/Enemies/" + EditorTools.EnemyPrefabBaker.MantisBody + ".prefab"), Vector3.zero, Quaternion.identity);
+            try
+            {
+                var smr = (SkinnedMeshRenderer)go.GetComponent<Enemy>().BodyRenderer;
+                float down = new UnityEditor.SerializedObject(go.GetComponent<World.NpcWalkAnimator>()).FindProperty("armsDownDegrees").floatValue;
+                Transform Bone(string n) => System.Array.Find(smr.bones, b => b.name == n);
+                foreach (bool right in new[] { false, true })
+                {
+                    Transform arm = Bone(right ? World.NpcWalkAnimator.ArmRBoneName : World.NpcWalkAnimator.ArmLBoneName);
+                    arm.localRotation = Quaternion.AngleAxis(right ? -down : down, Vector3.forward) * arm.localRotation; // as NpcWalkAnimator's rest
+                }
+                Vector3[] at = ArmTearingTests.Skin(smr);
+                BoneWeight[] w = smr.sharedMesh.boneWeights;
+                string Owner(int v) => smr.bones[w[v].boneIndex0].name;
+                float front = Enumerable.Range(0, at.Length).Where(v => !Owner(v).StartsWith("Rig_Arm") && !Owner(v).StartsWith("Rig_Forearm") && !Owner(v).StartsWith("Rig_Blade")).Max(v => at[v].z);
+                foreach (string side in new[] { "L", "R" })
+                {
+                    Vector3 shoulder = Bone("Rig_Arm" + side).position, elbow = Bone("Rig_Forearm" + side).position, wrist = Bone("Rig_Blade" + side).position;
+                    Vector3[] blade = Enumerable.Range(0, at.Length).Where(v => Owner(v) == "Rig_Blade" + side).Select(v => at[v]).ToArray();
+                    Vector3 tip = blade.OrderByDescending(p => (p - wrist).sqrMagnitude).First();
+                    Assert.Greater(elbow.z, shoulder.z + 0.1f, side + " elbow in front");
+                    Assert.Greater(wrist.y, elbow.y + 0.2f, side + " forearm up");
+                    Assert.Greater(tip.z, wrist.z + 0.2f, side + " blade forward");
+                    Assert.Less(tip.y, wrist.y - 0.2f, side + " blade down");
+                    Assert.Greater(blade.Min(p => p.z), front, side + " blade clear of the body");
+                }
+            }
+            finally { Object.DestroyImmediate(go); }
         }
 
         [Test]

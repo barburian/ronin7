@@ -25,7 +25,8 @@ namespace Ronin7.Tests.EditMode.Roguelike
         {
             var table = AssetDatabase.LoadAssetAtPath<EnemySpawnTable>("Assets/Ronin7/Data/Roguelike/EnemySpawnTable.asset");
             return table.trash.Select(t => t.prefab).Concat(table.bosses.Select(b => b.prefab)).Distinct()
-                .Where(p => p != null && !Retired.Contains(p.name) && p.GetComponent<RigMotion>() != null).ToArray(); // drones have no arms
+                .Where(p => p != null && !Retired.Contains(p.name) && p.GetComponent<RigMotion>() != null // drones have no arms
+                    && p.name != EditorTools.EnemyPrefabBaker.MantisBody).ToArray(); // carries his folded: Sector13CRegularTests.MantisCarriesHisBlades_InFrontOfHisBody
         }
 
         /// <summary>Elevation of the upper arm and of the line from shoulder to hand in the rest pose; <paramref name="down"/> = the arms-down roll.</summary>

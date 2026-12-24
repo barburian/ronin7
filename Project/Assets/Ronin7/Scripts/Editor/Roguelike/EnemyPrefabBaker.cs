@@ -520,6 +520,22 @@ namespace Ronin7.EditorTools
         /// <summary>B6-10: the insect machine. Its two blades are its forearms: nothing held, no fists.</summary>
         internal const string MantisBody = "Scrap_Mantis";
 
+        /// <summary>His rest pose, right side (left mirrored), as turns of upper arm, forearm and blade: elbow in front, forearm folded up, blade forward and down.
+        /// The arm's is what the player sees, NpcWalkAnimator's arms-down roll included.</summary>
+        internal static readonly (Vector3 arm, Vector3 forearm, Vector3 blade) MantisRest = (new Vector3(329f, 334.7f, 356.1f), new Vector3(297f, 239.3f, 94.1f), new Vector3(74.2f, 133.3f, 100.9f));
+
+        private static void FoldMantisArms(GameObject root)
+        {
+            float down = new SerializedObject(root.GetComponent<NpcWalkAnimator>()).FindProperty("armsDownDegrees").floatValue;
+            foreach (var (arm, side) in new[] { (NpcWalkAnimator.ArmLBoneName, -1f), (NpcWalkAnimator.ArmRBoneName, 1f) })
+            {
+                Quaternion Turn(Vector3 e) => Quaternion.Euler(e.x, e.y * side, e.z * side);
+                SettingsPanelBuilder.FindChildByName(root.transform, arm).localRotation = Quaternion.AngleAxis(side * down, Vector3.forward) * Turn(MantisRest.arm);
+                SettingsPanelBuilder.FindChildByName(root.transform, ForearmOf(arm)).localRotation = Turn(MantisRest.forearm);
+                SettingsPanelBuilder.FindChildByName(root.transform, BladeOf(arm)).localRotation = Turn(MantisRest.blade);
+            }
+        }
+
         /// <summary>Additive, idempotent. Weight 0 and in no sector until the round that adds it together with the Void Jelly.</summary>
         public static void BakeScrapMantis()
         {
@@ -963,6 +979,7 @@ namespace Ronin7.EditorTools
                 if (name == JackalBody) SettingsPanelBuilder.FindChildByName(root.transform, EnemyWeaponDefinition.OffSocket).localPosition += Vector3.Scale(SpreadHandGrip, new Vector3(-1f, 1f, 1f)); // his second blade
                 if (name == JackalBody || name == HaulerBody || name == MarshalBody) FitStride(root);
                 if (name == MarshalBody || name == MantisBody) WireWeakMarks(root, eso, ArtBounds(root), name); // BakeOne just rebuilt the prefab: no old marks
+                if (name == MantisBody) FoldMantisArms(root); // last: sockets and arms-down roll are measured on the open arms
                 eso.ApplyModifiedPropertiesWithoutUndo();
                 if (hover) BakeHover(root);
                 PrefabUtility.SaveAsPrefabAsset(root, path);
@@ -1216,14 +1233,16 @@ namespace Ronin7.EditorTools
         }
 
         private static string ForearmOf(string armBone) => armBone.Replace("Arm", "Forearm");
+        private static string BladeOf(string armBone) => armBone.Replace("Arm", "Blade");
 
-        /// <summary>Direction (unit) of an arm and the vertices it mostly drives (with its forearm on a split rig), in its bone's space.
+        /// <summary>Direction (unit) of an arm and the vertices it mostly drives (with its forearm and blade on a split rig), in its bone's space.
         /// Rig bones are unrotated, so bone space has the same axes as the body.</summary>
         internal static bool MeasureArm(SkinnedMeshRenderer smr, string boneName, out Vector3 dir, out System.Collections.Generic.List<Vector3> pts)
         {
             dir = Vector3.zero; pts = null;
             int bi = System.Array.FindIndex(smr.bones, t => t != null && t.name == boneName);
             int fi = System.Array.FindIndex(smr.bones, t => t != null && t.name == ForearmOf(boneName));
+            int li = System.Array.FindIndex(smr.bones, t => t != null && t.name == BladeOf(boneName));
             Mesh mesh = smr.sharedMesh;
             if (bi < 0 || mesh == null) return false;
             Vector3[] verts = mesh.vertices;
@@ -1232,7 +1251,8 @@ namespace Ronin7.EditorTools
             pts = new System.Collections.Generic.List<Vector3>();
             for (int i = 0; i < verts.Length; i++)
             {
-                float wt = (w[i].boneIndex0 == bi || w[i].boneIndex0 == fi ? w[i].weight0 : 0f) + (w[i].boneIndex1 == bi || w[i].boneIndex1 == fi ? w[i].weight1 : 0f);
+                bool Own(int b) => b == bi || b == fi || b == li;
+                float wt = (Own(w[i].boneIndex0) ? w[i].weight0 : 0f) + (Own(w[i].boneIndex1) ? w[i].weight1 : 0f);
                 if (wt > 0.6f) pts.Add(bind.MultiplyPoint3x4(verts[i]));
             }
             if (pts.Count == 0) return false;

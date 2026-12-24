@@ -33,6 +33,7 @@ namespace Ronin7.Tests.EditMode
                 smr = open.GetComponentInChildren<SkinnedMeshRenderer>(true);
                 smr.sharedMesh = EditorTools.EnemyFistBuilder.Original(smr.sharedMesh);
                 foreach (var b in smr.bones.Where(b => b.name.StartsWith("Rig_Forearm"))) b.localRotation = Quaternion.identity; // B6-6 opens some elbows at rest
+                OpenArms(smr);
                 now = ArmTearingTests.Skin(smr);
             }
             finally { Object.DestroyImmediate(open); }
@@ -41,6 +42,13 @@ namespace Ronin7.Tests.EditMode
             Assert.AreEqual(source.Length, now.Length);
             float worst = source.Select((v, i) => (smr.transform.TransformPoint(v) - now[i]).magnitude).Max();
             Assert.Less(worst, 1e-4f, "metres off the 6-bone rest pose");
+        }
+
+        /// <summary>A body with a blade bone carries its arms folded (B6-10): back to the pose it was modelled in.</summary>
+        private static void OpenArms(SkinnedMeshRenderer smr)
+        {
+            if (!smr.bones.Any(b => b.name == EnemyRigSplitter.BladeR)) return;
+            foreach (var b in smr.bones.Where(b => b.name.StartsWith("Rig_Arm") || b.name.StartsWith("Rig_Forearm") || b.name.StartsWith("Rig_Blade"))) b.localRotation = Quaternion.identity;
         }
 
         [TestCase("Rig_Body", "Rig_Root")]
@@ -56,6 +64,7 @@ namespace Ronin7.Tests.EditMode
             foreach (string name in Names)
             {
                 string own = EnemyRigSplitter.Bodies[name].hock > 0f ? path.Replace("L/Rig_FootL", "L/" + RigMotion.HockL + "/Rig_FootL").Replace("R/Rig_FootR", "R/" + RigMotion.HockR + "/Rig_FootR") : path;
+                if (EnemyRigSplitter.Bodies[name].wrist != Vector3.zero) own = own.Replace("L/Socket_OffHand", "L/" + EnemyRigSplitter.BladeL + "/Socket_OffHand").Replace("R/Socket_MainHand", "R/" + EnemyRigSplitter.BladeR + "/Socket_MainHand");
                 Assert.IsNotNull(Load(name).GetComponentsInChildren<Transform>(true).First(t => t.name == under).Find(own), name + ": " + under + "/" + own);
             }
         }
@@ -68,6 +77,7 @@ namespace Ronin7.Tests.EditMode
             {
                 var smr = go.GetComponentInChildren<SkinnedMeshRenderer>(true);
                 var bones = smr.bones.ToDictionary(b => b.name);
+                OpenArms(smr);
                 Vector3[] rest = ArmTearingTests.Skin(smr);
                 int[] tris = smr.sharedMesh.triangles;
                 // An upper-body split keeps the shipped legs: NpcWalkAnimator swings them up to 32 degrees each way (legSwingDegrees at full
@@ -93,6 +103,11 @@ namespace Ronin7.Tests.EditMode
                         Turn("Rig_ArmL", arm.x * 0.4f);
                         bones[EnemyRigSplitter.ForearmR].localRotation = Quaternion.AngleAxis(110f, RigMotion.ElbowAxis(bones[EnemyRigSplitter.ForearmR]));
                         bones[EnemyRigSplitter.ForearmL].localRotation = Quaternion.AngleAxis(90f, RigMotion.ElbowAxis(bones[EnemyRigSplitter.ForearmL]));
+                        if (bones.ContainsKey(EnemyRigSplitter.BladeR))
+                        {
+                            Turn(EnemyRigSplitter.BladeR, 90f * side, 40f);
+                            Turn(EnemyRigSplitter.BladeL, 0f, 40f, 90f * side);
+                        }
                         Turn("Rig_LegL", thigh * side);
                         Turn("Rig_LegR", -thigh * side);
                         Turn(EnemyRigSplitter.ShinL, knee);
@@ -126,7 +141,7 @@ namespace Ronin7.Tests.EditMode
                 try
                 {
                     var smr = go.GetComponentInChildren<SkinnedMeshRenderer>(true);
-                    foreach (Transform b in smr.bones.Where(b => b.name.StartsWith("Rig_Arm") || b.name.StartsWith("Rig_Leg") || b.name.StartsWith("Rig_Shin"))) b.localRotation = Quaternion.Euler(40f, 0f, 0f);
+                    foreach (Transform b in smr.bones.Where(b => b.name.StartsWith("Rig_Arm") || b.name.StartsWith("Rig_Leg") || b.name.StartsWith("Rig_Shin") || b.name.StartsWith("Rig_Blade"))) b.localRotation = Quaternion.Euler(40f, 0f, 0f);
                     Vector3[] at = ArmTearingTests.Skin(smr);
                     int[] tris = smr.sharedMesh.triangles;
                     var open = new System.Collections.Generic.Dictionary<(Vector3, Vector3), int>(); // every edge needs its neighbour going the other way
