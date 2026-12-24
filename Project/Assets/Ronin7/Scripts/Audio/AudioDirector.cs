@@ -574,13 +574,38 @@ namespace Ronin7.Audio
             };
         }
 
-        private void OnBoltImpact(ProjectileImpact e) => PlayAt(boltImpact, e.WorldPoint, 0.4f, Vary()); // quiet: several shooters can hit cover at once
+        /// <summary>One clip, a voice per bullet: gain and pitch. Quiet: several shooters can hit cover at once.</summary>
+        internal static (float gain, float pitch) ImpactVoice(BulletShape shape) => shape switch
+        {
+            BulletShape.Arrow => (0.35f, 1.35f),
+            BulletShape.Bolt => (0.45f, 1.8f),
+            BulletShape.Charged => (0.6f, 0.75f),
+            BulletShape.Swirl => (0.4f, 0.65f),
+            BulletShape.Grenade => (0.9f, 0.45f),
+            _ => (0.4f, 1f),
+        };
+
+        internal static (float gain, float pitch) ShotVoice(BulletShape shape) => shape switch
+        {
+            BulletShape.Arrow => (0.8f, 1.6f),
+            BulletShape.Bolt => (0.8f, 2.2f),
+            BulletShape.Charged => (0.75f, 0.65f),
+            BulletShape.Swirl => (0.5f, 0.5f),
+            BulletShape.Grenade => (0.8f, 1.1f),
+            _ => (0.6f, 1f),
+        };
+
+        private void OnBoltImpact(ProjectileImpact e)
+        {
+            var (gain, pitch) = ImpactVoice(e.Shape);
+            PlayAt(boltImpact, e.WorldPoint, gain, pitch * Vary());
+        }
         private void OnBoltFired(BoltFired e)
         {
             if (!ShouldPlaySameClip(Time.unscaledTime, lastShotCue, SameClipGap)) return; // a volley is one bang
             lastShotCue = Time.unscaledTime;
-            if (e.Loosed) PlayAt(skillKiaiPalm, e.Point, 0.8f, 1.6f * Vary()); // the palm's air blast, pitched up: a short whoosh
-            else PlayAt(boltFired, e.Point, 0.6f, Vary());
+            var (gain, pitch) = ShotVoice(e.Shape);
+            PlayAt(e.Loosed ? skillKiaiPalm : boltFired, e.Point, gain, pitch * Vary()); // loosed: the palm's air blast, pitched up into a short whoosh
         }
 
         private void OnModeChanged(GameModeChanged e)

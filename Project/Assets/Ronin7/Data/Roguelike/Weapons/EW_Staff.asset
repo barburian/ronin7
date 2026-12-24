@@ -19,6 +19,8 @@ MonoBehaviour:
   forearm: 0
   damage: 2
   ranged: 1
+  loosed: 0
+  bullet: 5
   patterns:
   - name: Bolt cast
     weight: 2
@@ -32,6 +34,7 @@ MonoBehaviour:
       boltRadius: 0.12
       unparryable: 0
       aoeRadius: 0
+      charged: 0
   - name: Jab
     weight: 1
     strikes:
@@ -44,3 +47,4 @@ MonoBehaviour:
       boltRadius: 0
       unparryable: 0
       aoeRadius: 0
+      charged: 0

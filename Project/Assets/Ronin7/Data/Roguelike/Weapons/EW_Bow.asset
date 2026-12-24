@@ -20,6 +20,7 @@ MonoBehaviour:
   damage: 2
   ranged: 1
   loosed: 1
+  bullet: 1
   patterns:
   - name: Aimed
     weight: 2
@@ -33,6 +34,7 @@ MonoBehaviour:
       boltRadius: 0.1
       unparryable: 0
       aoeRadius: 0
+      charged: 0
   - name: Snap
     weight: 1
     strikes:
@@ -45,3 +47,4 @@ MonoBehaviour:
       boltRadius: 0.1
       unparryable: 0
       aoeRadius: 0
+      charged: 0

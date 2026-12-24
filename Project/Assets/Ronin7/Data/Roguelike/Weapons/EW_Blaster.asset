@@ -19,6 +19,8 @@ MonoBehaviour:
   forearm: 0
   damage: 1.5
   ranged: 1
+  loosed: 0
+  bullet: 3
   patterns:
   - name: Burst
     weight: 2
@@ -32,6 +34,7 @@ MonoBehaviour:
       boltRadius: 0.1
       unparryable: 0
       aoeRadius: 0
+      charged: 0
     - direction: 1
       windup: 0.15
       active: 1
@@ -41,6 +44,7 @@ MonoBehaviour:
       boltRadius: 0.1
       unparryable: 0
       aoeRadius: 0
+      charged: 0
     - direction: 1
       windup: 0.15
       active: 1
@@ -50,6 +54,7 @@ MonoBehaviour:
       boltRadius: 0.1
       unparryable: 0
       aoeRadius: 0
+      charged: 0
   - name: Charged
     weight: 1
     strikes:
@@ -62,3 +67,4 @@ MonoBehaviour:
       boltRadius: 0.25
       unparryable: 0
       aoeRadius: 0
+      charged: 1

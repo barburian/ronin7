@@ -35,6 +35,7 @@ namespace Ronin7.Editor.Art
             public float radius;   // emit shape radius
             // P5-03: look. All optional; defaults = SoftDot billboard with a linear alpha fade.
             public string texture;                // SoftDot (default) | SparkStreak | Ring | Glyph
+            public bool flat;                     // lies on the floor instead of facing the camera
             public bool stretched;                // Stretched billboard along velocity (sparks)
             public float lengthScale;             // stretched length multiplier (default 2)
             public AnimationCurve sizeCurve;      // size over lifetime multiplier; null = constant
@@ -67,6 +68,8 @@ namespace Ronin7.Editor.Art
             new Spec { name = "SpectralWisp",  color = NeonPalette.Cyan,   life = 0.4f,  speed = 0.8f, size = 0.07f, max = 16, gravity = -0.35f, radius = 0.05f, sizeCurve = Grow },
             // Parry ring: one expanding ring quad, 0.12 s, <= 0.5 m. A billboard particle, so no screen flash.
             new Spec { name = "ParryRing",     color = NeonPalette.Cyan,   life = 0.12f, speed = 0f,  size = 0.5f,  max = 4,  gravity = 0f,   radius = 0.001f, texture = "Ring", sizeCurve = Grow },
+            // Grenade blast: the same ring, flat on the floor.
+            new Spec { name = "GroundRing",    color = NeonPalette.Cyan,   life = 0.35f, speed = 0f,  size = 0.5f,  max = 4,  gravity = 0f,   radius = 0.001f, texture = "Ring", sizeCurve = Grow, flat = true },
             // Posture break shards: short white stretched shards.
             new Spec { name = "PostureShard",  color = Color.white * 2f,   life = 0.35f, speed = 5f,  size = 0.03f, max = 24, gravity = 1.0f, radius = 0.05f, texture = "SparkStreak", stretched = true, lengthScale = 2f },
             // Spawn embers / pickup glints: rise slowly.
@@ -421,7 +424,7 @@ namespace Ronin7.Editor.Art
             var sub = ps.subEmitters; sub.enabled = false;
 
             var renderer = go.GetComponent<ParticleSystemRenderer>();
-            renderer.renderMode = spec.stretched ? ParticleSystemRenderMode.Stretch : ParticleSystemRenderMode.Billboard;
+            renderer.renderMode = spec.stretched ? ParticleSystemRenderMode.Stretch : spec.flat ? ParticleSystemRenderMode.HorizontalBillboard : ParticleSystemRenderMode.Billboard;
             if (spec.stretched) { renderer.lengthScale = spec.lengthScale > 0f ? spec.lengthScale : 2f; renderer.velocityScale = 0f; }
             renderer.alignment = ParticleSystemRenderSpace.View;
             renderer.sharedMaterial = mat;

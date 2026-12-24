@@ -708,8 +708,8 @@ namespace Ronin7.Enemies
                 direction = StrikeDirection.Overhead, windup = 1.8f, active = 1f, recovery = 1.6f, unparryable = true, aoeRadius = radius } },
         };
 
-        /// <summary>P8-02c: wired by ProjectilePool (Enemies cannot see Ship): owner, muzzle, rotation, speed, damage, life, radius, colour, gravity.</summary>
-        public static System.Action<GameObject, Vector3, Quaternion, float, float, float, float, Color, float> FireProjectile;
+        /// <summary>P8-02c: wired by ProjectilePool (Enemies cannot see Ship): owner, muzzle, rotation, speed, damage, life, radius, colour, gravity, shape.</summary>
+        public static System.Action<GameObject, Vector3, Quaternion, float, float, float, float, Color, float, BulletShape> FireProjectile;
         public const float KiteMin = 5f, KiteMax = 7f;
         /// <summary>Bolts aim at the upper chest: the body capsule ends at the eyes, so one aimed there slid over a standing player.</summary>
         internal const float AimBelowEyes = 0.3f;
@@ -738,8 +738,9 @@ namespace Ronin7.Enemies
             Vector3 aim = cam != null ? cam.transform.position + Vector3.down * AimBelowEyes
                 : target != null ? target.transform.position + Vector3.up * (1.6f - AimBelowEyes) : muzzle + transform.forward * 5f;
             Vector3 dir = BallisticDirection(muzzle, aim, s.boltSpeed, s.boltGravity);
-            FireProjectile(gameObject, muzzle, Quaternion.LookRotation(dir), s.boltSpeed, AttackDamage, 4f, s.boltRadius, OpenColor, s.boltGravity); // BUG-39: gold = "send it back" (Reflect)
-            EventBus.Publish(new BoltFired(muzzle, WeaponKit != null && WeaponKit.loosed));
+            BulletShape shape = s.charged ? BulletShape.Charged : WeaponKit != null ? WeaponKit.bullet : BulletShape.Orb;
+            FireProjectile(gameObject, muzzle, Quaternion.LookRotation(dir), s.boltSpeed, AttackDamage, 4f, s.boltRadius, OpenColor, s.boltGravity, shape); // BUG-39: gold = "send it back" (Reflect)
+            EventBus.Publish(new BoltFired(muzzle, WeaponKit != null && WeaponKit.loosed, shape));
         }
 
         protected override void OnActiveEnd()

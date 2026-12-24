@@ -32,6 +32,8 @@ namespace Ronin7.Enemies
         private Rigidbody body;
         private SphereCollider sphere;
         private TrailRenderer trail;
+        private MeshFilter filter;
+        private Mesh orbMesh;              // the pool's sphere: drones and anything without a weapon
 
         private GameObject owner;          // the firer, so a bolt can't damage its own shooter
         private float damage;
@@ -39,6 +41,16 @@ namespace Ronin7.Enemies
         private float speed;               // units/sec along transform.forward
         private float lifeRemaining;
         private bool live;
+        private BulletShape shape;
+        private Transform homing;          // the player's head while the staff orb still curves, else null
+        private float turnLeft;            // degrees it may still curve
+        private float stuckLeft;           // seconds an arrow stays where it hit
+        private float floorY;
+
+        /// <summary>The player's own blue: the colour of a bolt that was sent back.</summary>
+        internal static readonly Color ReflectedColor = new Color(0.2f, 0.7f, 1f);
+        /// <summary>The staff orb flies straight from here on (m), so a late sidestep always beats it.</summary>
+        internal const float CurveStop = 2.5f;
         private bool reflected;            // P3-05: already deflected by the player's blade (once per bolt)
 
         /// <summary>P3-05: minimum blade speed (m/s) that deflects a bolt instead of letting it through.</summary>
@@ -53,7 +65,7 @@ namespace Ronin7.Enemies
             int n = 0;
             foreach (var p in flying)
             {
-                if (p.reflected || p.owner == player || !IsIncoming(p.transform.position, p.transform.forward, at)) continue;
+                if (!p.live || p.reflected || p.owner == player || !IsIncoming(p.transform.position, p.transform.forward, at)) continue;
                 p.Reflect(player);
                 n++;
             }
@@ -101,6 +113,8 @@ namespace Ronin7.Enemies
             sphere = GetComponent<SphereCollider>();
             sphere.isTrigger = true;            // overlap detection; we resolve damage ourselves
             trail = GetComponent<TrailRenderer>();
+            filter = GetComponent<MeshFilter>();
+            if (filter != null) orbMesh = filter.sharedMesh;
         }
 
         /// <summary>
@@ -110,7 +124,8 @@ namespace Ronin7.Enemies
         /// </summary>
         public void Launch(ProjectilePool owningPool, GameObject firer, Vector3 worldPosition,
             Quaternion worldRotation, float boltSpeed, float boltDamage, float lifetime,
-            float radius, Color color, Transform parent, float boltGravity = 0f)
+            float radius, Color color, Transform parent, float boltGravity = 0f,
+            BulletShape boltShape = BulletShape.Orb)
         {
             gravity = boltGravity;
             pool = owningPool;
@@ -119,31 +134,42 @@ namespace Ronin7.Enemies
             damage = boltDamage;
             lifeRemaining = lifetime;
             reflected = false;
+            shape = boltShape;
+            BulletModels.Look look = BulletModels.LookFor(shape);
+            stuckLeft = 0f;
+            turnLeft = look.TurnMax;
+            var cam = look.TurnRate > 0f ? Camera.main : null;
+            homing = cam != null ? cam.transform : null;
+            floorY = firer != null ? Mathf.Min(0f, firer.transform.position.y) : float.NegativeInfinity;
+            if (filter != null) filter.sharedMesh = shape == BulletShape.Orb ? orbMesh : BulletModels.MeshFor(shape);
 
             transform.SetParent(parent, worldPositionStays: true);
             transform.SetPositionAndRotation(worldPosition, worldRotation);
             transform.localScale = Vector3.one * (radius * 2f);
             sphere.radius = 0.5f; // unit sphere scaled by localScale → world radius == radius
 
-            ApplyTint(color);
             gameObject.SetActive(true);
             if (trail != null)
             {
-                trail.startWidth = radius * 1.7f;
+                trail.time = look.TrailTime;
+                trail.startWidth = radius * look.TrailWidth;
                 trail.endWidth = 0f;
-                trail.startColor = new Color(color.r, color.g * 0.65f, color.b * 0.5f); // additive: pure gold reads green
-                trail.endColor = new Color(color.r, color.g * 0.4f, 0f, 0f);
                 trail.Clear(); // pooled: no streak from where the last bolt died
             }
+            SetColor(color, new Color(color.r, color.g * 0.65f, color.b * 0.5f), new Color(color.r, color.g * 0.4f, 0f, 0f)); // additive: pure gold reads green
             live = true;
             OnLaunched();
         }
 
         private void Update()
         {
-            if (!live) return;
-
             float dt = Time.deltaTime;
+            if (!live)
+            {
+                if (stuckLeft > 0f && (stuckLeft -= dt) <= 0f) Recycle();
+                return;
+            }
+
             lifeRemaining -= dt;
             if (lifeRemaining <= 0f)
             {
@@ -156,6 +182,12 @@ namespace Ronin7.Enemies
                 Vector3 v = transform.forward * speed + Vector3.down * (gravity * dt);
                 speed = v.magnitude;
                 transform.rotation = Quaternion.LookRotation(v);
+            }
+
+            if (homing != null)
+            {
+                Vector3 to = homing.position + Vector3.down * Enemy.AimBelowEyes - transform.position;
+                transform.rotation = Quaternion.LookRotation(Curve(transform.forward, to, BulletModels.LookFor(shape).TurnRate * dt, ref turnLeft));
             }
 
             float worldRadius = sphere.radius * MaxAbsScale();
@@ -181,6 +213,30 @@ namespace Ronin7.Enemies
             }
 
             transform.position += step;
+            if (gravity > 0f && transform.position.y < floorY) // a lob that missed: it used to sink through the floor
+            {
+                transform.position += Vector3.up * (floorY - transform.position.y);
+                Land(transform.position);
+            }
+        }
+
+        /// <summary>Pure: <paramref name="dir"/> bent toward <paramref name="to"/> by at most <paramref name="step"/> degrees and what is
+        /// <paramref name="left"/> of the total. Straight once closer than <see cref="CurveStop"/> or flown past.</summary>
+        internal static Vector3 Curve(Vector3 dir, Vector3 to, float step, ref float left)
+        {
+            if (to.sqrMagnitude < CurveStop * CurveStop || Vector3.Dot(dir, to) <= 0f) left = 0f;
+            if (left <= 0f) return dir;
+            Vector3 bent = Vector3.RotateTowards(dir, to.normalized, Mathf.Min(step, left) * Mathf.Deg2Rad, 0f);
+            left -= Vector3.Angle(dir, bent);
+            return bent;
+        }
+
+        /// <summary>Ends on something solid: an arrow stays stuck for a moment, the rest go straight back to the pool.</summary>
+        private void Land(Vector3 point)
+        {
+            EventBus.Publish(new ProjectileImpact(point, shape, reflected));
+            stuckLeft = BulletModels.LookFor(shape).Stick;
+            if (stuckLeft > 0f) live = false; else Recycle();
         }
 
         private void OnTriggerEnter(Collider other)
@@ -232,8 +288,7 @@ namespace Ronin7.Enemies
             if (other == null) return false;
             if (other.GetComponentInParent<Cover>() != null) // cover stops every bolt, sent back or not
             {
-                EventBus.Publish(new ProjectileImpact(point));
-                Recycle();
+                Land(point);
                 return true;
             }
 
@@ -249,7 +304,7 @@ namespace Ronin7.Enemies
             {
                 if (blade != null && BladeAbsorbs(blade.IsShield, blade.Speed, IsHeld(blade)))
                 {
-                    EventBus.Publish(new ProjectileImpact(point)); // A15.7 / R10: a slow shield or held blade eats the bolt, no damage, no PlayerHit
+                    EventBus.Publish(new ProjectileImpact(point, shape, reflected)); // A15.7 / R10: a slow shield or held blade eats the bolt, no damage, no PlayerHit
                     Recycle();
                     return true;
                 }
@@ -265,7 +320,7 @@ namespace Ronin7.Enemies
             if (!ShouldDamage(owner, other.transform, damageable?.IsAlive ?? false)) return false;
             if (other.GetComponentInParent<CharacterController>() != null && IncomingGuard.TryBlock(owner, point, false))
             {
-                EventBus.Publish(new ProjectileImpact(point)); // P10-04a Spirit Blade guard eats the bolt: no damage, no PlayerHit
+                EventBus.Publish(new ProjectileImpact(point, shape, reflected)); // P10-04a Spirit Blade guard eats the bolt: no damage, no PlayerHit
                 Recycle();
                 return true;
             }
@@ -274,7 +329,7 @@ namespace Ronin7.Enemies
             OnHit(point, damageable);
             if (other.GetComponentInParent<CharacterController>() != null && !(damageable is Health h && h.IsInvulnerable))
                 EventBus.Publish(new PlayerHit(damage, point, owner != null ? owner.transform.position : point));
-            EventBus.Publish(new ProjectileImpact(point));
+            EventBus.Publish(new ProjectileImpact(point, shape, reflected));
             Recycle();
             return true;
         }
@@ -300,7 +355,9 @@ namespace Ronin7.Enemies
             owner = playerRoot;
             speed *= 2f;
             gravity = 0f;
+            homing = null;
             reflected = true;
+            SetColor(ReflectedColor, ReflectedColor, new Color(ReflectedColor.r, ReflectedColor.g, ReflectedColor.b, 0f));
         }
 
         private void Recycle()
@@ -318,8 +375,9 @@ namespace Ronin7.Enemies
             return Mathf.Max(Mathf.Abs(s.x), Mathf.Max(Mathf.Abs(s.y), Mathf.Abs(s.z)));
         }
 
-        private void ApplyTint(Color color)
+        private void SetColor(Color color, Color trailStart, Color trailEnd)
         {
+            if (trail != null) { trail.startColor = trailStart; trail.endColor = trailEnd; }
             var r = GetComponentInChildren<Renderer>();
             if (r == null) return;
             RendererTint.Apply(r, color);
@@ -338,6 +396,10 @@ namespace Ronin7.Enemies
     public readonly struct ProjectileImpact
     {
         public readonly Vector3 WorldPoint;
-        public ProjectileImpact(Vector3 worldPoint) => WorldPoint = worldPoint;
+        public readonly BulletShape Shape;
+        /// <summary>The player had sent it back.</summary>
+        public readonly bool Reflected;
+        public ProjectileImpact(Vector3 worldPoint, BulletShape shape = BulletShape.Orb, bool reflected = false)
+        { WorldPoint = worldPoint; Shape = shape; Reflected = reflected; }
     }
 }

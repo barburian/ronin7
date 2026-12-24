@@ -20,6 +20,7 @@ MonoBehaviour:
   damage: 2
   ranged: 1
   loosed: 1
+  bullet: 2
   patterns:
   - name: Bolt
     weight: 1
@@ -33,3 +34,4 @@ MonoBehaviour:
       boltRadius: 0.06
       unparryable: 0
       aoeRadius: 0
+      charged: 0

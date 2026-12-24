@@ -23,6 +23,8 @@ namespace Ronin7.Enemies
         public bool Parryable => !Ranged && !unparryable;
         /// <summary>P8-06: &gt; 0 = a ground AoE: lands on anyone within this radius (m) of the body, facing ignored.</summary>
         public float aoeRadius;
+        /// <summary>The blaster's big shot: flies as <see cref="Ronin7.Combat.BulletShape.Charged"/> instead of the weapon's own bullet.</summary>
+        public bool charged;
         public static Strike Chop => new Strike { direction = StrikeDirection.Overhead, windup = 1f, active = 1f, recovery = 1f };
     }
 
@@ -62,6 +64,8 @@ namespace Ronin7.Enemies
         public bool ranged;
         [Tooltip("Bow, crossbow, thrown bomb: the shot whooshes instead of banging.")]
         public bool loosed;
+        [Tooltip("What this weapon's shots look and sound like (BulletModels: mesh, trail, spin, curve).")]
+        public Ronin7.Combat.BulletShape bullet;
         public List<AttackPattern> patterns = new List<AttackPattern> { new AttackPattern() };
 
         /// <summary>Applies this weapon's stat mods to the body's (runtime, already-scaled) definition.</summary>

@@ -41,6 +41,8 @@ namespace Ronin7.Audio.Vfx
         private static readonly Color32 PostureBlue = new Color32(80, 140, 255, 255);
         private static readonly Color32 OverdriveMagenta = new Color32(255, 50, 180, 255);
         private static readonly Color32 SpawnViolet = new Color32(170, 90, 255, 255);
+        private const float BlastRingSize = 2.4f;
+        private static readonly Color32 BulletGold = new Color32(255, 170, 60, 255), BulletBlue = new Color32(50, 180, 255, 255);
         private const float RingSize = 0.5f;      // parry ring <= 0.5 m
         private static readonly Color32 WeaknessTint = new Color32(255, 200, 60, 255);  // gold
 
@@ -53,7 +55,7 @@ namespace Ronin7.Audio.Vfx
         private VfxPool pool;
         private Material dissolveMat;
         private ParticleSystem spark, blood, deflect, hitFlash, death, bolt;
-        private ParticleSystem streak, wisp, ring, shard, embers, glyph; // P5-03
+        private ParticleSystem streak, wisp, ring, groundRing, shard, embers, glyph; // P5-03
         private Afterimage afterimage;
         private UnbrokenShell shell;
         private WaveFx slashWave, bashWave, windWall;
@@ -92,12 +94,13 @@ namespace Ronin7.Audio.Vfx
             streak = Load("SparkStreakFx");
             wisp = Load("SpectralWisp");
             ring = Load("ParryRing");
+            groundRing = Load("GroundRing");
             shard = Load("PostureShard");
             embers = Load("SpawnEmbers");
             glyph = Load("GlyphPuff");
             // The first hit of a run used to build spark + blood + hit-flash rings in one frame (~5.7 ms measured on PC,
             // several times that on Quest). Rings never shrink, so prewarming the common ones costs nothing later.
-            pool.Prewarm(spark); pool.Prewarm(blood); pool.Prewarm(hitFlash); pool.Prewarm(death); pool.Prewarm(embers);
+            pool.Prewarm(spark); pool.Prewarm(blood); pool.Prewarm(hitFlash); pool.Prewarm(death); pool.Prewarm(embers); pool.Prewarm(groundRing);
             afterimage = new Afterimage(transform, Resources.Load<Material>("Vfx/MirrorGhost"));
             var shellPrefab = Resources.Load<GameObject>("VfxShell/UnbrokenShell");
             if (shellPrefab != null) shell = new UnbrokenShell(transform, shellPrefab);
@@ -343,7 +346,21 @@ namespace Ronin7.Audio.Vfx
         internal static Color32 BoonTint(BoonRarity r)
             => r == BoonRarity.Epic ? BoonEpic : r == BoonRarity.Duo ? BoonDuo : r == BoonRarity.Rare ? BoonRare : BoonCommon;
 
-        private void OnBoltImpact(ProjectileImpact e) { HandledCount++; Emit(bolt, e.WorldPoint, BoltBurst); }
+        private void OnBoltImpact(ProjectileImpact e)
+        {
+            HandledCount++;
+            Color32 tint = e.Reflected ? BulletBlue : BulletGold;
+            switch (e.Shape)
+            {
+                case BulletShape.Bolt: Emit(spark, e.WorldPoint, BoltBurst, GoldWhiteTint); break;      // hard steel spark
+                case BulletShape.Swirl: Emit(ring, e.WorldPoint, 1, tint, RingSize); Emit(wisp, e.WorldPoint, 6, tint); break; // ripple
+                case BulletShape.Grenade: // looks only: the hit is still the grenade itself
+                    Emit(death, e.WorldPoint, DeathBurst * 2, tint, 0.12f);
+                    Emit(groundRing, new Vector3(e.WorldPoint.x, 0.05f, e.WorldPoint.z), 1, tint, BlastRingSize);
+                    break;
+                default: Emit(bolt, e.WorldPoint, e.Shape == BulletShape.Charged ? BoltBurst * 2 : e.Shape == BulletShape.Arrow ? BoltBurst / 2 : BoltBurst); break;
+            }
+        }
 
         private void Emit(ParticleSystem prefab, Vector3 point, int baseCount, Color32? tint = null, float? size = null, Vector3? velocity = null, bool shared = false)
         {

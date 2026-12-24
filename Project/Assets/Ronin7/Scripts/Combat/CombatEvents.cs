@@ -52,13 +52,17 @@ namespace Ronin7.Combat
         { Point = point; Attacker = attacker; Pitch = pitch; Heavy = heavy; Ranged = ranged; }
     }
 
+    /// <summary>What a shot looks and sounds like. Serialized in the weapon data: append-only; Orb (0) = a shooter without a weapon.</summary>
+    public enum BulletShape { Orb, Arrow, Bolt, Energy, Charged, Swirl, Grenade }
+
     /// <summary>An enemy's shot has just left the muzzle.</summary>
     public readonly struct BoltFired
     {
         public readonly Vector3 Point;
         /// <summary>An arrow or a throw, not a gun.</summary>
         public readonly bool Loosed;
-        public BoltFired(Vector3 point, bool loosed = false) { Point = point; Loosed = loosed; }
+        public readonly BulletShape Shape;
+        public BoltFired(Vector3 point, bool loosed = false, BulletShape shape = BulletShape.Orb) { Point = point; Loosed = loosed; Shape = shape; }
     }
 
     /// <summary>An enemy attack landed on the player.</summary>

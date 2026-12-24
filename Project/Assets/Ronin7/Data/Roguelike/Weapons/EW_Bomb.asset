@@ -20,6 +20,7 @@ MonoBehaviour:
   damage: 1
   ranged: 1
   loosed: 1
+  bullet: 6
   patterns:
   - name: Lob
     weight: 1
@@ -33,3 +34,4 @@ MonoBehaviour:
       boltRadius: 0.16
       unparryable: 0
       aoeRadius: 0
+      charged: 0

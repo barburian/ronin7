@@ -1,3 +1,4 @@
+using Ronin7.Combat;
 using Ronin7.Enemies;
 using Ronin7.World;
 using UnityEditor;
@@ -139,10 +140,10 @@ namespace Ronin7.EditorTools
         private static AttackPattern Pat(string name, int weight, params Strike[] strikes) =>
             new AttackPattern { name = name, weight = weight, strikes = new System.Collections.Generic.List<Strike>(strikes) };
 
-        private static Strike Shot(float windup, float recovery, float speed, float gravity, float radius) => new Strike
+        private static Strike Shot(float windup, float recovery, float speed, float gravity, float radius, bool charged = false) => new Strike
         {
             direction = StrikeDirection.Aim, windup = windup, active = 1f, recovery = recovery,
-            boltSpeed = speed, boltGravity = gravity, boltRadius = radius,
+            boltSpeed = speed, boltGravity = gravity, boltRadius = radius, charged = charged,
         };
 
         // P8-03 melee strike: windup multiplier on the body's telegraph; dodge = unparryable (a blade parry won't stop it).
@@ -180,12 +181,22 @@ namespace Ronin7.EditorTools
             "Crossbow" => new[] { Pat("Bolt", 1, Shot(0.6f, 2.5f, 10f, 0f, 0.06f)) },
             // Burst shots 1-2 recover at 0.3x so the 3 bolts read as one burst, not three separate attacks.
             "Blaster" => new[] { Pat("Burst", 2, Shot(0.8f, 0.3f, 6f, 0f, 0.1f), Shot(0.15f, 0.3f, 6f, 0f, 0.1f), Shot(0.15f, 1f, 6f, 0f, 0.1f)),
-                                 Pat("Charged", 1, Shot(1.4f, 1f, 3f, 0f, 0.25f)) },
+                                 Pat("Charged", 1, Shot(1.4f, 1f, 3f, 0f, 0.25f, charged: true)) },
             "Banner" => new[] { Pat("Banner jab", 1, Hit(StrikeDirection.Thrust, 1.3f)) }, // P8-06: weak, slow
             // P13-09 Sapper: a slow, high-ish lob (7 m/s under 5 m/s^2 reaches the 7 m kite band) that a swing bats back (Projectile reflect).
             "Bomb" => new[] { Pat("Lob", 1, Shot(1.3f, 1.2f, 7f, 5f, 0.16f)) },
             "Staff" => new[] { Pat("Bolt cast", 2, Shot(1.2f, 1f, 4f, 0f, 0.12f)), Pat("Jab", 1, Hit(StrikeDirection.Thrust, 1f)) },
             _ => new[] { new AttackPattern() },
+        };
+
+        internal static BulletShape BulletFor(string weapon) => weapon switch
+        {
+            "Bow" => BulletShape.Arrow,
+            "Crossbow" => BulletShape.Bolt,
+            "Blaster" => BulletShape.Energy,
+            "Staff" => BulletShape.Swirl,
+            "Bomb" => BulletShape.Grenade,
+            _ => BulletShape.Orb,
         };
 
         internal static void AssignKits(EnemySpawnTable table)
@@ -291,6 +302,7 @@ namespace Ronin7.EditorTools
                 def.patterns = new System.Collections.Generic.List<AttackPattern>(PatternsFor(spec.name));
                 def.ranged = def.patterns.Exists(p => p.strikes.Exists(k => k.Ranged));
                 def.loosed = spec.name is "Bow" or "Crossbow" or "Bomb";
+                def.bullet = BulletFor(spec.name);
                 def.forearm = spec.name == "Shield";
                 if (spec.parts != null)
                 {
