@@ -158,11 +158,15 @@ First list (24):
 - [ ] B6-4 Thumbs and the axe handle (K4)
 - [ ] B6-5 Test left-handed play and the untested rooms (K5)
 - [ ] B6-6 Weird poses (user, 2026-12-24, with a picture): one body stands with its elbows out and its hands dangling. Check every enemy, boss and weapon pair standing, walking, warning, attacking, reloading, staggered and dying, front and side, and fix each odd pose. A test measures the arm angle of every body at rest, so it cannot come back
+- [ ] B6-7 Walking like wooden puppets (user, 2026-12-24, "again"). Check every enemy and boss walking, running, sidestepping, backing off, starting, stopping and turning, as film strips and measured (knee and elbow bend, hip and chest turn, foot sliding, weight shift). Compare with 0.18.6, fix the cause in the shared walk code first, then the bodies that still look stiff
 
 ### B7. Release 0.19.0
 - [ ] Both test gates, Quest render check, 16-pair video
 - [ ] Update the design doc, the playtest checklist and the test baseline
 - [ ] One signed Quest build, installed only on the user's word
+
+### After 0.19.0
+- [ ] N1 Controls page (user, 2026-12-24): swap actions between buttons, with a reset to default. A swap never leaves an action without a button, tap and hold pairs keep working, and every tip shows the new button. Works left-handed too
 
 ---
 
@@ -179,7 +183,7 @@ Suggested extra test build after B2, so slow time and bullets get a headset chec
 | D1 | Do achievements give a reward? | No, only the badge. Echo rewards would change the balance |
 | D2 | Connect to Meta or Steam achievements now? | Later. It needs the store app and an extra package |
 | D3 | Are the slow-time boons too strong once you move normally? | Keep the numbers, judge in the headset |
-| D4 | Left-handed: B opens the skill panel and is also Phase Step | Needs a button choice |
+| D4 | Left-handed: B opens the skill panel and is also Phase Step | Left-handed, Phase Step is a tap on Y (Mirror stays on hold Y). Suggested to the user 2026-12-24 |
 | D5 | Headhunter adds nothing when you have Weakpoint Sight | Make them add up |
 | D6 | Riposte's +75 % is cut by the shared damage limit | Say so on the card |
 | D7 | Should Paper Ward stop the Volatile elite's death blast? | Yes |
