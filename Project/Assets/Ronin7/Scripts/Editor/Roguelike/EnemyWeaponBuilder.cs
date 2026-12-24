@@ -387,6 +387,7 @@ namespace Ronin7.EditorTools
                     else if (gen != null) MakeMesh(root.transform, gen, fit, mats[(int)M.Brass]);
                     else foreach (var p in spec.parts) MakePart(root.transform, p, mats[(int)p.mat]);
                     if (gen != null && spec.name == "Bow") SplitString(root.transform, gen);
+                    if (gen != null && spec.name == "HeavyAxe") SlimGrip(root.transform, gen);
                     var built = PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
                     Object.DestroyImmediate(root);
                     // A user mesh swapped into def.prefab survives a re-run.
@@ -488,6 +489,24 @@ namespace Ronin7.EditorTools
             skin.skinnedMotionVectors = false;
         }
 
+        /// <summary>B6-4: the axe's haft is 7 cm thick and burst through every fist; the whole haft slims to what the fists close round (its triangles are too long to narrow only the grip).</summary>
+        private static void SlimGrip(Transform root, GameObject gen)
+        {
+            var blade = root.Find("Mesh").GetComponentInChildren<MeshFilter>(true);
+            var mesh = Object.Instantiate(gen.GetComponentInChildren<MeshFilter>(true).sharedMesh);
+            Matrix4x4 toRoot = root.worldToLocalMatrix * blade.transform.localToWorldMatrix, back = toRoot.inverse;
+            mesh.vertices = System.Array.ConvertAll(mesh.vertices, v =>
+            {
+                Vector3 p = toRoot.MultiplyPoint3x4(v);
+                var middle = new Vector3(0.008f - 0.038f * p.z, 0.0145f - 0.055f * p.z, p.z); // the haft leans a little
+                Vector3 slim = middle + (p - middle) * 0.55f;
+                slim -= new Vector3(0.008f, 0.0145f) * (1f - Mathf.Clamp01(p.z / 0.5f)); // onto the handle axis at the hand
+                slim.z = p.z;
+                return back.MultiplyPoint3x4(Vector3.Lerp(slim, p, Mathf.SmoothStep(0f, 1f, (p.z - 0.5f) / 0.08f)));
+            });
+            blade.sharedMesh = SaveMesh(mesh, "EW_HeavyAxe_Grip");
+        }
+
         private static Mesh SaveMesh(Mesh mesh, string name)
         {
             string path = PrefabFolder + "/" + name + ".asset";
@@ -495,8 +514,21 @@ namespace Ronin7.EditorTools
             var old = AssetDatabase.LoadAssetAtPath<Mesh>(path);
             if (old == null) { AssetDatabase.CreateAsset(mesh, path); return mesh; }
             EditorUtility.CopySerialized(mesh, old);
+            old.vertices = mesh.vertices; old.RecalculateBounds(); // a loaded mesh keeps its old vertices otherwise
+            EditorUtility.SetDirty(old);
             Object.DestroyImmediate(mesh);
             return old;
+        }
+
+        /// <summary>Only the axe's haft; nothing else is rebuilt.</summary>
+        [MenuItem("Tools/Space Samurai/Roguelike/Slim Axe Grip (additive)")]
+        public static void SlimAxeGrip()
+        {
+            string path = PrefabFolder + "/EW_HeavyAxe.prefab";
+            var root = PrefabUtility.LoadPrefabContents(path);
+            SlimGrip(root.transform, AssetDatabase.LoadAssetAtPath<GameObject>(GenFolder + "/HeavyAxe.prefab"));
+            PrefabUtility.SaveAsPrefabAsset(root, path);
+            PrefabUtility.UnloadPrefabContents(root);
         }
 
         /// <summary>Only the bow prefab and its two string ends; nothing else is rebuilt.</summary>

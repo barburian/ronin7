@@ -108,6 +108,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2890307795229331337, guid: 859dc4a669b38c647a5a6a4ff80d46ac, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 1c8a922c1fb0ba944b88f3d00e032ea2, type: 2}
     - target: {fileID: 3294111808510217302, guid: 859dc4a669b38c647a5a6a4ff80d46ac, type: 3}
       propertyPath: m_Name
       value: Blade

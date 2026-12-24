@@ -34,6 +34,14 @@ namespace Ronin7.EditorTools
             ["Broker"] = (new Vector3(0f, 0.012f, -0.01f), 10f), // half way to the blaster's pistol grip, behind and below his socket: his baton is in the same hand
         };
 
+        /// <summary>Thumbs that miss the shared goal across the fingers: too short for it (Kerrax) or longer than a thin handle is wide (Edition).
+        /// <c>at</c> = where the thumb aims, from the handle axis at the thumb's root (m, hand frame), <c>bend</c> = how far its tip half curls round the handle (degrees).</summary>
+        internal static readonly Dictionary<string, (Vector3 at, float bend)> Thumbs = new Dictionary<string, (Vector3, float)>
+        {
+            ["Kerrax"] = (new Vector3(-0.01f, 0.012f, -0.03f), 30f),
+            ["Ronin-7_Edition_Clone"] = (new Vector3(0f, -0.027f, -0.008f), 75f),
+        };
+
         [Serializable] internal class Source { public string mesh; public Vector3 mainPos, offPos; public Quaternion mainRot, offRot; }
 
         [MenuItem("Tools/Space Samurai/Roguelike/Close Enemy Fists (additive)")]
@@ -88,8 +96,9 @@ namespace Ronin7.EditorTools
             var (roll, elbow) = grunt ? EnemyPrefabBaker.HungByEye[body] : default;
             Quaternion lower = Quaternion.AngleAxis(roll - elbow - NpcWalkAnimator.DefaultArmsDownDegrees, Vector3.forward);
             if (grunt) main.localRotation = lower * Quaternion.Euler(0f, 6f, 0f) * Quaternion.Inverse(lower) * main.localRotation;
-            Close(mesh, smr, main, true, grunt ? 14f : drop, Tight.TryGetValue(body, out var grip) ? grip : ((Vector3, float)?)null, grunt ? lower * Vector3.up : (Vector3?)null);
-            Close(mesh, smr, off, false, drop);
+            var thumb = Thumbs.TryGetValue(body, out var set) ? set : ((Vector3, float)?)null;
+            Close(mesh, smr, main, true, grunt ? 14f : drop, Tight.TryGetValue(body, out var grip) ? grip : ((Vector3, float)?)null, grunt ? lower * Vector3.up : (Vector3?)null, thumb);
+            Close(mesh, smr, off, false, drop, thumb: thumb);
             SmoothNormals(mesh, original);
             if (sword != null) HoldKatana(sword, main, src);
             return (mesh, src, smr);
@@ -122,7 +131,7 @@ namespace Ronin7.EditorTools
         }
 
         /// <summary>One hand, worked in its forearm bone's space.</summary>
-        private static void Close(Mesh mesh, SkinnedMeshRenderer smr, Transform socket, bool right, float drop, (Vector3 at, float lean)? grip = null, Vector3? upward = null)
+        private static void Close(Mesh mesh, SkinnedMeshRenderer smr, Transform socket, bool right, float drop, (Vector3 at, float lean)? grip = null, Vector3? upward = null, (Vector3 at, float bend)? thumb = null)
         {
             Transform bone = socket.parent;
             int b = Array.IndexOf(smr.bones, bone);
@@ -151,7 +160,7 @@ namespace Ronin7.EditorTools
 
             Vector3 arm = socket.localPosition.normalized, forward = socket.localRotation * Vector3.forward, up = upward ?? bone.InverseTransformDirection(Vector3.up);
             float scale = bone.lossyScale.x;
-            var fist = Curl(points.ToArray(), links, arm, forward, up, scale, right, drop);
+            var fist = Curl(points.ToArray(), links, arm, forward, up, scale, right, drop, thumbTo: thumb);
             socket.localRotation = Quaternion.FromToRotation(forward, fist.axis) * socket.localRotation;
             socket.localPosition = fist.grip;
             if (grip is (Vector3 at, float lean))
@@ -172,7 +181,7 @@ namespace Ronin7.EditorTools
         /// <summary>Pure: bends an open five-finger hand round a handle. Finds the fingers as the far ends of the surface (distance along the
         /// skin from the elbow), wraps each one round the handle by its own length, lays the thumb across, then turns the wrist until the
         /// handle points along <paramref name="forward"/> and lowers it <paramref name="drop"/> degrees, bending the wrist <see cref="WristTilt"/> at most. <paramref name="scale"/> = metres per unit.</summary>
-        internal static (Vector3[] points, Vector3 grip, Vector3 axis) Curl(Vector3[] v, HashSet<int>[] links, Vector3 arm, Vector3 forward, Vector3 up, float scale, bool right, float drop = WristTilt, float deep = 0f)
+        internal static (Vector3[] points, Vector3 grip, Vector3 axis) Curl(Vector3[] v, HashSet<int>[] links, Vector3 arm, Vector3 forward, Vector3 up, float scale, bool right, float drop = WristTilt, float deep = 0f, (Vector3 at, float bend)? thumbTo = null)
         {
             int n = v.Length;
             float m = 1f / scale; // one metre
@@ -294,12 +303,16 @@ namespace Ronin7.EditorTools
             Vector3 root = Mean(hand.Where(i => own[i] == thumb && d[i] < web + 0.008f && d[i] > web - 0.012f).Select(i => c[i])), line = (c[thumb] - root).normalized;
             root -= line * (0.018f * m);
             var goal = new Vector3(axis.x + 0.004f, axis.y - radius - 0.0085f, Mathf.Max(indexZ, root.z + 0.012f)) - root;
+            if (thumbTo != null) goal = new Vector3(axis.x, axis.y, root.z) + thumbTo.Value.at * m - root;
             Vector3 hinge = Vector3.Cross(line, goal).normalized; float turn = Mathf.Min(Vector3.Angle(line, goal), 70f);
+            float thumbLength = Vector3.Dot(c[thumb] - root, line);
+            Vector3 joint = root + Quaternion.AngleAxis(turn * Smooth(0.5f * thumbLength * scale / 0.045f), hinge) * line * (0.5f * thumbLength);
             foreach (int i in hand)
             {
                 Vector3 p = c[i] - root; float u = Vector3.Dot(p, line);
                 if (finger[i] || u <= 0f || (p - line * u).magnitude > 0.034f * m || (own[i] != thumb && u > 0.035f * m)) continue;
                 o[i] = root + Quaternion.AngleAxis(turn * Smooth(u * scale / 0.045f), hinge) * p;
+                if (thumbTo != null) o[i] = joint + Quaternion.AngleAxis(thumbTo.Value.bend * Smooth((u / thumbLength - 0.35f) / 0.3f), Vector3.forward) * (o[i] - joint);
             }
 
             // Wrist: roll the forearm until the handle points forward, then lower it.

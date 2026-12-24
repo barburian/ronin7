@@ -81,6 +81,17 @@ namespace Ronin7.Tests.EditMode
             }
         }
 
+        // B6-4: at 35 mm the axe's haft burst through every fist.
+        [Test]
+        public void AxeHaft_FitsInTheClosedFist()
+        {
+            var filter = EnemyWeaponBuilder.Load("HeavyAxe").prefab.GetComponentInChildren<MeshFilter>(true);
+            var root = filter.transform.root;
+            var haft = filter.sharedMesh.vertices.Select(v => root.InverseTransformPoint(filter.transform.TransformPoint(v))).Where(p => Mathf.Abs(p.z) < 0.06f).ToList();
+            Assert.Greater(haft.Count, 0);
+            Assert.Less(haft.Max(p => new Vector2(p.x, p.y).magnitude), 0.026f);
+        }
+
         // The two bosses with a baked sword: shoulder to BladeTip is their parry line (numbers from before the fists).
         [TestCase("Kerrax", 0.7314f, 0.8298f, 1.1012f)] [TestCase("Ronin-7_Edition_Clone", 0.5570f, 0.8815f, 0.9878f)]
         public void BakedSwordBoss_HoldsTheNewSword_WithItsTipWhereItWas(string body, float x, float y, float z)
