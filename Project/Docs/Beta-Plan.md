@@ -165,9 +165,9 @@ First list (24):
 - [x] B6-9 Take the Program Grunt out of every sector, Training and the Edition fight (user, 2026-12-24). His files stay. Done 2026-12-24: the Dominion Trooper took his place in Rust and Silent Garden, the Ash Scavenger in Program, Iron Dojo and Obsidian Throne; Troopers shoot in the Edition fight. Still three kinds of enemy in every first room
 
 ### B7. Release 0.19.0
-- [ ] Both test gates, Quest render check, 12-pair video
-- [ ] Update the design doc, the playtest checklist and the test baseline
-- [ ] One signed Quest build, installed only on the user's word
+- [ ] Both test gates, Quest render check, 12-pair video. Status 2026-12-25: gates green on `65eabe8c` (EditMode 3081/0/0, PlayMode 26/26), Quest render check of all nine sectors done, video being recorded
+- [x] Update the design doc (Amendment 22), the playtest checklist (`Beta-Playtest-Checklist.md`) and the test baseline
+- [ ] One signed Quest build, installed only on the user's word. Waits for the user (2026-12-25: no build for now). The version number (0.19.0, Android code 30) is raised at build time
 
 ### After 0.19.0
 - [ ] N1 Controls page (user, 2026-12-24): swap actions between buttons, with a reset to default. A swap never leaves an action without a button, tap and hold pairs keep working, and every tip shows the new button. Works left-handed too
