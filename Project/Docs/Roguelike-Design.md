@@ -1960,4 +1960,5 @@ Looks only: windup, damage, dodge window and muzzle of the Bow are unchanged.
 - **Headhunter** adds to Weakpoint Sight too: precision is x1.25, or x2 with Sight, plus the boon bonus (0.75 at most). A Polearm head thrust can therefore pass the old cap of 60 (R3) when both are active.
 - **Riposte's** card names the shared limit: all damage boons together stop at x2.
 - **Paper Ward** also stops the Volatile blast. Guards and Lacquered Armor do not.
+- **Haptics hand:** a hit (and a boon, relic or Riposte pulse it sets off) buzzes the hand whose blade landed it (`HandednessRig.StrikeHand`), so both Double Katana hands feel their own cuts. Menu clicks buzz the hand that points. A parry still buzzes both hands.
 - **Heavy axe:** the haft is slimmed to 55 % in a mesh copy (`EW_HeavyAxe_Grip.asset`, menu "Slim Axe Grip (additive)"); tip, edge and head are unchanged.
