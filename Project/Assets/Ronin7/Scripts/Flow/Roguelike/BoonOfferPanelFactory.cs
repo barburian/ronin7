@@ -84,7 +84,8 @@ namespace Ronin7.Flow
         {
             if (targetCamera == null || EventSystem.current == null) return null;
 
-            var rt = UiKit.WorldCanvas("Choice Canvas", new Vector2(1000f, 760f));
+            var rt = UiKit.WorldCanvas("Choice Canvas", optionCount > 0 ? new Vector2(1000f, 760f) : new Vector2(780f, 340f)); // no cards: only title, text and buttons
+            bool compact = optionCount <= 0;
             var canvasGo = rt.gameObject;
             BoonOfferPanel.Place(rt, targetCamera.transform);
 
@@ -92,13 +93,13 @@ namespace Ronin7.Flow
 
             BuildTitle(rt);
             var titleRt = (RectTransform)rt.Find("Title");
-            titleRt.anchoredPosition = new Vector2(0f, 335f);
+            titleRt.anchoredPosition = new Vector2(0f, compact ? 115f : 335f);
 
             var subGo = new GameObject("Subtitle");
             subGo.transform.SetParent(rt, false);
             var subRt = subGo.AddComponent<RectTransform>();
-            subRt.sizeDelta = new Vector2(940f, 70f);
-            subRt.anchoredPosition = new Vector2(0f, 265f);
+            subRt.sizeDelta = compact ? new Vector2(720f, 100f) : new Vector2(940f, 70f);
+            subRt.anchoredPosition = new Vector2(0f, compact ? 20f : 265f);
             var sub = UiKit.Text(subGo, "", UiKit.MinBody, new Color(0.9f, 0.9f, 0.9f, 1f), TextAlignmentOptions.Center);
             sub.overflowMode = TextOverflowModes.Ellipsis;
 
@@ -116,7 +117,7 @@ namespace Ronin7.Flow
             {
                 footer[i] = BuildRerollButton(rt);
                 footer[i].gameObject.name = "Footer_" + i;
-                ((RectTransform)footer[i].transform).anchoredPosition = new Vector2(BoonOfferPanel.ColumnX(i, footer.Length) * 1.15f, -300f);
+                ((RectTransform)footer[i].transform).anchoredPosition = new Vector2(BoonOfferPanel.ColumnX(i, footer.Length) * 1.15f, compact ? -105f : -300f);
             }
 
             canvasGo.AddComponent<Ronin7.Player.HeldWeaponHider>();

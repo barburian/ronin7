@@ -829,7 +829,7 @@ namespace Ronin7.Flow
             if (pathChoices == null) return; // no out-edge: AdvanceNode ended the run
             DismissChoicePanel(); // seated: the CHECKPOINT panel comes first; CONTINUE brings the path panel back
             choicePanel = BoonOfferPanelFactory.BuildCustom(Camera.main, "CHECKPOINT",
-                RunState.AtCheckpoint ? "Choose your next sector." : "20% of your missing health restored.", 0, "CONTINUE", "SAVE & QUIT");
+                CheckpointLine(RunState.AtCheckpoint, RunState.Depth), 0, "CONTINUE", "SAVE & QUIT");
             if (choicePanel == null)
             {
                 Debug.LogWarning("[RunDirector] Sector panel could not be built (no camera/EventSystem); the gates are up.");
@@ -839,6 +839,11 @@ namespace Ronin7.Flow
             panelMode = PanelMode.Sector;
             choicePanel.FooterSelected += OnChoicePanelFooter;
         }
+
+        /// <summary>Pure: the CHECKPOINT text, what just happened plus how far the run is (the beaten boss room counts).</summary>
+        internal static string CheckpointLine(bool resumed, int depth) =>
+            (resumed ? "Choose your next sector." : "20% of your missing health restored.")
+            + "\nRooms cleared: " + RunSummary.FormatDepth(depth + 1, false);
 
         /// <summary>SAVE &amp; QUIT at the sector card (A18.10): snapshot the beaten Boss room with the healed HP already
         /// noted by <see cref="ShowSectorCard"/>, so resuming reopens the same sector choice without the fight.</summary>
