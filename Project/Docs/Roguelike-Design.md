@@ -1936,3 +1936,11 @@ Background found in the code: `RunNode.Sector` (0-2) means both "position in the
 - **Every active skill** is the six of the Katana, Double Katana and Polearm + Shield, over all runs. The Whip's two are not part of it while it is COMING SOON.
 - **Notice:** one card under the reward panel for 5 s once the room is cleared, silent; several unlocks share it. What was unlocked in the Shrine, by past runs or in a lost run shows as "2 NEW" on the menu button.
 - **Board:** ACHIEVEMENTS under TRAINING in the main menu, one tab per group. The button is made at runtime, the scene is unchanged.
+
+## Amendment 20: Beta B6-8 bow draw (2026-12-24)
+
+Looks only: windup, damage, dodge window and muzzle of the Bow are unchanged.
+
+- **Pose:** `World/RigMotion.cs` DrawBow puts both hands and the bow by two-bone reach over the windup (`RigMotionCurves.HandToString`, `BowDraw`): hand to the string, pull, hold, release, lower. It runs only for a weapon with a string and a Draw strike. Stagger, death and a cancelled shot drop the arrow and the pull.
+- **Limits of the bodies:** the arms are 0.42 to 0.46 m, so the pull is about 0.25 m. The chest opens only half side-on (hips -24, chest -16 degrees): farther round the string arm sinks into the chest and leaves a stump.
+- **String:** `EW_Bow.prefab` has a child `String` (one blend shape, 1.0 = 1 m of pull, the bow's own material), made by `EnemyWeaponBuilder`. The drawn arrow is the flying arrow's mesh and material. No allocation per frame, no new material, one more material switch.
