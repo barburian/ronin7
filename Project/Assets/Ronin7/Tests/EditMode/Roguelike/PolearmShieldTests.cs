@@ -144,6 +144,29 @@ namespace Ronin7.Tests.EditMode
             finally { Object.DestroyImmediate(def); Object.DestroyImmediate(bladeGo); Object.DestroyImmediate(victimGo); }
         }
 
+        [TestCase(0.1f, 0)]
+        [TestCase(9f, 1)]
+        public void TryHit_ASlowTouchSpendsNoOneTimeBonus(float speed, int spent)
+        {
+            var def = ScriptableObject.CreateInstance<WeaponDefinition>();
+            var bladeGo = new GameObject("Blade", typeof(BoxCollider), typeof(PlayerCombatModifiers), typeof(BladeDamager));
+            var victimGo = new GameObject("Victim", typeof(Health), typeof(BoxCollider));
+            try
+            {
+                var blade = bladeGo.GetComponent<BladeDamager>();
+                blade.SetDefinition(def);
+                F("speed").SetValue(blade, speed);
+                int asked = 0;
+                bladeGo.GetComponent<PlayerCombatModifiers>().RelicBonus = (GameObject _, out float posture) => { asked++; posture = 1f; return 1.5f; };
+                victimGo.GetComponent<Health>().Configure(100f);
+                typeof(BladeDamager).GetMethod("TryHit", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(blade, new object[] { victimGo.GetComponent<BoxCollider>(), Vector3.zero });
+                Assert.AreEqual(spent, asked);
+                Assert.AreEqual(spent > 0, victimGo.GetComponent<Health>().Current < 100f);
+            }
+            finally { Object.DestroyImmediate(def); Object.DestroyImmediate(bladeGo); Object.DestroyImmediate(victimGo); }
+        }
+
         [Test]
         public void TryHit_Shield_DealsNothing()
         {

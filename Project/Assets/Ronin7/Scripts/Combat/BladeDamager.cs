@@ -398,6 +398,7 @@ namespace Ronin7.Combat
             }
             float along = box != null ? Vector3.Dot(bladeVel, axis) : 0f;
             float dmg = BaseDamage(definition, speed, ThresholdScale(), along);
+            if (dmg <= 0f) return; // a slow touch: DamageMultiplierFor below spends one-time bonuses (Riposte, Quick Draw, relics)
             float hitSpeed = HitSpeed(IsThrust(definition.thrustDamage, along), speed, bladeVel);
             float postureScale = 1f;
             dmg = ApplyWielderMultiplier(dmg, wielderMods != null ? wielderMods.DamageMultiplierFor(health.gameObject, out postureScale) : 1f);
