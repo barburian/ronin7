@@ -59,6 +59,12 @@ namespace Ronin7.Enemies
         public bool takeTurns;
         /// <summary>The spread comes out in a jumbled order instead of a sweep. Needs a shot count that is not a multiple of 3.</summary>
         public bool wild;
+        /// <summary>The shots rise around the body when the weapon comes down and leave from there, one by one (<see cref="ShotRules.OrbSpot"/>).</summary>
+        public bool risen;
+        /// <summary>Every lob after the first goes to where the player would dodge the first one (<see cref="ShotRules.DodgeSpot"/>).</summary>
+        public bool forked;
+        /// <summary>Flies as <see cref="Ronin7.Combat.BulletShape.Bone"/>.</summary>
+        public bool bone;
         public int Shots => Mathf.Max(1, shots);
         public float Power => power > 0f ? power : 1f;
         public float KiteMin => rangeMin > 0f ? rangeMin : Enemy.KiteMin;

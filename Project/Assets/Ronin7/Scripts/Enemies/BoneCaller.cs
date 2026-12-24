@@ -20,6 +20,10 @@ namespace Ronin7.Enemies
 
         private Enemy raising, raised;
         private float raiseAt, nextScan;
+        private bool orbSent;
+        /// <summary>Beta B4: with a staff the raise replaces an attack: one orb leaves this long before the body stands up.</summary>
+        public const float OrbBeforeRaise = 0.4f;
+        private bool Casts => WeaponKit != null && WeaponKit.ranged;
 
         internal bool Channeling => raising != null;
 
@@ -34,9 +38,22 @@ namespace Ronin7.Enemies
             if (state == State.Dead || state == State.Stagger) { raising = null; return; } // killing or staggering it stops the raise
             if (raising != null) { if (Time.time >= raiseAt) FinishRaise(); return; }
             if (Time.time < nextScan || (raised != null && raised.GetComponent<Health>().IsAlive)) return;
+            if (Casts && state != State.Chase) return; // never in the middle of a cast
             nextScan = Time.time + ScanSeconds;
             raising = PickBody();
-            if (raising != null) raiseAt = Time.time + ChannelSeconds;
+            if (raising != null) { raiseAt = Time.time + ChannelSeconds; orbSent = false; }
+        }
+
+        protected override void OnChaseTick()
+        {
+            if (raising == null || !Casts) { base.OnChaseTick(); return; }
+            chaseSpeed = 0f; // stands still with the arms up
+            if (orbSent || Time.time < raiseAt - OrbBeforeRaise) return;
+            orbSent = true;
+            Strike s = Strikes.Patterns[0].strikes[0]; // the rolled patterns come before the jab
+            s.shots = 1;
+            FireStrike(s);
+            nextAttackTime = Mathf.Max(nextAttackTime, Time.time + NextCooldown() * (1f + s.reload));
         }
 
         protected override void BeforeStateTick()

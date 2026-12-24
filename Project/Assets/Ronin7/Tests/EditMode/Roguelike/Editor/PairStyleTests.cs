@@ -96,16 +96,16 @@ namespace Ronin7.Tests
         }
 
         /// <summary>Closest approach of each shot to a player walking sideways at <paramref name="before"/>, then <paramref name="after"/>.</summary>
-        private static float[] Volley(Strike s, string weapon, float distance, float windup, float active, float before, float after)
+        internal static float[] Volley(Strike s, string weapon, float distance, float windup, float active, float before, float after)
         {
             float warned = s.lockAim ? windup : 0f;
             float X(float at) => before * Mathf.Min(at, warned + React) + after * Mathf.Max(0f, at - warned - React);
             Vector3 Chest(float at) => new Vector3(X(at), 1.3f, 0f);
-            var muzzle = new Vector3(0f, 1.4f, distance);
             var near = new float[s.Shots];
             for (int i = 0; i < near.Length; i++)
             {
-                float fire = windup + ShotRules.FireAt(i, s.Shots, s.shotGap, active);
+                float leaves = ShotRules.FireAt(i, s.Shots, s.shotGap, active), fire = windup + leaves;
+                Vector3 orb = ShotRules.OrbSpot(i, s.Shots, leaves), muzzle = s.risen ? new Vector3(-orb.x, orb.y, distance - orb.z) : new Vector3(0f, 1.4f, distance);
                 Vector3 aim = !s.lockAim ? Chest(fire) : s.aimAhead ? Enemy.LockLead(muzzle, Chest(windup), Vector3.right * before, s.boltSpeed, active) : Chest(windup);
                 Vector3 dir = Quaternion.AngleAxis(ShotRules.Yaw(i, s.Shots, s.spread, s.wild), Vector3.up) * Enemy.BallisticDirection(muzzle, aim, s.boltSpeed, s.boltGravity);
                 var look = BulletModels.LookFor(EnemyWeaponBuilder.Load(weapon).bullet);

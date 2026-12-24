@@ -71,9 +71,13 @@ MonoBehaviour:
         reload: 1.86
         power: 1.7
         blastRadius: 0
+        airTime: 0
         move: 1
         takeTurns: 0
         wild: 0
+        risen: 0
+        forked: 0
+        bone: 0
   - weapon: {fileID: 11400000, guid: 6af95a7efa729f24bbf4d5a5fff85c64, type: 2}
     patterns:
     - name: Bolt from hiding
@@ -101,9 +105,13 @@ MonoBehaviour:
         reload: 4.3
         power: 1.8
         blastRadius: 0
+        airTime: 0
         move: 4
         takeTurns: 0
         wild: 0
+        risen: 0
+        forked: 0
+        bone: 0
   - weapon: {fileID: 11400000, guid: 2508f314956a19d4ba00f0d465168d03, type: 2}
     patterns:
     - name: Wild spray
@@ -131,9 +139,13 @@ MonoBehaviour:
         reload: 4
         power: 1.2
         blastRadius: 0
+        airTime: 0
         move: 2
         takeTurns: 0
         wild: 1
+        risen: 0
+        forked: 0
+        bone: 0
   - weapon: {fileID: 11400000, guid: a0b9b32be036d6f48b6f30a17d93814e, type: 2}
     patterns:
     - name: Orb and away
@@ -161,9 +173,13 @@ MonoBehaviour:
         reload: 1.67
         power: 1.6
         blastRadius: 0
+        airTime: 0
         move: 3
         takeTurns: 0
         wild: 0
+        risen: 0
+        forked: 0
+        bone: 0
   vampiric: 0
   eliteRim: {r: 0, g: 0, b: 0, a: 1}
   isElite: 0

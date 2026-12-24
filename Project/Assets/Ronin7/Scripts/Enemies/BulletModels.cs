@@ -30,6 +30,7 @@ namespace Ronin7.Enemies
             BulletShape.Energy => new Look(1f, 0.1f),
             BulletShape.Charged => new Look(1.2f, 0.25f),
             BulletShape.Swirl => new Look(1.1f, 0.6f, turnRate: 12f, turnMax: 15f),
+            BulletShape.Bone => new Look(1.1f, 0.6f, turnRate: 12f, turnMax: 15f), // flies like the staff's orb
             BulletShape.Grenade => new Look(0.35f, 0.35f),
             _ => new Look(1.7f, 0.2f),
         };
@@ -93,6 +94,16 @@ namespace Ronin7.Enemies
                     b.Paint(new Color(1.3f, 1.3f, 1.3f), Glow);
                     b.Spin(0.9f, 0f, 0f);
                     for (int i = 0; i < 3; i++) b.Spiral(i * 120f);
+                    b.Spin(0f, 0f, 0f);
+                    b.Paint(Color.white, Halo);
+                    b.Quad(0.6f);
+                    break;
+                case BulletShape.Bone: // a tumbling bone inside the glow
+                    b.Spin(0.3f, 0.8f, 0f);
+                    b.Paint(new Color(1.3f, 1.3f, 1.3f), Glow);
+                    b.Ellipsoid(0.12f, 0.42f, 0f);
+                    b.Ellipsoid(0.24f, 0.17f, 0.4f);
+                    b.Ellipsoid(0.24f, 0.17f, -0.4f);
                     b.Spin(0f, 0f, 0f);
                     b.Paint(Color.white, Halo);
                     b.Quad(0.6f);

@@ -55,7 +55,7 @@ namespace Ronin7.Combat
     }
 
     /// <summary>What a shot looks and sounds like. Serialized in the weapon data: append-only; Orb (0) = a shooter without a weapon.</summary>
-    public enum BulletShape { Orb, Arrow, Bolt, Energy, Charged, Swirl, Grenade }
+    public enum BulletShape { Orb, Arrow, Bolt, Energy, Charged, Swirl, Grenade, Bone }
 
     /// <summary>An enemy's shot has just left the muzzle.</summary>
     public readonly struct BoltFired

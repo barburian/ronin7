@@ -480,7 +480,7 @@ namespace Ronin7.Audio
             BulletShape.Bolt => (skillChainHook, 1.5f),      // the crank
             BulletShape.Energy => (windupRanged, 1.4f),
             BulletShape.Charged => (windupRanged, 0.7f),
-            BulletShape.Swirl => (skillSpiritBlade, 0.7f),
+            BulletShape.Swirl or BulletShape.Bone => (skillSpiritBlade, 0.7f),
             BulletShape.Grenade => (skillChargedSlash, 1.3f),
             _ => (null, 1f),
         };
@@ -597,7 +597,7 @@ namespace Ronin7.Audio
             BulletShape.Arrow => (0.35f, 1.35f),
             BulletShape.Bolt => (0.45f, 1.8f),
             BulletShape.Charged => (0.6f, 0.75f),
-            BulletShape.Swirl => (0.4f, 0.65f),
+            BulletShape.Swirl or BulletShape.Bone => (0.4f, 0.65f),
             BulletShape.Grenade => (0.9f, 0.45f),
             _ => (0.4f, 1f),
         };
@@ -607,7 +607,7 @@ namespace Ronin7.Audio
             BulletShape.Arrow => (0.8f, 1.6f),
             BulletShape.Bolt => (0.8f, 2.2f),
             BulletShape.Charged => (0.75f, 0.65f),
-            BulletShape.Swirl => (0.5f, 0.5f),
+            BulletShape.Swirl or BulletShape.Bone => (0.5f, 0.5f),
             BulletShape.Grenade => (0.8f, 1.1f),
             _ => (0.6f, 1f),
         };

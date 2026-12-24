@@ -43,6 +43,41 @@ MonoBehaviour:
   hyperArmourWindup: 0
   groundSlamRadius: 0
   postureMaxFraction: 0.5
+  styles:
+  - weapon: {fileID: 11400000, guid: 7bdb51271e53a724fa5728e6c0dc6caa, type: 2}
+    patterns:
+    - name: Two lobs
+      weight: 1
+      inReachOnly: 0
+      strikes:
+      - direction: 9
+        windup: 1.65
+        active: 0.6
+        recovery: 1.2
+        boltSpeed: 7
+        boltGravity: 9
+        boltRadius: 0.16
+        unparryable: 0
+        aoeRadius: 0
+        charged: 0
+        lockAim: 0
+        aimAhead: 0
+        shots: 2
+        shotGap: 0.25
+        spread: 0
+        strafe: 0
+        rangeMin: 0
+        rangeMax: 0
+        reload: 0
+        power: 0
+        blastRadius: 1.3
+        airTime: 1.1
+        move: 0
+        takeTurns: 0
+        wild: 0
+        risen: 0
+        forked: 1
+        bone: 0
   vampiric: 0
   eliteRim: {r: 0, g: 0, b: 0, a: 1}
   isElite: 0

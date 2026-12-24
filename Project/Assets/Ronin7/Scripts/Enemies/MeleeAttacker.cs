@@ -240,6 +240,8 @@ namespace Ronin7.Enemies
         private float StrikeActive => ActiveTime * strike.active;
         /// <summary>P13-18: seconds the landed strike is held before Recover starts (it used to stand still for 0.65 x Active).</summary>
         internal const float StrikeHold = 0.2f;
+        /// <summary>A slam that raises orbs (<see cref="Strike.risen"/>) comes down this fast; the rest of Active is the orbs firing.</summary>
+        internal const float SlamSeconds = 0.7f;
         internal static float StrikeEndAt(float active) => Mathf.Min(active, active * StrikeFraction + StrikeHold);
         // A shot leaves at the end of Active, so ranged strikes keep all of it.
         private float StrikeEnd => strike.Ranged ? StrikeActive : StrikeEndAt(StrikeActive);
@@ -576,7 +578,7 @@ namespace Ronin7.Enemies
                     break;
 
                 case State.Active:
-                    float strikeT = StrikePoseProgress(timer, StrikeActive);
+                    float strikeT = StrikePoseProgress(timer, strike.risen ? Mathf.Min(StrikeActive, SlamSeconds) : StrikeActive);
                     PoseWeapon(WindEuler, StrikeEuler, strikeT);
                     PoseBody(WindBody, -StrikeLunge, strikeT);
                     if (strike.Ranged && weaponKit != null) { UpdateEdge(); OnShotTick(); }

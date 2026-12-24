@@ -14,7 +14,7 @@ namespace Ronin7.Enemies
     {
         [Header("Refs (Enemy)")]
         [SerializeField] private EnemyDefinition definition;
-        [SerializeField] private Transform bladeTip;
+        [SerializeField] protected Transform bladeTip;
         private Transform bladeBase; // P8-03: composed weapon's edgeBase; the parry capsule runs bladeBase..bladeTip
 
         // Radius (m) of the capsule around the enemy blade that the player's blade must touch to parry. Was 0.12.
@@ -34,7 +34,7 @@ namespace Ronin7.Enemies
 
         private float groundY;
         protected float nextAttackTime;
-        private float chaseSpeed; // P2-11: ramped walk speed, m/s (0 outside Chase)
+        protected float chaseSpeed; // P2-11: ramped walk speed, m/s (0 outside Chase)
 
         // P3-02 weakness wiring
         private PostureMeter posture;
@@ -625,7 +625,8 @@ namespace Ronin7.Enemies
             base.Update();
             if (IsBoss && state != State.Dead) TickBossGuard();
             TickWeakMarks();
-            if (CurrentStrike.aimAhead && (state == State.Windup || state == State.Active)) TrackHead(Time.deltaTime);
+            TickOrbs();
+            if ((CurrentStrike.aimAhead || CurrentStrike.forked) && (state == State.Windup || state == State.Active)) TrackHead(Time.deltaTime);
             if (hovering && state != State.Dead) HoverTick(Time.deltaTime);
             if (displaceLeft <= 0f) return;
             if (state == State.Dead || (state == State.Stagger && !displaceForced)) { displaceLeft = 0f; return; } // a deflected lunge stops
@@ -638,7 +639,7 @@ namespace Ronin7.Enemies
 
         protected override void OnBeginAttack()
         {
-            shotsFired = 0; aimLocked = false; headVelocity = Vector3.zero; headSeen = false;
+            shotsFired = 0; dodgeSide = Random.value < 0.5f ? -1f : 1f; aimLocked = false; headVelocity = Vector3.zero; headSeen = false;
             if (Time.time > chainDeadline) { chainDone = 0; comboCut = 0f; } // a broken chain (parry/flinch) starts fresh
             if (BossGuarded) guardArmed = true;
             else openingLeft = bossTotalHealth * OpeningShare;
@@ -817,6 +818,48 @@ namespace Ronin7.Enemies
         }
 
         private int shotsFired;
+        private float dodgeSide = 1f;
+
+        // Beta B4: the orbs that wait around a Strike.risen shooter. Shown from the live state only, so they are gone the frame it dies or staggers.
+        private Renderer[] orbs;
+        private bool orbsShown;
+        private void BuildOrbs()
+        {
+            int n = 0;
+            foreach (var p in Strikes.Patterns) foreach (var s in p.strikes) if (s.risen) n = Mathf.Max(n, s.Shots);
+            if (n == 0) return;
+            orbs = new Renderer[n];
+            for (int i = 0; i < n; i++)
+            {
+                var go = new GameObject("WaitingOrb", typeof(MeshFilter), typeof(MeshRenderer));
+                go.transform.SetParent(transform, false);
+                go.GetComponent<MeshFilter>().sharedMesh = BulletModels.MeshFor(WeaponKit.bullet);
+                orbs[i] = go.GetComponent<Renderer>();
+                orbs[i].sharedMaterial = Resources.Load<Material>("Vfx/BoltOrb");
+                orbs[i].shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                orbs[i].enabled = false;
+                RendererTint.Apply(orbs[i], OpenColor);
+            }
+        }
+
+        private void TickOrbs()
+        {
+            if (orbs == null) return;
+            bool show = state == State.Active && CurrentStrike.risen;
+            if (!show && !orbsShown) return;
+            if (show && !orbsShown) EventBus.Publish(new ProjectileImpact(transform.position + transform.forward * 0.5f, WeaponKit.bullet)); // the slam: the staff's own ripple and sound
+            orbsShown = show;
+            for (int i = 0; i < orbs.Length; i++)
+            {
+                orbs[i].enabled = show && i >= shotsFired && i < CurrentStrike.Shots;
+                if (!orbs[i].enabled) continue;
+                orbs[i].transform.position = OrbSpot(i);
+                orbs[i].transform.localScale = Vector3.one * (CurrentStrike.boltRadius * 2f / transform.lossyScale.x);
+            }
+        }
+
+        private Vector3 OrbSpot(int i) => transform.position + transform.rotation * ShotRules.OrbSpot(i, CurrentStrike.Shots, timer);
+
         private bool aimLocked, headSeen;
         private Vector3 lockedAim, headAt, headVelocity;
 
@@ -842,6 +885,8 @@ namespace Ronin7.Enemies
         {
             Vector3 aim = chest;
             if (s.blastRadius > 0f) aim.y = groundY;
+            if (s.airTime > 0f && s.forked)
+                return ShotRules.LobVelocity(muzzle, shotsFired == 0 ? aim : ShotRules.DodgeSpot(aim, headVelocity, transform.position, dodgeSide, s.blastRadius, s.airTime, arenaHalfExtent), s.boltGravity, s.airTime);
             if (s.airTime > 0f)
                 return ShotRules.LobVelocity(muzzle, s.aimAhead ? ClampToArena(ShotRules.Lead(aim, headVelocity, s.airTime), arenaHalfExtent) : aim, s.boltGravity, s.airTime);
             Vector3 dir = BallisticDirection(muzzle, aim, s.boltSpeed, s.boltGravity);
@@ -890,11 +935,12 @@ namespace Ronin7.Enemies
         {
             if (!s.Ranged || FireProjectile == null) return;
             Vector3 muzzle = bladeTip != null ? bladeTip.position : weapon != null ? weapon.position : transform.position + Vector3.up;
+            if (s.risen) muzzle = OrbSpot(shotsFired);
             Vector3 dir = AimDirection(s, muzzle, aimLocked ? lockedAim : AimPoint(muzzle));
             float speed = s.airTime > 0f ? dir.magnitude : s.boltSpeed;
             float yaw = ShotRules.Yaw(shotsFired++, s.Shots, s.spread, s.wild);
             if (yaw != 0f) dir = Quaternion.AngleAxis(yaw, Vector3.up) * dir;
-            BulletShape shape = s.charged ? BulletShape.Charged : WeaponKit != null ? WeaponKit.bullet : BulletShape.Orb;
+            BulletShape shape = s.bone ? BulletShape.Bone : s.charged ? BulletShape.Charged : WeaponKit != null ? WeaponKit.bullet : BulletShape.Orb;
             FireProjectile(gameObject, muzzle, Quaternion.LookRotation(dir), speed, AttackDamage * s.Power, 4f, s.boltRadius, OpenColor, s.boltGravity, shape, s.blastRadius); // BUG-39: gold = "send it back" (Reflect)
             EventBus.Publish(new BoltFired(muzzle, WeaponKit != null && WeaponKit.loosed, shape));
         }
@@ -1103,6 +1149,7 @@ namespace Ronin7.Enemies
                     else if (r.name == WeakSpotName) weakSpot = r;
             SetWeaponKit(main, off, shield, definition != null ? definition.PatternsFor(main) : main.patterns);
             if (definition != null && definition.groundSlamRadius > 0f) Strikes.Patterns.Add(GroundSlamPattern(definition.groundSlamRadius)); // P8-06: per-enemy list
+            BuildOrbs();
             if (shield == null) { weakSpot = null; return; }
             if (bodyRenderer != null) shield.sharedMaterial = bodyRenderer.sharedMaterial; // shared: no new material/SetPass
             if (weakSpot != null)

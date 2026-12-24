@@ -43,6 +43,41 @@ MonoBehaviour:
   hyperArmourWindup: 0
   groundSlamRadius: 0
   postureMaxFraction: 0.35
+  styles:
+  - weapon: {fileID: 11400000, guid: 2508f314956a19d4ba00f0d465168d03, type: 2}
+    patterns:
+    - name: Long volley
+      weight: 1
+      inReachOnly: 0
+      strikes:
+      - direction: 1
+        windup: 1.2
+        active: 1
+        recovery: 1
+        boltSpeed: 6
+        boltGravity: 0
+        boltRadius: 0.1
+        unparryable: 0
+        aoeRadius: 0
+        charged: 0
+        lockAim: 0
+        aimAhead: 0
+        shots: 5
+        shotGap: 0.15
+        spread: 4
+        strafe: 0
+        rangeMin: 0
+        rangeMax: 0
+        reload: 0
+        power: 0.9
+        blastRadius: 0
+        airTime: 0
+        move: 0
+        takeTurns: 0
+        wild: 0
+        risen: 0
+        forked: 0
+        bone: 0
   vampiric: 0
   eliteRim: {r: 0, g: 0, b: 0, a: 1}
   isElite: 0

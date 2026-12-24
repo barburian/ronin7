@@ -37,6 +37,33 @@ namespace Ronin7.Enemies
         /// <summary>Launch velocity of a lob that takes <paramref name="time"/> s to <paramref name="to"/> from any distance.</summary>
         public static Vector3 LobVelocity(Vector3 from, Vector3 to, float gravity, float time) => (to - from) / time + Vector3.up * (0.5f * gravity * time);
 
+        public const float OrbRiseSeconds = 0.5f;
+
+        /// <summary>Where orb <paramref name="i"/> waits in the body's own space, <paramref name="seconds"/> after it left the floor: a row over the shoulders.</summary>
+        public static Vector3 OrbSpot(int i, int shots, float seconds)
+        {
+            float side = i - (shots - 1) * 0.5f, up = Mathf.SmoothStep(0f, 1f, seconds / OrbRiseSeconds);
+            return new Vector3(side * 0.75f, Mathf.Lerp(0.1f, 2.05f - 0.45f * Mathf.Abs(side), up), 0.15f);
+        }
+
+        /// <summary>Where a player at <paramref name="p"/> would step out of a blast of <paramref name="radius"/>: on along the walk, else to
+        /// <paramref name="side"/> (+-1). The two rings touch but never overlap in the open; beside a wall it takes a side that is free, so
+        /// the other ways out stay open.</summary>
+        public static Vector3 DodgeSpot(Vector3 p, Vector3 velocity, Vector3 thrower, float side, float radius, float seconds, float halfExtent)
+        {
+            Vector3 to = thrower - p;
+            to.y = velocity.y = 0f;
+            to = to.sqrMagnitude > 1e-4f ? to.normalized : Vector3.forward;
+            float speed = Mathf.Min(velocity.magnitude, MaxLeadSpeed), reach = Mathf.Max(2f * radius, speed * seconds);
+            Vector3 across = Vector3.Cross(Vector3.up, to) * side;
+            for (int i = speed > 0.5f ? 0 : 1; i < 4; i++)
+            {
+                Vector3 spot = p + (i == 0 ? velocity.normalized : i == 1 ? across : i == 2 ? -across : to) * reach;
+                if (Enemy.ClampToArena(spot, halfExtent) == spot) return spot;
+            }
+            return Enemy.ClampToArena(p + to * reach, halfExtent);
+        }
+
         /// <summary>Exactly the ring: flat distance from its centre.</summary>
         public static bool InBlast(Vector3 centre, Vector3 p, float radius)
         {

@@ -43,6 +43,41 @@ MonoBehaviour:
   hyperArmourWindup: 0
   groundSlamRadius: 0
   postureMaxFraction: 0.5
+  styles:
+  - weapon: {fileID: 11400000, guid: a0b9b32be036d6f48b6f30a17d93814e, type: 2}
+    patterns:
+    - name: Bone orbs
+      weight: 1
+      inReachOnly: 0
+      strikes:
+      - direction: 8
+        windup: 1.2
+        active: 1
+        recovery: 1
+        boltSpeed: 4
+        boltGravity: 0
+        boltRadius: 0.12
+        unparryable: 0
+        aoeRadius: 0
+        charged: 0
+        lockAim: 0
+        aimAhead: 0
+        shots: 2
+        shotGap: 0.35
+        spread: 0
+        strafe: 0
+        rangeMin: 0
+        rangeMax: 0
+        reload: 1.2
+        power: 0.7
+        blastRadius: 0
+        airTime: 0
+        move: 0
+        takeTurns: 0
+        wild: 0
+        risen: 0
+        forked: 0
+        bone: 1
   vampiric: 0
   eliteRim: {r: 0, g: 0, b: 0, a: 1}
   isElite: 0

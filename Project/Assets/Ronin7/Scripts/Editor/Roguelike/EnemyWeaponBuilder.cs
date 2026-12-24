@@ -216,6 +216,12 @@ namespace Ronin7.EditorTools
             ("RL_ProgramGrunt", "Crossbow") => Pair("Leading bolt", Shot(0.75f, 1f, 16f, 0f, 0.06f), StrikeDirection.Level, (ref Strike s) => { s.lockAim = true; s.aimAhead = true; s.power = 1.25f; s.reload = 1.6f; s.rangeMin = 6f; s.rangeMax = 8f; }),
             ("RL_ProgramGrunt", "Blaster") => Pair("Fan", Shot(0.9f, 1f, 6f, 0f, 0.1f), StrikeDirection.Aim, (ref Strike s) => { s.shots = 3; s.spread = 20f; s.power = 1.3f; }),
             ("RL_ProgramGrunt", "Staff") => Pair("Orb ring", Shot(1.2f, 1f, 4.5f, 0f, 0.08f), StrikeDirection.Plant, (ref Strike s) => { s.shots = 6; s.spread = 360f; }),
+            // The four fixed pairs (B4-4).
+            ("RL_IronWarden", "Staff") => Pair("Rising orbs", Shot(1.2f, 1f, 4f, 0f, 0.12f), StrikeDirection.Plant, (ref Strike s) => { s.active = 2.1f; s.shots = 3; s.shotGap = 0.5f; s.power = 0.55f; s.reload = 1f; s.risen = true; }),
+            ("RL_BoneCaller", "Staff") => Pair("Bone orbs", Shot(1.2f, 1f, 4f, 0f, 0.12f), StrikeDirection.Plant, (ref Strike s) => { s.shots = 2; s.shotGap = 0.35f; s.power = 0.7f; s.reload = 1.2f; s.bone = true; }),
+            ("RL_Sapper", "Bomb") => Pair("Two lobs", Shot(1.65f, 1.2f, 7f, 9f, 0.16f), StrikeDirection.Lob, (ref Strike s) => { s.active = 0.6f; s.shots = 2; s.shotGap = 0.25f; s.forked = true; s.blastRadius = 1.3f; s.airTime = 1.1f; }),
+            // Phase 1 is the blaster's base style (walking bursts and the charged shot); phase 2 stands still for one long volley.
+            ("RL_Broker_P2", "Blaster") => Pair("Long volley", Shot(1.2f, 1f, 6f, 0f, 0.1f), StrikeDirection.Aim, (ref Strike s) => { s.shots = 5; s.shotGap = 0.15f; s.spread = 4f; s.power = 0.9f; }),
             _ => null,
         };
         private static AttackPattern[] Pair(string name, Strike s, StrikeDirection pose, Tune tune) => new[] { Pat(name, 1, Style(s, pose, tune)) };
@@ -223,11 +229,13 @@ namespace Ronin7.EditorTools
         internal static readonly string[] PairBodies = { "RL_AshScavenger", "RL_DominionTrooper", "RL_ProgramGrunt" };
         internal static readonly string[] PairWeapons = { "Bow", "Crossbow", "Blaster", "Staff" };
 
+        internal static readonly (string body, string weapon)[] FixedPairs = { ("RL_IronWarden", "Staff"), ("RL_BoneCaller", "Staff"), ("RL_Sapper", "Bomb"), ("RL_Broker_P2", "Blaster") };
+
         /// <summary>Beta B4 (additive, idempotent): writes <see cref="PairFor"/> into the enemies' definitions, nothing else.</summary>
         [MenuItem("Tools/Space Samurai/Roguelike/Apply Weapon Pair Styles (additive)")]
         public static void ApplyPairStyles()
         {
-            foreach (var body in PairBodies)
+            foreach (var body in System.Linq.Enumerable.Concat(PairBodies, System.Array.ConvertAll(FixedPairs, p => p.body)))
             {
                 var d = AssetDatabase.LoadAssetAtPath<EnemyDefinition>("Assets/Ronin7/Data/Roguelike/Enemies/" + body + ".asset");
                 SetPairStyles(d, body);
@@ -239,7 +247,7 @@ namespace Ronin7.EditorTools
         internal static void SetPairStyles(EnemyDefinition d, string body)
         {
             d.styles.Clear();
-            foreach (var w in PairWeapons)
+            foreach (var w in System.Linq.Enumerable.Append(PairWeapons, "Bomb"))
                 if (PairFor(body, w) is { } p) d.styles.Add(new WeaponStyle { weapon = Load(w), patterns = new System.Collections.Generic.List<AttackPattern>(p) });
         }
 

@@ -353,7 +353,7 @@ namespace Ronin7.Audio.Vfx
             switch (e.Shape)
             {
                 case BulletShape.Bolt: Emit(spark, e.WorldPoint, BoltBurst, GoldWhiteTint); break;      // hard steel spark
-                case BulletShape.Swirl: Emit(ring, e.WorldPoint, 1, tint, RingSize); Emit(wisp, e.WorldPoint, 6, tint); break; // ripple
+                case BulletShape.Swirl: case BulletShape.Bone: Emit(ring, e.WorldPoint, 1, tint, RingSize); Emit(wisp, e.WorldPoint, 6, tint); break; // ripple
                 case BulletShape.Grenade:
                     Emit(death, e.WorldPoint, DeathBurst * 2, tint, 0.12f);
                     Emit(groundRing, new Vector3(e.WorldPoint.x, 0.05f, e.WorldPoint.z), 1, tint, BlastRingSize);
