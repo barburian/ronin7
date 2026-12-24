@@ -130,7 +130,7 @@ namespace Ronin7.EditorTools
             new BoonSpec
             {
                 AssetName = "GrantOverdrive", Id = BoonId.GrantOverdrive,
-                DisplayName = "Overdrive", Description = "{trigger} after 5 hits: time slows and you hit 50% harder for about 3 s.",
+                DisplayName = "Overdrive", Description = "{trigger} after 5 hits: enemies slow down and you hit 50% harder for about 3 s.",
                 Rarity = BoonRarity.Epic, Effect = BoonEffectKind.GrantAbility,
                 Magnitude = 0f, AbilityId = AbilityId.Overdrive, MaxStacks = 1, Tags = BoonTag.Ability,
             },
@@ -164,7 +164,7 @@ namespace Ronin7.EditorTools
             B("Riposte", BoonId.Riposte, "Riposte", "{trigger}, then hit within 1.2 s: +75% damage. Extra stacks +25%.", BoonRarity.Rare, BoonTag.Parry,
                 BoonEffectKind.GrantAbility, 0f, 2, AbilityId.Riposte, BoonEffectKind.RiposteDamage, 0.25f),
             B("Counterweight", BoonId.Counterweight, "Counterweight", "Heal 4 HP on every perfect parry.", BoonRarity.Rare, BoonTag.Parry, BoonEffectKind.HealOnPerfectParry, 4f, 2),
-            B("Zanshin", BoonId.Zanshin, "Zanshin", "{trigger}: time slows for 1.5 s. 5 s cooldown.", BoonRarity.Epic, BoonTag.Parry, BoonEffectKind.GrantAbility, 0f, 1, AbilityId.Zanshin),
+            B("Zanshin", BoonId.Zanshin, "Zanshin", "{trigger}: enemies slow down for 1.5 s. 5 s cooldown.", BoonRarity.Epic, BoonTag.Parry, BoonEffectKind.GrantAbility, 0f, 1, AbilityId.Zanshin),
 
             // Executioner (pack)
             B("QuickDraw", BoonId.QuickDraw, "Quick Draw", "{trigger} from the hip: the first hit within 0.6 s deals x2.5. Sheathe to re-arm.", BoonRarity.Rare, BoonTag.Executioner, BoonEffectKind.GrantAbility, 0f, 1, AbilityId.QuickDraw),

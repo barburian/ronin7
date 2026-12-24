@@ -1808,8 +1808,14 @@ Background found in the code: the five Arts exist (`ArtSlots.cs` `ArtId`: Charge
 **User rulings during P10-03/04 (2026-11-09):**
 
 - Element Imbue's 8 s buff runs on game time (slow-mo and hit-stop stretch it); its 15 s cooldown counts in real time from the buff end.
+  *Amended 2026-12-24 (Beta B1):* the buff runs on the player clock, so slow-mo no longer stretches it. The pause and the skill panel still do.
 - Spirit Blade's one auto-parry blocks melee and projectiles. Implementer defaults (vetoable): it never blocks unparryable strikes; Shield Bash Wave staggers only (posture, no HP damage).
-- Rapid Lash casts on two fast whip snaps in the air (hand speed), enemy hit or not; its 5 s buff follows the Imbue ruling (game time, real-time cooldown from buff end).
+- Rapid Lash casts on two fast whip snaps in the air (hand speed), enemy hit or not; its 5 s buff follows the Imbue ruling (game time, real-time cooldown from buff end). *Amended with it in B1.*
+
+**Beta B1 (2026-12-24): slow-motion slows the enemies only.** Overdrive, Zanshin, the parry slow-mo and the weakness lesson slow the
+world (enemies, bullets, hazards, bleed ticks, the Mirror ghost). The player keeps full speed: walk, run, dash, slide, jump, fall, turn,
+climb, the blade's hit cooldown, and the combo, Riposte, Adrenaline, Imbue, Rapid Lash, Duelist's Ribbon and Whirlwind windows. They read
+`TimeScaleArbiter.PlayerDeltaTime` / `PlayerTime`. Only the pause (0) and the skill panel slow that clock.
 
 **User rulings after the headset playtest (2026-12-21):**
 

@@ -37,7 +37,7 @@ namespace Ronin7.Flow
                 case BoonId.FollowThrough: return "Every 5th combo hit sends a wave";
                 case BoonId.SecondWind: return "A killing blow leaves you at 30% HP";
                 case BoonId.GrantWeakpointSight: return "Head hits deal +60%";
-                case BoonId.GrantOverdrive: return "Slow time and hit 50% harder";
+                case BoonId.GrantOverdrive: return "Slow enemies and hit 50% harder";
                 case BoonId.GrantPhaseStep: return "Blink up to 4 m";
                 case BoonId.GrantUnbroken: return "A killing blow leaves you at 1 HP";
                 case BoonId.GrantMirror: return "A ghost fights beside you";
@@ -45,7 +45,7 @@ namespace Ronin7.Flow
                 case BoonId.LongStagger: return "Enemies stagger 20% longer";
                 case BoonId.Riposte: return "Parry, then hit: +75% damage";
                 case BoonId.Counterweight: return "Heal 4 HP per perfect parry";
-                case BoonId.Zanshin: return "Slow time for 1.5 s";
+                case BoonId.Zanshin: return "Enemies slow down for 1.5 s";
                 case BoonId.RecklessFlow: return "Stronger parry streaks, easier to break";
                 case BoonId.ThunderRiposte: return "Ripostes arc to nearby enemies";
                 case BoonId.MomentumKeeper: return "Kills keep your combo alive";
@@ -252,7 +252,7 @@ namespace Ronin7.Flow
                     return "A ghost fights beside you for " + N(MirrorSummonController.ActiveSeconds) + " s.\nCooldown: " + N(MirrorSummonController.CooldownSeconds)
                         + " s\n" + How + trigger + " for 0.4 s.\n" + With + "Shadow Twin.";
                 case AbilityId.Overdrive:
-                    return "Time slows and your hits deal +50% for about 3 s.\nCharge: 5 hits\n" + How + trigger + " for 0.4 s once charged.\n" + With + "Overclock.";
+                    return "Enemies slow down and your hits deal +50% for about 3 s.\nCharge: 5 hits\n" + How + trigger + " for 0.4 s once charged.\n" + With + "Overclock.";
                 case AbilityId.WeakpointSight:
                     return "Marks enemies within 15 m. Head hits deal +60%.\nNo cooldown\n" + How + trigger + " for 0.6 s to turn it on or off.\n" + With + "Drovis Bounty.";
                 case AbilityId.PhaseStep:
@@ -260,7 +260,7 @@ namespace Ronin7.Flow
                 case AbilityId.Unbroken:
                     return "A killing blow leaves you at 1 HP.\nOnce per run\n" + Auto + "Fires on the killing blow.";
                 case AbilityId.Zanshin:
-                    return "Time slows to " + Pct(ZanshinLogic.Scale) + " for " + N(ZanshinLogic.RealSeconds) + " s.\nCooldown: " + N(ZanshinLogic.Cooldown)
+                    return "Enemies slow to " + Pct(ZanshinLogic.Scale) + " for " + N(ZanshinLogic.RealSeconds) + " s.\nCooldown: " + N(ZanshinLogic.Cooldown)
                         + " s\n" + Auto + trigger + ": meet the strike at the last moment.\n" + With + "Riposte.";
                 case AbilityId.Riposte:
                     return "Your next hit deals +" + Pct(RiposteLogic.DamageScale - 1f) + " and x" + N(RiposteLogic.PostureScale) + " posture damage.\n" + Auto + trigger
