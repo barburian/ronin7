@@ -65,6 +65,8 @@ namespace Ronin7.Enemies
         public bool forked;
         /// <summary>Flies as <see cref="Ronin7.Combat.BulletShape.Bone"/>.</summary>
         public bool bone;
+        /// <summary>B6-10: the off-hand blade cuts (<see cref="TwinArms"/>): glow, parry capsule and swing speed follow it.</summary>
+        public bool offHand;
         public int Shots => Mathf.Max(1, shots);
         public float Power => power > 0f ? power : 1f;
         public float KiteMin => rangeMin > 0f ? rangeMin : Enemy.KiteMin;

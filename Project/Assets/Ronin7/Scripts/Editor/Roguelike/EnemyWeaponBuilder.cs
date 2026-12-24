@@ -104,6 +104,8 @@ namespace Ronin7.EditorTools
                 new Part("Blade", PrimitiveType.Cylinder, M.Steel, new Vector3(0f, 0.02f, 0.38f), new Vector3(0.04f, 0.16f, 0.04f), Roll),
                 new Part("Cell", PrimitiveType.Cube, M.Brass, new Vector3(0f, 0.065f, 0.15f), new Vector3(0.05f, 0.03f, 0.14f)) })),
             ("Claws", new Vector3(0f, 0f, 0.25f), 1f, false, null),
+            // B6-10: his forearms are the blades. Real tip in the right hand socket's frame; Equip mirrors it for the left.
+            ("MantisBlades", new Vector3(0.146f, -0.203f, 0f), 1f, false, null),
             // Juggernaut: the Gravelkin mesh has its club sculpted in; the kit is meshless (no second held weapon), tip at the sculpted club head.
             ("Club", new Vector3(0f, 0f, 0.8f), 1f, false, null),
             // P8-06 Banner Commander (fixed kit, never rolled): an upright pole from the hand (~2.8 m tall in the rest pose), its bright
@@ -159,6 +161,8 @@ namespace Ronin7.EditorTools
             direction = d, windup = windup, active = 1f, recovery = recovery, unparryable = dodge,
         };
 
+        private static Strike OffHand(Strike s) { s.offHand = true; return s; }
+
         /// <summary>P8-03: each weapon's moveset (the approved table), rewritten on every compose. Ranged weapons carry
         /// their bolt data. An off-hand's patterns (Shield bash) are merged into the main hand's at Equip.</summary>
         internal static AttackPattern[] PatternsFor(string weapon) => weapon switch
@@ -182,6 +186,7 @@ namespace Ronin7.EditorTools
                                 Pat("Overhead slam", 1, Hit(StrikeDirection.Overhead, 1.6f, dodge: true, recovery: 1.5f)) },
             "Glaive" => new[] { Pat("Three-hit chain", 2, Hit(StrikeDirection.Left, 1f, recovery: 0.35f), Hit(StrikeDirection.Right, 0.65f, recovery: 0.35f), Hit(StrikeDirection.Thrust, 0.8f)),
                                 Pat("Low sweep", 1, Hit(StrikeDirection.Low, 1.3f, dodge: true)) },
+            "MantisBlades" => new[] { Pat("Double cut", 1, Hit(StrikeDirection.Overhead, 1f, recovery: 0.3f), OffHand(Hit(StrikeDirection.Overhead, 0.6f))) },
             "Claws" => new[] { Pat("Swipe", 2, Hit(StrikeDirection.Right, 1f)),
                                Pat("Double swipe", 1, Hit(StrikeDirection.Left, 0.8f), Hit(StrikeDirection.Right, 0.8f)) },
             // Beta B3: damage x shots per full cycle stays at what each weapon did before (RangedStyleTests pins it).
@@ -351,6 +356,7 @@ namespace Ronin7.EditorTools
                 def.edgeBase = spec.name == "HeavyAxe" ? new Vector3(0f, 0.2f, 0.58f) // along the head's top (striking) edge, not floating beside the haft
                     : spec.name == "Hammer" ? new Vector3(0f, 0f, 0.7f) // the head
                     : spec.name == "Glaive" ? new Vector3(0f, 0.04f, 1.08f) // the blade
+                    : spec.name == "MantisBlades" ? new Vector3(0.113f, 0.254f, -0.114f) // the wrist
                     : spec.name == "Banner" ? new Vector3(0f, 0.3f, 0f) // along the pole, above the fist
                     : new Vector3(spec.tip.x, spec.tip.y, Mathf.Min(spec.tip.z, 0.12f));
                 var gen = Fits.TryGetValue(spec.name, out var fit) ? AssetDatabase.LoadAssetAtPath<GameObject>(GenFolder + "/" + spec.name + ".prefab") : null;

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ronin7.Enemies::Ronin7.Enemies.EnemyDefinition
   maxHealth: 65
   moveSpeed: 2.4
-  attackRange: 1.8
+  attackRange: 1.5
   turnRateDegrees: 270
   acceleration: 6
   deceleration: 8
@@ -28,7 +28,7 @@ MonoBehaviour:
   poseTwistDegrees: 30
   poseLeanDegrees: 12
   poseWholeBody: 0
-  damage: 12
+  damage: 10
   naturalWeapon: 1
   superArmor: 0
   postureGainMultiplier: 1

@@ -524,6 +524,12 @@ namespace Ronin7.EditorTools
         /// The arm's is what the player sees, NpcWalkAnimator's arms-down roll included.</summary>
         internal static readonly (Vector3 arm, Vector3 forearm, Vector3 blade) MantisRest = (new Vector3(329f, 334.7f, 356.1f), new Vector3(297f, 239.3f, 94.1f), new Vector3(74.2f, 133.3f, 100.9f));
 
+        private static TwinArms.ArmPose Arms(float a, float b, float c, float d, float e, float f, float g, float h, float i) =>
+            new TwinArms.ArmPose { arm = new Vector3(a, b, c), forearm = new Vector3(d, e, f), blade = new Vector3(g, h, i) };
+        /// <summary>The cut, same turns: both blades high and out, arm straight at the player, low across the body; and thrown open by a parry.</summary>
+        internal static readonly TwinArms.ArmPose MantisRaised = Arms(330, 359, 85, 356, 152, 236, 66, 348, 351), MantisContact = Arms(309, 284, 32, 353, 30, 343, 15, 345, 14),
+            MantisThrough = Arms(305, 309, 341, 23, 360, 347, 358, 8, 359), MantisRecoil = Arms(335, 3, 62, 349, 129, 244, 46, 292, 1);
+
         private static void FoldMantisArms(GameObject root)
         {
             float down = new SerializedObject(root.GetComponent<NpcWalkAnimator>()).FindProperty("armsDownDegrees").floatValue;
@@ -534,19 +540,24 @@ namespace Ronin7.EditorTools
                 SettingsPanelBuilder.FindChildByName(root.transform, ForearmOf(arm)).localRotation = Turn(MantisRest.forearm);
                 SettingsPanelBuilder.FindChildByName(root.transform, BladeOf(arm)).localRotation = Turn(MantisRest.blade);
             }
+            Transform[] Arm(string arm) => System.Array.ConvertAll(new[] { arm, ForearmOf(arm), BladeOf(arm) }, n => SettingsPanelBuilder.FindChildByName(root.transform, n));
+            var twin = root.AddComponent<TwinArms>();
+            (twin.right, twin.left) = (Arm(NpcWalkAnimator.ArmRBoneName), Arm(NpcWalkAnimator.ArmLBoneName));
+            (twin.raised, twin.contact, twin.through, twin.recoil) = (MantisRaised, MantisContact, MantisThrough, MantisRecoil);
         }
 
         /// <summary>Additive, idempotent. Weight 0 and in no sector until the round that adds it together with the Void Jelly.</summary>
         public static void BakeScrapMantis()
         {
+            EnemyWeaponBuilder.BuildWeapons("MantisBlades");
             BakeSector13CRegular(MantisBody, typeof(Enemy), RlDef("ScrapMantis", d =>
             {
                 d.maxHealth = 65f; d.moveSpeed = 2.4f; d.acceleration = 6f; d.deceleration = 8f; d.turnRateDegrees = 270f;
-                d.attackRange = 1.8f; d.telegraphTime = 0.9f; d.activeTime = 0.6f; d.recoverTime = 1f;
-                d.staggerTime = 1.4f; d.attackCooldown = 1.1f; d.damage = 12f;
+                d.attackRange = 1.5f; d.telegraphTime = 0.9f; d.activeTime = 0.6f; d.recoverTime = 1f;
+                d.staggerTime = 1.4f; d.attackCooldown = 1.1f; d.damage = 10f;
                 d.weakness = WeaknessKind.Alternating; d.resistMultiplier = 0.5f; d.exploitMultiplier = 1.5f;
                 d.postureMaxFraction = 0.5f; d.materialClass = MaterialClass.Armored; d.naturalWeapon = true;
-            }), null, 0, 0, 2, height: 1.9f);
+            }), "MantisBlades", 0, 0, 2, off: "MantisBlades", height: 1.9f);
         }
 
         /// <summary>Steps as long as the straight legs really sweep, so planted feet stay put (the 0.65 m default slides them).</summary>

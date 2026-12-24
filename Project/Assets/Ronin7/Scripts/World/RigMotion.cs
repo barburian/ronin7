@@ -192,13 +192,13 @@ namespace Ronin7.World
             grip = melee.PoseTip;
             while (grip != null && grip.parent != bones[(int)B.ForeR]) grip = grip.parent;
             if (grip != null) { gripRot = grip.localRotation; gameGrip = new Pose(grip.position, grip.rotation); }
-            gameArm = bones[(int)B.ArmR].rotation;
+            gameArm = bones[(int)Cutter].rotation;
 
             dt = Mathf.Min(dt, 0.05f);
             clock += dt;
             float scale = bones[0].lossyScale.y;
             Vector3 gameTip = melee.PoseTip.position;
-            gameShoulder = bones[(int)B.ArmR].position;
+            gameShoulder = bones[(int)Cutter].position;
             Track(dt);
             Drive(dt, bones[0].InverseTransformDirection(gameTip - gameShoulder).normalized);
             StepFeet(dt, scale);
@@ -206,6 +206,9 @@ namespace Ronin7.World
             Face(dt);
             melee.DrawEdge();
         }
+
+        /// <summary>The arm that swings: the right, except in an off-hand cut (TwinArms).</summary>
+        private B Cutter => melee.OffHandCuts ? B.ArmL : B.ArmR;
 
         private static float Rate(float perSecond, float dt) => 1f - Mathf.Exp(-perSecond * dt);
 
@@ -264,6 +267,7 @@ namespace Ronin7.World
             // One signed coil drives hips and chest: + = right shoulder back. A right-to-left backhand coils the other way.
             float side = melee.PoseDirection is StrikeDirection.Right or StrikeDirection.Draw ? -1f // an archer stands side-on behind the bow arm
                 : melee.PoseDirection is StrikeDirection.Aim or StrikeDirection.Level or StrikeDirection.Kneel or StrikeDirection.Plant ? 0f : 1f;
+            if (melee.OffHandCuts) side = -side;
             bool still = melee.PoseDirection is StrikeDirection.Draw or StrikeDirection.Level or StrikeDirection.Kneel; // the aim is held from the windup until the shot leaves, no lunge
             bool bow = melee.DrawsBow, shot = recover && bowHand > 0f; // shot: the arrow just left
             if (bow)
@@ -448,12 +452,13 @@ namespace Ronin7.World
             // Take the game's one-sided twist off so the chest can lead or lag it.
             body.y -= melee.TorsoTwist * k;
             Set(B.Body, Quaternion.Euler(body.x + hit.x * k, body.y, body.z + hit.y * k));
-            if (hold * k > 0f && grip != null) HoldShoulder(hold * k);
+            if (hold * k > 0f && (grip != null || armsCarried)) HoldShoulder(hold * k);
             Set(B.ArmL, (armStands ? Quaternion.Inverse(Quaternion.Euler(chest * k)) : Quaternion.identity) * Quaternion.Euler(armL * k));
             Set(B.ArmR, Quaternion.Euler(armR * k));
             bones[(int)B.ForeL].localRotation = Quaternion.AngleAxis(elbowL * k, elbowAxis[0]) * gameRot[(int)B.ForeL];
             bones[(int)B.ForeR].localRotation = Quaternion.AngleAxis(elbowR * k, elbowAxis[1]) * gameRot[(int)B.ForeR];
-            AimBlade(gameTip);
+            if (armsCarried) { Transform arm = bones[(int)Cutter]; arm.rotation = Quaternion.Slerp(arm.rotation, gameArm, hold * k); } // the game pose is the whole cut
+            else AimBlade(gameTip);
             if (bowHand * k > 0f && grip != null && offHand != null) DrawBow(gameTip, k, scale / 1.8f);
 
             // Head: at the player, inside human limits, late on a hit.
@@ -567,7 +572,7 @@ namespace Ronin7.World
         /// <summary>Takes back just enough chest motion that the weapon shoulder stays within <see cref="HeldShoulder"/> of the game's.</summary>
         private void HoldShoulder(float weight)
         {
-            Transform body = bones[(int)B.Body], arm = bones[(int)B.ArmR];
+            Transform body = bones[(int)B.Body], arm = bones[(int)Cutter];
             Quaternion full = body.localRotation, game = gameRot[(int)B.Body];
             Vector3 far = arm.position - gameShoulder;
             body.localRotation = game;

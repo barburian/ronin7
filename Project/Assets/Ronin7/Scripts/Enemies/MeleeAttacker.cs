@@ -493,7 +493,11 @@ namespace Ronin7.Enemies
             return t <= contact ? Mathf.Clamp01(t / StrikeActive) : Mathf.Lerp(StrikeFraction, 1f, (t - contact) / (StrikeEnd - contact));
         }
         internal StrikeDirection PoseDirection => strike.direction;
-        internal float TorsoTwist => PoseTwistDegrees * bodyDraw;
+        internal float TorsoTwist => PoseTwistDegrees * (strike.offHand ? -bodyDraw : bodyDraw);
+        /// <summary>B6-10: the body's own arm poser; null on every body that swings one arm.</summary>
+        public TwinArms TwinArms { get; private set; }
+        internal bool OffHandCuts => strike.offHand;
+        private void PoseTwinArms() { if (TwinArms != null) TwinArms.Pose(Phase, PhaseProgress, strike.offHand, ComboPending, RigArmBase, Time.deltaTime); }
         internal Transform PoseTip => SwingTrackPoint;
         /// <summary>Puts the bones back in the game pose. Called before every game read of them (Update, FixedUpdate), so the
         /// parry capsule, swing speed and muzzle never see the visual layer. Null on bodies without one.</summary>
@@ -559,6 +563,7 @@ namespace Ronin7.Enemies
                 torsoRest = torso.localRotation;
                 torsoRestPos = torso.localPosition;
             }
+            TwinArms = GetComponent<TwinArms>();
             EnemySwordVisual.EnsureVisible(weapon, transform); // placeholder katana so the chop has something to swing
             bladeRenderer = EnemySwordVisual.FindBladeRenderer(weapon);
             telegraph = TelegraphTime;
@@ -605,6 +610,7 @@ namespace Ronin7.Enemies
             if (!target.IsAlive)
             {
                 if (state != State.Idle) { ResetWeaponRest(); Enter(State.Idle); }
+                PoseTwinArms();
                 return;
             }
 
@@ -681,6 +687,7 @@ namespace Ronin7.Enemies
                     if (timer >= staggerLen) Enter(StateAfterStagger);
                     break;
             }
+            PoseTwinArms();
             TickEyes();
             TickMarkers();
         }
@@ -766,6 +773,7 @@ namespace Ronin7.Enemies
             OnBeginAttack();
             // P4-09 Quick Telegraph shortens the base (floor 0.6 s) before the off-cone grace is added.
             strike = NextStrike();
+            if (TwinArms != null) lastSwingPos = SwingTrackPoint.position; // the other blade: no jump in the swing speed
             Picker?.Consume(); // P8-03: advance the held peek (combo strike or next pattern)
             telegraph = TelegraphFor(Heat.Telegraph(Difficulty.Telegraph(TelegraphTime * strike.windup, RunState.Difficulty), RunState.HeatRankOf(HeatRank.QuickTelegraph)), AngleFromPlayerForward()); // R13 mode first, then Heat (its 0.6 s floor wins)
             Log("telegraph");
@@ -1092,7 +1100,7 @@ namespace Ronin7.Enemies
         {
             bodyDraw = Mathf.Lerp(fromDraw, toDraw, Mathf.Clamp01(t));
             if (torso != null)
-                torso.localRotation = torsoRest * Quaternion.Euler(-PoseLeanDegrees * bodyDraw, PoseTwistDegrees * bodyDraw, -hoverBank);
+                torso.localRotation = torsoRest * Quaternion.Euler(-PoseLeanDegrees * bodyDraw, TorsoTwist, -hoverBank);
         }
 
         /// <summary>P3-09: bank + bob a hover drone's rig (visual child only, never the root) on top of the attack pose.</summary>

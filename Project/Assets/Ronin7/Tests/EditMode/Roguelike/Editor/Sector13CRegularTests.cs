@@ -105,6 +105,81 @@ namespace Ronin7.Tests.EditMode
             finally { Object.DestroyImmediate(go); }
         }
 
+        /// <summary>B6-10: right blade, then left; both can be parried, and no other weapon cuts with the off hand.</summary>
+        [Test]
+        public void MantisBlades_CutRightThenLeft()
+        {
+            foreach (string guid in UnityEditor.AssetDatabase.FindAssets("t:EnemyWeaponDefinition"))
+            {
+                var kit = UnityEditor.AssetDatabase.LoadAssetAtPath<EnemyWeaponDefinition>(UnityEditor.AssetDatabase.GUIDToAssetPath(guid));
+                bool mantis = kit.name == "EW_MantisBlades";
+                Assert.AreEqual(mantis, kit.patterns.Any(p => p.strikes.Any(s => s.offHand)), kit.name);
+                if (!mantis) continue;
+                Assert.AreEqual(1, kit.patterns.Count);
+                CollectionAssert.AreEqual(new[] { false, true }, kit.patterns[0].strikes.Select(s => s.offHand).ToArray());
+                Assert.IsTrue(kit.patterns[0].strikes.All(s => s.Parryable));
+            }
+        }
+
+        /// <summary>B6-10: the cutting blade reaches out while the other waits raised or folded, no blade passes his own head, both end folded, and
+        /// the kit's tip and base (glow, parry capsule) lie on the blade that is seen.</summary>
+        [Test]
+        public void MantisCut_ReachesOut_OneBladeAtATime_ClearOfHisHead()
+        {
+            GameObject go = Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Ronin7/Prefabs/Roguelike/Enemies/" + EditorTools.EnemyPrefabBaker.MantisBody + ".prefab"), Vector3.zero, Quaternion.identity);
+            try
+            {
+                var kit = UnityEditor.AssetDatabase.LoadAssetAtPath<EnemyWeaponDefinition>("Assets/Ronin7/Data/Roguelike/Weapons/EW_MantisBlades.asset");
+                go.GetComponent<Enemy>().Equip(kit, kit);
+                var smr = (SkinnedMeshRenderer)go.GetComponent<Enemy>().BodyRenderer;
+                var twin = go.GetComponent<TwinArms>();
+                float down = new UnityEditor.SerializedObject(go.GetComponent<World.NpcWalkAnimator>()).FindProperty("armsDownDegrees").floatValue;
+                Quaternion armRest = Quaternion.AngleAxis(-down, Vector3.forward) * twin.right[0].localRotation;
+                Transform[] tips = { Kit(twin.right[2], EnemyWeaponDefinition.TipName), Kit(twin.left[2], EnemyWeaponDefinition.TipName) };
+                Transform head = System.Array.Find(smr.bones, b => b.name == "Rig_Head");
+                Vector3[] mesh = ArmTearingTests.Skin(smr);
+                BoneWeight[] w = smr.sharedMesh.boneWeights;
+                for (int i = 0; i < 2; i++)
+                {
+                    Transform blade = (i == 0 ? twin.right : twin.left)[2], edge = Kit(blade, EnemyWeaponDefinition.EdgeBaseName);
+                    Vector3[] own = Enumerable.Range(0, mesh.Length).Where(v => smr.bones[w[v].boneIndex0] == blade).Select(v => mesh[v]).ToArray();
+                    Assert.Less(own.Min(p => (p - tips[i].position).magnitude), 0.04f, "tip on the blade " + i);
+                    Assert.Less(own.Min(p => (p - edge.position).magnitude), 0.1f, "base on the blade " + i);
+                }
+                void Run(MeleeAttacker.PosePhase phase, bool off, System.Action<float> check)
+                {
+                    for (int n = 0; n <= 20; n++)
+                    {
+                        twin.Pose(phase, n / 20f, off, !off, armRest, 0.02f);
+                        for (int i = 0; i < 2; i++)
+                        {
+                            Vector3 a = (i == 0 ? twin.right : twin.left)[2].position, ab = tips[i].position - a, at = head.position + Vector3.up * 0.1f;
+                            Vector3 near = a + ab * Mathf.Clamp01(Vector3.Dot(at - a, ab) / ab.sqrMagnitude);
+                            Assert.Greater((near - at).magnitude, 0.15f, phase + " off " + off + " p " + n / 20f + " blade " + i + " at his head");
+                        }
+                        check?.Invoke(n / 20f);
+                    }
+                }
+                Run(MeleeAttacker.PosePhase.None, false, null);
+                Vector3[] folded = { tips[0].position, tips[1].position };
+                foreach (bool off in new[] { false, true })
+                {
+                    int cut = off ? 1 : 0;
+                    float reach = 0f, other = 0f;
+                    Run(MeleeAttacker.PosePhase.Windup, off, null);
+                    Assert.Greater(tips[cut].position.y, 1.9f, "raised before cut " + cut);
+                    Run(MeleeAttacker.PosePhase.Strike, off, p => { reach = Mathf.Max(reach, tips[cut].position.z); other = Mathf.Max(other, tips[1 - cut].position.z); });
+                    Assert.Greater(reach, 1.05f, "reach of cut " + cut);
+                    Assert.Less(other, 0.8f, "the other blade stays home in cut " + cut);
+                    Assert.Less(tips[cut].position.y, 1f, "follow-through of cut " + cut);
+                    Run(MeleeAttacker.PosePhase.Recover, off, null);
+                }
+                for (int i = 0; i < 2; i++) Assert.Less((tips[i].position - folded[i]).magnitude, 0.01f, "folded again " + i);
+            }
+            finally { Object.DestroyImmediate(go); }
+            static Transform Kit(Transform blade, string name) => blade.GetComponentsInChildren<Transform>(true).First(t => t.name == name);
+        }
+
         [Test]
         public void TeachHints_FitTheHudLine()
         {

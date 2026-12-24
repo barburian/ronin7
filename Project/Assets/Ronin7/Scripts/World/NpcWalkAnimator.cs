@@ -168,7 +168,8 @@ namespace Ronin7.World
             float legs = KeepsLegs ? PlantedSwing(phase, legSwingDegrees) * amp : LegSwing;
             legL.localRotation = legLRest * Quaternion.AngleAxis(legs * legSwingDegrees, Vector3.right);
             legR.localRotation = legRRest * Quaternion.AngleAxis(-legs * legSwingDegrees, Vector3.right);
-            if (armL != null)
+            bool ownArms = melee != null && melee.TwinArms != null; // B6-10: it poses both arms in every state
+            if (armL != null && !ownArms)
             {
                 // P8-02c: a shield arm holds its guard; copying the swing tipped the shield ~60 deg back on windup.
                 float atk = melee != null && !melee.HasShield && !GaitOwned ? melee.ArmPoseAngle * leftArmAttackScale : 0f;
@@ -176,7 +177,7 @@ namespace Ronin7.World
             }
             bool attacking = melee != null && melee.IsPosingWeapon;
             armRBlend = attacking ? 0f : Mathf.MoveTowards(armRBlend, 1f, dt / ArmRBlendTime);
-            if (armR != null && !attacking)
+            if (armR != null && !attacking && !ownArms)
             {
                 Quaternion walk = Quaternion.AngleAxis(swing * armSwingDegrees, Vector3.right) * armRRest;
                 armR.localRotation = armRBlend >= 1f ? walk : Quaternion.Slerp(armR.localRotation, walk, armRBlend);

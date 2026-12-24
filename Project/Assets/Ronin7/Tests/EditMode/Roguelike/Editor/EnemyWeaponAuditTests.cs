@@ -31,9 +31,9 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
                 if (armL == null || FindDeep(armL, EnemyWeaponDefinition.OffSocket) == null) bad.Add(e.prefab.name + ": no Socket_OffHand under Rig_ArmL");
                 if (armL == null || FindDeep(armL, EnemyWeaponDefinition.ShieldSocket) == null) bad.Add(e.prefab.name + ": no Socket_Shield under Rig_ArmL");
                 if (armR != null && FindDeep(armR, "Sword") != null) bad.Add(e.prefab.name + ": baked Rig_ArmR/Sword (D-17)");
-                if (e.prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.MantisBody) // his blades are his forearms: the only body without any kit
+                if (e.prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.MantisBody) // his blades are his forearms: one meshless kit in both hands
                 {
-                    if (e.mainHand != null || e.offHand != null || !e.definition.naturalWeapon) bad.Add(e.prefab.name + ": must stay without a kit");
+                    if (e.mainHand == null || e.mainHand.name != "EW_MantisBlades" || e.mainHand.prefab != null || e.offHand != e.mainHand || !e.definition.naturalWeapon) bad.Add(e.prefab.name + ": his own blades in both hands");
                     continue;
                 }
                 if (e.mainHand == null) { bad.Add(e.prefab.name + ": no mainHand weapon"); continue; }
@@ -221,8 +221,8 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
                 {
                     var k = table.RollKit(e, ref rng);
                     Assert.AreSame(e.mainHand, k.main, e.prefab.name);
-                    if (e.prefab.name != Ronin7.EditorTools.EnemyPrefabBaker.MantisBody) Assert.IsNull(k.main.prefab, e.prefab.name + " must keep meshless claws");
-                    Assert.IsNull(k.off);
+                    Assert.IsNull(k.main.prefab, e.prefab.name + " must keep meshless claws");
+                    Assert.AreSame(e.prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.MantisBody ? k.main : null, k.off); // both his forearms are blades
                 }
             }
         }
@@ -265,7 +265,6 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             int found = 0;
             foreach (var e in table.trash)
             {
-                if (e.prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.MantisBody) { Assert.IsTrue(e.fixedKit); Assert.IsNull(table.RollKit(e, ref rng, 99).main); continue; } // no kit at all
                 string want = e.prefab.name == "Humanoid_Automaton" || e.prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.JuggernautBody ? (e.prefab.name == "Humanoid_Automaton" ? "EW_HeavyAxe" : "EW_Club") // P8-06 Juggernaut: meshless Club
                     : e.prefab.name == "Iron_Dojo_Warden-Cadre" || e.prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.CallerBody ? "EW_Staff"
                     : e.prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.SapperBody ? "EW_Bomb" // P13-09: caster + bomber
@@ -273,6 +272,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
                     : e.prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.DiverBody || e.prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.GlassKnightBody ? "EW_Sword" // P13-13
                     : e.prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.JackalBody ? "EW_TwinBlade"
                     : e.prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.HaulerBody ? "EW_Hammer"
+                    : e.prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.MantisBody ? "EW_MantisBlades"
                     : e.prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.MarshalBody ? "EW_Glaive"
                     : e.prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.BannerBody ? "EW_Banner" : null; // P8-06 Banner Commander
                 Assert.AreEqual(want != null, e.fixedKit, e.prefab.name);
@@ -280,7 +280,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
                 found++;
                 for (int i = 0; i < 20; i++) Assert.AreEqual(want, table.RollKit(e, ref rng, 99).main.name, e.prefab.name);
             }
-            Assert.AreEqual(12, found); // Rust Jackal, Slag Hauler, Chain Marshal; P13-13 Collector, Diver, Glass Knight; Automaton, Warden-Cadre, P8-06 Juggernaut, Banner Commander, P13-09 Bone Caller, Sapper
+            Assert.AreEqual(13, found); // B6-10 Scrap Mantis; Rust Jackal, Slag Hauler, Chain Marshal; P13-13 Collector, Diver, Glass Knight; Automaton, Warden-Cadre, P8-06 Juggernaut, Banner Commander, P13-09 Bone Caller, Sapper
         }
     }
 }

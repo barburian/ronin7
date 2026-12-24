@@ -280,8 +280,8 @@ MonoBehaviour:
     minDepth: 0
     eliteOnly: 0
     maxPerRoom: 2
-    mainHand: {fileID: 0}
-    offHand: {fileID: 0}
+    mainHand: {fileID: 11400000, guid: 1dcdd64e31c12c24a8f138252468d61b, type: 2}
+    offHand: {fileID: 11400000, guid: 1dcdd64e31c12c24a8f138252468d61b, type: 2}
     fixedKit: 1
     meleeOnly: 0
   bosses:

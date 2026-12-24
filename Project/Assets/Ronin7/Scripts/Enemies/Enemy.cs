@@ -15,6 +15,9 @@ namespace Ronin7.Enemies
         [Header("Refs (Enemy)")]
         [SerializeField] private EnemyDefinition definition;
         [SerializeField] protected Transform bladeTip;
+        private Transform offTip, offBase; // B6-10: the off-hand blade of an offHand strike
+        private Transform Tip => CurrentStrike.offHand && offTip != null ? offTip : bladeTip;
+        private Transform Base => CurrentStrike.offHand && offTip != null ? offBase : bladeBase;
         private Transform bladeBase; // P8-03: composed weapon's edgeBase; the parry capsule runs bladeBase..bladeTip
 
         // Radius (m) of the capsule around the enemy blade that the player's blade must touch to parry. Was 0.12.
@@ -137,15 +140,15 @@ namespace Ronin7.Enemies
         // bladeTip is the point that actually sweeps through the chop (weapon is the static pivot) —
         // the same point already used for the parry capsule below, so it doubles as the G4 Blade
         // Clash swing-speed tracker's sample point.
-        protected override Transform SwingTrackPoint => bladeTip != null ? bladeTip : weapon;
+        protected override Transform SwingTrackPoint => bladeTip != null ? Tip : weapon;
         // P8-04: ranged kits author edgeBase == tip, so their edge runs from the weapon root (barrel / bow) to the tip.
         protected override Transform EdgeBase
         {
             get
             {
                 if (bladeTip == null || bladeBase == null) return weapon;
-                bool flat = (bladeBase.position - bladeTip.position).sqrMagnitude < 1e-4f;
-                return flat && bladeTip.parent != null ? bladeTip.parent : bladeBase;
+                bool flat = (Base.position - Tip.position).sqrMagnitude < 1e-4f;
+                return flat && Tip.parent != null ? Tip.parent : Base;
             }
         }
 
@@ -833,7 +836,7 @@ namespace Ronin7.Enemies
         protected override void TryDetectParry()
         {
             var blade = PlayerBladeWithin(ParryRadius);
-            if (blade != null) Deflect(bladeTip.position, blade);
+            if (blade != null) Deflect(Tip.position, blade);
         }
 
         protected override bool TryAutoParry()
@@ -844,7 +847,7 @@ namespace Ronin7.Enemies
             var blade = PlayerBladeWithin(AutoParryRadius);
             if (blade == null) return false;
             mods.AutoParryReadyAt = Time.time + AutoParrySeconds / power;
-            Deflect(bladeTip.position, blade);
+            Deflect(Tip.position, blade);
             return true;
         }
 
@@ -853,7 +856,7 @@ namespace Ronin7.Enemies
             if (!CurrentStrike.Parryable) return null; // P8-03: ranged and DODGE strikes ignore a blade parry
             if (bladeTip == null || weapon == null) return null;
 
-            int n = Physics.OverlapCapsuleNonAlloc(ParryCapsuleStart, bladeTip.position,
+            int n = Physics.OverlapCapsuleNonAlloc(ParryCapsuleStart, Tip.position,
                 radius, _bladeHits, Layers.BladeMask, QueryTriggerInteraction.Collide);
             for (int i = 0; i < n; i++)
             {
@@ -864,7 +867,7 @@ namespace Ronin7.Enemies
         }
 
         /// <summary>P8-03: blade only - the composed weapon's edgeBase (the arm pivot for prefab-baked kits).</summary>
-        internal Vector3 ParryCapsuleStart => bladeBase != null ? bladeBase.position : weapon.position;
+        internal Vector3 ParryCapsuleStart => bladeBase != null ? Base.position : weapon.position;
 
         // +0.4 slop so a player who's just slipped out of range during Active still eats the hit.
         protected override bool IsInLandHitRange()
@@ -1249,10 +1252,19 @@ namespace Ronin7.Enemies
             bladeBase = root.Find(EnemyWeaponDefinition.EdgeBaseName);
             Renderer shield = null;
             if (off != null)
-                foreach (var r in off.Attach((off.forearm ? FindChild(EnemyWeaponDefinition.ShieldSocket) : null)
-                                             ?? FindChild(EnemyWeaponDefinition.OffSocket) ?? transform).GetComponentsInChildren<Renderer>(true))
+            {
+                Transform offRoot = off.Attach((off.forearm ? FindChild(EnemyWeaponDefinition.ShieldSocket) : null)
+                                               ?? FindChild(EnemyWeaponDefinition.OffSocket) ?? transform);
+                foreach (var r in offRoot.GetComponentsInChildren<Renderer>(true))
                     if (r.name == "Shield") shield = r;
                     else if (r.name == WeakSpotName) weakSpot = r;
+                if (TryGetComponent<TwinArms>(out _))
+                {
+                    offTip = offRoot.Find(EnemyWeaponDefinition.TipName);
+                    offBase = offRoot.Find(EnemyWeaponDefinition.EdgeBaseName);
+                    foreach (var t in new[] { offTip, offBase }) t.localPosition = Vector3.Scale(t.localPosition, new Vector3(-1f, 1f, 1f)); // the left socket mirrors the right
+                }
+            }
             SetWeaponKit(main, off, shield, definition != null ? definition.PatternsFor(main) : main.patterns);
             if (definition != null && definition.groundSlamRadius > 0f) Strikes.Patterns.Add(GroundSlamPattern(definition.groundSlamRadius)); // P8-06: per-enemy list
             BuildOrbs();
