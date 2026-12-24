@@ -83,6 +83,11 @@ namespace Ronin7.Tests
             Assert.AreEqual(1f, now / before, 0.1f);
         }
 
+        /// <summary>B4-6: one shot costs at most half as much again as the heaviest melee blow of the first sectors (Slag Hauler, 16).</summary>
+        [Test]
+        public void NoSingleShot_HitsHarderThan24([ValueSource(nameof(Bodies))] string body, [ValueSource(nameof(Weapons))] string weapon) =>
+            Assert.LessOrEqual(Definition(body).damage * EnemyWeaponBuilder.Load(weapon).damage * One(body, weapon).Power, 24.01f);
+
         // ---- dodging ----
         /// <summary>One walk (0.3 s after the warning, or for a lead: turning round 0.3 s after the lock) gets clear of the whole volley.</summary>
         [Test]

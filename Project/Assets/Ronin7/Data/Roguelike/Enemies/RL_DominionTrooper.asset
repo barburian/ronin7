@@ -68,8 +68,8 @@ MonoBehaviour:
         strafe: 0
         rangeMin: 6
         rangeMax: 8
-        reload: 1.04
-        power: 1.8
+        reload: 0.4
+        power: 1.5
         blastRadius: 0
         airTime: 0
         move: 0
