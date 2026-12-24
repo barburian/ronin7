@@ -157,7 +157,7 @@ First list (24):
 - [ ] B6-3 Bring Maelgorn, Rust and Bone Canyon under 50 material switches (K1)
 - [ ] B6-4 Thumbs and the axe handle (K4)
 - [ ] B6-5 Test left-handed play and the untested rooms (K5)
-- [ ] B6-6 Weird poses (user, 2026-12-24, with a picture): one body stands with its elbows out and its hands dangling. Check every enemy, boss and weapon pair standing, walking, warning, attacking, reloading, staggered and dying, front and side, and fix each odd pose. A test measures the arm angle of every body at rest, so it cannot come back
+- [ ] B6-6 Weird poses (user, 2026-12-24, with a picture): one body stands with its elbows out and its hands dangling. Check every enemy, boss and weapon pair standing, walking, warning, attacking, reloading, staggered and dying, front and side, and fix each odd pose. A test measures the arm angle of every body at rest, so it cannot come back. Status 2026-12-24: every pair checked; Grunt, Redaction Construct, Dream Ghost, Ronin-7 Edition, Kerrax and the blaster aim are fixed and the test is in. OPEN: the user decides whether the fixed Grunt stays or gets a new 3D model
 - [ ] B6-7 Walking like wooden puppets (user, 2026-12-24, "again"). Check every enemy and boss walking, running, sidestepping, backing off, starting, stopping and turning, as film strips and measured (knee and elbow bend, hip and chest turn, foot sliding, weight shift). Compare with 0.18.6, fix the cause in the shared walk code first, then the bodies that still look stiff
 
 ### B7. Release 0.19.0
