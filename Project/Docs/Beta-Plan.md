@@ -108,7 +108,7 @@ Each phase ends the same way: EditMode gate green, a played before/after check, 
 - [x] B3-4 Tests for each new aim and spread rule
 
 ### B4. Weapon + enemy pairs (U2, part 2)
-Three enemies can roll any of four ranged weapons (12 pairs) and four more have a fixed one: **16 pairs**.
+Three enemies can roll any of four ranged weapons (12 pairs) and four more have a fixed one: **16 pairs**. Since 2026-12-24 two enemies (Scavenger, Trooper): **12 pairs**, the Grunt left the game (B6-9).
 The Coil Ganger can also roll them, but no sector uses it, so it is left out (see D8).
 
 | | Bow | Crossbow | Blaster | Staff |
@@ -128,7 +128,7 @@ The Coil Ganger can also roll them, but no sector uses it, so it is left out (se
 - [x] B4-4 The four fixed pairs
 - [x] B4-5 A limit on shooters firing at the same moment, so five patterns in one room stay readable
 - [x] Added by the user (2026-12-24): bullets and bombs batted back at the enemy hit twice as hard, and ignore the "not my weak point" cut
-- [x] B4-6 Scripted fights for all 16 pairs: hits on a standing and on a moving player, compared with 0.18.6. No single shot of the 12 rolled pairs hits harder than 24 now (was up to 30), same damage per second. Still open: the video of all 16 (made in B7)
+- [x] B4-6 Scripted fights for all 16 pairs: hits on a standing and on a moving player, compared with 0.18.6. No single shot of the 12 rolled pairs hits harder than 24 now (was up to 30), same damage per second. Still open: the video of the 12 pairs left after B6-9 (made in B7)
 
 **Watch:** this is the biggest phase and the easiest to make unfair. Damage per second per shooter stays at today's level unless the user wants otherwise.
 **Done when:** no two pairs in the tables play the same, and a video shows all 16.
@@ -157,13 +157,13 @@ First list (24):
 - [x] B6-3 Bring Maelgorn, Rust and Bone Canyon under 50 material switches (K1). Done 2026-12-24: worst moment with four enemies on Quest settings Rust 48 -> 40, Bone Canyon 51 -> 45, Maelgorn 44 -> 40, same picture (draw order only: Tools/Space Samurai/Perf/Apply Fight Draw Order). Headset not measured
 - [ ] B6-4 Thumbs and the axe handle (K4)
 - [ ] B6-5 Test left-handed play and the untested rooms (K5)
-- [ ] B6-6 Weird poses (user, 2026-12-24, with a picture): one body stands with its elbows out and its hands dangling. Check every enemy, boss and weapon pair standing, walking, warning, attacking, reloading, staggered and dying, front and side, and fix each odd pose. A test measures the arm angle of every body at rest, so it cannot come back. Status 2026-12-24: every pair checked; Grunt, Redaction Construct, Dream Ghost, Ronin-7 Edition, Kerrax and the blaster aim are fixed and the test is in. OPEN: the user decides whether the fixed Grunt stays or gets a new 3D model
+- [x] B6-6 Weird poses (user, 2026-12-24, with a picture): one body stands with its elbows out and its hands dangling. Check every enemy, boss and weapon pair standing, walking, warning, attacking, reloading, staggered and dying, front and side, and fix each odd pose. A test measures the arm angle of every body at rest, so it cannot come back. Status 2026-12-24: every pair checked; Grunt, Redaction Construct, Dream Ghost, Ronin-7 Edition, Kerrax and the blaster aim are fixed and the test is in. The Grunt himself left the game (B6-9), so he needs no new model
 - [x] B6-7 Walking like wooden puppets (user, 2026-12-24, "again"). Check every enemy and boss walking, running, sidestepping, backing off, starting, stopping and turning, as film strips and measured (knee and elbow bend, hip and chest turn, foot sliding, weight shift). Compare with 0.18.6, fix the cause in the shared walk code first, then the bodies that still look stiff. Status 2026-12-24: fixed in the shared walk code (side steps no longer cross, real back steps, weight, late chest and arms, own stride per body). Kerrax and Voll keep stiff legs, the Warden and the Grave Guardian have no legs to walk with: all four need a new model for more. Headset verdict open
 - [ ] B6-8 Full bow draw and release (user, 2026-12-24): the archer raises the bow, the free hand takes the arrow and pulls the string back to the cheek, holds, lets go, the string snaps forward and the arms follow through, then he lowers the bow. The hand stays on the string, the arrow sits on it until the shot. Same timing and damage
-- [ ] B6-9 Take the Program Grunt out of every sector, Training and the Edition fight (user, 2026-12-24). His files stay
+- [x] B6-9 Take the Program Grunt out of every sector, Training and the Edition fight (user, 2026-12-24). His files stay. Done 2026-12-24: the Dominion Trooper took his place in Rust and Silent Garden, the Ash Scavenger in Program, Iron Dojo and Obsidian Throne; Troopers shoot in the Edition fight. Still three kinds of enemy in every first room
 
 ### B7. Release 0.19.0
-- [ ] Both test gates, Quest render check, 16-pair video
+- [ ] Both test gates, Quest render check, 12-pair video
 - [ ] Update the design doc, the playtest checklist and the test baseline
 - [ ] One signed Quest build, installed only on the user's word
 
@@ -190,3 +190,4 @@ Suggested extra test build after B2, so slow time and bullets get a headset chec
 | D6 | Riposte's +75 % is cut by the shared damage limit | Say so on the card |
 | D7 | Should Paper Ward stop the Volatile elite's death blast? | Yes |
 | D8 | The Coil Ganger is finished but appears in no sector. Bring it back? | Leave it out of 0.19.0 |
+| D9 | The Program Grunt: new 3D model, keep, or remove? | Decided by the user 2026-12-24: removed, files kept (B6-9) |

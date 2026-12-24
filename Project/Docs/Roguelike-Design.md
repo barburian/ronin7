@@ -1907,14 +1907,14 @@ Background found in the code: `RunNode.Sector` (0-2) means both "position in the
   - **Bounty light:** marks an enemy. Killed in time it pays bonus Shards, otherwise it enrages.
   - **Charged tide:** half the floor floods and shocks, then the side swaps. Hurts enemies too.
   - **Molten cracks:** floor plates turn to lava for the rest of the fight, at most 40% of the floor. Hurts enemies too.
-- A18.8. *Default:* **rosters.** About 4-5 types each, from the 15 shipped regulars plus the new ones. (E) = elite-only. Every roster needs at least 2 regulars available from its first room and at least 1 elite, because any sector can come first; other types still unlock with depth. Elite variants use the existing affixes. *0.18.3:* one more regular each for Rust, Garden, Throne (ProgramGrunt), Dojo, Tide (DominionTrooper) and Bone Canyon (Rust Jackal), so no enemy fills more than about a third of a room.
+- A18.8. *Default:* **rosters.** About 4-5 types each, from the 15 shipped regulars plus the new ones. (E) = elite-only. Every roster needs at least 2 regulars available from its first room and at least 1 elite, because any sector can come first; other types still unlock with depth. Elite variants use the existing affixes. *0.18.3:* one more regular each for Rust, Garden, Throne (ProgramGrunt), Dojo, Tide (DominionTrooper) and Bone Canyon (Rust Jackal), so no enemy fills more than about a third of a room. *Beta B6-9 (user, 2026-12-24):* the Program Grunt left the game (weight 0, files kept). In his place, from the first room: DominionTrooper in Rust and Silent Garden, AshScavenger in Program, Iron Dojo and Obsidian Throne; the Edition's shooters are Troopers.
 
   | Sector | Roster |
   |---|---|
   | Rust | AshScavenger, CoilGanger, Juggernaut, HumanoidAutomaton (E) |
-  | Program | ProgramGrunt, DominionTrooper, HunterDrone, ScanDrone, RedactionConstruct (E) |
+  | Program | AshScavenger, DominionTrooper, HunterDrone, ScanDrone, RedactionConstruct (E) |
   | Silent Garden | AshScavenger, Leaper, Duelist, GraveGuardian (E), DreamGhost (E) |
-  | Iron Dojo | Stance Monk, ProgramGrunt, Duelist, Banner Commander, IronWarden (E) |
+  | Iron Dojo | Stance Monk, AshScavenger, Duelist, Banner Commander, IronWarden (E) |
   | Bone Canyon | Bone Caller, AshScavenger, Leaper, GraveGuardian (E), DreamGhost (E) |
   | Ninefold Mines | Sapper, AshScavenger, DominionTrooper, Juggernaut, HumanoidAutomaton (E) |
   | Velorum | Collector, CoilGanger, DominionTrooper, Banner Commander, HumanoidAutomaton (E) |
