@@ -77,6 +77,11 @@ namespace Ronin7.Flow
             if (panel == null) return;
             panel.UseInMemory(RunState.LoadoutId);
             panel.startRun = () => { if (panel.picked != RunState.LoadoutId) ArmLoadout(panel.picked); };
+            // B6-11: the panel follows the player and the lectern stands still, so only one of them is up at a time.
+            var lectern = FindAnyObjectByType<TrainingLectern>();
+            if (lectern == null) return;
+            lectern.gameObject.SetActive(false);
+            panel.onClosed = () => { if (lectern != null) lectern.gameObject.SetActive(true); };
         }
 
         private void LoadShell()

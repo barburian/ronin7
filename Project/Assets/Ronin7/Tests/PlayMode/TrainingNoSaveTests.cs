@@ -52,6 +52,14 @@ namespace Ronin7.Tests.PlayMode
             Assert.IsTrue(TrainingMode.Active);
             Assert.IsFalse(RunState.InRun);
 
+            // B6-11: the lectern is away while the weapon panel is up, and back once it closes.
+            var panel = Object.FindAnyObjectByType<WeaponSelectPanel>();
+            Assert.IsNotNull(panel);
+            Assert.IsNull(Object.FindAnyObjectByType<TrainingLectern>());
+            Object.Destroy(panel.gameObject);
+            yield return null;
+            Assert.IsNotNull(Object.FindAnyObjectByType<TrainingLectern>());
+
             var spawner = Object.FindAnyObjectByType<TrainingSpawner>();
             Assert.IsNotNull(spawner);
             var player = VRRig.Instance.GetComponent<Health>();
