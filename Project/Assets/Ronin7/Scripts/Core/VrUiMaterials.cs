@@ -30,6 +30,23 @@ namespace Ronin7.Core
             }
         }
 
+        private static Material onTopText;
+
+        /// <summary>One shared copy of a TextMeshPro font material that draws over the scene, for floating texts that an
+        /// enemy would otherwise hide. Assign to <c>fontSharedMaterial</c>.</summary>
+        public static Material OnTopText(Material font)
+        {
+            if (font != null && onTopText == null)
+            {
+                // Resources material: keeps TextMeshPro's ZTest-Always shader in player builds.
+                var overlay = Resources.Load<Material>("Vfx/OnTopText");
+                if (overlay == null) return font;
+                onTopText = new Material(font) { name = "Ronin7_OnTopText", hideFlags = HideFlags.DontSave, shader = overlay.shader };
+                onTopText.renderQueue = overlay.shader.renderQueue;
+            }
+            return onTopText;
+        }
+
         /// <summary>Unlit, transparent, always-on-top material so nothing pokes through the overlay.</summary>
         public static Material CreateTransparentUnlit()
         {

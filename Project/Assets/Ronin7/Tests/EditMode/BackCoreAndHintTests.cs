@@ -78,12 +78,38 @@ namespace Ronin7.Tests.EditMode
                 t.text = ResistHint.Text(kind);
                 t.ForceMeshUpdate();
                 Assert.IsFalse(t.isTextOverflowing, "fits its box");
-                // A resisted hit lands ~1.3 m from the eyes: keep the line under ~50 deg of a ~90 deg Quest view.
-                float deg = 2f * Mathf.Atan(t.textBounds.size.x * 0.5f / 1.3f) * Mathf.Rad2Deg;
-                Assert.Less(deg, 50f);
-                Assert.Greater(deg, 20f, "still a big, readable call-out");
+                // Half the text plus the largest side offset must stay inside the ~45 deg half view of a Quest.
+                float deg = 2f * Mathf.Atan(t.textBounds.size.x * 0.5f / ResistHint.Distance) * Mathf.Rad2Deg;
+                Assert.Less(deg * 0.5f + ResistHint.MaxSideDeg, 35f);
+                Assert.Greater(deg, 15f, "still a big, readable call-out");
             }
             finally { Object.DestroyImmediate(go); }
+        }
+
+        [TestCase(0f, 0f)]
+        [TestCase(80f, 0f)]
+        [TestCase(-170f, 20f)]
+        [TestCase(5f, -40f)]
+        [TestCase(0f, 88f)]
+        public void Hint_Place_StaysInViewAtItsDistance(float hitYaw, float lookPitch)
+        {
+            Vector3 head = new Vector3(1f, 1.6f, -2f);
+            Vector3 view = Quaternion.Euler(-lookPitch, 0f, 0f) * Vector3.forward;
+            Vector3 hit = head + Quaternion.Euler(0f, hitYaw, 0f) * Vector3.forward * 0.8f + Vector3.down * 0.3f;
+            Vector3 p = ResistHint.Place(head, view, hit) - head;
+            Assert.AreEqual(ResistHint.Distance, p.magnitude, 1e-3f);
+            float side = Vector3.SignedAngle(Vector3.forward, Vector3.ProjectOnPlane(p, Vector3.up), Vector3.up);
+            Assert.LessOrEqual(Mathf.Abs(side), ResistHint.MaxSideDeg + 0.01f);
+            if (Mathf.Abs(hitYaw) > 1f) Assert.AreEqual(Mathf.Sign(hitYaw), Mathf.Sign(side), "leans toward the hit");
+        }
+
+        [Test]
+        public void SideArrows_ShrinkUpClose_UnchangedAtRange()
+        {
+            Assert.AreEqual(1f, Enemy.SideMarkScale(2.2f), 1e-4f);
+            Assert.AreEqual(1f, Enemy.SideMarkScale(6f));
+            Assert.AreEqual(0.5f, Enemy.SideMarkScale(1.1f), 1e-4f);
+            Assert.Greater(Enemy.SideMarkScale(0f), 0f, "never vanishes");
         }
 
         [Test]

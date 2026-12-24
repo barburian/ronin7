@@ -264,6 +264,13 @@ namespace Ronin7.Enemies
                 bool pulsing = fxEnd > 0f && fxPulse;
                 SetMark(0, open < 0 || pulsing);
                 SetMark(1, open > 0 || pulsing);
+                if (open != 0 || pulsing)
+                {
+                    Camera cam = Camera.main;
+                    if (cam != null) fx *= SideMarkScale(Vector3.Distance(cam.transform.position, weakMarks[open > 0 ? 1 : 0].transform.position));
+                    ScaleMark(weakMarks[0], markBaseScale[0], fx);
+                    ScaleMark(weakMarks[1], markBaseScale[1], fx);
+                }
             }
             else if (kind == WeaknessKind.PostureOnly && n >= 1 && weakMarks[0] != null)
             {
@@ -281,6 +288,11 @@ namespace Ronin7.Enemies
             else ScaleMark(slab, markBaseScale[n], fx);
             if (Time.unscaledTime >= fxEnd) fxEnd = -1f; // fx was 1 this frame: scales are back at rest
         }
+
+        /// <summary>Pure: the side arrows keep their size from <see cref="SideMarkFull"/> m outward and shrink with the distance
+        /// closer in, so they never look bigger than they do at that range.</summary>
+        internal static float SideMarkScale(float distance) => Mathf.Clamp(distance / SideMarkFull, 0.2f, 1f);
+        internal const float SideMarkFull = 2.2f;
 
         private float MarkFxScale()
         {

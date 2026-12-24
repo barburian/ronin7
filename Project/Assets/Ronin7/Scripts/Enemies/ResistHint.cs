@@ -6,13 +6,14 @@ namespace Ronin7.Enemies
 {
     /// <summary>
     /// P10-00b, 0.18.3: the first time per run an enemy of each weakness kind resists a hit, float a large call-out of what to do
-    /// instead ("STRIKE ITS BACK") at the hit point for <see cref="Seconds"/>. Static, faces the camera once at spawn (no motion: comfort-safe), then
-    /// destroys itself. The once-per-run flags live on <see cref="RunState"/> and reset in Begin/ClearRun.
+    /// instead ("STRIKE ITS BACK") toward the hit for <see cref="Seconds"/>, <see cref="Distance"/> m away, always inside the view and drawn over
+    /// the enemies. Static, placed and faced once at spawn (no motion: comfort-safe), then destroys itself. The once-per-run flags live on <see cref="RunState"/> and reset in Begin/ClearRun.
     /// </summary>
     public static class ResistHint
     {
-        // FontSize 1.5 measures ~1.0 x 0.5 m (about 42 deg wide at a 1.3 m hit). It was 4: 2.7 m, wider than the Quest view.
-        public const float Seconds = 1.5f, Lift = 0.45f, FontSize = 1.5f;
+        // FontSize 1.5 measures ~1.0 x 0.5 m: about 28 deg wide at 2 m. At the hit point itself (~1 m) it filled and left the view.
+        public const float Seconds = 1.5f, FontSize = 1.5f, Distance = 2f;
+        public const float MaxSideDeg = 12f, UpDeg = 9f;
         public static readonly Vector2 Box = new Vector2(1.4f, 0.6f);
 
         /// <summary>The call-out for a kind; null for the kinds that never resist a hit.</summary>
@@ -35,15 +36,28 @@ namespace Ronin7.Enemies
         public static bool ShouldShow(WeaknessKind kind, WeaknessResult result, int shown)
             => result == WeaknessResult.Resisted && Text(kind) != null && (shown & (1 << (int)kind)) == 0;
 
+        /// <summary>Pure: where the call-out floats. Toward the hit, but at most <see cref="MaxSideDeg"/> off the view direction and
+        /// a little above it, so the whole text is in sight.</summary>
+        public static Vector3 Place(Vector3 head, Vector3 viewForward, Vector3 point)
+        {
+            Vector3 fwd = Vector3.ProjectOnPlane(viewForward, Vector3.up);
+            fwd = fwd.sqrMagnitude > 1e-4f ? fwd.normalized : Vector3.forward;
+            float side = Mathf.Clamp(Vector3.SignedAngle(fwd, Vector3.ProjectOnPlane(point - head, Vector3.up), Vector3.up), -MaxSideDeg, MaxSideDeg);
+            float pitch = Mathf.Clamp(Mathf.Asin(Mathf.Clamp(viewForward.normalized.y, -1f, 1f)) * Mathf.Rad2Deg, -25f, 25f) + UpDeg;
+            Vector3 flat = Quaternion.AngleAxis(side, Vector3.up) * fwd;
+            return head + (flat * Mathf.Cos(pitch * Mathf.Deg2Rad) + Vector3.up * Mathf.Sin(pitch * Mathf.Deg2Rad)) * Distance;
+        }
+
         public static void TryShow(WeaknessKind kind, WeaknessResult result, Vector3 point)
         {
             if (!RunState.InRun || !ShouldShow(kind, result, RunState.ResistHintsShown)) return;
             RunState.ResistHintsShown |= 1 << (int)kind;
             var go = new GameObject("ResistHint") { hideFlags = HideFlags.DontSave };
-            go.transform.position = point + Vector3.up * Lift;
+            go.transform.position = point;
             var cam = Camera.main;
             if (cam != null)
             {
+                go.transform.position = Place(cam.transform.position, cam.transform.forward, point);
                 Vector3 d = go.transform.position - cam.transform.position; d.y = 0f;
                 if (d.sqrMagnitude > 1e-4f) go.transform.rotation = Quaternion.LookRotation(d);
             }
@@ -52,6 +66,7 @@ namespace Ronin7.Enemies
             t.alignment = TextAlignmentOptions.Center;
             t.fontStyle = FontStyles.Bold;
             t.fontSize = FontSize;
+            t.fontSharedMaterial = VrUiMaterials.OnTopText(t.fontSharedMaterial);
             Color c = kind == WeaknessKind.Backstab ? BackCore.CoreColor : MeleeAttacker.OpenColor; // the colour of the mark or glow it talks about
             t.color = GameSettings.Active.ReduceFlashes ? c : c * 1.5f; // HDR blooms
             t.text = Text(kind);
