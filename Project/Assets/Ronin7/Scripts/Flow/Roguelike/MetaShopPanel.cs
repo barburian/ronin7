@@ -58,7 +58,7 @@ namespace Ronin7.Flow
         internal GameObject[] pages = System.Array.Empty<GameObject>(); // P4-10 tabs
         internal Button[] tabs = System.Array.Empty<Button>();
         internal int tab;
-        private static readonly Color TabIdle = new Color(0.2f, 0.2f, 0.28f, 0.95f), TabActive = new Color(0.25f, 0.45f, 0.6f, 0.95f);
+        internal static readonly Color TabIdle = new Color(0.2f, 0.2f, 0.28f, 0.95f), TabActive = new Color(0.25f, 0.45f, 0.6f, 0.95f);
         internal TMP_Text echoesLabel;
         internal Button closeButton;
         internal System.Action onClosed;

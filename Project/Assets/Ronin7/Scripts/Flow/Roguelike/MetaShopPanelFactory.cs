@@ -133,7 +133,7 @@ namespace Ronin7.Flow
             }
         }
 
-        private static GameObject MakePage(RectTransform parent, string name)
+        internal static GameObject MakePage(RectTransform parent, string name)
         {
             var go = new GameObject(name + " Page");
             go.transform.SetParent(parent, false);
@@ -141,7 +141,7 @@ namespace Ronin7.Flow
             return go;
         }
 
-        private static TMP_Text MakeText(RectTransform parent, string s, int size, TextAlignmentOptions anchor, Vector2 pos, Vector2 dim, Color color)
+        internal static TMP_Text MakeText(RectTransform parent, string s, int size, TextAlignmentOptions anchor, Vector2 pos, Vector2 dim, Color color)
         {
             var go = new GameObject("Text");
             go.transform.SetParent(parent, false);
@@ -151,7 +151,7 @@ namespace Ronin7.Flow
             return UiKit.Text(go, s, size, color, anchor, bold: true, title: size >= UiKit.MinTitle);
         }
 
-        private static Button MakeButton(RectTransform parent, string label, Vector2 pos, Vector2 dim)
+        internal static Button MakeButton(RectTransform parent, string label, Vector2 pos, Vector2 dim)
         {
             var go = new GameObject(label);
             go.transform.SetParent(parent, false);

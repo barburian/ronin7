@@ -30,6 +30,8 @@ namespace Ronin7.Flow
         private bool newRunArmed;
         private float armedAt;
         private MetaShopPanel shop;
+        private AchievementBoard board;
+        private Button achievementsButton;
         private WeaponSelectPanel weaponSelect;
         private bool settingsHidMenu;
 
@@ -92,7 +94,7 @@ namespace Ronin7.Flow
         // Shrine/settings may have opened meanwhile; they restore the canvas themselves.
         private void RevealCanvas()
         {
-            ShowMenu(SettingsClosed && weaponSelect == null && shop == null);
+            ShowMenu(SettingsClosed && weaponSelect == null && shop == null && board == null);
         }
 
         /// <summary>The menu, the big title behind it and the run summary beside it show and hide together, so an open
@@ -177,6 +179,7 @@ namespace Ronin7.Flow
         private void RefreshRunButtons()
         {
             newRunArmed = false;
+            RefreshAchievementsButton();
             if (echoesLabel != null)
             {
                 MetaProgression.EnsureLoaded();
@@ -193,6 +196,35 @@ namespace Ronin7.Flow
             }
         }
 
+        /// <summary>B5: ACHIEVEMENTS under TRAINING, copied from it at runtime so the shipped scene stays as it is. "2 NEW" is the
+        /// whole notice for what was unlocked in the Shrine, by past runs or in the moment you died.</summary>
+        private void RefreshAchievementsButton()
+        {
+            if (achievementsButton == null)
+            {
+                var training = transform.Find("Btn_Training");
+                if (training == null) return;
+                achievementsButton = Instantiate(training.gameObject, transform).GetComponent<Button>();
+                achievementsButton.name = "Btn_Achievements";
+                ((RectTransform)achievementsButton.transform).anchoredPosition -= new Vector2(0f, ContinueSlotHeight);
+                achievementsButton.onClick = new Button.ButtonClickedEvent(); // the copy still loads Training
+                achievementsButton.onClick.AddListener(OnAchievementsClicked);
+            }
+            MetaProgression.EnsureLoaded();
+            int n = Achievements.Fresh.Count;
+            achievementsButton.GetComponentInChildren<Text>(true).text = n > 0 ? "ACHIEVEMENTS\n" + n + " NEW" : "ACHIEVEMENTS";
+        }
+
+        public void OnAchievementsClicked()
+        {
+            if (board != null || shop != null || weaponSelect != null || (settings != null && settings.IsOpen)) return;
+            board = AchievementBoard.Build(Camera.main);
+            if (board == null) return;
+            Achievements.ClearFresh();
+            ShowMenu(false);
+            board.onClosed = () => { if (this != null) { RefreshRunButtons(); ShowMenu(SettingsClosed); } };
+        }
+
         private const float ContinueSlotHeight = 82f;
         private bool gapClosed;
 
@@ -206,7 +238,8 @@ namespace Ronin7.Flow
             foreach (Transform child in parent)
             {
                 var rt = child as RectTransform;
-                if (rt == null || child == continueRunButton.transform || child.GetComponent<Button>() == null) continue;
+                if (rt == null || child == continueRunButton.transform || child.GetComponent<Button>() == null
+                    || (achievementsButton != null && child == achievementsButton.transform)) continue;
                 if (close ? rt.anchoredPosition.y < y : rt.anchoredPosition.y <= y) rt.anchoredPosition += new Vector2(0f, close ? ContinueSlotHeight : -ContinueSlotHeight);
             }
         }
@@ -249,7 +282,7 @@ namespace Ronin7.Flow
         /// (after <see cref="RunEntryOptions.ConfirmDelay"/>) opens the select screen; START banks and deletes the save, BACK keeps it.</summary>
         public void OnStartRunClicked()
         {
-            if (weaponSelect != null || shop != null || (settings != null && settings.IsOpen)) return;
+            if (weaponSelect != null || shop != null || board != null || (settings != null && settings.IsOpen)) return;
             switch (RunEntryOptions.NewRunClick(RunEntryOptions.HasSavedRun(), newRunArmed, Time.unscaledTime - armedAt))
             {
                 case RunEntryOptions.NewRunStep.ArmWarning:
@@ -281,7 +314,7 @@ namespace Ronin7.Flow
         /// <summary>Menu "TRAINING" (A17.1): the sandbox scene. Ignored while a panel is open.</summary>
         public void OnTrainingClicked()
         {
-            if (weaponSelect != null || shop != null || (settings != null && settings.IsOpen)) return;
+            if (weaponSelect != null || shop != null || board != null || (settings != null && settings.IsOpen)) return;
             GameFlowManager.Instance?.LoadTraining();
         }
 
@@ -289,7 +322,7 @@ namespace Ronin7.Flow
         public void OnShrineClicked()
         {
             MetaProgression.EnsureLoaded();
-            if (shop != null || weaponSelect != null || (settings != null && settings.IsOpen)) return;
+            if (shop != null || weaponSelect != null || board != null || (settings != null && settings.IsOpen)) return;
             shop = MetaShopPanelFactory.Build(Camera.main);
             if (shop == null) return;
             // The shop spawns in front of the menu; hide the menu canvas (not this component) until it closes.
@@ -311,7 +344,7 @@ namespace Ronin7.Flow
             bool open = settings.IsOpen;
             if (open == settingsHidMenu) return;
             settingsHidMenu = open;
-            ShowMenu(!open && weaponSelect == null && shop == null);
+            ShowMenu(!open && weaponSelect == null && shop == null && board == null);
         }
 
         private bool SettingsClosed => settings == null || !settings.IsOpen;

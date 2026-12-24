@@ -8,6 +8,7 @@ using Ronin7.Core;
 using Ronin7.Enemies;
 using Ronin7.Flow;
 using Ronin7.World;
+using TMPro;
 using UnityEngine;
 using UnityEngine.TestTools;
 
@@ -395,6 +396,33 @@ namespace Ronin7.Tests.EditMode
             Assert.AreEqual("ACHIEVEMENT\nBOSS DOWN", AchievementTracker.NoticeText(new[] { "BOSS DOWN" }));
             Assert.AreEqual("2 ACHIEVEMENTS\nA + B", AchievementTracker.NoticeText(new[] { "A", "B" }));
             Assert.AreEqual("3 ACHIEVEMENTS\nSEE THE MENU", AchievementTracker.NoticeText(new[] { "A", "B", "C" }));
+        }
+
+        [Test]
+        public void Board_ShowsAll24_WithProgress_AndEveryTabWorks()
+        {
+            Begin();
+            Times(67, () => Kill());
+            BuyRelics(1);
+            var board = AchievementBoard.Build(New("cam").AddComponent<Camera>(), false);
+            spawned.Add(board.gameObject);
+            var texts = board.GetComponentsInChildren<TMP_Text>(true).Select(t => t.text).ToArray();
+            foreach (var a in Achievements.All)
+            {
+                Assert.Contains(a.Name, texts);
+                Assert.Contains(a.Text, texts);
+            }
+            Assert.Contains("67 / 500", texts);
+            Assert.Contains("UNLOCKED", texts);
+            Assert.Contains("LOCKED", texts);
+            Assert.Contains("1 / 24", texts);
+            Assert.AreEqual(5, board.tabs.Count);
+            for (int i = 0; i < board.tabs.Count; i++)
+            {
+                board.tabs[i].onClick.Invoke();
+                Assert.AreEqual(i, board.pages.FindIndex(p => p.activeSelf));
+                Assert.AreEqual(1, board.pages.Count(p => p.activeSelf));
+            }
         }
     }
 }
