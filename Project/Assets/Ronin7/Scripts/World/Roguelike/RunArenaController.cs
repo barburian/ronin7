@@ -525,13 +525,13 @@ namespace Ronin7.World
             for (int phase = 1; phase < bossPhaseHealth.Length; phase++)
             {
                 int before = queued.Count;
-                if (shooters) AddShooters();
                 if (phase == 1 && InTrash(entry.addEntry))
                 {
                     int addCount = entry.addCount + RunState.HeatRankOf(HeatRank.EscortedBosses); // P4-09 Escorted Bosses
                     for (int i = 0; i < addCount; i++)
                         SpawnEnemy(new SpawnRequest(entry.addEntry, bossRequest.Position, isBoss: false), node);
                 }
+                if (shooters) AddShooters(); // after the entry's own adds: at most 4 are alive, and shooters first kept them out for good
                 reservedAdds.Enqueue(queued.GetRange(before, queued.Count - before));
                 queued.RemoveRange(before, queued.Count - before);
             }
