@@ -636,7 +636,7 @@ namespace Ronin7.Enemies
             strikeResolved = false;
             Enter(State.Windup);
             EventBus.Publish(new AttackWindupStarted(weapon != null ? weapon.position : transform.position, gameObject,
-                weaponKit != null ? WindupPitch(weaponKit.tip.magnitude) : 1f, strike.unparryable));
+                weaponKit != null ? WindupPitch(weaponKit.tip.magnitude) : 1f, strike.unparryable, strike.Ranged));
         }
 
         /// <summary>Yaw angle between the player's view direction and this enemy (0 when unknown).</summary>

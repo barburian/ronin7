@@ -84,6 +84,7 @@ namespace Ronin7.Editor.Art
             (OrphanSfxFolder + "/SwordImpact.wav", "swordImpact"),
             (OrphanSfxFolder + "/PlayerHit.wav", "playerHit"),
             (OrphanSfxFolder + "/BoltImpact.wav", "boltImpact"),
+            (OrphanSfxFolder + "/ShipGunFire.wav", "boltFired"),
             (SkillSfxFolder + "/Skill_Generic.wav", "abilityActivate"),
             (SkillSfxFolder + "/Skill_ChargedSlash.wav", "skillChargedSlash"),
             (SkillSfxFolder + "/Skill_BladeThrow.wav", "skillBladeThrow"),

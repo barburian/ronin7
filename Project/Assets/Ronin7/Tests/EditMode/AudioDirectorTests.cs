@@ -18,6 +18,17 @@ namespace Ronin7.Tests.EditMode
         // ---- SectorAmbience: sector -> theme mapping (0 = rust, 1 = program, 2 = garden) ----
 
         [Test]
+        public void Windup_DodgeOnlyWins_ThenShot_ThenTheAttackersOwnVoice()
+        {
+            AudioClip Clip(string n) => AudioClip.Create(n, 8, 1, 8000, false);
+            AudioClip heavy = Clip("h"), shot = Clip("r"), own = Clip("o");
+            Assert.AreSame(heavy, AudioDirector.PickWindup(true, true, heavy, shot, own));
+            Assert.AreSame(shot, AudioDirector.PickWindup(false, true, heavy, shot, own));
+            Assert.AreSame(own, AudioDirector.PickWindup(false, false, heavy, shot, own));
+            Assert.AreSame(own, AudioDirector.PickWindup(false, true, heavy, null, own));
+        }
+
+        [Test]
         public void SectorAmbience_Sector0_ReturnsRust()
         {
             var rust = NewClip("rust");

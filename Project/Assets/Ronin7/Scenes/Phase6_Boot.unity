@@ -291,6 +291,7 @@ MonoBehaviour:
   hitResisted: {fileID: 8300000, guid: 52ca31bb21c6ebb468bc946e0ab4808e, type: 3}
   weaknessHit: {fileID: 8300000, guid: 5aa7d472a3726ec4a9a1015348013242, type: 3}
   boltImpact: {fileID: 8300000, guid: 1d3137a89ee7f5a41a9c0074169b7b5d, type: 3}
+  boltFired: {fileID: 8300000, guid: 8d665215441e9954682cfec633618463, type: 3}
   landing: {fileID: 0}
   extraction: {fileID: 0}
   attackWindup: {fileID: 8300000, guid: e37ca17f4fdc0c7479f52a0a05be191f, type: 3}

@@ -1,4 +1,6 @@
 using NUnit.Framework;
+using Ronin7.Combat;
+using Ronin7.Core;
 using Ronin7.EditorTools;
 using Ronin7.Enemies;
 using Ronin7.World;
@@ -33,7 +35,12 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             {
                 var e = go.AddComponent<Enemy>();
                 e.Configure(ScriptableObject.CreateInstance<EnemyDefinition>());
-                e.FireStrike(bow.patterns[0].strikes[0]);
+                int shots = 0;
+                System.Action<BoltFired> onShot = _ => shots++;
+                EventBus.Subscribe(onShot);
+                try { e.FireStrike(bow.patterns[0].strikes[0]); e.FireStrike(Strike.Chop); }
+                finally { EventBus.Unsubscribe(onShot); }
+                Assert.AreEqual(1, shots, "one shot sound event per bolt, none for melee");
                 Assert.AreEqual(1, calls);
                 Assert.Greater(lastSpeed, 0f);
                 Assert.Greater(lastGravity, 0f);
@@ -41,6 +48,30 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
                 Assert.AreEqual(1, calls);
             }
             finally { Object.DestroyImmediate(go); }
+        }
+
+        /// <summary>A humanoid with a bow must warn as a shooter: the windup event carries it, not the body's components.</summary>
+        [TestCase("Bow", true)]
+        [TestCase("Blaster", true)]
+        [TestCase("Sword", false)]
+        public void WindupEvent_SaysWhetherTheStrikeIsAShot(string weapon, bool ranged)
+        {
+            var w = EnemyWeaponBuilder.Load(weapon);
+            Assert.IsNotNull(w, weapon);
+            var go = new GameObject("RangedTest");
+            go.SetActive(false); // no Awake
+            var seen = new System.Collections.Generic.List<bool>();
+            System.Action<AttackWindupStarted> onWindup = a => seen.Add(a.Ranged);
+            EventBus.Subscribe(onWindup);
+            try
+            {
+                var e = go.AddComponent<Enemy>();
+                e.Configure(ScriptableObject.CreateInstance<EnemyDefinition>());
+                e.Equip(w);
+                typeof(MeleeAttacker).GetMethod("BeginAttack", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(e, null);
+                Assert.AreEqual(new[] { ranged }, seen.ToArray());
+            }
+            finally { EventBus.Unsubscribe(onWindup); Object.DestroyImmediate(go); }
         }
 
         [TestCase("Bow", 2f)]

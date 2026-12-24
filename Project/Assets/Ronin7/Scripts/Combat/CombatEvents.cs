@@ -46,8 +46,17 @@ namespace Ronin7.Combat
         /// <summary>P8-04: per-weapon pitch for the windup cue, and a dodge-only (unparryable) strike.</summary>
         public readonly float Pitch;
         public readonly bool Heavy;
-        public AttackWindupStarted(Vector3 point, GameObject attacker, float pitch = 1f, bool heavy = false)
-        { Point = point; Attacker = attacker; Pitch = pitch; Heavy = heavy; }
+        /// <summary>The strike being wound up is a shot, whatever body carries the weapon.</summary>
+        public readonly bool Ranged;
+        public AttackWindupStarted(Vector3 point, GameObject attacker, float pitch = 1f, bool heavy = false, bool ranged = false)
+        { Point = point; Attacker = attacker; Pitch = pitch; Heavy = heavy; Ranged = ranged; }
+    }
+
+    /// <summary>An enemy's shot has just left the muzzle.</summary>
+    public readonly struct BoltFired
+    {
+        public readonly Vector3 Point;
+        public BoltFired(Vector3 point) { Point = point; }
     }
 
     /// <summary>An enemy attack landed on the player.</summary>

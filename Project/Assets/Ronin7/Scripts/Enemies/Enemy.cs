@@ -727,6 +727,7 @@ namespace Ronin7.Enemies
                 : target != null ? target.transform.position + Vector3.up * (1.6f - AimBelowEyes) : muzzle + transform.forward * 5f;
             Vector3 dir = BallisticDirection(muzzle, aim, s.boltSpeed, s.boltGravity);
             FireProjectile(gameObject, muzzle, Quaternion.LookRotation(dir), s.boltSpeed, AttackDamage, 4f, s.boltRadius, OpenColor, s.boltGravity); // BUG-39: gold = "send it back" (Reflect)
+            EventBus.Publish(new BoltFired(muzzle));
         }
 
         protected override void OnActiveEnd()

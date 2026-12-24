@@ -57,6 +57,7 @@ namespace Ronin7.Audio
 
         [Header("Space-combat one-shots")]
         [SerializeField] private AudioClip boltImpact;
+        [SerializeField] private AudioClip boltFired;
 
         [Header("Flow one-shots")]
         [SerializeField] private AudioClip landing;
@@ -210,6 +211,7 @@ namespace Ronin7.Audio
             EventBus.Subscribe<PlayerHit>(OnPlayerHit);
             EventBus.Subscribe<GameModeChanged>(OnModeChanged);
             EventBus.Subscribe<ProjectileImpact>(OnBoltImpact);
+            EventBus.Subscribe<BoltFired>(OnBoltFired);
             EventBus.Subscribe<AttackWindupStarted>(OnAttackWindup);
             EventBus.Subscribe<EntityDied>(OnEntityDied);
             EventBus.Subscribe<AbilityActivated>(OnAbilityActivated);
@@ -235,6 +237,7 @@ namespace Ronin7.Audio
             EventBus.Unsubscribe<PlayerHit>(OnPlayerHit);
             EventBus.Unsubscribe<GameModeChanged>(OnModeChanged);
             EventBus.Unsubscribe<ProjectileImpact>(OnBoltImpact);
+            EventBus.Unsubscribe<BoltFired>(OnBoltFired);
             EventBus.Unsubscribe<AttackWindupStarted>(OnAttackWindup);
             EventBus.Unsubscribe<EntityDied>(OnEntityDied);
             EventBus.Unsubscribe<AbilityActivated>(OnAbilityActivated);
@@ -446,7 +449,11 @@ namespace Ronin7.Audio
         private void OnHitResisted(HitResisted e) { latch.Mark(e.Victim); PlayAt(hitResisted, e.Point); }
         private void OnWeaknessExploited(WeaknessExploited e) { duck.Trigger(Time.unscaledTime); latch.Mark(e.Victim); PlayAt(weaknessHit, e.Point, ExploitGain); }
 
-        private void OnAttackWindup(AttackWindupStarted e) => PlayAt(e.Heavy && windupHeavy != null ? windupHeavy : WindupFor(e.Attacker), e.Point, 1f, e.Pitch);
+        private void OnAttackWindup(AttackWindupStarted e) => PlayAt(PickWindup(e.Heavy, e.Ranged, windupHeavy, windupRanged, WindupFor(e.Attacker)), e.Point, 1f, e.Pitch);
+
+        /// <summary>Pure: dodge-only wins, then a shot, then the attacker's own voice; an empty slot falls through.</summary>
+        internal static AudioClip PickWindup(bool heavy, bool ranged, AudioClip heavyClip, AudioClip rangedClip, AudioClip own) =>
+            heavy && heavyClip != null ? heavyClip : ranged && rangedClip != null ? rangedClip : own;
 
         /// <summary>P6-01: per-archetype telegraph voice (distinct pitch and timbre, so it reads without colour).
         /// TryGetComponent does not allocate; an unset variant falls back to the plain melee cue.</summary>
@@ -458,7 +465,6 @@ namespace Ronin7.Audio
                 if (attacker.TryGetComponent<ChargerEnemy>(out _)) c = windupCharger;
                 else if (attacker.TryGetComponent<BlinkEnemy>(out _)) c = windupBlink;
                 else if (attacker.TryGetComponent<SupportDrone>(out _)) c = windupDrone;
-                else if (attacker.TryGetComponent<RangedEnemy>(out _)) c = windupRanged;
             }
             return c != null ? c : attackWindup;
         }
@@ -477,7 +483,7 @@ namespace Ronin7.Audio
         // A wave publishes one EnemySpawning per enemy in the same frame, and area skills kill several at once: N copies of
         // one clip starting together sum to a loud phase-aligned burst (4 = ~+12 dB). One per SameClipGap is enough.
         internal const float SameClipGap = 0.05f;
-        private float lastDefeatCue = -1f, lastSpawnCue = -1f;
+        private float lastDefeatCue = -1f, lastSpawnCue = -1f, lastShotCue = -1f;
         internal static bool ShouldPlaySameClip(float now, float lastStart, float gap) => now - lastStart >= gap;
 
         private void OnAbilityActivated(AbilityActivated e) =>
@@ -551,6 +557,12 @@ namespace Ronin7.Audio
         }
 
         private void OnBoltImpact(ProjectileImpact e) => PlayAt(boltImpact, e.WorldPoint, 0.4f); // quiet: several shooters can hit cover at once
+        private void OnBoltFired(BoltFired e)
+        {
+            if (!ShouldPlaySameClip(Time.unscaledTime, lastShotCue, SameClipGap)) return; // a volley is one bang
+            lastShotCue = Time.unscaledTime;
+            PlayAt(boltFired, e.Point, 0.6f);
+        }
 
         private void OnModeChanged(GameModeChanged e)
         {
