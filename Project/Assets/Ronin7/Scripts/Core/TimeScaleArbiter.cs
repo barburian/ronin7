@@ -35,6 +35,40 @@ namespace Ronin7.Core
             }
         }
 
+        // ---- Player clock: slow-motion slows the world, never the player's own body. ----
+
+        private static float lead;                     // how far PlayerTime ran ahead of Time.time in past enemy-only slows
+        private static float anchorPlayer, anchorReal; // where the current enemy-only slow started
+        private static int changedFrame = -1;
+
+        /// <summary>The scale of the player's own movement and timers: only the pause and the skill panel hold the player.
+        /// Overdrive, Zanshin, the parry slow-mo and the weakness lesson slow the enemies alone.</summary>
+        public static float PlayerScale
+        {
+            get
+            {
+                float min = 1f;
+                if (requests.TryGetValue(TimeScaleChannel.Pause, out float pause)) min = Mathf.Min(min, pause);
+                if (requests.TryGetValue(TimeScaleChannel.SkillPanel, out float panel)) min = Mathf.Min(min, panel);
+                return min;
+            }
+        }
+
+        private static bool EnemyOnlySlow => PlayerScale != EffectiveScale;
+
+        /// <summary><c>Time.deltaTime</c> for the player's own movement. Identical to it unless an enemy-only slow runs; then real
+        /// time, capped like Unity caps deltaTime so a hitch cannot throw the player. In the frame a slow ends,
+        /// <c>Time.deltaTime</c> is still the slowed one, so that frame counts as real time too.</summary>
+        public static float PlayerDeltaTime => EnemyOnlySlow || changedFrame == Time.frameCount
+            ? Mathf.Min(Time.unscaledDeltaTime, Time.maximumDeltaTime) * PlayerScale
+            : Time.deltaTime;
+
+        /// <summary><c>Time.time</c> for the player's own timers (dash, hit cooldown, combo and buff windows): keeps real pace
+        /// through an enemy-only slow. Compare it only with other PlayerTime values, never with <c>Time.time</c>.</summary>
+        public static float PlayerTime => EnemyOnlySlow
+            ? anchorPlayer + (Time.unscaledTime - anchorReal) * PlayerScale
+            : Time.time + lead;
+
         /// <summary>The active requests as "Channel=scale" pairs, for a diagnostic log line.</summary>
         public static string Describe()
         {
@@ -50,7 +84,9 @@ namespace Ronin7.Core
         public static void SetRequest(TimeScaleChannel channel, float scale)
         {
             CaptureBaselineIfNeeded();
+            float before = EffectiveScale, playerBefore = PlayerScale, now = PlayerTime;
             requests[channel] = scale;
+            Reanchor(before, playerBefore, now);
             Apply();
         }
 
@@ -60,8 +96,20 @@ namespace Ronin7.Core
         /// </summary>
         public static void ClearRequest(TimeScaleChannel channel)
         {
+            float before = EffectiveScale, playerBefore = PlayerScale, now = PlayerTime;
             requests.Remove(channel);
+            Reanchor(before, playerBefore, now);
             Apply();
+        }
+
+        // Keeps PlayerTime continuous when a scale changes. No change, no re-anchor: the skill panel re-requests every frame.
+        private static void Reanchor(float before, float playerBefore, float now)
+        {
+            if (before == EffectiveScale && playerBefore == PlayerScale) return;
+            changedFrame = Time.frameCount;
+            lead = now - Time.time;
+            anchorPlayer = now;
+            anchorReal = Time.unscaledTime;
         }
 
         private static void CaptureBaselineIfNeeded()
@@ -90,6 +138,8 @@ namespace Ronin7.Core
         internal static void ResetForTests()
         {
             requests.Clear();
+            lead = 0f;
+            changedFrame = -1;
             if (baselineFixedDeltaTime.HasValue)
             {
                 Time.timeScale = 1f;

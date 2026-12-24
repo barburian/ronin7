@@ -166,6 +166,56 @@ namespace Ronin7.Tests.EditMode
             Assert.AreEqual(0.35f, TimeScaleArbiter.EffectiveScale, 1e-6f);
         }
 
+        // ---- Player clock (Beta B1) ----
+
+        [TestCase(TimeScaleChannel.Overdrive)]
+        [TestCase(TimeScaleChannel.Zanshin)]
+        [TestCase(TimeScaleChannel.DeflectSlowMo)]
+        [TestCase(TimeScaleChannel.WeaknessTeach)]
+        public void EnemySlow_LeavesThePlayerAtFullSpeed(TimeScaleChannel channel)
+        {
+            TimeScaleArbiter.SetRequest(channel, 0.3f);
+            Assert.AreEqual(0.3f, Time.timeScale, 1e-6f, "the world slows");
+            Assert.AreEqual(1f, TimeScaleArbiter.PlayerScale);
+            Assert.AreEqual(Mathf.Min(Time.unscaledDeltaTime, Time.maximumDeltaTime), TimeScaleArbiter.PlayerDeltaTime);
+        }
+
+        [Test]
+        public void PauseAndSkillPanel_HoldThePlayerToo_EvenDuringASlow()
+        {
+            TimeScaleArbiter.SetRequest(TimeScaleChannel.Overdrive, 0.3f);
+            TimeScaleArbiter.SetRequest(TimeScaleChannel.Zanshin, 0.2f);
+            TimeScaleArbiter.SetRequest(TimeScaleChannel.SkillPanel, 0.5f);
+            Assert.AreEqual(0.5f, TimeScaleArbiter.PlayerScale, "the panel's own scale, not the stronger enemy slow");
+            TimeScaleArbiter.SetRequest(TimeScaleChannel.Pause, 0f);
+            Assert.AreEqual(0f, TimeScaleArbiter.PlayerDeltaTime);
+            TimeScaleArbiter.ClearRequest(TimeScaleChannel.Pause);
+            TimeScaleArbiter.ClearRequest(TimeScaleChannel.SkillPanel);
+            TimeScaleArbiter.ClearRequest(TimeScaleChannel.Overdrive);
+            Assert.AreEqual(1f, TimeScaleArbiter.PlayerScale);
+            Assert.AreEqual(0.2f, TimeScaleArbiter.EffectiveScale, 1e-6f, "the other slow still runs");
+        }
+
+        [Test]
+        public void PlayerClock_IsUnityTime_WhileNothingSlows()
+        {
+            Assert.AreEqual(Time.time, TimeScaleArbiter.PlayerTime);
+            Assert.AreEqual(Time.deltaTime, TimeScaleArbiter.PlayerDeltaTime);
+        }
+
+        [Test]
+        public void PlayerTime_NeverJumps_WhenSlowsStartOverlapAndEnd()
+        {
+            float t = TimeScaleArbiter.PlayerTime;
+            void Same(string step) => Assert.AreEqual(t, TimeScaleArbiter.PlayerTime, 1e-3f, step);
+            TimeScaleArbiter.SetRequest(TimeScaleChannel.Overdrive, 0.3f); Same("slow starts");
+            TimeScaleArbiter.SetRequest(TimeScaleChannel.Zanshin, 0.2f); Same("second slow");
+            TimeScaleArbiter.SetRequest(TimeScaleChannel.Pause, 0f); Same("paused");
+            TimeScaleArbiter.ClearRequest(TimeScaleChannel.Overdrive); Same("one ends while paused");
+            TimeScaleArbiter.ClearRequest(TimeScaleChannel.Pause); Same("unpaused");
+            TimeScaleArbiter.ClearRequest(TimeScaleChannel.Zanshin); Same("all over");
+        }
+
         [TestCase(0.02f, 0.5f, 0.01f)]
         [TestCase(0.02f, 0f, 0.02f)]
         [TestCase(0.02f, -1f, 0.02f)]
