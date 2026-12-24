@@ -1815,6 +1815,12 @@ Background found in the code: the five Arts exist (`ArtSlots.cs` `ArtId`: Charge
 - Spirit Blade's one auto-parry blocks melee and projectiles. Implementer defaults (vetoable): it never blocks unparryable strikes; Shield Bash Wave staggers only (posture, no HP damage).
 - Rapid Lash casts on two fast whip snaps in the air (hand speed), enemy hit or not; its 5 s buff follows the Imbue ruling (game time, real-time cooldown from buff end). *Amended with it in B1.*
 
+**Beta B6-2 (2026-12-24): weak-spot marks.** Every Backstab enemy (Automaton, Juggernaut, Warden) shows two gold arrows beside the hips that
+point round the body while the player stands where a hit is resisted, and a gold core (`BackCore`, 0.3 m) behind its back; the cyan core and the
+Automaton's extra plate are gone. Gold = hit here or now, blue-grey = guarded. The arrows follow `Enemy.SideMarkScale`, so they shrink up close.
+`RunLogEntry.weakByKind` / `resistedByKind` (append-only) count hits per `WeaknessKind`; `Guard` = blocked by a raised guard, glass armour or a
+boss between openings, where no weakness could be hit. `resistedHits` still includes those, so read the rate per kind, not the total.
+
 **Beta B1 (2026-12-24): slow-motion slows the enemies only.** Overdrive, Zanshin, the parry slow-mo and the weakness lesson slow the
 world (enemies, bullets, hazards, bleed ticks, the Mirror ghost). The player keeps full speed: walk, run, dash, slide, jump, fall, turn,
 climb, the blade's hit cooldown, and the combo, Riposte, Adrenaline, Imbue, Rapid Lash, Duelist's Ribbon and Whirlwind windows. They read
