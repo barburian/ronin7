@@ -36,6 +36,29 @@ namespace Ronin7.Tests.EditMode.Roguelike.World
             Assert.AreEqual(-1, ArenaGeometryBuilder.GateIndexAt(new Vector2(between, z), 3, half), "between arches picks nothing");
         }
 
+        private static void AssertLabelClearOfTheArch(TMPro.TextMeshPro label)
+        {
+            float beamTop = ArenaGeometryBuilder.GateHeight + 0.36f, bottom = label.transform.localPosition.y;
+            Assert.LessOrEqual(label.textInfo.lineCount, 2, label.text);
+            Assert.Greater(bottom + label.textBounds.min.y, beamTop, label.text + " sinks behind the beam");
+            Assert.Less(bottom + label.textBounds.max.y, 4.2f, label.text + " runs into the roof");
+            Assert.IsNotNull(label.transform.Find("Plate"), "dark plate behind the text");
+        }
+
+        [Test]
+        public void RoomLabels_StandOnTheBeam_InTwoLines([Values] RoomKind kind)
+        {
+            var parent = new GameObject("Parent");
+            try
+            {
+                var gates = ArenaGeometryBuilder.BuildExitGates(parent.transform, new[] { kind }, 8f, VrUiMaterials.SharedUnlit);
+                var label = gates.GetComponentInChildren<TMPro.TextMeshPro>();
+                label.ForceMeshUpdate();
+                AssertLabelClearOfTheArch(label);
+            }
+            finally { Object.DestroyImmediate(parent); }
+        }
+
         [Test]
         public void SectorLabels_StayWithinTheirArchSpacing([Values] SectorId id)
         {
@@ -48,6 +71,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.World
                 foreach (var label in gates.GetComponentsInChildren<TMPro.TextMeshPro>())
                 {
                     label.ForceMeshUpdate();
+                    AssertLabelClearOfTheArch(label);
                     Assert.Greater(label.textBounds.size.x, 0.5f, "text was laid out");
                     Assert.Less(label.textBounds.size.x, spacing, label.text);
                 }

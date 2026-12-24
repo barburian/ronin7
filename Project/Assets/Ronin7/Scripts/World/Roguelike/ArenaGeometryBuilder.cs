@@ -282,6 +282,10 @@ namespace Ronin7.World
         /// enough for it to fill the view (the pick happens inside 1.8 m), so walking in never flashes pure colour.</summary>
         public static float DoorwayGlow(float distance) => Mathf.Lerp(0.1f, 1.6f, Mathf.InverseLerp(1.8f, 4f, distance));
 
+        /// <summary>The label stands on the beam and grows upward: a third line can never slide behind the arch.</summary>
+        internal const float GateLabelBottom = GateHeight + 0.46f, GateLabelHeight = 1.05f;
+        private const float GateLabelFont = 5f, GateLabelMinFont = 2.5f;
+        private static readonly Color GatePlate = new Color(0.015f, 0.017f, 0.022f);
         private static readonly Color GateSteel = new Color(0.3f, 0.32f, 0.36f);
 
         /// <summary>Raises one arch per choice on <paramref name="wall"/> (quarter turns from north): two steel posts with a coloured inlay, a lintel and beam, a misty kind-coloured
@@ -321,15 +325,22 @@ namespace Ronin7.World
 
                 var labelGo = new GameObject("Label");
                 labelGo.transform.SetParent(gate.transform, false);
-                labelGo.transform.localPosition = new Vector3(0f, GateHeight + 0.9f, -0.05f);
+                labelGo.transform.localPosition = new Vector3(0f, GateLabelBottom, -0.05f);
                 var tmp = labelGo.AddComponent<TextMeshPro>();
-                tmp.rectTransform.sizeDelta = new Vector2(GateSpacing - 0.2f, 1.1f);
-                tmp.alignment = TextAlignmentOptions.Center;
+                tmp.rectTransform.sizeDelta = new Vector2(GateSpacing - 0.35f, GateLabelHeight);
+                tmp.rectTransform.pivot = new Vector2(0.5f, 0f);
+                tmp.alignment = TextAlignmentOptions.Bottom;
                 tmp.textWrappingMode = sectors != null ? TextWrappingModes.Normal : TextWrappingModes.NoWrap; // sector names are wider than the arch spacing
                 tmp.fontStyle = FontStyles.Bold;
-                tmp.fontSize = 5f; // ponytail: first-guess size (~0.35 m caps), tune in-headset
+                tmp.enableAutoSizing = true; // long names shrink instead of wrapping to a third line
+                tmp.fontSizeMin = GateLabelMinFont;
+                tmp.fontSizeMax = GateLabelFont; // first guess (~0.35 m caps), tune in the headset
                 tmp.color = c;
                 tmp.text = sectors != null ? SectorText.Name(sectors[i]) : RoomKindText.Name(kind) + "\n<size=45%>" + RoomKindText.Hint(kind) + "</size>";
+                // Dark plate behind the text: the wall's own light strips ran straight through the letters.
+                tmp.ForceMeshUpdate();
+                Bounds b = tmp.textBounds;
+                GatePart(labelGo.transform, "Plate", new Vector3(b.center.x, b.center.y, 0.07f), new Vector3(b.size.x + 0.24f, b.size.y + 0.16f, 0.02f), GatePlate, VrUiMaterials.SharedUnlit, false);
             }
             return root;
         }
