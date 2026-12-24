@@ -33,7 +33,7 @@ MonoBehaviour:
       active: 0.3
       recovery: 1.2
       boltSpeed: 7
-      boltGravity: 5
+      boltGravity: 9
       boltRadius: 0.16
       unparryable: 0
       aoeRadius: 0
@@ -49,3 +49,7 @@ MonoBehaviour:
       reload: 0
       power: 0
       blastRadius: 1.3
+      airTime: 1.1
+      move: 0
+      takeTurns: 0
+      wild: 0

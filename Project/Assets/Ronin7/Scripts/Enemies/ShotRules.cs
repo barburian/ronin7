@@ -34,6 +34,9 @@ namespace Ronin7.Enemies
             return (up + Mathf.Sqrt(Mathf.Max(0f, up * up + 2f * gravity * height))) / gravity;
         }
 
+        /// <summary>Launch velocity of a lob that takes <paramref name="time"/> s to <paramref name="to"/> from any distance.</summary>
+        public static Vector3 LobVelocity(Vector3 from, Vector3 to, float gravity, float time) => (to - from) / time + Vector3.up * (0.5f * gravity * time);
+
         /// <summary>Exactly the ring: flat distance from its centre.</summary>
         public static bool InBlast(Vector3 centre, Vector3 p, float radius)
         {

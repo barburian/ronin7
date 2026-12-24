@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using UnityEngine;
 using Ronin7.Core;
 using Ronin7.EditorTools;
 using Ronin7.Enemies;
@@ -39,8 +40,8 @@ namespace Ronin7.Tests.EditMode
             var lob = EnemyWeaponBuilder.PatternsFor("Bomb")[0].strikes[0];
             Assert.IsTrue(lob.Ranged);
             Assert.Greater(lob.boltGravity, 0f, "arcs");
-            Assert.LessOrEqual(lob.boltSpeed, 8f, "slow enough to bat back");
-            Assert.GreaterOrEqual(lob.boltSpeed * lob.boltSpeed / lob.boltGravity, Enemy.KiteMax + 1f, "max range covers the kite band");
+            var v = ShotRules.LobVelocity(Vector3.up * 1.5f, Vector3.forward * (Enemy.KiteMax + 1f), lob.boltGravity, lob.airTime); // timed: any distance is in reach
+            Assert.LessOrEqual(v.magnitude, 9f, "slow enough to bat back");
             Assert.AreEqual(("Bomb", (string)null), EnemyWeaponBuilder.KitFor("Sapper"));
         }
     }

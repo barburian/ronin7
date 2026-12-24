@@ -133,13 +133,9 @@ namespace Ronin7.Tests
                         Vector3 dir = Enemy.BallisticDirection(muzzle, aim, s.boltSpeed, s.boltGravity);
                         if (s.blastRadius > 0f)
                         {
-                            float fly = 0f;
-                            for (int k = 0; k < 3; k++)
-                            {
-                                fly = ShotRules.FlightTime(dir, s.boltSpeed, s.boltGravity, 1.4f) + Projectile.FuseSeconds;
-                                dir = Enemy.BallisticDirection(muzzle, ShotRules.Lead(aim, Vector3.right * Speed(t), fly), s.boltSpeed, s.boltGravity);
-                            }
-                            Vector3 centre = muzzle + Vector3.ProjectOnPlane(dir, Vector3.up) * (s.boltSpeed * (fly - Projectile.FuseSeconds));
+                            Vector3 v0 = ShotRules.LobVelocity(muzzle, ShotRules.Lead(aim, Vector3.right * Speed(t), s.airTime), s.boltGravity, s.airTime);
+                            float fly = ShotRules.FlightTime(v0.normalized, v0.magnitude, s.boltGravity, 1.4f - s.boltRadius); // goes off as its underside touches
+                            Vector3 centre = muzzle + Vector3.ProjectOnPlane(v0, Vector3.up) * fly;
                             for (float end = t + fly; t < end; t += Dt) x += Speed(t) * Dt;
                             Assert.IsFalse(ShotRules.InBlast(centre, new Vector3(x, 0f, 0f), s.blastRadius), $"{weapon} from {distance} m: at {x:0.00}, ring round {centre.x:0.00}");
                             continue;

@@ -190,8 +190,8 @@ namespace Ronin7.EditorTools
             "Blaster" => new[] { Pat("Burst", 2, Style(Shot(0.8f, 1f, 6f, 0f, 0.1f), StrikeDirection.Aim, (ref Strike s) => { s.shots = 3; s.shotGap = 0.17f; s.spread = 4f; Walk(ref s); })),
                                  Pat("Charged", 1, Style(Shot(1.4f, 1f, 3f, 0f, 0.25f, charged: true), StrikeDirection.Aim, Walk)) },
             "Banner" => new[] { Pat("Banner jab", 1, Hit(StrikeDirection.Thrust, 1.3f)) }, // P8-06: weak, slow
-            // P13-09 Sapper: a slow, high-ish lob (7 m/s under 5 m/s^2 reaches the 7 m kite band) that a swing bats back (Projectile reflect).
-            "Bomb" => new[] { Pat("Lob", 1, Style(Shot(1.65f, 1.2f, 7f, 5f, 0.16f), StrikeDirection.Lob, (ref Strike s) => { s.active = 0.3f; s.aimAhead = true; s.blastRadius = 1.3f; })) },
+            // P13-09 Sapper: a high lob that a swing bats back. Always 1.1 s in the air: without a fuse the flight is the only warning.
+            "Bomb" => new[] { Pat("Lob", 1, Style(Shot(1.65f, 1.2f, 7f, 9f, 0.16f), StrikeDirection.Lob, (ref Strike s) => { s.active = 0.3f; s.aimAhead = true; s.blastRadius = 1.3f; s.airTime = 1.1f; })) },
             "Staff" => new[] { Pat("Orbs", 1, Style(Shot(1.2f, 1f, 4f, 0f, 0.12f), StrikeDirection.Plant, (ref Strike s) => { s.shots = 2; s.shotGap = 0.35f; s.power = 0.7f; s.reload = 1.2f; })),
                                new AttackPattern { name = "Jab", weight = 1, inReachOnly = true, strikes = new System.Collections.Generic.List<Strike> { Hit(StrikeDirection.Thrust, 1f) } } },
             _ => new[] { new AttackPattern() },

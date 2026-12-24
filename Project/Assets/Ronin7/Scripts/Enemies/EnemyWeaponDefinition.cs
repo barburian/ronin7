@@ -48,8 +48,10 @@ namespace Ronin7.Enemies
         public float reload;
         /// <summary>Multiplies the damage of each shot.</summary>
         public float power;
-        /// <summary>&gt; 0 = lands on the floor and goes off after <see cref="Projectile.FuseSeconds"/>, hitting only inside this radius (m).</summary>
+        /// <summary>&gt; 0 = a bomb: goes off on the first thing it touches and hits inside this radius (m).</summary>
         public float blastRadius;
+        /// <summary>&gt; 0 = a lob that takes this long (s) from any distance: the flight is the warning. 0 = boltSpeed.</summary>
+        public float airTime;
         // Beta B4. All 0 / false = as before.
         /// <summary>What the shooter does after the last shot, until its next attack is due.</summary>
         public ShotMove move;

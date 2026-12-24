@@ -837,19 +837,19 @@ namespace Ronin7.Enemies
             headSeen = true;
         }
 
-        /// <summary>Launch direction for <paramref name="s"/>: at <paramref name="chest"/>, ahead of it, or at the floor under either.</summary>
+        /// <summary>Launch direction (the whole velocity for a timed lob) for <paramref name="s"/>: at <paramref name="chest"/>, ahead of it, or at the floor under either.</summary>
         internal Vector3 AimDirection(Strike s, Vector3 muzzle, Vector3 chest)
         {
             Vector3 aim = chest;
             if (s.blastRadius > 0f) aim.y = groundY;
+            if (s.airTime > 0f)
+                return ShotRules.LobVelocity(muzzle, s.aimAhead ? ClampToArena(ShotRules.Lead(aim, headVelocity, s.airTime), arenaHalfExtent) : aim, s.boltGravity, s.airTime);
             Vector3 dir = BallisticDirection(muzzle, aim, s.boltSpeed, s.boltGravity);
             if (!s.aimAhead || aimLocked) return dir; // a locked aim already holds the lead
             Vector3 still = aim;
             for (int i = 0; i < 3; i++) // the lead changes the flight time a little, so settle it
             {
-                float time = s.blastRadius > 0f ? ShotRules.FlightTime(dir, s.boltSpeed, s.boltGravity, muzzle.y - aim.y) + Projectile.FuseSeconds
-                    : Vector3.Distance(muzzle, aim) / s.boltSpeed;
-                aim = ClampToArena(ShotRules.Lead(still, headVelocity, time), arenaHalfExtent);
+                aim = ClampToArena(ShotRules.Lead(still, headVelocity, Vector3.Distance(muzzle, aim) / s.boltSpeed), arenaHalfExtent);
                 dir = BallisticDirection(muzzle, aim, s.boltSpeed, s.boltGravity);
             }
             return dir;
@@ -891,10 +891,11 @@ namespace Ronin7.Enemies
             if (!s.Ranged || FireProjectile == null) return;
             Vector3 muzzle = bladeTip != null ? bladeTip.position : weapon != null ? weapon.position : transform.position + Vector3.up;
             Vector3 dir = AimDirection(s, muzzle, aimLocked ? lockedAim : AimPoint(muzzle));
+            float speed = s.airTime > 0f ? dir.magnitude : s.boltSpeed;
             float yaw = ShotRules.Yaw(shotsFired++, s.Shots, s.spread, s.wild);
             if (yaw != 0f) dir = Quaternion.AngleAxis(yaw, Vector3.up) * dir;
             BulletShape shape = s.charged ? BulletShape.Charged : WeaponKit != null ? WeaponKit.bullet : BulletShape.Orb;
-            FireProjectile(gameObject, muzzle, Quaternion.LookRotation(dir), s.boltSpeed, AttackDamage * s.Power, 4f, s.boltRadius, OpenColor, s.boltGravity, shape, s.blastRadius); // BUG-39: gold = "send it back" (Reflect)
+            FireProjectile(gameObject, muzzle, Quaternion.LookRotation(dir), speed, AttackDamage * s.Power, 4f, s.boltRadius, OpenColor, s.boltGravity, shape, s.blastRadius); // BUG-39: gold = "send it back" (Reflect)
             EventBus.Publish(new BoltFired(muzzle, WeaponKit != null && WeaponKit.loosed, shape));
         }
 

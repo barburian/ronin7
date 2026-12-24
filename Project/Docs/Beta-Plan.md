@@ -100,7 +100,7 @@ Each phase ends the same way: EditMode gate green, a played before/after check, 
 | Crossbow | Thin aiming line locks on, one very fast bolt, then a long reload | Move when the line locks, rush during the reload |
 | Blaster | Walks sideways while firing short bursts | Block the rhythm, cut off its path |
 | Staff | Plants the staff and sends slow orbs that follow you; no more walking up close (K3) | Cut the orb or break the cast |
-| Bomb | Lobs to where you will be; a ring shows the blast, a fuse gives you time | Bat it back or leave the ring |
+| Bomb | Lobs to where you will be, always 1.1 s in the air; a ring shows the blast; explodes on the first thing it touches (user, 2026-12-24) | Bat it back or leave the ring |
 
 - [x] B3-1 Attack data gains: movement while attacking, number and spread of shots, aim (at you, ahead of you, at the floor), distance, reload
 - [x] B3-2 The five base styles above

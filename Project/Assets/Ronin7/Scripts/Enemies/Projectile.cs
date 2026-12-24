@@ -65,7 +65,7 @@ namespace Ronin7.Enemies
             int n = 0;
             foreach (var p in flying)
             {
-                if (!p.live || p.reflected || p.owner == player || !p.landed && !IsIncoming(p.transform.position, p.transform.forward, at)) continue;
+                if (!p.live || p.reflected || p.owner == player || !IsIncoming(p.transform.position, p.transform.forward, at)) continue;
                 p.Reflect(player);
                 n++;
             }
@@ -178,10 +178,9 @@ namespace Ronin7.Enemies
                 return;
             }
 
-            if (landed && (fuseLeft -= dt) <= 0f) { Blast(); return; }
-            if (blastRadius > 0f)
+            if (blastRadius > 0f && !reflected)
             {
-                ring.widthMultiplier = Mathf.Lerp(0.07f, 0.16f, 1f - (goesOffIn -= dt) / fullFuse); // thicker = sooner
+                ring.widthMultiplier = Mathf.Lerp(0.07f, 0.16f, 1f - (landsIn -= dt) / flightTime); // thicker = sooner
                 ring.transform.rotation = FlatRing; // the bomb tumbles, its ring does not
             }
 
@@ -199,6 +198,7 @@ namespace Ronin7.Enemies
             }
 
             float worldRadius = sphere.radius * MaxAbsScale();
+            if (blastRadius > 0f) { FlyBomb(transform.forward * (speed * dt), worldRadius); return; }
 
             // Physics.SphereCast does NOT report colliders the sphere already overlaps at its origin,
             // so a bolt launched inside a target (point-blank / sudden swerve) would silently pass through.
@@ -224,39 +224,25 @@ namespace Ronin7.Enemies
             if (gravity > 0f && transform.position.y < floorY) // a lob that missed: it used to sink through the floor
             {
                 transform.position += Vector3.up * (floorY - transform.position.y);
-                if (blastRadius > 0f) // lies on its ring's centre until the fuse is out
-                {
-                    transform.position = blastAt;
-                    landed = true;
-                    speed = gravity = 0f;
-                    return;
-                }
                 Land(transform.position);
             }
         }
 
-        /// <summary>Beta B3: how long a bomb lies on the floor before it goes off.</summary>
-        public const float FuseSeconds = 0.5f;
         private const int RingPoints = 40;
         private static readonly Quaternion FlatRing = Quaternion.LookRotation(Vector3.down, Vector3.forward); // a TransformZ line shows its face against Z
-        private float blastRadius, fuseLeft, goesOffIn, fullFuse, launchSpeed;
-        private bool landed;
-        private Vector3 blastAt;
+        private float blastRadius, landsIn, flightTime;
         private LineRenderer ring; // made on this pooled bolt's first bomb, then reused
 
         /// <summary>Marks where this lob really comes down (from its launch, not from what it was aimed at).</summary>
         private void ArmBlast(float radius)
         {
-            landed = false;
             blastRadius = gravity > 0f && trail != null ? radius : 0f;
-            launchSpeed = speed;
             if (ring != null) ring.enabled = blastRadius > 0f;
             if (blastRadius <= 0f) return;
-            float time = ShotRules.FlightTime(transform.forward, speed, gravity, transform.position.y - floorY);
-            blastAt = transform.position + Vector3.ProjectOnPlane(transform.forward, Vector3.up) * (speed * time);
-            blastAt.y = floorY;
-            fuseLeft = FuseSeconds;
-            goesOffIn = fullFuse = time + FuseSeconds;
+            float time = ShotRules.FlightTime(transform.forward, speed, gravity, transform.position.y - floorY - sphere.radius * MaxAbsScale()); // its underside touches first
+            Vector3 at = transform.position + Vector3.ProjectOnPlane(transform.forward, Vector3.up) * (speed * time);
+            at.y = floorY;
+            landsIn = flightTime = time;
             if (ring == null)
             {
                 ring = new GameObject("BlastRing").AddComponent<LineRenderer>();
@@ -272,25 +258,82 @@ namespace Ronin7.Enemies
             for (int i = 0; i < RingPoints; i++)
             {
                 float a = i * 2f * Mathf.PI / RingPoints;
-                ring.SetPosition(i, blastAt + new Vector3(Mathf.Cos(a) * radius, 0.03f, Mathf.Sin(a) * radius));
+                ring.SetPosition(i, at + new Vector3(Mathf.Cos(a) * radius, 0.03f, Mathf.Sin(a) * radius));
             }
         }
 
-        private void Blast()
+        private static readonly RaycastHit[] _sweepBuf = new RaycastHit[16];
+
+        /// <summary>One frame of a bomb: it goes off on the nearest thing in its way, also on what an ordinary bolt flies through (walls, floor).</summary>
+        internal void FlyBomb(Vector3 step, float radius)
         {
+            Vector3 from = transform.position;
+            int n = Physics.OverlapSphereNonAlloc(from, radius, _overlapBuf, Layers.HittableMask, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+                if (TouchBomb(_overlapBuf[i], _overlapBuf[i].ClosestPoint(from))) return;
+
+            n = Physics.SphereCastNonAlloc(from, radius, step.normalized, _sweepBuf, step.magnitude, Layers.HittableMask, QueryTriggerInteraction.Ignore);
+            int first = -1;
+            for (int i = 0; i < n; i++)
+                if (_sweepBuf[i].distance > 0f && (first < 0 || _sweepBuf[i].distance < _sweepBuf[first].distance) && SetsOff(_sweepBuf[i].collider)) first = i;
+            if (first >= 0 && TouchBomb(_sweepBuf[first].collider, _sweepBuf[first].point)) return;
+
+            transform.position = from + step;
+            if (transform.position.y - radius < floorY) Blast(new Vector3(transform.position.x, floorY, transform.position.z)); // a floor without a collider
+        }
+
+        /// <summary>Everything solid sets a bomb off, and blades and bodies even as triggers. Not whoever threw or batted it, nor what that player holds.</summary>
+        private bool SetsOff(Collider c)
+        {
+            if (owner != null && c.transform.IsChildOf(owner.transform)) return false;
+            bool blade = c.GetComponentInParent<BladeDamager>() != null;
+            if (reflected && (blade || c.GetComponentInParent<Grabbable>() != null)) return false;
+            return !c.isTrigger || blade || c.GetComponentInParent<Health>() != null;
+        }
+
+        /// <summary>A fast swing bats the bomb back, any other contact sets it off. True = nothing more to do this frame.</summary>
+        private bool TouchBomb(Collider c, Vector3 point)
+        {
+            if (!SetsOff(c)) return false;
+            var blade = c.GetComponentInParent<BladeDamager>();
+            if (blade != null && blade.CanParry && blade.Speed >= ReflectMinSpeed && !IsHolsteredBlade(blade))
+            {
+                var mods = blade.GetComponentInParent<PlayerCombatModifiers>();
+                Reflect(mods != null ? mods.gameObject : blade.transform.root.gameObject);
+            }
+            else Blast(point);
+            return true;
+        }
+
+        /// <summary>One hit on everyone inside the ring round <paramref name="at"/>: the player, or the enemies once it was batted back.
+        /// Cover does not shelter anyone: the ring is the whole truth.</summary>
+        private void Blast(Vector3 at)
+        {
+            live = false; // before any damage: a kill can clear the room
             Health player = MeleeAttacker.FindPlayer(Health.Active);
-            if (player != null && player.IsAlive)
+            if (reflected)
+            {
+                for (int i = Health.Active.Count - 1; i >= 0; i--)
+                {
+                    if (i >= Health.Active.Count) continue; // a death took more than one off the list
+                    Health h = Health.Active[i];
+                    if (h == player || !h.IsAlive || !ShotRules.InBlast(at, h.transform.position, blastRadius)) continue;
+                    h.ApplyDamage(new DamageInfo(damage, at, (h.transform.position - at).normalized, owner, DamageType.Projectile));
+                    OnHit(at, h);
+                }
+            }
+            else if (player != null && player.IsAlive)
             {
                 var cam = Camera.main;
                 Vector3 p = cam != null ? cam.transform.position : player.transform.position; // the head: the rig root can be metres off
-                if (ShotRules.InBlast(blastAt, p, blastRadius) && !IncomingGuard.TryBlock(owner, blastAt, false))
+                if (ShotRules.InBlast(at, p, blastRadius) && !IncomingGuard.TryBlock(owner, at, false))
                 {
-                    player.ApplyDamage(new DamageInfo(damage, blastAt, Vector3.up, owner, DamageType.Projectile));
-                    OnHit(blastAt, player);
-                    if (!player.IsInvulnerable) EventBus.Publish(new PlayerHit(damage, blastAt, owner != null ? owner.transform.position : blastAt));
+                    player.ApplyDamage(new DamageInfo(damage, at, Vector3.up, owner, DamageType.Projectile));
+                    OnHit(at, player);
+                    if (!player.IsInvulnerable) EventBus.Publish(new PlayerHit(damage, at, owner != null ? owner.transform.position : at));
                 }
             }
-            Land(blastAt);
+            Land(at);
         }
 
         /// <summary>Pure: <paramref name="dir"/> bent toward <paramref name="to"/> by at most <paramref name="step"/> degrees and what is
@@ -315,7 +358,8 @@ namespace Ronin7.Enemies
         private void OnTriggerEnter(Collider other)
         {
             if (!live) return;
-            TryHit(other, transform.position, transform.forward);
+            if (blastRadius > 0f) TouchBomb(other, other.ClosestPoint(transform.position));
+            else TryHit(other, transform.position, transform.forward);
         }
 
         /// <summary>
@@ -391,7 +435,6 @@ namespace Ronin7.Enemies
 
             var damageable = other.GetComponentInParent<Health>();
             if (!ShouldDamage(owner, other.transform, damageable?.IsAlive ?? false)) return false;
-            if (blastRadius > 0f && other.GetComponentInParent<CharacterController>() != null) return false; // only the blast hurts, and only inside its ring
             if (other.GetComponentInParent<CharacterController>() != null && IncomingGuard.TryBlock(owner, point, false))
             {
                 EventBus.Publish(new ProjectileImpact(point, shape, reflected)); // P10-04a Spirit Blade guard eats the bolt: no damage, no PlayerHit
@@ -427,9 +470,6 @@ namespace Ronin7.Enemies
                 : firer.TryGetComponent(out Collider c) ? c.bounds.center : firer.transform.position + Vector3.up;
             transform.rotation = Quaternion.LookRotation(ReflectDirection(transform.position, aim, transform.forward));
             owner = playerRoot;
-            if (landed) { speed = launchSpeed; transform.position += Vector3.up * 0.2f; }
-            landed = false;
-            blastRadius = 0f;
             if (ring != null) ring.enabled = false;
             speed *= 2f;
             gravity = 0f;

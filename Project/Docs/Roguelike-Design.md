@@ -1885,7 +1885,7 @@ Background found in the code: `RunNode.Sector` (0-2) means both "position in the
 - A18.6. **Six new regulars**, one per new biome, not the 2-3 per sector of the old roadmap text:
   - **Stance Monk:** guards high or low and visibly switches; hit the open half.
   - **Bone Caller:** raises one fallen enemy at half health; kill it first.
-  - **Sapper:** lobs bombs in a slow arc that can be batted back.
+  - **Sapper:** lobs bombs in a high arc (1.1 s in the air) that can be batted back. A bomb explodes on the first thing it touches and hurts everyone inside its 1.3 m ring, cover or not: the player, or the enemies once it was batted back (Beta B4).
   - **Collector:** steals Shards on a hit and backs off; killing it returns them.
   - **Diver:** sinks into the floor, a ripple tracks it, it surfaces with a slash; hit it as it surfaces.
   - **Glass Knight:** glass armour that shatters after a few hits, then it is exposed (chosen by the user over an enemy that splits in two).
