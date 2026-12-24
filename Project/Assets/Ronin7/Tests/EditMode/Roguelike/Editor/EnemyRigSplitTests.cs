@@ -37,6 +37,7 @@ namespace Ronin7.Tests.EditMode
             }
             finally { Object.DestroyImmediate(open); }
             smr = Load(name).GetComponentInChildren<SkinnedMeshRenderer>(true);
+            if (EnemyRigSplitter.Bodies[name].plates) now = now.Take(source.Length).ToArray(); // the copies and domes at the cuts come after the source's
             Assert.AreEqual(source.Length, now.Length);
             float worst = source.Select((v, i) => (smr.transform.TransformPoint(v) - now[i]).magnitude).Max();
             Assert.Less(worst, 1e-4f, "metres off the 6-bone rest pose");
@@ -53,7 +54,10 @@ namespace Ronin7.Tests.EditMode
         public void BoneChain(string path, string under)
         {
             foreach (string name in Names)
-                Assert.IsNotNull(Load(name).GetComponentsInChildren<Transform>(true).First(t => t.name == under).Find(path), name + ": " + under + "/" + path);
+            {
+                string own = EnemyRigSplitter.Bodies[name].hock > 0f ? path.Replace("L/Rig_FootL", "L/" + RigMotion.HockL + "/Rig_FootL").Replace("R/Rig_FootR", "R/" + RigMotion.HockR + "/Rig_FootR") : path;
+                Assert.IsNotNull(Load(name).GetComponentsInChildren<Transform>(true).First(t => t.name == under).Find(own), name + ": " + under + "/" + own);
+            }
         }
 
         [TestCaseSource(nameof(Names))]
@@ -111,6 +115,31 @@ namespace Ronin7.Tests.EditMode
                     }
             }
             finally { Object.DestroyImmediate(go); }
+        }
+
+        [Test]
+        public void MachineParts_StayClosedWhenTheJointsBend()
+        {
+            foreach (string name in Names.Where(n => EnemyRigSplitter.Bodies[n].plates))
+            {
+                GameObject go = Object.Instantiate(Load(name));
+                try
+                {
+                    var smr = go.GetComponentInChildren<SkinnedMeshRenderer>(true);
+                    foreach (Transform b in smr.bones.Where(b => b.name.StartsWith("Rig_Arm") || b.name.StartsWith("Rig_Leg") || b.name.StartsWith("Rig_Shin"))) b.localRotation = Quaternion.Euler(40f, 0f, 0f);
+                    Vector3[] at = ArmTearingTests.Skin(smr);
+                    int[] tris = smr.sharedMesh.triangles;
+                    var open = new System.Collections.Generic.Dictionary<(Vector3, Vector3), int>(); // every edge needs its neighbour going the other way
+                    for (int i = 0; i < tris.Length; i++)
+                    {
+                        Vector3 a = at[tris[i]], b = at[tris[i % 3 == 2 ? i - 2 : i + 1]];
+                        open[(a, b)] = open.TryGetValue((a, b), out int n) ? n + 1 : 1;
+                        open[(b, a)] = open.TryGetValue((b, a), out n) ? n - 1 : -1;
+                    }
+                    Assert.AreEqual(0, open.Count(e => e.Value > 0), name + ": open edges, a hole at a joint");
+                }
+                finally { Object.DestroyImmediate(go); }
+            }
         }
     }
 }

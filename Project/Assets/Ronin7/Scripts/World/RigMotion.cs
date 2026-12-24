@@ -28,6 +28,8 @@ namespace Ronin7.World
         [SerializeField] private bool rooted;
         [Tooltip("The body stands on its arms: the free one steps with the gait, stays upright under the turning trunk and never lifts in an attack.")]
         [SerializeField] private bool armStands;
+        [Tooltip("Insect gait, 0..1: the foot hangs, then snaps to its next spot, and lifts higher.")]
+        [SerializeField] private float skitter;
 
         private const float ShareOfReach = 0.5f; // a foot lands this share of a step ahead of the hips and leaves as far behind them
         private const float FootSnap = 0.9f;   // m; farther behind than this the body was teleported
@@ -52,7 +54,9 @@ namespace Ronin7.World
             public bool Stepping => t < 1f;
         }
 
+        public const string HockL = "Rig_HockL", HockR = "Rig_HockR";
         private readonly Transform[] bones = new Transform[(int)B.Count];
+        private readonly Transform[] hocks = new Transform[2]; // digitigrade legs only: the backward joint between shin and foot
         private readonly Quaternion[] gameRot = new Quaternion[(int)B.Count];
         private Vector3 gameRootPos;
         private Transform grip; // the forearm's child that carries the held weapon
@@ -109,6 +113,8 @@ namespace Ronin7.World
             health = GetComponent<Health>();
             walk = GetComponent<NpcWalkAnimator>();
             for (int i = 0; i < bones.Length; i++) bones[i] = NpcWalkAnimator.FindDeep(transform, Names[i]);
+            hocks[0] = NpcWalkAnimator.FindDeep(transform, HockL);
+            hocks[1] = NpcWalkAnimator.FindDeep(transform, HockR);
             if (melee == null || walk == null || Array.IndexOf(bones, null) >= 0) { enabled = false; return; }
             walk.GaitOwned = true;
             walk.KeepsLegs = oldLegs;
@@ -383,7 +389,7 @@ namespace Ronin7.World
                     f.t = Mathf.Min(1f, f.t + dt / stepTime * Mathf.Clamp((1f - f.t) * stepTime / left, 1f, 2.5f));
                     float share = ShareOfReach + 0.75f * Mathf.Max(0f, Vector3.Dot(outward, dir)); // sideways the leading foot opens wide, the other closes up to it
                     Vector3 land = RigMotionCurves.OwnSide(home + dir * (reach * (1f - f.t) + reach * share), other, outward, gap);
-                    float s = Mathf.SmoothStep(0f, 1f, f.t);
+                    float s = Mathf.SmoothStep(0f, 1f, Mathf.Lerp(f.t, Mathf.SmoothStep(0f, 1f, f.t), skitter));
                     f.pos = Vector3.Lerp(f.from, land, s);
                     f.yaw = Mathf.LerpAngle(f.fromYaw, lastYaw, s);
                 }
@@ -414,7 +420,7 @@ namespace Ronin7.World
             for (int i = 0; i < 2 && !oldLegs; i++)
             {
                 Vector3 hipRest = bones[(int)B.LegL + i].localPosition + offset;
-                Vector3 to = root.InverseTransformPoint(Ankle(i, scale, out _)) - hipRest;
+                Vector3 to = root.InverseTransformPoint(LegEnd(i, scale, out _, out _)) - hipRest;
                 float leg = LegLength(i) * 0.995f;
                 need = Mathf.Max(need, -to.y - Mathf.Sqrt(Mathf.Max(0.01f, leg * leg - to.x * to.x - to.z * to.z)));
             }
@@ -590,7 +596,7 @@ namespace Ronin7.World
 
         private float LegLength(int i)
         {
-            Vector3 t = bones[(int)B.ShinL + i].localPosition, s = bones[(int)B.FootL + i].localPosition;
+            Vector3 t = bones[(int)B.ShinL + i].localPosition, s = LowerEnd(i).localPosition;
             return t.magnitude + s.magnitude;
         }
 
@@ -605,7 +611,7 @@ namespace Ronin7.World
             if (f.Stepping)
             {
                 float s = Mathf.Sin(Mathf.PI * f.t);
-                lift = s * Mathf.Lerp(0.05f, 0.1f, moving);
+                lift = s * Mathf.Lerp(0.05f, 0.1f + 0.05f * skitter, moving);
                 roll = Mathf.Lerp(roll, -14f * moving, Mathf.SmoothStep(0f, 1f, f.t * 1.4f)) * (f.t > 0.8f ? (1f - f.t) * 5f : 1f);
             }
             pitch = roll;
@@ -618,18 +624,37 @@ namespace Ronin7.World
             return f.pos + Vector3.up * lift + yaw * ankle;
         }
 
+        /// <summary>The bone the two-bone leg solve ends on.</summary>
+        private Transform LowerEnd(int i) => hocks[i] != null ? hocks[i] : bones[(int)B.FootL + i];
+
+        /// <summary>World point for <see cref="LowerEnd"/>: the ankle, or the hock above it with the shank tipping forward as the foot rolls and lifts.</summary>
+        private Vector3 LegEnd(int i, float scale, out float pitch, out Quaternion shank)
+        {
+            Vector3 ankle = Ankle(i, scale, out pitch);
+            float tip = 0.6f * pitch + (feet[i].Stepping ? 22f * Mathf.Sin(Mathf.PI * feet[i].t) * moving : 0f);
+            shank = Quaternion.Euler(0f, feet[i].yaw, 0f) * Quaternion.AngleAxis(tip, Vector3.right);
+            return hocks[i] != null ? ankle - shank * bones[(int)B.FootL + i].localPosition * scale : ankle;
+        }
+
         private void SolveLeg(int i, float scale)
         {
             Transform root = bones[0], leg = bones[(int)B.LegL + i], shin = bones[(int)B.ShinL + i], foot = bones[(int)B.FootL + i];
-            Vector3 thighVec = shin.localPosition, shinVec = foot.localPosition;
-            Vector3 to = root.InverseTransformPoint(Ankle(i, scale, out float pitch)) - leg.localPosition;
+            Vector3 thighVec = shin.localPosition, shinVec = LowerEnd(i).localPosition;
+            Vector3 to = root.InverseTransformPoint(LegEnd(i, scale, out float pitch, out Quaternion shank)) - leg.localPosition;
             float flex = RigMotionCurves.KneeFlex(thighVec, shinVec, to.magnitude);
             Quaternion knee = Quaternion.AngleAxis(flex, Vector3.right);
             Quaternion hip = Quaternion.FromToRotation(thighVec + knee * shinVec, to);
             Quaternion sole = Quaternion.Inverse(root.rotation) * Quaternion.Euler(0f, feet[i].yaw, 0f) * Quaternion.AngleAxis(pitch, Vector3.right);
             leg.localRotation = Quaternion.Slerp(gameRot[(int)B.LegL + i], hip * gameRot[(int)B.LegL + i], alive);
             shin.localRotation = Quaternion.Slerp(gameRot[(int)B.ShinL + i], knee * gameRot[(int)B.ShinL + i], alive);
-            foot.localRotation = Quaternion.Slerp(gameRot[(int)B.FootL + i], Quaternion.Inverse(hip * knee) * sole * gameRot[(int)B.FootL + i], alive);
+            Quaternion above = hip * knee;
+            if (hocks[i] != null)
+            {
+                shank = Quaternion.Inverse(root.rotation) * shank;
+                hocks[i].localRotation = Quaternion.Slerp(Quaternion.identity, Quaternion.Inverse(above) * shank, alive);
+                above = shank;
+            }
+            foot.localRotation = Quaternion.Slerp(gameRot[(int)B.FootL + i], Quaternion.Inverse(above) * sole * gameRot[(int)B.FootL + i], alive);
         }
 
         private void Face(float dt)

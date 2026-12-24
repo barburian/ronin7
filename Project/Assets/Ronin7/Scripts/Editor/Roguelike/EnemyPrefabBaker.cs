@@ -517,6 +517,22 @@ namespace Ronin7.EditorTools
             }), "Glaive", 8, 2, 0, elite: true);
         }
 
+        /// <summary>B6-10: the insect machine. Its two blades are its forearms: nothing held, no fists.</summary>
+        internal const string MantisBody = "Scrap_Mantis";
+
+        /// <summary>Additive, idempotent. Weight 0 and in no sector until the round that adds it together with the Void Jelly.</summary>
+        public static void BakeScrapMantis()
+        {
+            BakeSector13CRegular(MantisBody, typeof(Enemy), RlDef("ScrapMantis", d =>
+            {
+                d.maxHealth = 65f; d.moveSpeed = 2.4f; d.acceleration = 6f; d.deceleration = 8f; d.turnRateDegrees = 270f;
+                d.attackRange = 1.8f; d.telegraphTime = 0.9f; d.activeTime = 0.6f; d.recoverTime = 1f;
+                d.staggerTime = 1.4f; d.attackCooldown = 1.1f; d.damage = 12f;
+                d.weakness = WeaknessKind.Alternating; d.resistMultiplier = 0.5f; d.exploitMultiplier = 1.5f;
+                d.postureMaxFraction = 0.5f; d.materialClass = MaterialClass.Armored; d.naturalWeapon = true;
+            }), null, 0, 0, 2, height: 1.9f);
+        }
+
         /// <summary>Steps as long as the straight legs really sweep, so planted feet stay put (the 0.65 m default slides them).</summary>
         private static void FitStride(GameObject root)
         {
@@ -946,7 +962,7 @@ namespace Ronin7.EditorTools
                     || name == JackalBody || name == HaulerBody || name == MarshalBody) SettingsPanelBuilder.FindChildByName(root.transform, EnemyWeaponDefinition.MainSocket).localPosition += SpreadHandGrip;
                 if (name == JackalBody) SettingsPanelBuilder.FindChildByName(root.transform, EnemyWeaponDefinition.OffSocket).localPosition += Vector3.Scale(SpreadHandGrip, new Vector3(-1f, 1f, 1f)); // his second blade
                 if (name == JackalBody || name == HaulerBody || name == MarshalBody) FitStride(root);
-                if (name == MarshalBody) WireWeakMarks(root, eso, ArtBounds(root), name); // BakeOne just rebuilt the prefab: no old marks
+                if (name == MarshalBody || name == MantisBody) WireWeakMarks(root, eso, ArtBounds(root), name); // BakeOne just rebuilt the prefab: no old marks
                 eso.ApplyModifiedPropertiesWithoutUndo();
                 if (hover) BakeHover(root);
                 PrefabUtility.SaveAsPrefabAsset(root, path);
@@ -1053,6 +1069,8 @@ namespace Ronin7.EditorTools
             ("Humanoid_Automaton",      "Cube", "Rig_Body", new Vector3(0f, 0.62f, -0.32f),  new Vector3(0.4f, 0.45f, 0.04f)),  // back plate (Backstab): body hides it from the front
             (MarshalBody,               "Cube", "Rig_Body", new Vector3(-0.25f, 0.84f, 0f),  new Vector3(0.2f, 0.06f, 0.2f)),   // shoulders (Alternating), wired by PatchOne
             (MarshalBody,               "Cube", "Rig_Body", new Vector3(0.25f, 0.84f, 0f),   new Vector3(0.2f, 0.06f, 0.2f)),
+            (MantisBody,                "Cube", "Rig_Body", new Vector3(-0.2f, 0.83f, 0f),  new Vector3(0.16f, 0.05f, 0.16f)), // shoulders (Alternating), wired by PatchOne
+            (MantisBody,                "Cube", "Rig_Body", new Vector3(0.2f, 0.83f, 0f),   new Vector3(0.16f, 0.05f, 0.16f)),
             ("Redaction_Construct",     "Cube", "Rig_Body", new Vector3(0f, 0.6f, 0.3f),     new Vector3(0.6f, 0.05f, 0.04f)),  // chest crack (PostureOnly): grows with posture
         };
 

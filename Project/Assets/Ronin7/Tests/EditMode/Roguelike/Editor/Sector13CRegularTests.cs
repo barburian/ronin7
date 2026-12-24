@@ -54,12 +54,13 @@ namespace Ronin7.Tests.EditMode
                 seen++;
                 float down = new UnityEditor.SerializedObject(p.GetComponent<World.NpcWalkAnimator>()).FindProperty("armsDownDegrees").floatValue;
                 Assert.Greater(down, 0f, p.name);
+                bool mantis = p.name == EditorTools.EnemyPrefabBaker.MantisBody; // an insect: long blades held out from the hips, hanging they would cut his thigh plates
                 foreach (bool right in new[] { false, true })
                 {
                     string bone = right ? World.NpcWalkAnimator.ArmRBoneName : World.NpcWalkAnimator.ArmLBoneName;
                     var smr = (SkinnedMeshRenderer)e.BodyRenderer;
                     Assert.IsTrue(EditorTools.EnemyPrefabBaker.MeasureArm(smr, bone, out Vector3 dir, out _), p.name + " " + bone);
-                    Assert.That(World.NpcWalkAnimator.ArmElevation(dir, right) - down, Is.InRange(-85f, -72f), p.name + " " + bone + " rest elevation");
+                    Assert.That(World.NpcWalkAnimator.ArmElevation(dir, right) - down, Is.InRange(mantis ? -56f : -85f, mantis ? -44f : -72f), p.name + " " + bone + " rest elevation");
                     // The socket undoes the roll, so a held weapon is body-aligned at rest, lowered by the closed fist's 25 degree wrist tilt.
                     var socket = EditorTools.SettingsPanelBuilder.FindChildByName(System.Array.Find(smr.bones, b => b.name == bone), right ? EnemyWeaponDefinition.MainSocket : EnemyWeaponDefinition.OffSocket);
                     Quaternion atRest = Quaternion.AngleAxis(right ? -down : down, Vector3.forward) * socket.localRotation;

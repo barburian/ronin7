@@ -174,7 +174,8 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
                     Assert.AreEqual(drone ? 1.4f : 0f, b.min.y, 0.02f,
                         $"'{prefab.name}' feet must sit on the root's pivot (y=0), but bounds.min.y is {b.min.y:F3}.");
                     float tall = prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.JuggernautBody ? 1.8f * Ronin7.EditorTools.EnemyPrefabBaker.JuggernautScale // P8-06: huge on purpose
-                        : prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.JackalBody ? 1.8f * 1.06f : 1.8f; // his ears count in the height
+                        : prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.JackalBody ? 1.8f * 1.06f // his ears count in the height
+                        : prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.MantisBody ? 1.9f : 1.8f; // his crest
                     Assert.AreEqual(drone ? 0.8f : tall, b.size.y, 0.05f,
                         $"'{prefab.name}' must be normalised to adult human height, but is {b.size.y:F3} m tall.");
                 }
@@ -274,7 +275,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
                 Assert.IsTrue(path.StartsWith(Folder + "/RL_"), $"Spawn table points at non-RL asset {path}.");
                 count++;
             }
-            Assert.AreEqual(33, count, "Expected 24 trash + 9 boss definitions."); // + RustJackal, SlagHauler, ChainMarshal; P13-13: + Broker, Collector, Diver, GlassKnight; P8-06: + Duelist, Juggernaut, Leaper, BannerCommander; P13-09: + StanceMonk, BoneCaller, Sapper; + Kaelen, Aldric, Sever
+            Assert.AreEqual(34, count, "Expected 25 trash + 9 boss definitions."); // B6-10 ScrapMantis; + RustJackal, SlagHauler, ChainMarshal; P13-13: + Broker, Collector, Diver, GlassKnight; P8-06: + Duelist, Juggernaut, Leaper, BannerCommander; P13-09: + StanceMonk, BoneCaller, Sapper; + Kaelen, Aldric, Sever
 
             foreach (var guid in AssetDatabase.FindAssets("t:EnemyDefinition", new[] { Folder }))
             {
@@ -374,7 +375,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
                 var c = so.FindProperty("archetypeColor").colorValue; float mx = Mathf.Max(c.r, Mathf.Max(c.g, c.b));
                 Assert.IsFalse(mx > 0f && c.g / mx < 0.2f && c.r / mx > 0.5f && c.b / mx > 0.5f, $"'{e.prefab.name}' mark {c} reads as error-shader magenta.");
 
-                int want = e.prefab.name == "Program_Operative_Grunt" || e.prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.MarshalBody ? 2
+                int want = e.prefab.name == "Program_Operative_Grunt" || e.prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.MantisBody || e.prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.MarshalBody ? 2
                     : e.prefab.name == "Humanoid_Automaton" || e.prefab.name == "Redaction_Construct" ? 1 : 0;
                 var weak = so.FindProperty("weakMarks");
                 Assert.AreEqual(want, weak.arraySize, $"'{e.prefab.name}' weak-point markers - run Patch Archetype Prefabs.");

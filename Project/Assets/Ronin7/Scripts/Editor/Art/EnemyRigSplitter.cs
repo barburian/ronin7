@@ -50,11 +50,25 @@ namespace Ronin7.Editor.Art
             /// <summary>Right shoulder joint (mesh units, mirrored for the left), 0 keeps the source's. On T-posed bodies the auto rig put it half way
             /// down the upper arm: the rest stayed level with the torso however far the arm was lowered.</summary>
             public Vector3 shoulder;
+            /// <summary>The arms own everything farther than this from the middle, above the hips: hard armour with a clear gap to the chest. Replaces the source arm weights.</summary>
+            public float armSide;
             public int armSmooth = 4; // more passes spread a shoulder blend that still tears over a wider strip
             public bool stiffShells; // with armCut: loose parts (thorns, bands) move whole with what they sit on
             /// <summary>0 keeps the source leg weights. Bone heat can smear both legs over each other and the torso (the monk's knee was
             /// 35% own leg, 42% other leg): then legs own everything below legFull, nothing above legNone, left and right by side.</summary>
             public float legFull, legNone, crotchBand = 0.02f;
+            /// <summary>With <see cref="legNone"/>: half width of the pelvis at the hips, the leg starts beyond it (hip plates that go with the thigh).</summary>
+            public float hipCut;
+            public float thighCut; // the same below the hip joint, where only the crotch hangs between the thighs
+            /// <summary>Right hip joint like <see cref="shoulder"/>, 0 keeps the source's.</summary>
+            public Vector3 hip;
+            /// <summary>Digitigrade leg: height of the backward joint between knee and ankle, 0 = a human leg.</summary>
+            public float hock;
+            /// <summary>Knee with a visible drum, mesh units: height, depth, radius. The shin turns around it, the thigh keeps it.</summary>
+            public Vector3 kneeDrum;
+            public bool plates; // a machine: arms, thighs and shins are pieces of their own with a rounded stub in the joint, nothing stretches
+            public Vector2 stubColour; // with plates: a dark, even spot on the texture for those stubs
+            public float stepLength = 0.55f, bodyMotion = 1f, skitter; // RigMotion's own numbers
             /// <summary>Upper body only, for a coat welded to the legs: source leg weights (or <see cref="legNone"/>), shins and feet carry nothing, RigMotion leaves the legs to NpcWalkAnimator.</summary>
             public bool oldLegs;
             /// <summary>With <see cref="oldLegs"/>: one stump or root ball instead of legs, RigMotion holds it still.</summary>
@@ -238,6 +252,13 @@ namespace Ronin7.Editor.Art
             ["Redaction_Construct"] = new Body { mesh = "Assets/Ronin7/Art/Generated/Characters3D/Enemies/Rigged/Redaction_Construct_Skinned.asset",
                 shoulder = new Vector3(0.16f, 0.225f, 0f), armCut = 0.1f, armSmooth = 8, elbow = 0.35f, elbowBand = 0.16f, knee = 0.28f, legFull = 0.32f, legNone = 0.45f, crotchBand = 0.003f, waist = 0.6f, neck = 0.81f, neckBand = 0.03f, head = 0.845f, headBand = 0.03f, chinTilt = 20f, neckHalfWidth = 0.065f, ankle = 0.08f, ankleBand = 0.06f, dropJaw = true, stiffHangers = true,
             },
+            // Beta B6-10. Armoured insect machine: narrow bands everywhere, metal does not bend. Shoulder and hip plates go with the limb.
+            ["Scrap_Mantis"] = new Body { mesh = "Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Scrap_Mantis_Rigged_Skinned.asset",
+                shoulder = new Vector3(0.09f, 0.245f, 0f), armSide = 0.085f, elbow = 0.28f, elbowBand = 0.02f,
+                hip = new Vector3(0.066f, -0.028f, 0f), legFull = 0.56f, legNone = 0.575f, hipCut = 0.056f, thighCut = 0.048f, crotchBand = 0.008f,
+                knee = 0.307f, kneeBand = 0.04f, hock = 0.205f, ankle = 0.055f, ankleBand = 0.015f,
+                waist = 0.6f, waistBand = 0.08f, neck = 0.835f, neckBand = 0.03f, head = 0.885f, headBand = 0.03f, chinTilt = 35f, neckHalfWidth = 0.12f, dropJaw = true,
+                plates = true, stubColour = new Vector2(0.317f, 0.542f), kneeDrum = new Vector3(-0.183f, 0.024f, 0.0245f), stepLength = 0.36f, bodyMotion = 0.7f, skitter = 1f },
             // P13-17 bosses. Visible face, leather jacket.
             ["Kaelen"] = new Body { mesh = "Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Kaelen_Skinned.asset",
                 armCut = 0.12f, armSmooth = 8, elbow = 0.45f, knee = 0.27f, ankle = 0.065f, ankleBand = 0.06f, legFull = 0.32f, legNone = 0.45f, crotchBand = 0.025f, waist = 0.57f, neck = 0.828f, neckBand = 0.03f, head = 0.86f, headBand = 0.03f, chinTilt = 35f, mouth = 0.875f,
@@ -347,11 +368,13 @@ namespace Ronin7.Editor.Art
             var bones = smr.bones.ToList();
             var binds = source.bindposes.ToList();
             Matrix4x4 meshToWorld = bones[0].localToWorldMatrix * binds[0];
-            if (body.shoulder != Vector3.zero)
+            if (body.shoulder != Vector3.zero || body.hip != Vector3.zero)
             {
-                foreach (var (bone, side) in new[] { (NpcRigSolver.BoneArmL, -1f), (NpcRigSolver.BoneArmR, 1f) })
+                foreach (var (bone, side, joint) in new[] { (NpcRigSolver.BoneArmL, -1f, body.shoulder), (NpcRigSolver.BoneArmR, 1f, body.shoulder),
+                    (NpcRigSolver.BoneLegL, -1f, body.hip), (NpcRigSolver.BoneLegR, 1f, body.hip) })
                 {
-                    bones[bone].position = meshToWorld.MultiplyPoint3x4(Vector3.Scale(body.shoulder, new Vector3(side, 1f, 1f)));
+                    if (joint == Vector3.zero) continue;
+                    bones[bone].position = meshToWorld.MultiplyPoint3x4(Vector3.Scale(joint, new Vector3(side, 1f, 1f)));
                     binds[bone] = bones[bone].worldToLocalMatrix * meshToWorld;
                 }
                 source = Object.Instantiate(source); // the source asset keeps its own joints
@@ -362,19 +385,30 @@ namespace Ronin7.Editor.Art
                 ? ArmWeightCleaner.Solve(source, smr.bones.Select(t => t.name).ToArray(), body.armCut, body.armTrust, body.armSmooth, body.stiffShells) : source.boneWeights;
             float[][] w = solved.Select(b =>
             {
-                var x = new float[16];
+                var x = new float[18]; // most bones a split rig can have
                 x[b.boneIndex0] += b.weight0; x[b.boneIndex1] += b.weight1; x[b.boneIndex2] += b.weight2; x[b.boneIndex3] += b.weight3;
                 return x;
             }).ToArray();
             if (body.dropJaw) foreach (float[] x in w) { x[NpcRigSolver.BoneBody] += x[NpcRigSolver.BoneJaw]; x[NpcRigSolver.BoneJaw] = 0f; }
             float height = source.bounds.size.y, soles = source.bounds.min.y;
 
+            if (body.armSide > 0f)
+                for (int i = 0; i < v.Length; i++)
+                {
+                    // Below the chest the arms are far out, past the hip plates; the toes reach as far but lie lower than any hand.
+                    float x = Mathf.Abs(v[i].x) / height, arm = Mathf.SmoothStep(0f, 1f, (x - Mathf.Lerp(body.armSide, 0.2f, Mathf.InverseLerp(0.65f, 0.6f, (v[i].y - soles) / height))) / 0.01f);
+                    if (v[i].y - soles < 0.2f * height) arm = 0f;
+                    System.Array.Clear(w[i], 0, w[i].Length);
+                    w[i][v[i].x < 0f ? NpcRigSolver.BoneArmL : NpcRigSolver.BoneArmR] = arm;
+                    w[i][NpcRigSolver.BoneBody] = 1f - arm;
+                }
+
             if (body.legNone > 0f)
                 for (int i = 0; i < v.Length; i++)
                 {
                     float sum = w[i][NpcRigSolver.BoneBody] + w[i][NpcRigSolver.BoneLegL] + w[i][NpcRigSolver.BoneLegR];
                     float leg = sum * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(body.legNone, body.legFull, (v[i].y - soles) / height));
-                    leg *= Mathf.SmoothStep(0f, 1f, Mathf.Abs(v[i].x) / (body.crotchBand * height)); // the hips hold the crotch: left, hips and right on one vertex would be 3 bones
+                    leg *= Mathf.SmoothStep(0f, 1f, (Mathf.Abs(v[i].x) / height - (v[i].y < body.hip.y && body.thighCut > 0f ? body.thighCut : body.hipCut)) / body.crotchBand); // the hips hold the crotch: left, hips and right on one vertex would be 3 bones
                     w[i][NpcRigSolver.BoneBody] = sum - leg;
                     w[i][NpcRigSolver.BoneLegL] = v[i].x < 0f ? leg : 0f;
                     w[i][NpcRigSolver.BoneLegR] = v[i].x < 0f ? 0f : leg;
@@ -393,7 +427,7 @@ namespace Ronin7.Editor.Art
                 return b.center + dir * Vector3.Dot(p - b.center, dir);
             }
             // New bone at the joint; it takes over the parent's weight past the joint along dir.
-            void Add(string from, string bone, string parent, Vector3 joint, Vector3 cut, Vector3 dir, float band, float halfWidth = 9f, bool carries = true)
+            void Add(string from, string bone, string parent, Vector3 joint, Vector3 cut, Vector3 dir, float band, float halfWidth = 9f, bool carries = true, float drum = 0f)
             {
                 int f = Index(from), n = bones.Count;
                 Transform t = new GameObject(bone).transform;
@@ -403,7 +437,9 @@ namespace Ronin7.Editor.Art
                 binds.Add(t.worldToLocalMatrix * meshToWorld);
                 for (int i = 0; carries && i < v.Length; i++)
                 {
-                    float moved = w[i][f] * Mathf.SmoothStep(0f, 1f, Vector3.Dot(v[i] - cut, dir) / (band * height) + 0.5f)
+                    float past = Vector3.Dot(v[i] - cut, dir);
+                    if (drum > 0f) past = Mathf.Min(past, new Vector2(v[i].y - joint.y, v[i].z - joint.z).magnitude - drum);
+                    float moved = w[i][f] * Mathf.SmoothStep(0f, 1f, past / (band * height) + 0.5f)
                                           * (1f - Mathf.SmoothStep(0f, 1f, Mathf.Abs(v[i].x - joint.x) / (halfWidth * height) * 3f - 3f)); // gone at 4/3 of it
                     if (bone == Neck && body.neckYield > 0f)
                         moved *= 1f - Mathf.SmoothStep(0f, 1f, (w[i][NpcRigSolver.BoneArmL] + w[i][NpcRigSolver.BoneArmR]) / body.neckYield);
@@ -430,9 +466,13 @@ namespace Ronin7.Editor.Art
             {
                 int l = Index(leg);
                 Vector3 At(float share) { Vector3 p = Joint(l); p.y = soles + share * height; return Middle(l, p, Vector3.up); }
-                Vector3 knee = At(body.knee), ankle = At(body.ankle);
-                Add(leg, shin, leg, knee, knee, Vector3.down, body.kneeBand, carries: !body.oldLegs);
-                Add(shin, foot, shin, ankle, ankle, Vector3.down, body.ankleBand, carries: !body.oldLegs);
+                Vector3 knee = At(body.knee), hock = body.hock > 0f ? At(body.hock) : knee, ankle = At(body.ankle);
+                if (body.kneeDrum.z > 0f) { knee.y = body.kneeDrum.x; knee.z = body.kneeDrum.y; }
+                Add(leg, shin, leg, knee, knee + Vector3.up * (body.kneeDrum.z * 0.3f), Vector3.down, body.kneeBand, carries: !body.oldLegs, drum: body.kneeDrum.z);
+                string shank = shin;
+                if (body.hock > 0f)
+                    Add(shin, shank = leg == NpcWalkAnimator.LegLBoneName ? RigMotion.HockL : RigMotion.HockR, shin, hock, hock, Vector3.down, body.kneeBand);
+                Add(shank, foot, shank, ankle, ankle, Vector3.down, body.ankleBand, carries: !body.oldLegs);
             }
             string torso = NpcWalkAnimator.BodyBoneName;
             Vector3 On(float share) => Middle(0, new Vector3(0f, soles + share * height, 0f), Vector3.up);
@@ -484,7 +524,14 @@ namespace Ronin7.Editor.Art
             else EditorUtility.CopySerialized(source, mesh); // keeps the GUID on a re-run
             mesh.name = name + "_Split";
             mesh.bindposes = binds.ToArray();
-            mesh.boneWeights = w.Select(Strongest2).ToArray(); // after the copy: skin data set before it is not carried over
+            if (!body.plates) mesh.boneWeights = w.Select(Strongest2).ToArray(); // after the copy: skin data set before it is not carried over
+            if (body.plates)
+            {
+                // The trunk bends, and so do elbow, hock and ankle: those bands stay whole. Shoulder, hip and knee are cut.
+                int Part(string bone) => bone.StartsWith("Rig_Arm") || bone.StartsWith("Rig_Leg") || bone == ShinL || bone == ShinR ? Index(bone)
+                    : bones[Index(bone)].parent is Transform up && bones.Contains(up) && !bone.StartsWith("Rig_Body") && bone != Hips && bone != Neck && bone != Head ? Part(up.name) : 0;
+                CutPlates(source, mesh, w, bones.Select(b => Part(b.name)).ToArray(), body.stubColour);
+            }
             AddShapes(mesh, body.bumps);
             EditorUtility.SetDirty(mesh);
             AssetDatabase.SaveAssetIfDirty(mesh);
@@ -494,6 +541,9 @@ namespace Ronin7.Editor.Art
             motion.FindProperty("oldLegs").boolValue = body.oldLegs;
             motion.FindProperty("rooted").boolValue = body.rooted;
             motion.FindProperty("armStands").boolValue = body.armStands;
+            motion.FindProperty("stepLength").floatValue = body.stepLength;
+            motion.FindProperty("bodyMotion").floatValue = body.bodyMotion;
+            motion.FindProperty("skitter").floatValue = body.skitter;
             motion.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -556,6 +606,92 @@ namespace Ronin7.Editor.Art
             for (int i = 0; i < tris.Length; i += 3)
                 for (int k = 1; k < 3; k++) up[Top(weld[tris[i]])] = Top(weld[tris[i + k]]);
             return Enumerable.Range(0, v.Length).GroupBy(i => Top(weld[i])).Select(g => g.ToArray());
+        }
+
+        /// <summary>Cuts the skin where two parts meet (half weight each) and closes both sides with a dome that reaches into the neighbour,
+        /// so the parts turn in each other like a ball joint. Source vertices keep their index, everything new is appended.</summary>
+        private static void CutPlates(Mesh from, Mesh mesh, float[][] w, int[] partOf, Vector2 stubColour)
+        {
+            const float Bulge = 0.6f; // dome height per loop radius: enough to fill the joint when it opens
+            var v = from.vertices.ToList();
+            var normals = from.normals.ToList();
+            var uv = from.uv.ToList();
+            var skin = new List<BoneWeight>();
+            int[] source = from.triangles;
+            var ids = new Dictionary<Vector3, int>();
+            int Weld(Vector3 p) { if (!ids.TryGetValue(p, out int k)) ids[p] = k = ids.Count; return k; }
+            List<int> weld = v.Select(Weld).ToList();
+            int NewVertex(Vector3 at, Vector3 normal, Vector2 colour, BoneWeight on)
+            {
+                v.Add(at); normals.Add(normal); uv.Add(colour); skin.Add(on); weld.Add(Weld(at));
+                return v.Count - 1;
+            }
+
+            float Share(int i, int part) => Enumerable.Range(0, partOf.Length).Sum(b => partOf[b] == part ? w[i][b] : 0f);
+            int[] parts = partOf.Distinct().ToArray();
+            int[] home = Enumerable.Range(0, w.Length).Select(i => parts.OrderByDescending(p => Share(i, p)).First()).ToArray();
+            for (int i = 0; i < w.Length; i++) skin.Add(Strongest2(w[i].Select((x, b) => b < partOf.Length && partOf[b] == home[i] ? x : 0f).ToArray()));
+
+            var made = new Dictionary<(int, int), int>(); // (corner, corner across the cut) or (corner, -1 - part): one vertex for all triangles that share it
+            // The point of the edge where both parts own the same, on a's side of the cut.
+            int Cut(int a, int b)
+            {
+                if (made.TryGetValue((a, b), out int k)) return k;
+                bool turn = weld[a] > weld[b]; // the same sum from both sides, so both rims land on one position
+                int c = turn ? b : a, d = turn ? a : b;
+                float fc = Share(c, home[c]) - Share(c, home[d]), fd = Share(d, home[d]) - Share(d, home[c]), t = fc / (fc + fd);
+                return made[(a, b)] = NewVertex(Vector3.Lerp(v[c], v[d], t), Vector3.Lerp(normals[c], normals[d], t).normalized, Vector2.Lerp(uv[c], uv[d], t), skin[a]);
+            }
+            var tris = new List<int>();
+            for (int t = 0; t < source.Length; t += 3)
+            {
+                int[] c = { source[t], source[t + 1], source[t + 2] };
+                int kinds = c.Select(i => home[i]).Distinct().Count();
+                if (kinds == 1) { tris.AddRange(c); continue; }
+                if (kinds == 3) // three parts in one triangle: whole to the first
+                {
+                    int part = home[c[0]];
+                    for (int k = 1; k < 3; k++)
+                        c[k] = made.TryGetValue((c[k], -1 - part), out int own) ? own : made[(c[k], -1 - part)] = NewVertex(v[c[k]], normals[c[k]], uv[c[k]], skin[c[0]]);
+                    tris.AddRange(c);
+                    continue;
+                }
+                int lone = Enumerable.Range(0, 3).First(k => c.Count(i => home[i] == home[c[k]]) == 1);
+                int l = c[lone], m = c[(lone + 1) % 3], n = c[(lone + 2) % 3];
+                tris.AddRange(new[] { l, Cut(l, m), Cut(l, n), Cut(m, l), m, n, Cut(m, l), n, Cut(n, l) });
+            }
+
+            int[] owner = Enumerable.Range(0, tris.Count / 3).Select(t => partOf[skin[tris[t * 3]].boneIndex0]).ToArray();
+            var all = tris.ToList();
+            foreach (int part in parts)
+            {
+                var edges = Enumerable.Range(0, tris.Count).Where(c => owner[c / 3] == part)
+                    .Select(c => (a: tris[c], b: tris[c % 3 == 2 ? c - 2 : c + 1])).ToList();
+                var inner = new HashSet<(int, int)>(edges.Select(e => (weld[e.a], weld[e.b])));
+                var next = edges.Where(e => weld[e.a] != weld[e.b] && !inner.Contains((weld[e.b], weld[e.a]))).GroupBy(e => weld[e.b]).ToDictionary(g => g.Key, g => new Queue<(int a, int b)>(g));
+                foreach (int start in next.Keys.ToArray())
+                    while (next[start].Count > 0)
+                    {
+                        var loop = new List<int>(); // against the surface's edges, so the dome faces out
+                        for (int at = start; next.TryGetValue(at, out var q) && q.Count > 0; at = weld[loop[loop.Count - 1]]) loop.Add(q.Dequeue().a);
+                        if (loop.Count < 3) continue;
+                        Vector3 middle = loop.Aggregate(Vector3.zero, (sum, i) => sum + v[i]) / loop.Count, area = Vector3.zero;
+                        for (int k = 0; k < loop.Count; k++) area += Vector3.Cross(v[loop[k]] - middle, v[loop[(k + 1) % loop.Count]] - middle);
+                        area.Normalize();
+                        float radius = loop.Average(i => (v[i] - middle).magnitude);
+                        int[] rim = loop.Select(i => NewVertex(v[i], (v[i] - middle).normalized, stubColour, skin[i])).ToArray();
+                        int tip = NewVertex(middle + area * (radius * Bulge), area, stubColour, skin[loop[0]]);
+                        for (int k = 0; k < rim.Length; k++) all.AddRange(new[] { rim[k], rim[(k + 1) % rim.Length], tip });
+                    }
+            }
+            Matrix4x4[] binds = mesh.bindposes;
+            mesh.Clear(); // a re-run finds more vertices here than the source has
+            mesh.SetVertices(v);
+            mesh.SetNormals(normals);
+            mesh.SetUVs(0, uv);
+            mesh.boneWeights = skin.ToArray();
+            mesh.bindposes = binds;
+            mesh.SetTriangles(all, 0);
         }
 
         private static BoneWeight Strongest2(float[] w)

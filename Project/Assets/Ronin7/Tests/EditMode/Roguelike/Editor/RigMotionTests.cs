@@ -101,6 +101,7 @@ namespace Ronin7.Tests.EditMode
 
         [TestCase("Broker", 1f, 0f, 0.9f)] [TestCase("Broker", -1f, 0f, 0.9f)] [TestCase("Dominion_Trooper", 1f, 0f, 1.4f)] [TestCase("Samurai-4", -1f, 0f, 2.3f)]
         [TestCase("Program_Operative_Grunt", 0f, -1f, 1.5f)] [TestCase("Program_Operative_Grunt", 0f, -1f, 3f)] [TestCase("Sapper", 0.7f, -0.7f, 1.5f)] [TestCase("Stance_Monk", 0f, 1f, 1.6f)]
+        [TestCase("Scrap_Mantis", 0f, 1f, 1.6f)] [TestCase("Scrap_Mantis", 1f, 0f, 0.9f)] // hocked legs
         public void Steps_FitTheDirection_NeverCross_AndTheStandingSoleStays(string body, float x, float z, float speed)
         {
             for (int seed = 0; seed < 4; seed++) // every body draws its own stride

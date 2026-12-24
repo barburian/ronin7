@@ -31,6 +31,11 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
                 if (armL == null || FindDeep(armL, EnemyWeaponDefinition.OffSocket) == null) bad.Add(e.prefab.name + ": no Socket_OffHand under Rig_ArmL");
                 if (armL == null || FindDeep(armL, EnemyWeaponDefinition.ShieldSocket) == null) bad.Add(e.prefab.name + ": no Socket_Shield under Rig_ArmL");
                 if (armR != null && FindDeep(armR, "Sword") != null) bad.Add(e.prefab.name + ": baked Rig_ArmR/Sword (D-17)");
+                if (e.prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.MantisBody) // his blades are his forearms: the only body without any kit
+                {
+                    if (e.mainHand != null || e.offHand != null || !e.definition.naturalWeapon) bad.Add(e.prefab.name + ": must stay without a kit");
+                    continue;
+                }
                 if (e.mainHand == null) { bad.Add(e.prefab.name + ": no mainHand weapon"); continue; }
                 bool visible = e.mainHand.prefab != null && EnemySwordVisual.FindBladeRenderer(e.mainHand.prefab.transform) != null;
                 if (e.definition.naturalWeapon == visible && e.prefab.name != Ronin7.EditorTools.EnemyPrefabBaker.JuggernautBody) // Juggernaut: meshless Club, the club is sculpted into the body
@@ -59,7 +64,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             foreach (var b in table.bosses) if (b.definition.naturalWeapon) natural.Add(b.prefab.name);
             CollectionAssert.AreEquivalent(new[] { "Hunter_Drone", "Dominion_Scan-Drone", "Redaction_Construct",
                 "Spectral_Grave-Guardian", "Dream_Ghost_Manifestation",
-                Ronin7.EditorTools.EnemyPrefabBaker.LeaperBody }, natural); // P8-06 Leaper: natural claws
+                Ronin7.EditorTools.EnemyPrefabBaker.LeaperBody, Ronin7.EditorTools.EnemyPrefabBaker.MantisBody }, natural); // P8-06 Leaper: natural claws
         }
 
         private static EnemySpawnTable LoadTable()
@@ -216,7 +221,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
                 {
                     var k = table.RollKit(e, ref rng);
                     Assert.AreSame(e.mainHand, k.main, e.prefab.name);
-                    Assert.IsNull(k.main.prefab, e.prefab.name + " must keep meshless claws");
+                    if (e.prefab.name != Ronin7.EditorTools.EnemyPrefabBaker.MantisBody) Assert.IsNull(k.main.prefab, e.prefab.name + " must keep meshless claws");
                     Assert.IsNull(k.off);
                 }
             }
@@ -260,6 +265,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             int found = 0;
             foreach (var e in table.trash)
             {
+                if (e.prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.MantisBody) { Assert.IsTrue(e.fixedKit); Assert.IsNull(table.RollKit(e, ref rng, 99).main); continue; } // no kit at all
                 string want = e.prefab.name == "Humanoid_Automaton" || e.prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.JuggernautBody ? (e.prefab.name == "Humanoid_Automaton" ? "EW_HeavyAxe" : "EW_Club") // P8-06 Juggernaut: meshless Club
                     : e.prefab.name == "Iron_Dojo_Warden-Cadre" || e.prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.CallerBody ? "EW_Staff"
                     : e.prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.SapperBody ? "EW_Bomb" // P13-09: caster + bomber
