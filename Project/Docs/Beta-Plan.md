@@ -125,7 +125,7 @@ The Coil Ganger can also roll them, but no sector uses it, so it is left out (se
 | Broker + blaster (boss) | Volley pattern that changes with his phase |
 
 - [x] B4-1 to B4-3 One enemy at a time, all four weapons
-- [ ] B4-4 The four fixed pairs
+- [x] B4-4 The four fixed pairs
 - [ ] B4-5 A limit on shooters firing at the same moment, so five patterns in one room stay readable
 - [ ] B4-6 Scripted fights for all 16 pairs: hits on a standing and on a moving player, compared with 0.18.6
 

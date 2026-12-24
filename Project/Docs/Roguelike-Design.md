@@ -1884,8 +1884,10 @@ Background found in the code: `RunNode.Sector` (0-2) means both "position in the
 - A18.5. **Boss moves.** A boss moves only once its replacement works. In 13A Kerrax, the Edition and the Warden take Rust, Program and Garden; Vane and Maelgorn sit out until 13C.
 - A18.6. **Six new regulars**, one per new biome, not the 2-3 per sector of the old roadmap text:
   - **Stance Monk:** guards high or low and visibly switches; hit the open half.
-  - **Bone Caller:** raises one fallen enemy at half health; kill it first.
-  - **Sapper:** lobs bombs in a high arc (1.1 s in the air) that can be batted back. A bomb explodes on the first thing it touches and hurts everyone inside its 1.3 m ring, cover or not: the player, or the enemies once it was batted back (Beta B4).
+  - **Bone Caller:** raises one fallen enemy at half health; kill it first. Throws two bone orbs at a time, and one more during a raise in place of an attack (Beta B4).
+  - **Sapper:** lobs bombs in a high arc (1.1 s in the air) that can be batted back. A bomb explodes on the first thing it touches and hurts everyone inside its 1.3 m ring, cover or not: the player, or the enemies once it was batted back. He throws two at a time: one at you, one where you would dodge; there is always a way out of both rings.
+  - **Iron Warden (Warden-Cadre):** slams the staff, three orbs rise around him and fire one by one; the waiting ones vanish if he dies or is staggered (Beta B4).
+  - **The Broker, phase 2:** closes in with the baton, but a player who stays over 4 m away gets a five-shot volley from the gun, at most every 6 s (Beta B4).
   - **Collector:** steals Shards on a hit and backs off; killing it returns them.
   - **Diver:** sinks into the floor, a ripple tracks it, it surfaces with a slash; hit it as it surfaces.
   - **Glass Knight:** glass armour that shatters after a few hits, then it is exposed (chosen by the user over an enemy that splits in two).
