@@ -17,6 +17,7 @@ namespace Ronin7.Enemies
         };
 
         protected internal override Strike NextStrike() => Bolt;
+        protected override bool Shoots => true;
 
         protected override void OnChaseTick()
         {
@@ -26,7 +27,15 @@ namespace Ronin7.Enemies
             // Step toward the middle of the band (away when too close); Hover eases it (P3-09).
             bool outOfBand = dist > KiteMax || dist < KiteMin;
             Hover(outOfBand ? to / Mathf.Max(dist, 1e-3f) * (dist > KiteMax ? 1f : -1f) : Vector3.zero);
-            if (dist <= KiteMax && Time.time >= nextAttackTime) BeginAttack();
+            if (dist > KiteMax || Time.time < nextAttackTime) return;
+            if (TakeSlot(Bolt)) BeginAttack();
+            else if (crowded && !outOfBand) // waits its turn on the move
+            {
+                if (strafeSide == 0f) strafeSide = Random.value < 0.5f ? -1f : 1f;
+                Vector3 probe = transform.position + transform.right * strafeSide;
+                if (ClampToArena(probe, ArenaHalfExtent) != probe) strafeSide = -strafeSide;
+                Hover(transform.right * strafeSide);
+            }
         }
     }
 }

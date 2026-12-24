@@ -64,6 +64,9 @@ namespace Ronin7.Enemies
             return Enemy.ClampToArena(p + to * reach, halfExtent);
         }
 
+        /// <summary>Beta B4-5: shooters that may be mid-attack at once, by the sector's place in the run (0 = the first).</summary>
+        public static int MaxShooters(int sector) => sector <= 0 ? 2 : 3;
+
         /// <summary>Exactly the ring: flat distance from its centre.</summary>
         public static bool InBlast(Vector3 centre, Vector3 p, float radius)
         {

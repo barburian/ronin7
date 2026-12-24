@@ -26,6 +26,7 @@ namespace Ronin7.Enemies
         private bool Casts => WeaponKit != null && WeaponKit.ranged;
 
         internal bool Channeling => raising != null;
+        internal override bool HoldsShot => base.HoldsShot || (raising != null && !orbSent);
 
         /// <summary>Pure: may a body be raised now?</summary>
         public static bool CanRaise(bool bodyDead, bool bodyOnFloor, bool isBoss, bool isCaller, float sqrDistance, int aliveEnemies) =>
@@ -41,7 +42,10 @@ namespace Ronin7.Enemies
             if (Casts && state != State.Chase) return; // never in the middle of a cast
             nextScan = Time.time + ScanSeconds;
             raising = PickBody();
-            if (raising != null) { raiseAt = Time.time + ChannelSeconds; orbSent = false; }
+            if (raising == null) return;
+            raiseAt = Time.time + ChannelSeconds;
+            EndMove();
+            orbSent = !Casts || !TakeSlot(Strikes.Patterns[0].strikes[0]); // too many shooting already: this raise comes without its orb
         }
 
         protected override void OnChaseTick()

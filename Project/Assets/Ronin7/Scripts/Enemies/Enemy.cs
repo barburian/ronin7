@@ -536,7 +536,8 @@ namespace Ronin7.Enemies
         }
 
         // Beta B3: walks sideways through a Strike.strafe attack; turns round at a wall or a piece of cover.
-        private float strafeSpeed, strafeSide;
+        private float strafeSpeed;
+        protected float strafeSide;
         private const float StrafeProbe = 0.7f;
         private void StrafeTick()
         {
@@ -557,13 +558,35 @@ namespace Ronin7.Enemies
         private void StartMove(Strike s)
         {
             move = s.move;
-            arrived = false;
+            arrived = roaming = false;
             if (move == ShotMove.None) return;
             moveGoal = ShotMoves.Goal(ref move, transform.position, target.transform.position, Random.value < 0.5f ? -1f : 1f, s.KiteMin, s.KiteMax, arenaHalfExtent, BodyRadius);
             wayPoint = moveGoal;
             moveUntil = Time.time + (nextAttackTime - Time.time) * ShotMoves.Share(move);
             chaseSpeed = 0f;
         }
+
+        // Beta B4-5: a shooter that has to wait walks to and fro round the player at its own range.
+        private const float RoamSeconds = 1.5f;
+        private bool roaming;
+
+        private void StartRoam(Strike s)
+        {
+            var cam = Camera.main;
+            float off = cam != null ? Vector3.SignedAngle(Vector3.ProjectOnPlane(transform.position - target.transform.position, Vector3.up), Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up), Vector3.up) : 0f;
+            strafeSide = RoamSide(off, strafeSide != 0f ? strafeSide : Random.value < 0.5f ? -1f : 1f);
+            move = ShotMove.NewSpot;
+            arrived = false;
+            roaming = true;
+            moveGoal = ShotMoves.Goal(ref move, transform.position, target.transform.position, strafeSide, s.KiteMin, s.KiteMax, arenaHalfExtent, BodyRadius);
+            wayPoint = moveGoal;
+            moveUntil = Time.time + RoamSeconds;
+        }
+
+        /// <summary>Pure: to and fro, but back towards where the player looks from <paramref name="offView"/> degrees out: a shot from the flank cannot be sidestepped.</summary>
+        internal static float RoamSide(float offView, float lastSide) => Mathf.Abs(offView) > 30f ? Mathf.Sign(offView) : -lastSide;
+
+        protected void EndMove() => move = ShotMove.None;
 
         private void MoveTick()
         {
@@ -604,7 +627,7 @@ namespace Ronin7.Enemies
         protected override bool WantsKneel => (arrived && move == ShotMove.Cover) || base.WantsKneel;
 
         /// <summary>Another turn-taker is mid-attack. Read live, never stored: one that dies, staggers or walks off frees the turn at once.
-        /// shortcut: first come, first served; from four on, one of them may wait longer (B4-5 limits shooters anyway).</summary>
+        /// Who goes next is up to <see cref="TakeSlot"/>.</summary>
         internal bool PartnerShooting()
         {
             for (int i = 0; i < Health.Active.Count; i++)
@@ -612,6 +635,60 @@ namespace Ronin7.Enemies
             return false;
         }
         internal bool HoldsTurn => CurrentStrike.takeTurns && (state == State.Windup || state == State.Active);
+
+        // ---- Beta B4-5: at most ShotRules.MaxShooters attack at once ----
+        /// <summary>Off only for measuring.</summary>
+        internal static bool limitShooters = true;
+        private float waitingSince = -1f;
+        private int waitSeen = -2; // last frame it could have shot but had to wait
+        private bool waitsTurn;
+        /// <summary>More shooters in the room than may attack at once (set by <see cref="TakeSlot"/>).</summary>
+        protected bool crowded;
+
+        protected virtual bool Shoots => WeaponKit != null && WeaponKit.ranged;
+
+        /// <summary>From the start of the warning to the last shot, and on between two shots of a combo. Read live, so anything that ends the attack frees the slot.</summary>
+        internal virtual bool HoldsShot => ((state == State.Windup || state == State.Active) && CurrentStrike.Ranged)
+            || ((state == State.Recover || state == State.Chase) && Time.time <= chainDeadline && ComboPending && NextStrike().Ranged);
+
+        /// <summary>A lob goes over a piece of cover; every other shot needs a free line.</summary>
+        private bool Sees(Strike s) => s.airTime > 0f || target == null || !Cover.Between(transform.position, target.transform.position);
+
+        /// <summary>May the ranged attack <paramref name="next"/> start now? Otherwise it queues: the longest wait goes first, and one that cannot
+        /// shoot right now holds nobody up. A boss never waits, but his volley takes a slot from his helpers.</summary>
+        internal bool TakeSlot(Strike next)
+        {
+            crowded = false;
+            if (!limitShooters) return !(next.takeTurns && PartnerShooting());
+            if (IsBossBody) return true;
+            bool sees = Sees(next), turnTaken = false;
+            int shooters = 1, taken = 0, limit = ShotRules.MaxShooters(RunState.CurrentNode.Sector);
+            for (int i = 0; i < Health.Active.Count; i++)
+            {
+                if (Health.Active[i] == health || !Health.Active[i].TryGetComponent(out Enemy e) || e.state == State.Dead) continue;
+                if (e.Shoots) shooters++;
+                if (e.HoldsShot && (!sees || e.Sees(e.CurrentStrike))) taken++; // one that lost its line frees its slot, but only for a shooter that has one
+                turnTaken |= e.HoldsTurn;
+            }
+            float since = waitingSince >= 0f ? waitingSince : Time.time;
+            bool olderTurn = false;
+            for (int i = 0; i < Health.Active.Count; i++)
+            {
+                if (Health.Active[i] == health || !Health.Active[i].TryGetComponent(out Enemy e) || e.state != State.Chase
+                    || e.waitSeen < Time.frameCount - 1 || e.waitingSince >= since) continue;
+                olderTurn |= e.waitsTurn;
+                if (!(e.waitsTurn && turnTaken)) taken++;
+            }
+            crowded = shooters > limit;
+            if (taken < limit && !(next.takeTurns && (turnTaken || olderTurn))) { waitingSince = -1f; waitSeen = -2; return true; }
+            if (sees)
+            {
+                waitingSince = since;
+                waitSeen = Time.frameCount;
+                waitsTurn = next.takeTurns;
+            }
+            return false;
+        }
 
         protected override void OnIdleTick()
         {
@@ -655,9 +732,22 @@ namespace Ronin7.Enemies
             chainDone = 0; comboCut = 0f; chainDeadline = float.NegativeInfinity;
         }
 
+        /// <summary>A waiting shooter on its walk: shoots as soon as it may. True = back to the normal chase (the player came into reach or walked off).</summary>
+        private bool RoamEnds()
+        {
+            Vector3 to = target.transform.position - transform.position;
+            to.y = 0f;
+            float dist = to.magnitude;
+            useCloseStrikes = dist <= definition.attackRange;
+            Strike next = NextStrike();
+            if (!next.Ranged || dist > next.KiteMax + ShotMoves.Slack(next.move)) { EndMove(); return true; }
+            if (Sees(next) && TakeSlot(next)) { EndMove(); BeginAttack(); }
+            return false;
+        }
+
         protected override void OnChaseTick()
         {
-            if (move != ShotMove.None) return; // MoveTick walks
+            if (move != ShotMove.None && !(roaming && RoamEnds())) return; // MoveTick walks
             if (Time.time <= chainDeadline && FollowUpBlocked) DropChain(); // the player got behind a piece between two hits: walk round
             else if (Time.time <= chainDeadline) { BeginAttack(); chainDeadline = float.NegativeInfinity; return; } // next hit of a chain (clear AFTER: OnBeginAttack keeps chainDone while the deadline is live)
             Vector3 to = target.transform.position - transform.position;
@@ -701,7 +791,9 @@ namespace Ronin7.Enemies
             else
             {
                 if (!fromAfar) chaseSpeed = 0f; // arrival braking already brought it to ~0 here
-                if (Time.time >= nextAttackTime && (ranged || dist <= definition.attackRange) && !(next.takeTurns && PartnerShooting())) BeginAttack();
+                if (Time.time < nextAttackTime || !(ranged || dist <= definition.attackRange)) return;
+                if (!ranged || TakeSlot(next)) BeginAttack();
+                else if (crowded) StartRoam(next);
             }
         }
 
@@ -1216,6 +1308,7 @@ namespace Ronin7.Enemies
             Tint(IdleColor);
             deflectedThisSwing = false;
             nextAttackTime = 0f;
+            waitingSince = -1f;
             Enter(State.Idle);
         }
 
