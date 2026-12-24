@@ -154,7 +154,7 @@ First list (24):
 ### B6. Readability and speed
 - [ ] B6-1 Enemies in your face (F7)
 - [ ] B6-2 Measure weak-spot hits again (F9). If they are still under half, improve the marks
-- [ ] B6-3 Bring Maelgorn, Rust and Bone Canyon under 50 material switches (K1)
+- [x] B6-3 Bring Maelgorn, Rust and Bone Canyon under 50 material switches (K1). Done 2026-12-24: worst moment with four enemies on Quest settings Rust 48 -> 40, Bone Canyon 51 -> 45, Maelgorn 44 -> 40, same picture (draw order only: Tools/Space Samurai/Perf/Apply Fight Draw Order). Headset not measured
 - [ ] B6-4 Thumbs and the axe handle (K4)
 - [ ] B6-5 Test left-handed play and the untested rooms (K5)
 - [ ] B6-6 Weird poses (user, 2026-12-24, with a picture): one body stands with its elbows out and its hands dangling. Check every enemy, boss and weapon pair standing, walking, warning, attacking, reloading, staggered and dying, front and side, and fix each odd pose. A test measures the arm angle of every body at rest, so it cannot come back. Status 2026-12-24: every pair checked; Grunt, Redaction Construct, Dream Ghost, Ronin-7 Edition, Kerrax and the blaster aim are fixed and the test is in. OPEN: the user decides whether the fixed Grunt stays or gets a new 3D model
