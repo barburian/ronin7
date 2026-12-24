@@ -29,6 +29,7 @@ namespace Ronin7.World
         [Tooltip("The body stands on its arms: the free one steps with the gait, stays upright under the turning trunk and never lifts in an attack.")]
         [SerializeField] private bool armStands;
 
+        private const float ShareOfReach = 0.5f; // a foot lands this share of a step ahead of the hips and leaves as far behind them
         private const float FootSnap = 0.9f;   // m; farther behind than this the body was teleported
         private const float FaceRange = 12f;   // m; no face or muscle writes beyond it
         private const float HitSpring = 17f, HitDamping = 13f; // rad/s, 1/s: one clear rebound
@@ -73,11 +74,13 @@ namespace Ronin7.World
         private float freeArm = 1f; // share of the free arm's swing (NpcWalkAnimator.FreeArmShare)
         private Vector3 lastPos, velocity;
         private float lastYaw, yawRate, clock, drop;
+        private int lastFoot;
+        private float stride = 1f, swagger = 1f; // this one's own step length and body swing: two of a kind do not walk alike
 
         // Smoothed channels, degrees or metres.
         private Vector3 pelvis, chest, hips, armL, armR, head;
         private readonly Vector3[] elbowAxis = new Vector3[2];
-        private float elbowL, elbowR, jaw, aim, hold, gait, moving, stagger, alive = 1f, stanceL, stanceR;
+        private float elbowL, elbowR, jaw, aim, hold, gait, gaitLate, calm, lean, moving, stagger, alive = 1f, stanceL, stanceR;
         private Vector2 hit, hitSpeed, hitHead; // x pitch, y roll
         private float pain;
         private MeleeAttacker.PosePhase phase;
@@ -104,6 +107,9 @@ namespace Ronin7.World
             for (int i = 0; i < 2; i++) footRest[i] = Quaternion.Inverse(transform.rotation) * (bones[(int)B.FootL + i].position - transform.position) / bones[0].lossyScale.y;
             for (int i = 0; i < 2; i++) elbowAxis[i] = ElbowAxis(bones[(int)B.ForeL + i]);
             clock = UnityEngine.Random.value * 10f; // a group must not breathe in step
+            stride = UnityEngine.Random.Range(0.92f, 1.08f);
+            swagger = UnityEngine.Random.Range(0.85f, 1.15f);
+            lastFoot = UnityEngine.Random.Range(0, 2);
             melee.RestoreGamePose = Restore;
         }
 
@@ -123,7 +129,7 @@ namespace Ronin7.World
             feetReady = false;
             pelvis = chest = hips = armL = armR = head = tipBefore = drawAxis = followAxis = Vector3.zero;
             hit = hitSpeed = hitHead = Vector2.zero;
-            elbowL = elbowR = jaw = aim = hold = gait = moving = stagger = pain = drop = 0f;
+            elbowL = elbowR = jaw = aim = hold = gait = gaitLate = lean = moving = stagger = pain = drop = 0f;
             alive = 1f;
             phase = MeleeAttacker.PosePhase.None;
             Array.Clear(shape, 0, shape.Length);
@@ -190,7 +196,9 @@ namespace Ronin7.World
             Vector3 v = (pos - lastPos) / dt;
             v.y = 0f;
             if (v.sqrMagnitude > 144f) v = Vector3.zero; // a teleport is not a sprint
+            Vector3 before = velocity;
             velocity = Vector3.Lerp(velocity, v, Rate(14f, dt));
+            lean = Mathf.Lerp(lean, Mathf.Clamp(Vector3.Dot(velocity - before, transform.forward) / dt, -4f, 4f), Rate(7f, dt));
             yawRate = Mathf.Lerp(yawRate, Mathf.DeltaAngle(lastYaw, yaw) / dt, Rate(8f, dt));
             lastPos = pos;
             lastYaw = yaw;
@@ -228,13 +236,15 @@ namespace Ronin7.World
             Vector3 forward = Quaternion.Euler(0f, lastYaw, 0f) * Vector3.forward;
             float ahead = Vector3.Dot(feet[0].pos - feet[1].pos, forward) / stepLength;
             gait = Mathf.Lerp(gait, oldLegs ? -walk.LegSwing : Mathf.Clamp(ahead, -1f, 1f) * moving, Rate(14f, dt));
+            gaitLate = Mathf.Lerp(gaitLate, gait, Rate(9f, dt)); // chest and arms follow the hips
+            calm = Mathf.MoveTowards(calm, now == MeleeAttacker.PosePhase.None ? 1f : 0f, dt * 6f); // attacks keep their own body motion
 
             // One signed coil drives hips and chest: + = right shoulder back. A right-to-left backhand coils the other way.
             float side = melee.PoseDirection is StrikeDirection.Right or StrikeDirection.Draw ? -1f // an archer stands side-on behind the bow arm
                 : melee.PoseDirection is StrikeDirection.Aim or StrikeDirection.Level or StrikeDirection.Kneel or StrikeDirection.Plant ? 0f : 1f;
             bool still = melee.PoseDirection is StrikeDirection.Draw or StrikeDirection.Level or StrikeDirection.Kneel; // the aim is held from the windup until the shot leaves, no lunge
             float hipCoil = 0f, chestCoil = 0f, crouch = 0f, push = 0f, bend = 0f;
-            float elbowWant = armStands ? 14f * moving * (0.5f + 0.5f * gait) : 20f + 8f * moving, aimWant = guard ? 1f : 0f;
+            float elbowWant = armStands ? 14f * moving * (0.5f + 0.5f * gait) : 20f + moving * Mathf.Lerp(8f, 22f * gaitLate, calm), aimWant = guard ? 1f : 0f;
             float stanceWantL = 0.1f, stanceWantR = -0.1f;
             if (windup || strike && still)
             {
@@ -263,16 +273,16 @@ namespace Ronin7.World
             else if (guard) { crouch = 0.03f * (1f - moving); elbowWant = 38f; }
             float m = bodyMotion;
             float breath = Mathf.Sin(clock * 2.1f), shift = Mathf.Sin(clock * 0.8f) * (1f - moving) * (windup || strike ? 0f : 1f);
-            float sway = oldLegs ? 0f : feet[0].Stepping ? 1f : feet[1].Stepping ? -1f : 0f; // weight over the planted foot
+            float sway = oldLegs ? Mathf.Clamp(2f * (gaitLate - gait), -1f, 1f) : feet[0].Stepping ? 1f : feet[1].Stepping ? -1f : 0f; // weight over the planted foot
             float speed = Vector3.Dot(velocity, forward);
             float reel = Mathf.Sin(clock * 5f) * stagger;
 
-            Vector3 pelvisWant = new Vector3(0.025f * sway * moving + 0.03f * shift + 0.03f * reel,
+            Vector3 pelvisWant = new Vector3(Mathf.Lerp(0.025f, 0.055f, calm) * sway * moving + 0.03f * shift + 0.03f * reel,
                 -0.025f + 0.015f * moving - crouch - 0.08f * stagger + 0.004f * breath, push - 0.07f * stagger);
-            Vector3 hipsWant = new Vector3(bend * 0.4f, side * 22f * hipCoil + 9f * gait, 4f * sway * moving + 3f * shift);
+            Vector3 hipsWant = new Vector3(bend * 0.4f, side * 22f * hipCoil + 9f * swagger * gait, 4f * sway * moving + 3f * shift);
             // The game's own torso twist only knows one side, so the chest target is absolute and that part is taken off.
-            Vector3 chestWant = new Vector3(bend + 3f * Mathf.Clamp(speed, -1f, 2f) + 1.2f * breath + 13f * stagger,
-                side * 34f * chestCoil - 11f * gait + 6f * reel, -2.5f * sway * moving - 4f * shift - Mathf.Clamp(yawRate * 0.03f, -6f, 6f) + 6f * reel);
+            Vector3 chestWant = new Vector3(bend + 3f * Mathf.Clamp(speed, -1f, 2f) + 2f * lean * calm + 1.2f * breath + 13f * stagger,
+                side * 34f * chestCoil - Mathf.Lerp(11f * gait, 14f * swagger * gaitLate, calm) + 6f * reel, -Mathf.Lerp(2.5f, 4f, calm) * sway * moving - 4f * shift - Mathf.Clamp(yawRate * 0.03f, -6f, 6f) + 6f * reel);
             if (oldLegs) pelvisWant = hipsWant = Vector3.zero;
             if (rooted)
             {
@@ -289,15 +299,15 @@ namespace Ronin7.World
             // Free arm: opposite the legs, out for balance in the coil, thrown back by the strike.
             float coil = Mathf.Max(0f, chestCoil), thrown = Mathf.Max(0f, -chestCoil);
             bool shield = melee.HasShield;
-            Vector3 armLWant = shield ? Vector3.zero : new Vector3(20f * gait - 38f * coil + 26f * thrown - 24f * stagger, 35f - 15f * coil, -10f * coil - 10f * thrown - 14f * stagger - 1.5f * breath);
+            Vector3 armLWant = shield ? Vector3.zero : new Vector3(Mathf.Lerp(20f * gait, 30f * swagger * gaitLate, calm) - 38f * coil + 26f * thrown - 24f * stagger, 35f - 15f * coil, -10f * coil - 10f * thrown - 14f * stagger - 1.5f * breath);
             armL = Vector3.Lerp(armL, armLWant * m * freeArm, Rate(9f, dt));
-            elbowL = Mathf.Lerp(elbowL, (shield ? 0f : 18f + 14f * moving * (0.5f - 0.5f * gait) + 34f * coil + 12f * thrown + 20f * stagger) * freeArm, Rate(9f, dt));
+            elbowL = Mathf.Lerp(elbowL, (shield ? 0f : 18f + moving * Mathf.Lerp(7f - 7f * gait, -22f * gaitLate, calm) + 34f * coil + 12f * thrown + 20f * stagger) * freeArm, Rate(9f, dt));
             if (armStands)
             {
                 armL = new Vector3(20f * gait * m, 0f, 0f); // the gait is smooth already
                 elbowL = 14f * moving * (0.5f - 0.5f * gait);
             }
-            armR = Vector3.Lerp(armR, now == MeleeAttacker.PosePhase.None && !guard ? new Vector3(-20f * gait, 0f, 1.5f * breath) * m : Vector3.zero, Rate(9f, dt));
+            armR = Vector3.Lerp(armR, now == MeleeAttacker.PosePhase.None && !guard ? new Vector3(armStands ? -20f * gait : -26f * swagger * gaitLate, 0f, 1.5f * breath) * m : Vector3.zero, Rate(9f, dt));
             elbowR = Mathf.Lerp(elbowR, elbowWant, Rate(windup ? 20f : 9f, dt));
             aim = strike && p < contact ? 1f : Mathf.MoveTowards(aim, aimWant, dt * 6f);
             hold = still ? Mathf.MoveTowards(hold, 0f, dt * 7f) : Mathf.Max(windup ? RigMotionCurves.BladeHold(p) : strike && p <= contact ? 1f : 0f, Mathf.MoveTowards(hold, 0f, dt * 7f));
@@ -312,29 +322,39 @@ namespace Ronin7.World
             Quaternion facing = Quaternion.Euler(0f, lastYaw, 0f);
             float speed = velocity.magnitude;
             Vector3 dir = speed > 0.05f ? velocity / speed : Vector3.zero;
-            float stepTime = Mathf.Clamp(stepLength / Mathf.Max(speed, 0.01f), 0.17f, 0.32f);
+            float ahead = Vector3.Dot(dir, facing * Vector3.forward);
+            float length = RigMotionCurves.StepLength(stepLength * stride * Mathf.Clamp(LegLength(0) * scale / 0.85f, 0.8f, 1.5f), speed, ahead);
+            float stepTime = Mathf.Clamp(length / Mathf.Max(speed, 0.01f), Mathf.Lerp(0.13f, 0.18f, Mathf.Abs(ahead)), 0.46f);
             float reach = speed * stepTime; // metres travelled in one step
+            float width = stanceWidth * Mathf.Lerp(1f, 0.8f, moving * Mathf.Abs(ahead)); // walkers put their feet closer to the middle
+            float gap = 0.45f * scale * stanceWidth * Mathf.Abs(footRest[1].x - footRest[0].x);
             int next = -1;
             float worst = 0f;
+            Vector3 Home(int i) => root + facing * new Vector3(footRest[i].x * scale * width, 0f, footRest[i].z * scale + (i == 0 ? stanceL : stanceR));
             for (int i = 0; i < 2; i++)
             {
-                Vector3 home = root + facing * new Vector3(footRest[i].x * scale * stanceWidth, 0f, footRest[i].z * scale + (i == 0 ? stanceL : stanceR));
+                Vector3 home = Home(i);
                 ref Foot f = ref feet[i];
                 f.pos.y = root.y;
                 if (!feetReady || (home - f.pos).sqrMagnitude > FootSnap * FootSnap) { f.pos = home; f.yaw = lastYaw; f.t = 1f; }
+                Vector3 outward = facing * (i == 0 ? Vector3.left : Vector3.right), other = feet[1 - i].pos;
+                float late = Vector3.Dot(Home(1 - i) - other, dir); // how far the hips are past the standing foot
                 if (f.Stepping)
                 {
-                    f.t = Mathf.Min(1f, f.t + dt / stepTime);
-                    Vector3 land = home + dir * (reach * (1f - f.t) + reach * 0.6f);
+                    float left = Mathf.Max(0.05f, ShareOfReach * reach - late) / Mathf.Max(speed, 0.01f); // land before the standing leg is stretched
+                    f.t = Mathf.Min(1f, f.t + dt / stepTime * Mathf.Clamp((1f - f.t) * stepTime / left, 1f, 2.5f));
+                    float share = ShareOfReach + 0.75f * Mathf.Max(0f, Vector3.Dot(outward, dir)); // sideways the leading foot opens wide, the other closes up to it
+                    Vector3 land = RigMotionCurves.OwnSide(home + dir * (reach * (1f - f.t) + reach * share), other, outward, gap);
                     float s = Mathf.SmoothStep(0f, 1f, f.t);
                     f.pos = Vector3.Lerp(f.from, land, s);
                     f.yaw = Mathf.LerpAngle(f.fromYaw, lastYaw, s);
                 }
                 else
                 {
-                    Vector3 off = home - f.pos;
-                    float behind = reach > 0.1f ? Mathf.Max(Vector3.Dot(off, dir), off.magnitude - 0.6f * reach) : off.magnitude;
-                    float due = Mathf.Max(behind / Mathf.Max(0.09f, 0.55f * reach), Mathf.Abs(Mathf.DeltaAngle(f.yaw, lastYaw)) / 22f);
+                    Vector3 off = (feetReady ? RigMotionCurves.OwnSide(home, other, outward, gap) : home) - f.pos;
+                    float behind = reach > 0.1f ? Mathf.Max(Vector3.Dot(off, dir), off.magnitude - ShareOfReach * reach) : off.magnitude;
+                    float due = Mathf.Max(behind / (late > 0.02f ? 0.09f : Mathf.Max(0.09f, 0.45f * reach)), Mathf.Abs(Mathf.DeltaAngle(f.yaw, lastYaw)) / 22f);
+                    if (due > 1f && i != lastFoot) due += 100f; // the feet take turns
                     if (due > 1f && due > worst) { worst = due; next = i; }
                 }
             }
@@ -343,6 +363,7 @@ namespace Ronin7.World
             feet[next].from = feet[next].pos;
             feet[next].fromYaw = feet[next].yaw;
             feet[next].t = 0f;
+            lastFoot = next;
         }
 
         private void Write(float dt, float scale, Vector3 gameTip)

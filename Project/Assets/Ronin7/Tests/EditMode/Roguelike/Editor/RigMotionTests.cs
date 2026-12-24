@@ -97,6 +97,65 @@ namespace Ronin7.Tests.EditMode
             }
         }
 
+        [TestCase("Broker", 1f, 0f, 0.9f)] [TestCase("Broker", -1f, 0f, 0.9f)] [TestCase("Dominion_Trooper", 1f, 0f, 1.4f)] [TestCase("Samurai-4", -1f, 0f, 2.3f)]
+        [TestCase("Program_Operative_Grunt", 0f, -1f, 1.5f)] [TestCase("Program_Operative_Grunt", 0f, -1f, 3f)] [TestCase("Sapper", 0.7f, -0.7f, 1.5f)] [TestCase("Stance_Monk", 0f, 1f, 1.6f)]
+        public void Steps_FitTheDirection_NeverCross_AndTheStandingSoleStays(string body, float x, float z, float speed)
+        {
+            for (int seed = 0; seed < 4; seed++) // every body draws its own stride
+            {
+                TearDown();
+                Random.InitState(seed);
+                CheckSteps(Make(body), new Vector3(x, 0f, z), speed);
+            }
+        }
+
+        private void CheckSteps(RigMotion motion, Vector3 dir, float speed)
+        {
+            Vector3 right = go.transform.right, forward = go.transform.forward;
+            var toe = new Vector3[2];
+            var from = new Vector3[2];
+            var sole = new Vector3[2];
+            var planted = new[] { true, true };
+            var steps = new int[2];
+            for (int f = 0; f < 2; f++)
+            {
+                Transform foot = motion.Bone(f == 0 ? "Rig_FootL" : "Rig_FootR");
+                float h = foot.position.y;
+                toe[f] = foot.InverseTransformPoint(foot.position + forward * h * 1.4f + Vector3.down * h);
+            }
+            for (int i = 0; i < 216; i++)
+            {
+                go.transform.position += dir * (speed * Mathf.Min(1f, i / 20f) / 72f);
+                motion.Tick(1f / 72f);
+                Assert.Greater(Vector3.Dot(motion.FootPosition(1) - motion.FootPosition(0), right), 0.04f, "feet cross at frame " + i);
+                for (int f = 0; f < 2; f++)
+                {
+                    Vector3 at = motion.Bone(f == 0 ? "Rig_FootL" : "Rig_FootR").TransformPoint(toe[f]);
+                    bool now = motion.FootPlanted(f);
+                    if (now != planted[f])
+                    {
+                        if (!now) from[f] = motion.FootPosition(f);
+                        else { steps[f]++; if (steps[f] > 1) Assert.Greater(Vector3.Dot(motion.FootPosition(f) - from[f], dir), 0.05f, "a step against the movement"); }
+                        sole[f] = at;
+                    }
+                    else if (now && i > 40) Assert.Less(Vector3.ProjectOnPlane(at - sole[f], Vector3.up).magnitude, 0.03f, $"standing foot {f} slid by frame {i}");
+                    if (i <= 40) sole[f] = at;
+                    planted[f] = now;
+                }
+            }
+            Assert.That(steps[0], Is.InRange(3, 12));
+            Assert.That(Mathf.Abs(steps[0] - steps[1]), Is.LessThanOrEqualTo(1), "the feet take turns");
+        }
+
+        [Test]
+        public void StepLength_IsShorterBackwards_AndShortestSideways()
+        {
+            float ahead = RigMotionCurves.StepLength(0.55f, 1.5f, 1f), back = RigMotionCurves.StepLength(0.55f, 1.5f, -1f), side = RigMotionCurves.StepLength(0.55f, 1.5f, 0f);
+            Assert.Greater(ahead, back);
+            Assert.Greater(back, side);
+            Assert.Greater(RigMotionCurves.StepLength(0.55f, 2.5f, 1f), ahead);
+        }
+
         [TestCase("Stance_Monk", "Sword", StrikeDirection.Overhead)] [TestCase("Stance_Monk", "Sword", StrikeDirection.Left)] [TestCase("Stance_Monk", "Sword", StrikeDirection.Right)]
         [TestCase("Collector", "Baton", StrikeDirection.Overhead)] [TestCase("Collector", "Baton", StrikeDirection.Left)] [TestCase("Collector", "Baton", StrikeDirection.Right)]
         [TestCase("Rust_Jackal", "TwinBlade", StrikeDirection.Left)] [TestCase("Rust_Jackal", "TwinBlade", StrikeDirection.Right)]

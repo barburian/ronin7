@@ -50,6 +50,14 @@ namespace Ronin7.World
             return 1f - (1f - u) * (1f - u);
         }
 
+        /// <summary>Metres of one step: longer when faster, shorter backwards, shortest sideways and there never longer. <paramref name="ahead"/>: 1 forward, 0 sideways, -1 back.</summary>
+        internal static float StepLength(float walking, float speed, float ahead) =>
+            walking * (1f + 0.5f * Mathf.Abs(ahead) * Mathf.InverseLerp(0.5f, 2.5f, speed)) * (ahead > 0f ? Mathf.Lerp(0.5f, 1f, ahead) : Mathf.Lerp(0.5f, 0.75f, -ahead));
+
+        /// <summary>Pushes a landing spot out to its own side of the other foot, at least <paramref name="gap"/> away: legs never cross.</summary>
+        internal static Vector3 OwnSide(Vector3 land, Vector3 other, Vector3 outward, float gap) =>
+            land + outward * Mathf.Max(0f, gap - Vector3.Dot(land - other, outward));
+
         /// <summary>Knee flex (degrees about +X) that puts the ankle <paramref name="distance"/> from the hip, for the rest
         /// vectors hip-to-knee and knee-to-ankle. Out of reach gives the straightest or most bent leg.</summary>
         internal static float KneeFlex(Vector3 thigh, Vector3 shin, float distance)
