@@ -16,6 +16,8 @@ namespace Ronin7.Enemies
         public const float MaxSideDeg = 12f, UpDeg = 9f;
         public static readonly Vector2 Box = new Vector2(1.4f, 0.6f);
 
+        private static GameObject live;
+
         /// <summary>The call-out for a kind; null for the kinds that never resist a hit.</summary>
         public static string Text(WeaknessKind kind)
         {
@@ -51,8 +53,10 @@ namespace Ronin7.Enemies
         public static void TryShow(WeaknessKind kind, WeaknessResult result, Vector3 point)
         {
             if (!RunState.InRun || !ShouldShow(kind, result, RunState.ResistHintsShown)) return;
+            if (live != null) return; // all call-outs float in the same spot: the second one waits for its next resisted hit
             RunState.ResistHintsShown |= 1 << (int)kind;
             var go = new GameObject("ResistHint") { hideFlags = HideFlags.DontSave };
+            live = go;
             go.transform.position = point;
             var cam = Camera.main;
             if (cam != null)

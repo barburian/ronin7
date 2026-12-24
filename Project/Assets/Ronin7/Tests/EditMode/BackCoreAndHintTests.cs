@@ -38,6 +38,28 @@ namespace Ronin7.Tests.EditMode
         }
 
         [Test]
+        public void Hint_TwoKindsAtOnce_TheSecondWaitsForTheFirst()
+        {
+            RunState.Begin(1u);
+            try
+            {
+                UnityEngine.TestTools.LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex("Destroy may not be called from edit mode"));
+                UnityEngine.TestTools.LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex("Destroy may not be called from edit mode"));
+                ResistHint.TryShow(WeaknessKind.HeavyBreak, WeaknessResult.Resisted, Vector3.zero);
+                ResistHint.TryShow(WeaknessKind.PostureOnly, WeaknessResult.Resisted, Vector3.zero);
+                Assert.AreEqual(1 << (int)WeaknessKind.HeavyBreak, RunState.ResistHintsShown);
+                Object.DestroyImmediate(GameObject.Find("ResistHint"));
+                ResistHint.TryShow(WeaknessKind.PostureOnly, WeaknessResult.Resisted, Vector3.zero);
+                Assert.AreNotEqual(0, RunState.ResistHintsShown & (1 << (int)WeaknessKind.PostureOnly));
+            }
+            finally
+            {
+                Object.DestroyImmediate(GameObject.Find("ResistHint"));
+                RunState.Reset();
+            }
+        }
+
+        [Test]
         public void Core_PulseSteadyWhenReduceFlashes_AndBounded()
         {
             for (float t = 0f; t < 2f; t += 0.07f)
