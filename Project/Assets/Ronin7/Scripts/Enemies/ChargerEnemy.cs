@@ -12,7 +12,8 @@ namespace Ronin7.Enemies
     /// </summary>
     public class ChargerEnemy : Enemy
     {
-        public const float MinRange = 3f, MaxRange = 5f, LungeLength = 4f, Overshoot = 1f;
+        public const float MinRange = 3f, MaxRange = 5f, LungeLength = 4f;
+        public const float StopGap = JackalEnemy.StopGap; // m left to the player: running through them shoved the VR rig across the room
         public const float OpeningDashDelay = 2f; // seconds after activation before the guaranteed opening dash
         internal const float LungeFraction = 0.35f; // = MeleeAttacker's strike share of Active: the slide ends as the hit resolves
 
@@ -20,16 +21,16 @@ namespace Ronin7.Enemies
         [SerializeField] private LineRenderer streak;
 
         private bool charging, lunged;
-        private Vector3 lungeDir;
+        private Vector3 lungeDir, lungeFrom;
         private float lungeDist;
         private float activeSince;
         private bool openingDone, openingNow;
 
-        /// <summary>Pure: 4 m, but never further than the player's distance + 1 m.</summary>
-        public static float LungeDistance(float playerDist) => Mathf.Min(LungeLength, playerDist + Overshoot);
+        /// <summary>Pure: 4 m, but never closer to the player than <see cref="StopGap"/>.</summary>
+        public static float LungeDistance(float playerDist) => Mathf.Min(LungeLength, OpeningDashDistance(playerDist));
 
-        /// <summary>Pure: the opening dash is never capped at <see cref="LungeLength"/> — it closes the whole gap + overshoot.</summary>
-        public static float OpeningDashDistance(float playerDist) => playerDist + Overshoot;
+        /// <summary>Pure: the opening dash is never capped at <see cref="LungeLength"/> — it closes the whole gap down to <see cref="StopGap"/>.</summary>
+        public static float OpeningDashDistance(float playerDist) => Mathf.Max(0f, playerDist - StopGap);
 
         /// <summary>Pure: true once, <see cref="OpeningDashDelay"/> s after activation, until the dash has been taken.</summary>
         public static bool OpeningDashDue(float secondsActive, bool done) => !done && secondsActive >= OpeningDashDelay;
@@ -93,11 +94,12 @@ namespace Ronin7.Enemies
             lunged = false;
             if (!charging) return;
             lungeDir = to / dist;
+            lungeFrom = transform.position;
             lungeDist = opening ? OpeningDashDistance(dist) : LungeDistance(dist);
             if (streak == null) return;
             Vector3 p = transform.position + Vector3.up * 0.02f;
             streak.SetPosition(0, p);
-            streak.SetPosition(1, p + lungeDir * lungeDist);
+            streak.SetPosition(1, p + lungeDir * (lungeDist + Definition.attackRange)); // to where the blade reaches
             streak.enabled = true;
         }
 
@@ -106,7 +108,8 @@ namespace Ronin7.Enemies
             base.Update();
             if (!charging || lunged || state != State.Active) return;
             lunged = true;
-            Displace(lungeDir * lungeDist, ActiveTime * LungeFraction);
+            float left = lungeDist - Vector3.Dot(transform.position - lungeFrom, lungeDir); // he coasted part of the way during the crouch
+            Displace(lungeDir * Mathf.Max(0f, left), ActiveTime * LungeFraction);
         }
 
         protected override void OnActiveEnd()

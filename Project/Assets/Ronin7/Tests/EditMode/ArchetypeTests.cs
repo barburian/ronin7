@@ -80,11 +80,13 @@ namespace Ronin7.Tests.EditMode
 
         // ---- Charger ----
 
-        [Test] public void Charger_LungeClampedToDistancePlusOne()
+        [Test] public void Charger_LungeStopsInFrontOfThePlayer_ButInReach()
         {
             Assert.AreEqual(4f, ChargerEnemy.LungeDistance(10f), 1e-5f);
-            Assert.AreEqual(4f, ChargerEnemy.LungeDistance(3f), 1e-5f);
-            Assert.AreEqual(2.5f, ChargerEnemy.LungeDistance(1.5f), 1e-5f);
+            Assert.AreEqual(3f - ChargerEnemy.StopGap, ChargerEnemy.LungeDistance(3f), 1e-5f);
+            Assert.AreEqual(0f, ChargerEnemy.LungeDistance(1f), 1e-5f);
+            var kerrax = UnityEditor.AssetDatabase.LoadAssetAtPath<EnemyDefinition>("Assets/Ronin7/Data/Roguelike/Enemies/RL_Kerrax.asset");
+            Assert.Less(ChargerEnemy.StopGap, kerrax.attackRange);
         }
 
         [Test] public void Charger_TriggerBand_3To5()
@@ -97,8 +99,8 @@ namespace Ronin7.Tests.EditMode
 
         [Test] public void Charger_OpeningDash_UncappedAndOnceAfterDelay()
         {
-            Assert.AreEqual(11f, ChargerEnemy.OpeningDashDistance(10f), 1e-5f); // not capped at LungeLength 4
-            Assert.AreEqual(1f, ChargerEnemy.OpeningDashDistance(0f), 1e-5f);
+            Assert.AreEqual(10f - ChargerEnemy.StopGap, ChargerEnemy.OpeningDashDistance(10f), 1e-5f); // not capped at LungeLength 4
+            Assert.AreEqual(0f, ChargerEnemy.OpeningDashDistance(0f), 1e-5f);
             Assert.IsFalse(ChargerEnemy.OpeningDashDue(1.99f, false));
             Assert.IsTrue(ChargerEnemy.OpeningDashDue(2f, false));
             Assert.IsFalse(ChargerEnemy.OpeningDashDue(5f, true), "fires once");
