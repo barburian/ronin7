@@ -27,6 +27,7 @@ namespace Ronin7.Flow
             EventBus.Subscribe<RoomProgress>(OnRoomProgress);
             EventBus.Subscribe<RunNodeEntered>(OnRunNodeEntered);
             EventBus.Subscribe<PassiveProc>(OnPassiveProc);
+            GesturePopup.ShowingChanged += Refresh; // not left to the poll: that crawls in the panel's slow time
             Refresh();
             InvokeRepeating(nameof(Refresh), 0.25f, 0.25f); // HP (damage and heals); only rebuilds text on change
         }
@@ -40,6 +41,7 @@ namespace Ronin7.Flow
             EventBus.Unsubscribe<RoomProgress>(OnRoomProgress);
             EventBus.Unsubscribe<RunNodeEntered>(OnRunNodeEntered);
             EventBus.Unsubscribe<PassiveProc>(OnPassiveProc);
+            GesturePopup.ShowingChanged -= Refresh;
             CancelInvoke(nameof(Refresh));
             Hook(null);
         }
@@ -100,6 +102,15 @@ namespace Ronin7.Flow
         {
             if (target == null || ended) return;
             if (!RunState.InRun) { if (target.text.Length != 0) target.text = string.Empty; shown = false; return; }
+            if (GesturePopup.Showing)
+            {
+                target.text = string.Empty;
+                shown = false;
+#if RONIN7_DEV
+                baseText = string.Empty;
+#endif
+                return;
+            }
             var health = VRRig.Instance != null ? VRRig.Instance.GetComponent<Health>() : null;
             Hook(health);
             var key = (health != null ? Mathf.CeilToInt(health.Current) : 0, health != null ? Mathf.CeilToInt(health.Max) : 0,

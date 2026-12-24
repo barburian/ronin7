@@ -15,6 +15,13 @@ namespace Ronin7.Player
         private const float LoopSeconds = 1.5f;
         [SerializeField] private SkillPanelController controller;
 
+        // In front of the player and below eye level, clear of the wrist HUD. First guess, tune in the headset.
+        private const float Distance = 1.1f, Drop = 0.2f;
+
+        /// <summary>The wrist HUD (Flow) hides its text while the tip is up.</summary>
+        public static bool Showing { get; private set; }
+        public static event System.Action ShowingChanged;
+
         private TextMeshPro text;
         private Transform root, ghost;
         private readonly StringBuilder sb = new StringBuilder(128);
@@ -32,21 +39,23 @@ namespace Ronin7.Player
             root.SetParent(transform, false);
             var t = new GameObject("Text");
             t.transform.SetParent(root, false);
-            t.transform.localScale = Vector3.one * 0.004f;
+            t.transform.localScale = Vector3.one * 0.009f;
             text = t.AddComponent<TextMeshPro>();
             text.rectTransform.sizeDelta = new Vector2(80f, 30f);
             text.fontSize = 36f;
-            text.alignment = TextAlignmentOptions.Center;
+            text.alignment = TextAlignmentOptions.Bottom; // grows upward, clear of the ghost palm below
+            text.rectTransform.pivot = new Vector2(0.5f, 0f);
             text.textWrappingMode = TextWrappingModes.Normal;
             text.richText = true;
+            text.fontSharedMaterial = VrUiMaterials.OnTopText(text.fontSharedMaterial);
             t.AddComponent<UiScaleFollower>();
             var g = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             Destroy(g.GetComponent<Collider>());
             g.transform.SetParent(root, false);
             g.transform.localScale = Vector3.one * 0.05f; // 5 cm ghost palm
-            var mpb = new MaterialPropertyBlock();
-            mpb.SetColor("_BaseColor", new Color(0.4f, 0.9f, 1f));
-            g.GetComponent<Renderer>().SetPropertyBlock(mpb);
+            var r = g.GetComponent<Renderer>();
+            r.sharedMaterial = VrUiMaterials.SharedUnlit; // no default material on player builds
+            RendererTint.Apply(r, new Color(0.4f, 0.9f, 1f));
             ghost = g.transform;
             root.gameObject.SetActive(false);
         }
@@ -61,11 +70,11 @@ namespace Ronin7.Player
 
         private void OnPicked(string id)
         {
-            var hand = SkillPanelView.OffHand();
-            if (hand == null) return;
+            var cam = Camera.main;
+            if (cam == null) return;
             need = SkillPanelLogic.HandNeedOf(id);
             tips = GameSettings.Active.GestureTips;
-            gesture = tips ? "<b>" + SkillText.Name(id) + "</b>\n<size=70%>" + SkillText.Gesture(id, GameSettings.Active.LeftHanded) + "</size>" : null;
+            gesture = tips ? Steps(id, GameSettings.Active.LeftHanded) : null;
             poses = PosesFor(id);
             lastPrompt = "?"; // sentinel: forces the first text build
             // Hand state sources: off-hand Grabber (held item) and the rig's PolearmShieldGear (which item is the shield).
@@ -74,19 +83,31 @@ namespace Ronin7.Player
             foreach (var gb in FindObjectsByType<Grabber>(FindObjectsSortMode.None))
                 if (gb.IsLeftHand != lh) { offGrabber = gb; break; }
             gear = FindFirstObjectByType<PolearmShieldGear>();
-            root.SetParent(hand, false);
-            // ponytail: first-guess pose above the wrist panel - tune in-headset.
-            root.localPosition = new Vector3(0f, 0.30f, -0.08f); // ghost loop clears the wrist HUD
-            root.localRotation = Quaternion.Euler(45f, 0f, 0f);
+            // Placed once per pick (it lasts 3 s at most); it moves with the rig, never with the head.
+            Vector3 fwd = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up);
+            fwd = fwd.sqrMagnitude > 1e-4f ? fwd.normalized : transform.forward;
+            root.SetPositionAndRotation(cam.transform.position + fwd * Distance + Vector3.down * Drop, Quaternion.LookRotation(fwd));
             ghost.gameObject.SetActive(tips);
             root.gameObject.SetActive(true);
             showing = true;
+            SetShowing(true);
+        }
+
+        /// <summary>The numbered steps alone: the player just read the skill's name and "No button" on its card.</summary>
+        internal static string Steps(string id, bool leftHanded) => SkillText.Gesture(id, leftHanded)?.Replace("\nNo button", string.Empty);
+
+        private static void SetShowing(bool on)
+        {
+            if (Showing == on) return;
+            Showing = on;
+            ShowingChanged?.Invoke();
         }
 
         private void Hide()
         {
             showing = false;
             if (root != null) root.gameObject.SetActive(false);
+            SetShowing(false);
         }
 
         private void Update()
