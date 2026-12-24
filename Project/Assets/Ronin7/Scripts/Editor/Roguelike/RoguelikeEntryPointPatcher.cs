@@ -214,6 +214,39 @@ namespace Ronin7.EditorTools
             }
         }
 
+        /// <summary>Settings panel: slider fills stay inside their track and OFF toggles are visible. Additive and idempotent.</summary>
+        [MenuItem("Tools/Space Samurai/Roguelike/Patch Settings Slider Fills + Toggles", priority = 517)]
+        public static void RoguePatchSettingsLayout()
+        {
+            foreach (var path in new[] { RogueBootScenePath, RogueRunArenaScenePath, SceneFolder + "/Training.unity" })
+            {
+                PatchScene(path, () =>
+                {
+                    bool changed = false;
+                    foreach (var panel in Object.FindObjectsByType<Ronin7.Audio.SettingsPanel>(FindObjectsInactive.Include))
+                    {
+                        foreach (var slider in panel.GetComponentsInChildren<Slider>(true))
+                        {
+                            if (slider.fillRect.sizeDelta == Vector2.zero) continue;
+                            slider.fillRect.sizeDelta = Vector2.zero;
+                            EditorUtility.SetDirty(slider.fillRect);
+                            changed = true;
+                        }
+                        foreach (var toggle in panel.GetComponentsInChildren<Toggle>(true))
+                        {
+                            var box = toggle.targetGraphic;
+                            if (box.color == SettingsPanelBuilder.ToggleBoxColor) continue;
+                            box.color = SettingsPanelBuilder.ToggleBoxColor;
+                            EditorUtility.SetDirty(box);
+                            changed = true;
+                        }
+                    }
+                    Debug.Log("[RogueEntry] Settings layout " + (changed ? "patched in " : "already fine in ") + path);
+                    return changed;
+                });
+            }
+        }
+
         private const string RogueRunArenaScenePath = SceneFolder + "/RunArena.unity";
         private const string RogueWristHudName = Ronin7.Player.HandednessRig.WristHudName;
 

@@ -329,6 +329,9 @@ namespace Ronin7.EditorTools
             y -= 80f;
         }
 
+        // Light enough that an OFF box reads against the dark panel; ON adds the cyan centre.
+        internal static readonly Color ToggleBoxColor = new Color(0.45f, 0.48f, 0.55f, 1f);
+
         private static Toggle MakeToggle(RectTransform parent, string label, ref float y)
         {
             var row = NewRow(parent, label, ref y, out var rowRt);
@@ -339,7 +342,7 @@ namespace Ronin7.EditorTools
             Anchor(trt, new Vector2(200f, 0f), new Vector2(40f, 40f));
             var toggle = toggleGo.AddComponent<Toggle>();
 
-            var bg = NewImage(trt, "Background", Vector2.zero, new Vector2(40f, 40f), new Color(0.2f, 0.22f, 0.28f, 1f));
+            var bg = NewImage(trt, "Background", Vector2.zero, new Vector2(40f, 40f), ToggleBoxColor);
             var check = NewImage(bg.rectTransform, "Checkmark", Vector2.zero, new Vector2(28f, 28f), new Color(0.4f, 0.8f, 1f, 1f));
             toggle.targetGraphic = bg;
             toggle.graphic = check;
@@ -362,7 +365,8 @@ namespace Ronin7.EditorTools
             var fillArea = new GameObject("Fill Area", typeof(RectTransform)).GetComponent<RectTransform>();
             fillArea.SetParent(srt, false);
             Anchor(fillArea, Vector2.zero, new Vector2(240f, 12f));
-            var fill = NewImage(fillArea, "Fill", Vector2.zero, new Vector2(120f, 12f), new Color(0.4f, 0.8f, 1f, 1f));
+            // Zero size: the Slider drives the anchors, so any sizeDelta sticks out past the track.
+            var fill = NewImage(fillArea, "Fill", Vector2.zero, Vector2.zero, new Color(0.4f, 0.8f, 1f, 1f));
 
             var handleArea = new GameObject("Handle Slide Area", typeof(RectTransform)).GetComponent<RectTransform>();
             handleArea.SetParent(srt, false);
