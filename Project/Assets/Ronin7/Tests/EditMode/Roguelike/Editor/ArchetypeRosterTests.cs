@@ -127,7 +127,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             Check("AshScavenger", 18, 0, 0);
             Check("CoilGanger", 0, 0, 0); // retired 2026-12-22
             Check("DominionTrooper", 12, 0, 0);
-            Check("ProgramGrunt", 10, 2, 0);
+            Check("ProgramGrunt", 0, 2, 0); // retired 2026-12-24
             Check("HunterDrone", 10, 2, 0);
             Check("ScanDrone", 6, 4, 1);
             foreach (var n in new[] { "HumanoidAutomaton", "IronWarden", "GraveGuardian", "RedactionConstruct", "DreamGhost" })

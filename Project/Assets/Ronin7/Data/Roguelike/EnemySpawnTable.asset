@@ -66,7 +66,7 @@ MonoBehaviour:
     meleeOnly: 0
   - prefab: {fileID: 8634392853671692880, guid: dccc5fde401c77542973cd70f7d3986f, type: 3}
     definition: {fileID: 11400000, guid: f85b560031789a64584c814abbbd9b28, type: 2}
-    weight: 10
+    weight: 0
     minDepth: 2
     eliteOnly: 0
     maxPerRoom: 0
@@ -320,7 +320,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: e934b7d3bcb4fe843aeb41899c708fd4, type: 2}
     addEntry: -1
     addCount: 0
-    shooterEntry: 3
+    shooterEntry: 2
   - prefab: {fileID: 5463943896842281819, guid: e1db3bd5294a1d74fa8b9440d6f85dcd, type: 3}
     definition: {fileID: 11400000, guid: fba1dd75388c05d4895b4653e1fa58ab, type: 2}
     sector: 3

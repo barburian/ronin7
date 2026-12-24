@@ -8,10 +8,10 @@ using UnityEngine;
 
 namespace Ronin7.Tests.EditMode
 {
-    /// <summary>2026-12-22 playtest: three enemies leave the game (assets kept), and the two rules that made them a problem.</summary>
+    /// <summary>2026-12-22 playtest: enemies leave the game (assets kept), and the two rules that made them a problem.</summary>
     public class RetiredEnemyTests
     {
-        internal static readonly string[] Retired = { "RL_Juggernaut", "RL_HumanoidAutomaton", "RL_CoilGanger" };
+        internal static readonly string[] Retired = { "RL_Juggernaut", "RL_HumanoidAutomaton", "RL_CoilGanger", "RL_ProgramGrunt" /* user, 2026-12-24 */ };
 
         private static EnemySpawnTable Table() => AssetDatabase.LoadAssetAtPath<EnemySpawnTable>("Assets/Ronin7/Data/Roguelike/EnemySpawnTable.asset");
 
@@ -25,6 +25,8 @@ namespace Ronin7.Tests.EditMode
                 foreach (var s in table.sectors) Assert.IsFalse(Array.Exists(s.roster, r => r.definition.name == name), s.id + " still lists " + name);
                 foreach (var b in table.bosses)
                     if (b.addEntry >= 0) Assert.AreNotEqual(name, table.trash[b.addEntry].definition.name, b.definition.name + " adds");
+                foreach (var b in table.bosses)
+                    if (b.shooterEntry >= 0) Assert.AreNotEqual(name, table.trash[b.shooterEntry].definition.name, b.definition.name + " shooters");
                 Assert.IsFalse(Array.Exists(TrainingSpawner.Pool(table), e => e.definition.name == name), "Training draws " + name);
             }
             Assert.AreEqual(table.trash.Length - Retired.Length, TrainingSpawner.Pool(table).Length);
