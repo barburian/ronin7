@@ -108,7 +108,7 @@ namespace Ronin7.Player
             int targetId = e.Victim != null ? e.Victim.GetEntityId().GetHashCode() : 0;
             int reversal = IsReversal(lastVelocity, e.Velocity) ? Mathf.RoundToInt(Boon(BoonEffectKind.ComboReversal)) : 0;
             lastVelocity = e.Velocity;
-            state = RegisterHit(state, targetId, Time.time, Window, maxCombo, reversal);
+            state = RegisterHit(state, targetId, Time.time, Window, maxCombo, reversal, Time.time < keepUntil);
             ApplyMultiplier();
 
             // Follow Through: its own count, since the combo stops at maxCombo. A count of 1 is always a fresh chain's single hit.
@@ -133,12 +133,13 @@ namespace Ronin7.Player
             => RegisterHit(prev, targetId, now, window, maxCombo, 0);
 
         /// <summary>P4-05 Reversal (BUG-20): <paramref name="reversalHits"/> > 0 = the swing reversed direction: it adds that many
-        /// hits and never resets on the same target, so combos work on a lone boss.</summary>
-        internal static ComboState RegisterHit(ComboState prev, int targetId, float now, float window, int maxCombo, int reversalHits)
+        /// hits and never resets on the same target, so combos work on a lone boss.
+        /// <paramref name="kept"/> = inside Momentum Keeper's seconds after a kill: a second hit on one target holds the count.</summary>
+        internal static ComboState RegisterHit(ComboState prev, int targetId, float now, float window, int maxCombo, int reversalHits, bool kept = false)
         {
             bool freshOrExpired = prev.Count == 0 || now - prev.LastHitTime >= window;
             if (freshOrExpired) return new ComboState(1, targetId, now);
-            if (targetId == prev.LastTargetId && reversalHits <= 0) return new ComboState(0, targetId, now);
+            if (targetId == prev.LastTargetId && reversalHits <= 0) return new ComboState(kept ? prev.Count : 0, targetId, now);
             return new ComboState(Mathf.Min(prev.Count + Mathf.Max(1, reversalHits), maxCombo), targetId, now);
         }
 

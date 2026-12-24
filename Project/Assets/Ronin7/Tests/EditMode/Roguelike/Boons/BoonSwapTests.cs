@@ -179,6 +179,20 @@ namespace Ronin7.Tests.EditMode.Roguelike.Boons
             Assert.AreEqual(5f, Window(), 1e-3f);
         }
 
+        [TestCase(true, 2)]
+        [TestCase(false, 0)]
+        public void MomentumKeeper_HittingOneFoeTwiceAfterAKill_HoldsTheCombo(bool boon, int count)
+        {
+            if (boon) mods.SetBoon(BoonEffectKind.ComboKeepOnKill, 5f);
+            var first = Foe(Vector3.zero); var second = Foe(Vector3.right);
+            Hit(first, Vector3.right);
+            EventBus.Publish(new EntityDied(first.gameObject, rig));
+            Hit(second, Vector3.right);
+            Assert.AreEqual(2, mods.ComboCount);
+            Hit(second, Vector3.right);
+            Assert.AreEqual(count, mods.ComboCount);
+        }
+
         [Test]
         public void Whetstone_DoublesTheFirstHit_OnTopOfTheBoonCap_NotOnBosses()
         {
