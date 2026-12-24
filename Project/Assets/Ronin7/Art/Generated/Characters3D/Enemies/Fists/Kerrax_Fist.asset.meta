@@ -3,6 +3,6 @@ guid: dc9c5a70f0316c4458b151dd4aae5673
 NativeFormatImporter:
   externalObjects: {}
   mainObjectFileID: 4300000
-  userData: '{"mesh":"Assets/Ronin7/Art/Generated/Characters3D/Named/Rigged/Kerrax_Split.asset","mainPos":{"x":0.10656604170799256,"y":-0.14372801780700684,"z":0.08881698548793793},"offPos":{"x":-0.10764250159263611,"y":-0.1448889970779419,"z":0.085665762424469},"mainRot":{"x":0.0,"y":0.0,"z":0.0,"w":1.0},"offRot":{"x":0.0,"y":0.0,"z":0.0,"w":1.0}}'
+  userData: '{"mesh":"Assets/Ronin7/Art/Generated/Characters3D/Named/Rigged/Kerrax_Split.asset","mainPos":{"x":0.10721331834793091,"y":-0.1424429714679718,"z":0.08767229318618775},"offPos":{"x":-0.10880234837532044,"y":-0.14399820566177369,"z":0.08512557297945023},"mainRot":{"x":0.0,"y":0.0,"z":0.13052619993686677,"w":0.9914448857307434},"offRot":{"x":0.0,"y":0.0,"z":-0.13052619993686677,"w":0.9914448857307434}}'
   assetBundleName: 
   assetBundleVariant: 

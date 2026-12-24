@@ -749,9 +749,10 @@ namespace Ronin7.EditorTools
                 }
                 s.localPosition = hand;
                 // NpcWalkAnimator rest: ArmL rolls +down, ArmR -down about forward; undo it so the socket is body-aligned at rest.
-                s.localRotation = Quaternion.Inverse(Quaternion.AngleAxis(sign * down, Vector3.forward));
+                Quaternion elbow = lowerArm != null ? lowerArm.localRotation : Quaternion.identity; // an elbow opened at rest (HungByEye)
+                s.localRotation = Quaternion.Inverse(Quaternion.AngleAxis(sign * down, Vector3.forward) * elbow);
                 s.localScale = Vector3.one / Mathf.Max(arm.lossyScale.x, 1e-4f);
-                if (lowerArm != null) s.SetParent(lowerArm, true);
+                if (lowerArm != null) HoldByForearm(s, lowerArm);
             }
             // P8-02c: Socket_Shield on the outer left forearm (not the hand), facing out-forward, scaled so a shield
             // authored for a 0.25 m forearm fits this one.
@@ -763,7 +764,16 @@ namespace Ronin7.EditorTools
             float forearm = SeatOnForearm(root, strap, 0f) * armL.lossyScale.x;
             strap.localScale = Vector3.one * (forearm > 0f ? forearm / 0.25f : 1f) / Mathf.Max(armL.lossyScale.x, 1e-4f);
             var lower = armL.Find(ForearmOf(armL.name));
-            if (lower != null) strap.SetParent(lower, true);
+            if (lower != null) HoldByForearm(strap, lower);
+        }
+
+        /// <summary>Hands a child fitted on the arm in its modelled pose to the forearm, whose rest may be turned.</summary>
+        private static void HoldByForearm(Transform child, Transform forearm)
+        {
+            Quaternion elbow = forearm.localRotation;
+            forearm.localRotation = Quaternion.identity;
+            child.SetParent(forearm, true);
+            forearm.localRotation = elbow;
         }
 
         /// <summary>The Warden is a clawed creature: no held weapon, the Claws kit is composed at spawn (BossEntry.mainHand).</summary>
@@ -1142,7 +1152,7 @@ namespace Ronin7.EditorTools
             var so = new SerializedObject(walk);
             var enemy = root.GetComponent<Enemy>();
             bool armsOut = enemy != null && new SerializedObject(enemy).FindProperty("armsOutBody").boolValue;
-            so.FindProperty("armsDownDegrees").floatValue = armsOut
+            so.FindProperty("armsDownDegrees").floatValue = HungByEye.TryGetValue(root.name, out var hang) ? hang.roll : armsOut
                 ? ArmsOutRoll(elev / n)
                 : NpcWalkAnimator.ArmsDownFor(elev / n, NpcWalkAnimator.DefaultArmsDownDegrees);
             so.ApplyModifiedPropertiesWithoutUndo();
@@ -1153,6 +1163,39 @@ namespace Ronin7.EditorTools
         /// below HangingArmElevation, so ArmsDownFor left them out like a scarecrow's. Rolls them to a natural hang; past -80 the hands enter the hips.</summary>
         internal const float ArmsOutHangElevation = -80f;
         internal static float ArmsOutRoll(float elevation) => Mathf.Round(Mathf.Clamp(elevation - ArmsOutHangElevation, 0f, 30f));
+
+        /// <summary>Beta B6-6: rolls set by eye where the measured rule leaves the arms out: true T-poses (they also need EnemyRigSplitter's <c>shoulder</c>) and two
+        /// bosses whose half-lowered arms count as hanging. More puts the hands in the hips, or drags Kerrax's coat. <c>elbow</c> opens a bend that was modelled
+        /// in, or the hands end up on the hips.</summary>
+        internal static readonly System.Collections.Generic.Dictionary<string, (float roll, float elbow)> HungByEye = new System.Collections.Generic.Dictionary<string, (float, float)>
+        {
+            ["Program_Operative_Grunt"] = (96f, 16f), ["Redaction_Construct"] = (86f, 0f), ["Dream_Ghost_Manifestation"] = (84f, 8f),
+            ["Ronin-7_Edition_Clone"] = (25f, 0f), ["Kerrax"] = (15f, 0f),
+        };
+
+        /// <summary>Beta B6-6 (additive, idempotent): lowers the <see cref="HungByEye"/> arms, then refits the sockets and fists, so weapons keep pointing where they did.</summary>
+        [MenuItem("Tools/Space Samurai/Roguelike/Hang Enemy Arms (additive)")]
+        public static void HangArms()
+        {
+            foreach (var name in HungByEye.Keys)
+            {
+                string path = OutputFolder + "/" + name + ".prefab";
+                var root = PrefabUtility.LoadPrefabContents(path);
+                try
+                {
+                    var smr = root.GetComponentInChildren<SkinnedMeshRenderer>(true);
+                    smr.sharedMesh = EnemyFistBuilder.Original(smr.sharedMesh); // the open hand: sockets are fitted to it
+                    FitArmRest(root);
+                    foreach (var (bone, sign) in new[] { ("Rig_ForearmL", -1f), ("Rig_ForearmR", 1f) })
+                        SettingsPanelBuilder.FindChildByName(root.transform, bone).localRotation = Quaternion.AngleAxis(sign * HungByEye[name].elbow, Vector3.forward);
+                    FitSockets(root);
+                    PrefabUtility.SaveAsPrefabAsset(root, path);
+                }
+                finally { PrefabUtility.UnloadPrefabContents(root); }
+                if (System.Array.IndexOf(EnemyFistBuilder.Bodies, name) >= 0) EnemyFistBuilder.Apply(name);
+            }
+            AssetDatabase.SaveAssets();
+        }
 
         private static string ForearmOf(string armBone) => armBone.Replace("Arm", "Forearm");
 
@@ -1192,6 +1235,8 @@ namespace Ronin7.EditorTools
             if (smr == null || walk == null || !MeasureArm(smr, mark.parent.name, out _, out var pts)) return 0f;
             // Rig_ArmL's lowered rest (NpcWalkAnimator.Awake): a roll of +armsDownDegrees about the body's forward axis.
             Quaternion rest = Quaternion.AngleAxis(new SerializedObject(walk).FindProperty("armsDownDegrees").floatValue, Vector3.forward);
+            var lower = mark.parent.Find(ForearmOf(mark.parent.name));
+            if (lower != null) rest *= lower.localRotation;
             float minY = float.MaxValue, maxY = float.MinValue;
             foreach (var p in pts) { float y = (rest * p).y; minY = Mathf.Min(minY, y); maxY = Mathf.Max(maxY, y); }
             float cut = (minY + maxY) * 0.5f;

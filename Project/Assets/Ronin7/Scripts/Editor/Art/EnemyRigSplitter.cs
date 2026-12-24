@@ -47,6 +47,9 @@ namespace Ronin7.Editor.Art
             /// <summary><see cref="ArmWeightCleaner.Solve"/> cut and trust, run first when the arms carry torso weight (the monk's forearms
             /// were 15-20% torso, which breaks at the elbow with 2 bones). 0 keeps the source arm weights.</summary>
             public float armCut, armTrust = 0.3f;
+            /// <summary>Right shoulder joint (mesh units, mirrored for the left), 0 keeps the source's. On T-posed bodies the auto rig put it half way
+            /// down the upper arm: the rest stayed level with the torso however far the arm was lowered.</summary>
+            public Vector3 shoulder;
             public int armSmooth = 4; // more passes spread a shoulder blend that still tears over a wider strip
             public bool stiffShells; // with armCut: loose parts (thorns, bands) move whole with what they sit on
             /// <summary>0 keeps the source leg weights. Bone heat can smear both legs over each other and the torso (the monk's knee was
@@ -155,7 +158,7 @@ namespace Ronin7.Editor.Art
             },
             // Visible face, armoured arms, modelled in a T-pose.
             ["Program_Operative_Grunt"] = new Body { mesh = "Assets/Ronin7/Art/Generated/Characters3D/Enemies/Rigged/Program_Operative_Grunt_Skinned.asset",
-                armCut = 0.1f, armSmooth = 12, elbow = 0.45f, knee = 0.28f, legFull = 0.32f, legNone = 0.48f, crotchBand = 0.003f, waist = 0.58f, neck = 0.88f, neckBand = 0.03f, head = 0.895f, headBand = 0.03f, chinTilt = 35f, mouth = 0.896f, neckHalfWidth = 0.065f, kneeBand = 0.1f, ankle = 0.07f, ankleBand = 0.06f, dropJaw = true, stiffHangers = true,
+                shoulder = new Vector3(0.155f, 0.275f, 0f), armCut = 0.1f, armSmooth = 8, elbow = 0.45f, knee = 0.28f, legFull = 0.32f, legNone = 0.48f, crotchBand = 0.003f, waist = 0.58f, neck = 0.88f, neckBand = 0.03f, head = 0.895f, headBand = 0.03f, chinTilt = 35f, mouth = 0.896f, neckHalfWidth = 0.065f, kneeBand = 0.1f, ankle = 0.07f, ankleBand = 0.06f, dropJaw = true, stiffHangers = true,
                 bumps = new[]
                 {
                     new Bump("BrowDown", new Vector3(0.015f, 0.45f, 0.061f), 0.021f, new Vector3(-0.002f, -0.006f, 0.001f), true),
@@ -205,7 +208,7 @@ namespace Ronin7.Editor.Art
             },
             // Smooth ghost in a T-pose with a plain human face: small shapes.
             ["Dream_Ghost_Manifestation"] = new Body { mesh = "Assets/Ronin7/Art/Generated/Characters3D/Enemies/Rigged/Dream_Ghost_Manifestation_Skinned.asset",
-                armCut = 0.1f, armSmooth = 12, elbow = 0.35f, knee = 0.28f, legFull = 0.32f, legNone = 0.48f, crotchBand = 0.003f, waist = 0.6f, neck = 0.84f, neckBand = 0.03f, head = 0.865f, headBand = 0.03f, chinTilt = 30f, mouth = 0.891f, neckHalfWidth = 0.065f, ankle = 0.07f, ankleBand = 0.06f, dropJaw = true,
+                shoulder = new Vector3(0.14f, 0.25f, 0f), armCut = 0.1f, armSmooth = 8, elbow = 0.35f, knee = 0.28f, legFull = 0.32f, legNone = 0.48f, crotchBand = 0.003f, waist = 0.6f, neck = 0.84f, neckBand = 0.03f, head = 0.865f, headBand = 0.03f, chinTilt = 30f, mouth = 0.891f, neckHalfWidth = 0.065f, ankle = 0.07f, ankleBand = 0.06f, dropJaw = true,
                 bumps = new[]
                 {
                     new Bump("BrowDown", new Vector3(0.015f, 0.443f, 0.061f), 0.021f, new Vector3(-0.002f, -0.005f, 0.001f), true),
@@ -233,7 +236,7 @@ namespace Ronin7.Editor.Art
             },
             // Glitching block body: no face, loose blocks at the hips move whole.
             ["Redaction_Construct"] = new Body { mesh = "Assets/Ronin7/Art/Generated/Characters3D/Enemies/Rigged/Redaction_Construct_Skinned.asset",
-                armCut = 0.08f, armSmooth = 12, elbow = 0.35f, elbowBand = 0.16f, knee = 0.28f, legFull = 0.32f, legNone = 0.45f, crotchBand = 0.003f, waist = 0.6f, neck = 0.81f, neckBand = 0.03f, head = 0.845f, headBand = 0.03f, chinTilt = 20f, neckHalfWidth = 0.065f, ankle = 0.08f, ankleBand = 0.06f, dropJaw = true, stiffHangers = true,
+                shoulder = new Vector3(0.16f, 0.225f, 0f), armCut = 0.1f, armSmooth = 8, elbow = 0.35f, elbowBand = 0.16f, knee = 0.28f, legFull = 0.32f, legNone = 0.45f, crotchBand = 0.003f, waist = 0.6f, neck = 0.81f, neckBand = 0.03f, head = 0.845f, headBand = 0.03f, chinTilt = 20f, neckHalfWidth = 0.065f, ankle = 0.08f, ankleBand = 0.06f, dropJaw = true, stiffHangers = true,
             },
             // P13-17 bosses. Visible face, leather jacket.
             ["Kaelen"] = new Body { mesh = "Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Kaelen_Skinned.asset",
@@ -344,6 +347,17 @@ namespace Ronin7.Editor.Art
             var bones = smr.bones.ToList();
             var binds = source.bindposes.ToList();
             Matrix4x4 meshToWorld = bones[0].localToWorldMatrix * binds[0];
+            if (body.shoulder != Vector3.zero)
+            {
+                foreach (var (bone, side) in new[] { (NpcRigSolver.BoneArmL, -1f), (NpcRigSolver.BoneArmR, 1f) })
+                {
+                    bones[bone].position = meshToWorld.MultiplyPoint3x4(Vector3.Scale(body.shoulder, new Vector3(side, 1f, 1f)));
+                    binds[bone] = bones[bone].worldToLocalMatrix * meshToWorld;
+                }
+                source = Object.Instantiate(source); // the source asset keeps its own joints
+                source.bindposes = binds.ToArray();
+                smr.sharedMesh = source;
+            }
             BoneWeight[] solved = body.armCut > 0f
                 ? ArmWeightCleaner.Solve(source, smr.bones.Select(t => t.name).ToArray(), body.armCut, body.armTrust, body.armSmooth, body.stiffShells) : source.boneWeights;
             float[][] w = solved.Select(b =>
@@ -491,6 +505,7 @@ namespace Ronin7.Editor.Art
             Transform Bone(string n) => bones.FirstOrDefault(t => t.name == n);
             if (Bone(Hips) == null) return;
             Object.DestroyImmediate(root.GetComponent<RigMotion>());
+            Bone(ForearmL).localRotation = Bone(ForearmR).localRotation = Quaternion.identity; // EnemyPrefabBaker.HungByEye opens elbows
             foreach (var (arm, forearm) in new[] { (NpcWalkAnimator.ArmLBoneName, ForearmL), (NpcWalkAnimator.ArmRBoneName, ForearmR) })
                 foreach (Transform held in Bone(forearm).Cast<Transform>().ToArray()) held.SetParent(Bone(arm), true);
             Bone(NpcWalkAnimator.JawBoneName).SetParent(Bone(NpcWalkAnimator.BodyBoneName), true);

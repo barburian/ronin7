@@ -32,6 +32,7 @@ namespace Ronin7.Tests.EditMode
             {
                 smr = open.GetComponentInChildren<SkinnedMeshRenderer>(true);
                 smr.sharedMesh = EditorTools.EnemyFistBuilder.Original(smr.sharedMesh);
+                foreach (var b in smr.bones.Where(b => b.name.StartsWith("Rig_Forearm"))) b.localRotation = Quaternion.identity; // B6-6 opens some elbows at rest
                 now = ArmTearingTests.Skin(smr);
             }
             finally { Object.DestroyImmediate(open); }

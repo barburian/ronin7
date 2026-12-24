@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Ronin7.Enemies;
+using Ronin7.World;
 using UnityEditor;
 using UnityEngine;
 
@@ -50,7 +51,7 @@ namespace Ronin7.EditorTools
                 if (saved == null) { AssetDatabase.CreateAsset(mesh, path); saved = mesh; }
                 else // not CopySerialized: on a loaded mesh it only updates the bounds, the vertices stay old
                 {
-                    saved.vertices = mesh.vertices; saved.normals = mesh.normals; saved.bounds = mesh.bounds;
+                    saved.vertices = mesh.vertices; saved.normals = mesh.normals; saved.bounds = mesh.bounds; saved.bindposes = mesh.bindposes; saved.boneWeights = mesh.boneWeights;
                     EditorUtility.SetDirty(saved);
                     UnityEngine.Object.DestroyImmediate(mesh);
                 }
@@ -83,8 +84,11 @@ namespace Ronin7.EditorTools
             // Level handle: the Broker's barrel is square to it and would aim at the floor; a baked sword's tip is that boss's parry line.
             float drop = body == "Broker" || sword != null ? 0f : WristTilt;
             bool grunt = body == "Program_Operative_Grunt"; // at the full tilt his blade passes under a guard on right-side cuts
-            if (grunt) main.localRotation = Quaternion.Euler(0f, 6f, 0f) * main.localRotation;
-            Close(mesh, smr, main, true, grunt ? 14f : drop, Tight.TryGetValue(body, out var grip) ? grip : ((Vector3, float)?)null);
+            // That line was measured with his arms rolled down 75 degrees; they hang lower now, the blade must not turn with them.
+            var (roll, elbow) = grunt ? EnemyPrefabBaker.HungByEye[body] : default;
+            Quaternion lower = Quaternion.AngleAxis(roll - elbow - NpcWalkAnimator.DefaultArmsDownDegrees, Vector3.forward);
+            if (grunt) main.localRotation = lower * Quaternion.Euler(0f, 6f, 0f) * Quaternion.Inverse(lower) * main.localRotation;
+            Close(mesh, smr, main, true, grunt ? 14f : drop, Tight.TryGetValue(body, out var grip) ? grip : ((Vector3, float)?)null, grunt ? lower * Vector3.up : (Vector3?)null);
             Close(mesh, smr, off, false, drop);
             SmoothNormals(mesh, original);
             if (sword != null) HoldKatana(sword, main, src);
@@ -118,7 +122,7 @@ namespace Ronin7.EditorTools
         }
 
         /// <summary>One hand, worked in its forearm bone's space.</summary>
-        private static void Close(Mesh mesh, SkinnedMeshRenderer smr, Transform socket, bool right, float drop, (Vector3 at, float lean)? grip = null)
+        private static void Close(Mesh mesh, SkinnedMeshRenderer smr, Transform socket, bool right, float drop, (Vector3 at, float lean)? grip = null, Vector3? upward = null)
         {
             Transform bone = socket.parent;
             int b = Array.IndexOf(smr.bones, bone);
@@ -145,7 +149,7 @@ namespace Ronin7.EditorTools
                     if (p >= 0 && q >= 0 && index[tris[i + (k + 2) % 3]] >= 0 && p != q) { links[p].Add(q); links[q].Add(p); }
                 }
 
-            Vector3 arm = socket.localPosition.normalized, forward = socket.localRotation * Vector3.forward, up = bone.InverseTransformDirection(Vector3.up);
+            Vector3 arm = socket.localPosition.normalized, forward = socket.localRotation * Vector3.forward, up = upward ?? bone.InverseTransformDirection(Vector3.up);
             float scale = bone.lossyScale.x;
             var fist = Curl(points.ToArray(), links, arm, forward, up, scale, right, drop);
             socket.localRotation = Quaternion.FromToRotation(forward, fist.axis) * socket.localRotation;

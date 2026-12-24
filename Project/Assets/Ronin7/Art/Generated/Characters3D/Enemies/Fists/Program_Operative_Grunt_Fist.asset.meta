@@ -3,6 +3,6 @@ guid: 7d0c808244808df439005c579b000edd
 NativeFormatImporter:
   externalObjects: {}
   mainObjectFileID: 4300000
-  userData: '{"mesh":"Assets/Ronin7/Art/Generated/Characters3D/Enemies/Rigged/Program_Operative_Grunt_Split.asset","mainPos":{"x":0.1363030970096588,"y":-0.004956424236297607,"z":0.036669135093688968},"offPos":{"x":-0.13662922382354737,"y":-0.007575094699859619,"z":0.03758008033037186},"mainRot":{"x":0.0,"y":0.0,"z":0.6087614297866821,"w":0.7933533191680908},"offRot":{"x":0.0,"y":0.0,"z":-0.6087614297866821,"w":0.7933533191680908}}'
+  userData: '{"mesh":"Assets/Ronin7/Art/Generated/Characters3D/Enemies/Rigged/Program_Operative_Grunt_Split.asset","mainPos":{"x":0.1577587127685547,"y":-0.0025568604469299318,"z":0.042855847626924518},"offPos":{"x":-0.15787982940673829,"y":-0.004782676696777344,"z":0.043808192014694217},"mainRot":{"x":0.0,"y":0.0,"z":0.6427876353263855,"w":0.7660444378852844},"offRot":{"x":0.0,"y":0.0,"z":-0.6427876353263855,"w":0.7660444378852844}}'
   assetBundleName: 
   assetBundleVariant: 

@@ -3,6 +3,6 @@ guid: ce5f26af8b7f7a243801886ba43053eb
 NativeFormatImporter:
   externalObjects: {}
   mainObjectFileID: 4300000
-  userData: '{"mesh":"Assets/Ronin7/Art/Generated/Characters3D/Named/Rigged/Ronin-7_Edition_Clone_Split.asset","mainPos":{"x":0.09479162842035294,"y":-0.13761568069458009,"z":0.06355307251214981},"offPos":{"x":-0.09106262773275376,"y":-0.1405072808265686,"z":0.0659547671675682},"mainRot":{"x":0.0,"y":0.0,"z":0.0,"w":1.0},"offRot":{"x":0.0,"y":0.0,"z":0.0,"w":1.0}}'
+  userData: '{"mesh":"Assets/Ronin7/Art/Generated/Characters3D/Named/Rigged/Ronin-7_Edition_Clone_Split.asset","mainPos":{"x":0.09469116479158402,"y":-0.13737934827804566,"z":0.06378995627164841},"offPos":{"x":-0.0914660319685936,"y":-0.1405128836631775,"z":0.06579089164733887},"mainRot":{"x":0.0,"y":0.0,"z":0.2164396345615387,"w":0.9762960076332092},"offRot":{"x":0.0,"y":0.0,"z":-0.2164396345615387,"w":0.9762960076332092}}'
   assetBundleName: 
   assetBundleVariant: 

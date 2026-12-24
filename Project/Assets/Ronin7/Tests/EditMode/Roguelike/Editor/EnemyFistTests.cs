@@ -32,7 +32,10 @@ namespace Ronin7.Tests.EditMode
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Ronin7/Prefabs/Roguelike/Enemies/Program_Operative_Grunt.prefab");
             var socket = SettingsPanelBuilder.FindChildByName(prefab.transform, EnemyWeaponDefinition.MainSocket);
-            Assert.Less(Vector3.Angle(socket.localRotation * Vector3.forward, Quaternion.Euler(14f, 6f, 0f) * Vector3.forward), 1f);
+            // Judged in the body frame at rest: his arms hung 75 degrees lower than modelled then, lower still since B6-6.
+            Quaternion rest = Quaternion.AngleAxis(-Roguelike.EnemyArmRestTests.Down(prefab), Vector3.forward) * socket.parent.localRotation;
+            Vector3 measured = Quaternion.AngleAxis(-75f, Vector3.forward) * Quaternion.Euler(14f, 6f, 0f) * Vector3.forward;
+            Assert.Less(Vector3.Angle(rest * socket.localRotation * Vector3.forward, measured), 1f);
         }
 
         // The Broker shipped with an old hand once: his socket had moved, his saved vertices had not.
@@ -84,7 +87,7 @@ namespace Ronin7.Tests.EditMode
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Ronin7/Prefabs/Roguelike/Enemies/" + body + ".prefab");
             var tip = SettingsPanelBuilder.FindChildByName(prefab.transform, EnemyWeaponDefinition.TipName);
-            Assert.Less(Vector3.Distance(new Vector3(x, y, z), tip.position), 1e-3f);
+            Assert.Less(Vector3.Distance(new Vector3(x, y, z), tip.position), 5e-3f); // B6-6 refitted the sockets: Kerrax moved 3 mm
             var parts = tip.parent.GetComponentsInChildren<MeshFilter>(true).Select(f => f.sharedMesh);
             var model = EnemyWeaponBuilder.Load("Sword").prefab.GetComponentsInChildren<MeshFilter>(true).Select(f => f.sharedMesh);
             CollectionAssert.AreEquivalent(model, parts);
