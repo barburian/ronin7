@@ -16,6 +16,8 @@ namespace Ronin7.Tests.EditMode
         [TestCase("Ash-World_Scavenger", "Ash-World Scavenger")]
         [TestCase("Maelgorn_Boss", "Maelgorn")]
         [TestCase("Voll_variant_01", "Voll")]
+        [TestCase("Scrap_Mantis", "Scrap Mantis")]
+        [TestCase("Void_Jelly", "Void Jelly")]
         [TestCase("Sever", "Sever")]
         [TestCase("unknown", null)]
         [TestCase(RunLog.AbandonedMarker, null)]

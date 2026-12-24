@@ -522,7 +522,7 @@ namespace Ronin7.EditorTools
         private const float JellyWidth = 1.2f, JellyBottom = 0.6f; // tendril tips 0.6 m up, bell centre near 1.45 m
         private static readonly Color JellyGlow = new Color(0.8f, 0.75f, 1.6f);
 
-        /// <summary>B6-10: weight 0 and in no sector until its zap is in.</summary>
+        /// <summary>B6-10: Program, Silent Garden and Obsidian Throne.</summary>
         public static void BakeVoidJelly()
         {
             EnemyWeaponBuilder.BuildWeapons("JellyCore");
@@ -535,7 +535,7 @@ namespace Ronin7.EditorTools
                 d.weakness = WeaknessKind.Recovery; d.resistMultiplier = 0.5f; d.exploitMultiplier = 1.5f;
                 d.postureMaxFraction = 0.6f; d.naturalWeapon = true;
                 d.poseWholeBody = true; d.poseArmScale = 0f; d.poseTwistDegrees = 0f; d.poseLeanDegrees = 14f;
-            }), "JellyCore", 0, 0, 2);
+            }), "JellyCore", 6, 0, 2);
             var mat = AssetDatabase.LoadAssetAtPath<Material>(MaterialFolder + "/Void_Jelly_Rigged_Enemy.mat"); // BakeOne wrote a black mask
             mat.SetTexture("_EmissionMap", AssetDatabase.LoadAssetAtPath<Texture2D>(ArmsOutFolder + "/Void_Jelly_Tex/Glow.png"));
             mat.SetColor("_EmissionColor", JellyGlow);
@@ -573,7 +573,7 @@ namespace Ronin7.EditorTools
             (twin.raised, twin.contact, twin.through, twin.recoil) = (MantisRaised, MantisContact, MantisThrough, MantisRecoil);
         }
 
-        /// <summary>Additive, idempotent. Weight 0 and in no sector until the round that adds it together with the Void Jelly.</summary>
+        /// <summary>Additive, idempotent. Rust and Iron Dojo.</summary>
         public static void BakeScrapMantis()
         {
             EnemyWeaponBuilder.BuildWeapons("MantisBlades");
@@ -584,7 +584,7 @@ namespace Ronin7.EditorTools
                 d.staggerTime = 1.4f; d.attackCooldown = 1.1f; d.damage = 10f;
                 d.weakness = WeaknessKind.Alternating; d.resistMultiplier = 0.5f; d.exploitMultiplier = 1.5f;
                 d.postureMaxFraction = 0.5f; d.materialClass = MaterialClass.Armored; d.naturalWeapon = true;
-            }), "MantisBlades", 0, 0, 2, off: "MantisBlades", height: 1.9f);
+            }), "MantisBlades", 6, 0, 2, off: "MantisBlades", height: 1.9f);
             LightMantis(AssetDatabase.LoadAssetAtPath<Material>(MaterialFolder + "/Scrap_Mantis_Rigged_Enemy.mat"));
             AssetDatabase.SaveAssets();
         }

@@ -276,7 +276,7 @@ MonoBehaviour:
     meleeOnly: 0
   - prefab: {fileID: 2306517441470228244, guid: 99e9b53508bf0754fbb96804f4787761, type: 3}
     definition: {fileID: 11400000, guid: e9f0ffe1cfe30bd4ebe445b49d37d554, type: 2}
-    weight: 0
+    weight: 6
     minDepth: 0
     eliteOnly: 0
     maxPerRoom: 2
@@ -286,7 +286,7 @@ MonoBehaviour:
     meleeOnly: 0
   - prefab: {fileID: 5187743915855349589, guid: 2915deae5abbbff41abbb62b1f20cf70, type: 3}
     definition: {fileID: 11400000, guid: b660a8bdeff865c43ad59528c6493308, type: 2}
-    weight: 0
+    weight: 6
     minDepth: 0
     eliteOnly: 0
     maxPerRoom: 2
