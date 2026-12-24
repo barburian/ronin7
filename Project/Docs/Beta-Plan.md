@@ -86,10 +86,10 @@ Each phase ends the same way: EditMode gate green, a played before/after check, 
 | Staff | Slow swirling orb with a tail | Curves gently toward you | Ripple |
 | Bomb | Round grenade with a blinking fuse | High lob, tumbles | Blast with a ground ring |
 
-- [ ] B2-1 The weapon's data names its bullet: mesh, trail, spin, impact, sound
-- [ ] B2-2 Five models made in code like the new enemy weapons (no paid tools); this also replaces the grey bomb (K2)
-- [ ] B2-3 Keep one shared rule: a **gold glow means "you can hit it back"**; after a hit-back it takes the player's blue
-- [ ] B2-4 One shared material for all five, still pooled
+- [x] B2-1 The weapon's data names its bullet: mesh, trail, spin, impact, sound
+- [x] B2-2 Five models made in code like the new enemy weapons (no paid tools); this also replaces the grey bomb (K2)
+- [x] B2-3 Keep one shared rule: a **gold glow means "you can hit it back"**; after a hit-back it takes the player's blue
+- [x] B2-4 One shared material for all five, still pooled
 
 **Done when:** you can name the weapon from a picture of the bullet alone, and material switches do not go up.
 
