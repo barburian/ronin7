@@ -313,13 +313,13 @@ namespace Ronin7.World
             // The game's own torso twist only knows one side, so the chest target is absolute and that part is taken off.
             Vector3 chestWant = new Vector3(bend + 3f * Mathf.Clamp(speed, -1f, 2f) + 2f * lean * calm + 1.2f * breath + 13f * stagger,
                 side * 34f * chestCoil - Mathf.Lerp(11f * gait, 14f * swagger * gaitLate, calm) + 6f * reel, -Mathf.Lerp(2.5f, 4f, calm) * sway * moving - 4f * shift - Mathf.Clamp(yawRate * 0.03f, -6f, 6f) + 6f * reel);
-            if (bowHand > 0f) // square while the hand finds the string, then the chest opens side-on
+            if (bowHand > 0f) // square while the hand finds the string, then the chest opens half side-on; farther and the string arm sinks into it
             {
                 // Down and back first: the short arms only meet on the string when the arrow passes over the shoulders, at the chin.
                 float low = Mathf.Min(1f, draw * 1.7f);
-                pelvisWant = Vector3.Lerp(pelvisWant, new Vector3(BowAside * low, -0.03f - 0.23f * low, -0.07f * low), bowHand);
+                pelvisWant = Vector3.Lerp(pelvisWant, new Vector3(BowAside * low, -0.03f - 0.12f * low, -0.07f * low), bowHand);
                 hipsWant.y = Mathf.Lerp(hipsWant.y, -24f * draw, bowHand);
-                chestWant = Vector3.Lerp(chestWant, new Vector3(-3f * draw, Mathf.Lerp(6f, -44f, draw), 0f), bowHand);
+                chestWant = Vector3.Lerp(chestWant, new Vector3(-3f * draw, Mathf.Lerp(6f, -16f, draw), 0f), bowHand);
             }
             if (oldLegs) pelvisWant = hipsWant = Vector3.zero;
             if (rooted)
@@ -527,7 +527,7 @@ namespace Ronin7.World
                 if (phase == MeleeAttacker.PosePhase.Recover) melee.PullString(-0.05f * Mathf.Exp(-14f * sinceShot) * Mathf.Sin(70f * sinceShot)); // twang
                 hand = transform.TransformPoint(handAt) + (back * 0.16f - right * 0.1f + Vector3.up * 0.03f) * (size * (1f - Mathf.Exp(-22f * sinceShot)));
             }
-            Reach(armL, bones[(int)B.ForeL], offHand, hand, Vector3.Lerp(Vector3.down - right, Vector3.up * 0.7f - right * 0.7f + back * 0.6f, draw), Shrug * size, stringHand * k);
+            Reach(armL, bones[(int)B.ForeL], offHand, hand, Vector3.Lerp(Vector3.down - right, Vector3.down * 0.3f - right, draw), Shrug * size, stringHand * k);
             if (!melee.DrawsBow) return;
             Vector3 tail = Vector3.Lerp(offHand.position, hand, stringHand);
             melee.NockArrow(tail, (melee.PoseTip.position - tail).normalized, Mathf.Clamp01(stringHand * 4f) * k);
