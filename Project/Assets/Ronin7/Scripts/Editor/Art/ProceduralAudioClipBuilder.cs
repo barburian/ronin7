@@ -71,6 +71,7 @@ namespace Ronin7.Editor.Art
         {
             ("Hit_HitResisted", 0.3f, 411, 210f, 0f, 14f),      // low, dull clank
             ("Hit_WeaknessHit", 0.45f, 412, 1400f, 1800f, 9f),  // bright shing with a rising tone
+            ("Hit_PostureBroken", 0.55f, 413, 620f, -420f, 7f), // guard gives way: a crack that falls
         };
 
         private const string SkillSfxFolder = "Assets/Ronin7/Audio/Generated/SkillSfx";
@@ -85,6 +86,7 @@ namespace Ronin7.Editor.Art
             (OrphanSfxFolder + "/PlayerHit.wav", "playerHit"),
             (OrphanSfxFolder + "/BoltImpact.wav", "boltImpact"),
             (OrphanSfxFolder + "/ShipGunFire.wav", "boltFired"),
+            (CombatHitFolder + "/Hit_PostureBroken.wav", "postureBroken"),
             (SkillSfxFolder + "/Skill_Generic.wav", "abilityActivate"),
             (SkillSfxFolder + "/Skill_ChargedSlash.wav", "skillChargedSlash"),
             (SkillSfxFolder + "/Skill_BladeThrow.wav", "skillBladeThrow"),

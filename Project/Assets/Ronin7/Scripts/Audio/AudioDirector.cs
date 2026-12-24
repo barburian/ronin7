@@ -58,6 +58,7 @@ namespace Ronin7.Audio
         [Header("Space-combat one-shots")]
         [SerializeField] private AudioClip boltImpact;
         [SerializeField] private AudioClip boltFired;
+        [SerializeField] private AudioClip postureBroken;
 
         [Header("Flow one-shots")]
         [SerializeField] private AudioClip landing;
@@ -226,6 +227,7 @@ namespace Ronin7.Audio
             EventBus.Subscribe<RoomCleared>(OnRoomCleared);
             EventBus.Subscribe<BoonOffered>(OnBoonOffered);
             EventBus.Subscribe<PostureBroken>(OnPostureBroken);
+            EventBus.Subscribe<PerfectParry>(OnPerfectParry);
             EventBus.Subscribe<BossPhaseChanged>(OnBossPhase);
             EventBus.Subscribe<EntityDamaged>(OnEntityDamaged);
         }
@@ -252,6 +254,7 @@ namespace Ronin7.Audio
             EventBus.Unsubscribe<RoomCleared>(OnRoomCleared);
             EventBus.Unsubscribe<BoonOffered>(OnBoonOffered);
             EventBus.Unsubscribe<PostureBroken>(OnPostureBroken);
+            EventBus.Unsubscribe<PerfectParry>(OnPerfectParry);
             EventBus.Unsubscribe<BossPhaseChanged>(OnBossPhase);
             EventBus.Unsubscribe<EntityDamaged>(OnEntityDamaged);
         }
@@ -407,7 +410,10 @@ namespace Ronin7.Audio
             return level;
         }
 
-        private void OnDeflect(SwordDeflected e) => PlayAt(swordDeflect, e.Point);
+        private int perfectFrame = -1; // PerfectParry publishes just before the SwordDeflected of the same hit
+        private void OnPerfectParry(PerfectParry _) => perfectFrame = Time.frameCount;
+        private void OnDeflect(SwordDeflected e) => PlayAt(swordDeflect, e.Point, 1f, DeflectPitch(perfectFrame == Time.frameCount));
+        internal static float DeflectPitch(bool perfect) => perfect ? 1.3f : 1f;
         private void OnImpact(SwordImpact e)
         {
             if (latch.Suppresses(e.Victim)) return; // BUG-39: the resist/exploit clip is that hit's only sound
@@ -431,7 +437,11 @@ namespace Ronin7.Audio
         private void OnRunStarted(RunStarted _) { PlayAt(runStarted, ListenerPoint()); RouteVoice(); }
         private void OnRoomCleared(RoomCleared _) => PlayAt(roomCleared, ListenerPoint());
         private void OnBoonOffered(BoonOffered _) => PlayAt(boonOffered, ListenerPoint());
-        private void OnPostureBroken(PostureBroken _) => duck.Trigger(Time.unscaledTime);
+        private void OnPostureBroken(PostureBroken e)
+        {
+            duck.Trigger(Time.unscaledTime);
+            PlayAt(postureBroken, e.Entity != null ? e.Entity.transform.position + Vector3.up : ListenerPoint());
+        }
         private void OnBossPhase(BossPhaseChanged e)
         {
             duck.Trigger(Time.unscaledTime);

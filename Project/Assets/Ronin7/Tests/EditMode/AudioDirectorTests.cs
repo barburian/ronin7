@@ -29,6 +29,20 @@ namespace Ronin7.Tests.EditMode
         }
 
         [Test]
+        public void PerfectParry_RingsHigherThanAPlainOne()
+        {
+            Assert.AreEqual(1f, AudioDirector.DeflectPitch(false));
+            Assert.Greater(AudioDirector.DeflectPitch(true), 1.2f);
+        }
+
+        // An empty slot is silent without an error, so look at the shipped scene itself.
+        [TestCase("postureBroken")]
+        [TestCase("boltFired")]
+        [TestCase("windupRanged")]
+        public void BootScene_HasAClipInTheSlot(string field) =>
+            StringAssert.IsMatch(@"\n  " + field + @": \{fileID: 8300000, guid: ", System.IO.File.ReadAllText("Assets/Ronin7/Scenes/Phase6_Boot.unity"));
+
+        [Test]
         public void SectorAmbience_Sector0_ReturnsRust()
         {
             var rust = NewClip("rust");
