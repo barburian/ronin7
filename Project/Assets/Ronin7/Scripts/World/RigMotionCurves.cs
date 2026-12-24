@@ -50,6 +50,28 @@ namespace Ronin7.World
             return 1f - (1f - u) * (1f - u);
         }
 
+        /// <summary>Bow draw over the windup: the free hand arrives at the string at <see cref="BowGrab"/>, then pulls; both stay 1 while the aim is held.</summary>
+        internal const float BowGrab = 0.28f;
+        internal static float HandToString(float windup) => Smooth(0.02f, BowGrab, windup);
+        internal static float BowDraw(float windup) => Smooth(BowGrab + 0.04f, 0.85f, windup);
+
+        /// <summary>Two-bone reach: where the elbow goes, bent toward <paramref name="pole"/>.</summary>
+        internal static Vector3 Elbow(Vector3 shoulder, Vector3 hand, float upper, float lower, Vector3 pole)
+        {
+            Vector3 to = hand - shoulder;
+            float d = Mathf.Clamp(to.magnitude, Mathf.Abs(upper - lower) + 0.001f, upper + lower - 0.001f);
+            to.Normalize();
+            float along = (upper * upper - lower * lower + d * d) / (2f * d);
+            return shoulder + to * along + Vector3.ProjectOnPlane(pole, to).normalized * Mathf.Sqrt(Mathf.Max(0f, upper * upper - along * along));
+        }
+
+        /// <summary>How far along a line (unit <paramref name="dir"/>) one can go and still be within <paramref name="reach"/> of a point; the nearest place when the line is out of reach.</summary>
+        internal static float AlongLine(Vector3 from, Vector3 dir, Vector3 point, float reach)
+        {
+            float near = Vector3.Dot(point - from, dir);
+            return near + Mathf.Sqrt(Mathf.Max(0f, reach * reach - (from + dir * near - point).sqrMagnitude));
+        }
+
         /// <summary>Metres of one step: longer when faster, shorter backwards, shortest sideways and there never longer. <paramref name="ahead"/>: 1 forward, 0 sideways, -1 back.</summary>
         internal static float StepLength(float walking, float speed, float ahead) =>
             walking * (1f + 0.5f * Mathf.Abs(ahead) * Mathf.InverseLerp(0.5f, 2.5f, speed)) * (ahead > 0f ? Mathf.Lerp(0.5f, 1f, ahead) : Mathf.Lerp(0.5f, 0.75f, -ahead));

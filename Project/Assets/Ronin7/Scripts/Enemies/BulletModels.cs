@@ -38,6 +38,9 @@ namespace Ronin7.Enemies
         // Shading modes, read by BoltOrb.shader from the vertex alpha. A mesh without colours (the drones' sphere) reads as 1 = Orb.
         private const float Orb = 1f, Halo = 0.75f, Solid = 0.5f, Glow = 0.25f;
 
+        /// <summary>From the arrow's middle (the hit point) back to its tail, in mesh units.</summary>
+        internal const float ArrowLength = 3.4f;
+
         private static readonly Dictionary<BulletShape, Mesh> cache = new Dictionary<BulletShape, Mesh>();
 
         /// <summary>The shared mesh; null for <see cref="BulletShape.Orb"/>, which keeps the pool's sphere.</summary>
@@ -58,7 +61,7 @@ namespace Ronin7.Enemies
                     b.Paint(feather, Solid);
                     for (int i = 0; i < 3; i++) b.Vane(90f + i * 120f, -3.3f, -2.4f, 0.42f);
                     b.Paint(wood, Solid);
-                    b.Lathe(6, (-3.4f, 0f), (-3.4f, 0.07f), (0f, 0.07f));
+                    b.Lathe(6, (-ArrowLength, 0f), (-ArrowLength, 0.07f), (0f, 0.07f));
                     b.Paint(steel, Solid);
                     b.Lathe(4, (-0.12f, 0f), (-0.1f, 0.2f), (0.5f, 0f));
                     b.Paint(Color.white, Halo);

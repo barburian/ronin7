@@ -86,6 +86,17 @@ namespace Ronin7.World
         private MeleeAttacker.PosePhase phase;
         private Vector3 tipBefore, drawAxis, followAxis; // rig-root space
 
+        // Beta B6-8, bow: weights 0..1 of the bow hand's and the string hand's own pose, share of the pull, seconds since the shot.
+        private float bowHand, stringHand, draw, sinceShot;
+        private Transform offHand;
+        private Pose bowAt; // the bow and the string hand at the last drawn frame, body space
+        private Vector3 handAt;
+        private readonly Vector3[] armRest = new Vector3[2];
+        private const float BowAside = 0.06f; // m the body and feet move to the bow's side; farther and blades miss the body the player sees, its capsule stays put
+        private const float ArrowLead = 0.15f; // m the drawn arrow lies ahead of the muzzle: about where the real one is a frame after the shot
+        private const float NockAside = 0.04f; // m beside the feet; a drawn arrow farther out turns to stay in reach
+        private const float Shrug = 0.09f; // m a shoulder follows its hand when the arm is too short
+
         internal Vector3 FootPosition(int i) => feet[i].pos;
         internal bool FootPlanted(int i) => !feet[i].Stepping;
         internal Transform Bone(string name) => bones[Array.IndexOf(Names, name)];
@@ -105,11 +116,13 @@ namespace Ronin7.World
             foreach (var s in GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (skin == null || s.name == "Visual_Skinned") skin = s;
             for (int i = 0; i < ShapeNames.Length; i++) shapeIndex[i] = skin != null ? skin.sharedMesh.GetBlendShapeIndex(ShapeNames[i]) : -1;
             for (int i = 0; i < 2; i++) footRest[i] = Quaternion.Inverse(transform.rotation) * (bones[(int)B.FootL + i].position - transform.position) / bones[0].lossyScale.y;
+            for (int i = 0; i < 2; i++) armRest[i] = bones[(int)B.ArmL + i].localPosition;
             for (int i = 0; i < 2; i++) elbowAxis[i] = ElbowAxis(bones[(int)B.ForeL + i]);
             clock = UnityEngine.Random.value * 10f; // a group must not breathe in step
             stride = UnityEngine.Random.Range(0.92f, 1.08f);
             swagger = UnityEngine.Random.Range(0.85f, 1.15f);
             lastFoot = UnityEngine.Random.Range(0, 2);
+            offHand = NpcWalkAnimator.FindDeep(transform, EnemyWeaponDefinition.OffSocket);
             melee.RestoreGamePose = Restore;
         }
 
@@ -129,7 +142,7 @@ namespace Ronin7.World
             feetReady = false;
             pelvis = chest = hips = armL = armR = head = tipBefore = drawAxis = followAxis = Vector3.zero;
             hit = hitSpeed = hitHead = Vector2.zero;
-            elbowL = elbowR = jaw = aim = hold = gait = gaitLate = lean = moving = stagger = pain = drop = 0f;
+            elbowL = elbowR = jaw = aim = hold = gait = gaitLate = lean = moving = stagger = pain = drop = bowHand = stringHand = draw = 0f;
             alive = 1f;
             phase = MeleeAttacker.PosePhase.None;
             Array.Clear(shape, 0, shape.Length);
@@ -158,6 +171,7 @@ namespace Ronin7.World
             applied = false;
             bones[0].localPosition = gameRootPos;
             for (int i = 1; i < bones.Length; i++) bones[i].localRotation = gameRot[i];
+            for (int i = 0; i < 2; i++) bones[(int)B.ArmL + i].localPosition = armRest[i];
             if (grip != null) grip.localRotation = gripRot;
         }
 
@@ -243,6 +257,21 @@ namespace Ronin7.World
             float side = melee.PoseDirection is StrikeDirection.Right or StrikeDirection.Draw ? -1f // an archer stands side-on behind the bow arm
                 : melee.PoseDirection is StrikeDirection.Aim or StrikeDirection.Level or StrikeDirection.Kneel or StrikeDirection.Plant ? 0f : 1f;
             bool still = melee.PoseDirection is StrikeDirection.Draw or StrikeDirection.Level or StrikeDirection.Kneel; // the aim is held from the windup until the shot leaves, no lunge
+            bool bow = melee.DrawsBow, shot = recover && bowHand > 0f; // shot: the arrow just left
+            if (bow)
+            {
+                float w = windup ? p : 1f;
+                stringHand = RigMotionCurves.HandToString(w); bowHand = Mathf.Max(bowHand, stringHand); draw = RigMotionCurves.BowDraw(w);
+                sinceShot = 0f;
+                followAxis = Vector3.zero;
+            }
+            else if (shot)
+            {
+                sinceShot += dt;
+                stringHand = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.14f, 0.5f, sinceShot));
+                bowHand = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.2f, 0.6f, sinceShot));
+            }
+            else { bowHand = Mathf.MoveTowards(bowHand, 0f, dt * 7f); stringHand = Mathf.MoveTowards(stringHand, 0f, dt * 7f); } // cancelled: let go
             float hipCoil = 0f, chestCoil = 0f, crouch = 0f, push = 0f, bend = 0f;
             float elbowWant = armStands ? 14f * moving * (0.5f + 0.5f * gait) : 20f + moving * Mathf.Lerp(8f, 22f * gaitLate, calm), aimWant = guard ? 1f : 0f;
             float stanceWantL = 0.1f, stanceWantR = -0.1f;
@@ -253,6 +282,7 @@ namespace Ronin7.World
                 crouch = 0.05f * chestCoil; push = -0.07f * hipCoil; bend = -1f * chestCoil;
                 elbowWant = still ? 6f : RigMotionCurves.ElbowCock(p); aimWant = 1f;
                 stanceWantR = -0.2f;
+                if (bow) { stanceWantL = -0.16f; stanceWantR = 0.16f; crouch = push = 0f; } // side-on: the bow's foot leads
             }
             else if (strike)
             {
@@ -265,7 +295,7 @@ namespace Ronin7.World
             }
             else if (recover)
             {
-                float left = 1f - Mathf.SmoothStep(0f, 1f, p / 0.8f);
+                float left = shot ? 0f : 1f - Mathf.SmoothStep(0f, 1f, p / 0.8f); // no lunge after an arrow
                 hipCoil = -0.8f * left; chestCoil = -0.9f * left; crouch = 0.09f * left; push = 0.13f * left; bend = 13f * left;
                 elbowWant = Mathf.Lerp(20f, 34f, left);
                 if (p < 0.35f) stanceWantL = 0.3f;
@@ -283,6 +313,14 @@ namespace Ronin7.World
             // The game's own torso twist only knows one side, so the chest target is absolute and that part is taken off.
             Vector3 chestWant = new Vector3(bend + 3f * Mathf.Clamp(speed, -1f, 2f) + 2f * lean * calm + 1.2f * breath + 13f * stagger,
                 side * 34f * chestCoil - Mathf.Lerp(11f * gait, 14f * swagger * gaitLate, calm) + 6f * reel, -Mathf.Lerp(2.5f, 4f, calm) * sway * moving - 4f * shift - Mathf.Clamp(yawRate * 0.03f, -6f, 6f) + 6f * reel);
+            if (bowHand > 0f) // square while the hand finds the string, then the chest opens side-on
+            {
+                // Down and back first: the short arms only meet on the string when the arrow passes over the shoulders, at the chin.
+                float low = Mathf.Min(1f, draw * 1.7f);
+                pelvisWant = Vector3.Lerp(pelvisWant, new Vector3(BowAside * low, -0.03f - 0.23f * low, -0.07f * low), bowHand);
+                hipsWant.y = Mathf.Lerp(hipsWant.y, -24f * draw, bowHand);
+                chestWant = Vector3.Lerp(chestWant, new Vector3(-3f * draw, Mathf.Lerp(6f, -44f, draw), 0f), bowHand);
+            }
             if (oldLegs) pelvisWant = hipsWant = Vector3.zero;
             if (rooted)
             {
@@ -330,7 +368,7 @@ namespace Ronin7.World
             float gap = 0.45f * scale * stanceWidth * Mathf.Abs(footRest[1].x - footRest[0].x);
             int next = -1;
             float worst = 0f;
-            Vector3 Home(int i) => root + facing * new Vector3(footRest[i].x * scale * width, 0f, footRest[i].z * scale + (i == 0 ? stanceL : stanceR));
+            Vector3 Home(int i) => root + facing * new Vector3(footRest[i].x * scale * width + 0.7f * BowAside * Mathf.Min(1f, draw * 1.7f) * bowHand, 0f, footRest[i].z * scale + (i == 0 ? stanceL : stanceR));
             for (int i = 0; i < 2; i++)
             {
                 Vector3 home = Home(i);
@@ -400,6 +438,7 @@ namespace Ronin7.World
             bones[(int)B.ForeL].localRotation = Quaternion.AngleAxis(elbowL * k, elbowAxis[0]) * gameRot[(int)B.ForeL];
             bones[(int)B.ForeR].localRotation = Quaternion.AngleAxis(elbowR * k, elbowAxis[1]) * gameRot[(int)B.ForeR];
             AimBlade(gameTip);
+            if (bowHand * k > 0f && grip != null && offHand != null) DrawBow(gameTip, k, scale / 1.8f);
 
             // Head: at the player, inside human limits, late on a hit.
             Vector3 look = Vector3.zero;
@@ -407,7 +446,7 @@ namespace Ronin7.World
             {
                 Vector3 to = bones[(int)B.Body].InverseTransformDirection(melee.Target.transform.position + Vector3.up * 1.55f - bones[(int)B.Head].position);
                 look = new Vector3(Mathf.Clamp(-Mathf.Atan2(to.y, new Vector2(to.x, to.z).magnitude) * Mathf.Rad2Deg, -25f, 25f),
-                    Mathf.Clamp(Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, -60f, 60f), 0f) * (1f - stagger);
+                    Mathf.Clamp(Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, -60f, 60f + 18f * bowHand), 0f) * (1f - stagger);
             }
             look.x += 24f * stagger;
             head = Vector3.Lerp(head, look, Rate(13f, dt));
@@ -436,6 +475,77 @@ namespace Ronin7.World
                 : phase == MeleeAttacker.PosePhase.Recover ? 1f - Mathf.SmoothStep(0f, 1f, p / 0.6f) : 0f;
             if (follow > 0f && followAxis != Vector3.zero)
                 arm.rotation = Quaternion.AngleAxis(24f * bodyMotion * follow, root.TransformDirection(followAxis)) * arm.rotation;
+        }
+
+        /// <summary>Bow hand, string, arrow and string hand. The bow starts low across the body, where both short arms reach it, and ends
+        /// with its tip on the game's muzzle along the shot, so the real arrow starts where the drawn one was.</summary>
+        private void DrawBow(Vector3 muzzle, float k, float size)
+        {
+            Transform armL = bones[(int)B.ArmL], armR = bones[(int)B.ArmR], root = melee.PoseTip.parent;
+            Quaternion facing = Quaternion.Euler(0f, lastYaw, 0f);
+            Vector3 right = facing * Vector3.right, back = facing * Vector3.back;
+            Vector3 at;
+            Quaternion turn;
+            if (melee.DrawsBow)
+            {
+                Vector3 low = (armL.position + armR.position) * 0.5f + facing * new Vector3(0.12f, -0.13f, 0.36f) * size;
+                Vector3 dir = melee.ShotDirection;
+                float over = Mathf.Max(0f, Vector3.Dot(muzzle - dir * melee.ArrowLength - transform.position, right) - NockAside);
+                dir = Quaternion.AngleAxis(Mathf.Asin(Mathf.Min(0.3f, over / melee.ArrowLength)) * Mathf.Rad2Deg, Vector3.up) * dir;
+                turn = Quaternion.LookRotation(Vector3.ProjectOnPlane(Vector3.up, dir), -dir);
+                // The arrow lies where the real one is a frame after the shot; the bow goes out along it as far as the arm reaches.
+                Vector3 hold = turn * root.InverseTransformPoint(grip.position); // from the bow's origin to the hand
+                Vector3 nock = muzzle + dir * (ArrowLead - melee.ArrowLength);
+                nock += dir * Mathf.Clamp(RigMotionCurves.AlongLine(nock, dir, armL.position, ArmLength(armL, bones[(int)B.ForeL], offHand) + Shrug * size), -ArrowLead, 0f);
+                Vector3 start = nock - turn * melee.StringPoint(0f) + hold;
+                float full = RigMotionCurves.AlongLine(start, dir, armR.position, ArmLength(armR, bones[(int)B.ForeR], grip) + Shrug * size);
+                at = Vector3.Lerp(low, start - hold + dir * full, draw);
+                melee.PullString(full * draw);
+                Vector3 across = facing * new Vector3(0.4f, -0.25f, 0.9f);
+                turn = Quaternion.Slerp(Quaternion.LookRotation(Vector3.ProjectOnPlane(Vector3.up, across), -across), turn, draw);
+                bowAt = new Pose(transform.InverseTransformPoint(at), Quaternion.Inverse(transform.rotation) * turn);
+            }
+            else
+            {
+                float kick = Mathf.Clamp01(sinceShot / 0.06f) * Mathf.Exp(-9f * sinceShot);
+                at = transform.TransformPoint(bowAt.position) - back * (0.04f * kick);
+                float lower = 40f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.15f, 0.35f, sinceShot)); // the top goes out to the side, never down across the face
+                turn = Quaternion.AngleAxis(-lower, -back) * Quaternion.AngleAxis(6f * kick, right) * transform.rotation * bowAt.rotation; // the top tips forward
+            }
+            Quaternion change = turn * Quaternion.Inverse(root.rotation), held = grip.rotation;
+            Reach(armR, bones[(int)B.ForeR], grip, at + change * (grip.position - root.position), right * 0.5f + Vector3.down, Shrug * size, bowHand * k);
+            grip.rotation = Quaternion.Slerp(grip.rotation, change * held, bowHand * k);
+
+            Vector3 hand;
+            if (melee.DrawsBow)
+            {
+                hand = root.TransformPoint(melee.StringPoint(melee.BowPull));
+                handAt = transform.InverseTransformPoint(hand);
+            }
+            else
+            {
+                if (phase == MeleeAttacker.PosePhase.Recover) melee.PullString(-0.05f * Mathf.Exp(-14f * sinceShot) * Mathf.Sin(70f * sinceShot)); // twang
+                hand = transform.TransformPoint(handAt) + (back * 0.16f - right * 0.1f + Vector3.up * 0.03f) * (size * (1f - Mathf.Exp(-22f * sinceShot)));
+            }
+            Reach(armL, bones[(int)B.ForeL], offHand, hand, Vector3.Lerp(Vector3.down - right, Vector3.up * 0.7f - right * 0.7f + back * 0.6f, draw), Shrug * size, stringHand * k);
+            if (!melee.DrawsBow) return;
+            Vector3 tail = Vector3.Lerp(offHand.position, hand, stringHand);
+            melee.NockArrow(tail, (melee.PoseTip.position - tail).normalized, Mathf.Clamp01(stringHand * 4f) * k);
+        }
+
+        private static float ArmLength(Transform arm, Transform fore, Transform hand) =>
+            (fore.position - arm.position).magnitude + (hand.position - fore.position).magnitude;
+
+        private static void Reach(Transform arm, Transform fore, Transform hand, Vector3 target, Vector3 pole, float shrug, float weight)
+        {
+            Quaternion armFree = arm.localRotation, foreFree = fore.localRotation;
+            Vector3 to = target - arm.position;
+            arm.position += to.normalized * (Mathf.Clamp(to.magnitude - ArmLength(arm, fore, hand), 0f, shrug) * weight);
+            Vector3 elbow = RigMotionCurves.Elbow(arm.position, target, (fore.position - arm.position).magnitude, (hand.position - fore.position).magnitude, pole);
+            arm.rotation = Quaternion.FromToRotation(fore.position - arm.position, elbow - arm.position) * arm.rotation;
+            fore.rotation = Quaternion.FromToRotation(hand.position - fore.position, target - fore.position) * fore.rotation;
+            arm.localRotation = Quaternion.Slerp(armFree, arm.localRotation, weight);
+            fore.localRotation = Quaternion.Slerp(foreFree, fore.localRotation, weight);
         }
 
         /// <summary>Takes back just enough chest motion that the weapon shoulder stays within <see cref="HeldShoulder"/> of the game's.</summary>

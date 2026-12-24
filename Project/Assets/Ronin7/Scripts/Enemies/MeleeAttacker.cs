@@ -199,6 +199,62 @@ namespace Ronin7.Enemies
 
         private bool HasString => weaponKit != null && weaponKit.stringTop != weaponKit.stringBottom;
 
+        // ---- Beta B6-8: the bow's string and the arrow on it; RigMotion poses both with the hands ----
+        /// <summary>Child of the bow prefab: the string alone, with one blend shape that pulls its middle back 1 m.</summary>
+        public const string BowStringName = "String";
+        private SkinnedMeshRenderer bowString;
+        private Renderer nocked;
+        /// <summary>The bow is being drawn or held; false from the frame the arrow flies.</summary>
+        internal bool DrawsBow => HasString && strike.direction == StrikeDirection.Draw && (state == State.Windup || state == State.Active);
+        internal float ArrowLength => BulletModels.ArrowLength * 2f * strike.boltRadius;
+        /// <summary>The string's middle in the bow's space.</summary>
+        internal Vector3 StringPoint(float pull) => (weaponKit.stringTop + weaponKit.stringBottom) * 0.5f + Vector3.up * pull;
+        internal float BowPull { get; private set; }
+        /// <summary>Unit direction the next shot leaves in.</summary>
+        internal virtual Vector3 ShotDirection => transform.forward;
+
+        private void FitBow()
+        {
+            Transform bow = SwingTrackPoint.parent;
+            bowString = bow.Find(BowStringName)?.GetComponent<SkinnedMeshRenderer>();
+            var go = new GameObject("NockedArrow", typeof(MeshFilter), typeof(MeshRenderer));
+            go.transform.SetParent(bow, false);
+            go.GetComponent<MeshFilter>().sharedMesh = BulletModels.MeshFor(weaponKit.bullet);
+            nocked = go.GetComponent<Renderer>();
+            nocked.sharedMaterial = Resources.Load<Material>("Vfx/BoltOrb"); // the flying arrow's own look
+            nocked.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            nocked.enabled = false;
+            RendererTint.Apply(nocked, ArrowColor);
+        }
+
+        protected virtual Color ArrowColor => Color.white;
+
+        internal void PullString(float metres)
+        {
+            BowPull = metres;
+            if (bowString != null) bowString.SetBlendShapeWeight(0, metres * 100f);
+        }
+
+        /// <summary>Shows the arrow with its tail at <paramref name="tail"/>; <paramref name="size"/> 0..1.</summary>
+        internal void NockArrow(Vector3 tail, Vector3 direction, float size)
+        {
+            if (nocked == null) return;
+            nocked.enabled = size > 0f;
+            nocked.transform.SetPositionAndRotation(tail + direction * (ArrowLength * size), Quaternion.LookRotation(direction));
+            nocked.transform.localScale = Vector3.one * (2f * strike.boltRadius * size);
+        }
+
+        private int loosedAt = -1;
+
+        /// <summary>A loosed arrow stays for the frame of the shot: the real one still lies at the muzzle then, and arrives where this one was in the next.</summary>
+        private void LetGo(bool loosed)
+        {
+            if (nocked == null) return;
+            loosedAt = loosed ? Time.frameCount : -1;
+            nocked.enabled &= loosed;
+            PullString(0f);
+        }
+
         private void UpdateEdge()
         {
             if (bladeEdge == null) return;
@@ -299,6 +355,7 @@ namespace Ronin7.Enemies
             all.RemoveAll(p => p.inReachOnly);
             Strikes = new StrikeSequencer(all, new System.Random(Random.Range(0, int.MaxValue)));
             closeStrikes = near.Count > 0 ? new StrikeSequencer(near, new System.Random(Random.Range(0, int.MaxValue))) : null;
+            if (HasString) FitBow();
         }
         // Body material reads _RimColor/_FlashAmount (GrittyCyber). False for e.g. SamuraiToon bodies, whose
         // own material _RimColor must not be overridden by an MPB black.
@@ -528,6 +585,7 @@ namespace Ronin7.Enemies
         protected virtual void Update()
         {
             RestoreGamePose?.Invoke();
+            if (loosedAt >= 0 && Time.frameCount > loosedAt) LetGo(false);
             TickKneel();
             // Hit flash 1 -> 0 over FlashTime; ticks before the Dead return so a killing blow still fades.
             if (flashTimer > 0f)
@@ -664,10 +722,8 @@ namespace Ronin7.Enemies
             if (bladeEdge.positionCount != (bow ? 3 : 2)) bladeEdge.positionCount = bow ? 3 : 2;
             if (bow)
             {
-                Vector3 mid = (weaponKit.stringTop + weaponKit.stringBottom) * 0.5f;
-                float draw = state == State.Active ? 1f : WindupPoseProgress(timer, telegraph);
                 bladeEdge.SetPosition(0, tip.parent.TransformPoint(weaponKit.stringTop));
-                bladeEdge.SetPosition(1, tip.parent.TransformPoint(mid) - transform.forward * (0.35f * draw));
+                bladeEdge.SetPosition(1, tip.parent.TransformPoint(StringPoint(BowPull)));
                 bladeEdge.SetPosition(2, tip.parent.TransformPoint(weaponKit.stringBottom));
                 return;
             }
@@ -979,7 +1035,9 @@ namespace Ronin7.Enemies
         protected void Enter(State next)
         {
             // P8-04: the edge line is hidden outside Windup (the Windup tick turns it on).
-            if (bladeEdge != null) bladeEdge.enabled = false;
+            bool holds = next == State.Active && DrawsBow; // string and arrow must not blink between the draw and the hold
+            if (bladeEdge != null && !holds) bladeEdge.enabled = false;
+            if (!holds) LetGo(loosed: DrawsBow && next == State.Recover);
             if (next == State.Stagger) Strikes?.BreakCombo(); // P8-03: a parried/flinched combo starts fresh
             EnterCore(next);
         }

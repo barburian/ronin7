@@ -1015,6 +1015,13 @@ namespace Ronin7.Enemies
             }
         }
 
+        internal override Vector3 ShotDirection
+        {
+            get { Vector3 from = SwingTrackPoint.position; return AimDirection(CurrentStrike, from, AimPoint(from)).normalized; }
+        }
+
+        protected override Color ArrowColor => OpenColor;
+
         protected override void OnShotTick()
         {
             Strike s = CurrentStrike;

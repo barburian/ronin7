@@ -1,7 +1,9 @@
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
+using Ronin7.Combat;
 using Ronin7.Editor.Art;
+using Ronin7.EditorTools;
 using Ronin7.Enemies;
 using Ronin7.World;
 using UnityEditor;
@@ -289,6 +291,70 @@ namespace Ronin7.Tests.EditMode
         {
             RigMotion motion = Make("Stance_Monk");
             Assert.AreSame(motion.Bone("Rig_Head"), DodgeEyes.HeadBone(go.GetComponentInChildren<SkinnedMeshRenderer>(true)));
+        }
+
+        /// <summary>B6-8: the free hand holds the string for the whole pull, the body stays inside its hit capsule, and a shot or a cancel leaves no arrow behind.</summary>
+        [TestCase("Ash-World_Scavenger", true)] [TestCase("Dominion_Trooper", true)]
+        [TestCase("Ash-World_Scavenger", false)] [TestCase("Dominion_Trooper", false)]
+        public void Bow_IsDrawnByHand_AndLeavesNoArrowBehind(string bodyName, bool shoots)
+        {
+            const BindingFlags F = BindingFlags.Instance | BindingFlags.NonPublic;
+            RigMotion motion = Make(bodyName);
+            var enemy = go.GetComponent<Enemy>();
+            var type = typeof(MeleeAttacker);
+            var player = new GameObject("Player");
+            try
+            {
+                player.transform.position = go.transform.position + go.transform.forward * 6f;
+                if (Camera.main != null) go.transform.position = Camera.main.transform.position - new Vector3(0f, 1.6f, 6f); // the archer aims at the open scene's camera
+                type.GetField("target", F).SetValue(enemy, player.AddComponent<Health>());
+                enemy.Equip(EnemyWeaponBuilder.Load("Bow"));
+                type.GetField("strike", F).SetValue(enemy, enemy.WeaponKit.patterns[0].strikes[0]);
+                enemy.HoldPose(StrikeDirection.Draw, false);
+                type.GetField("torso", F).SetValue(enemy, motion.Bone("Rig_Body")); // Awake does not run here
+                var state = type.GetField("state", F);
+                Vector3 Euler(string name) => (Vector3)type.GetProperty(name, F).GetValue(enemy);
+                Vector3 rest = (Vector3)type.GetField("restEuler", F).GetValue(enemy), armRest = motion.Bone("Rig_ArmL").localPosition;
+                Transform bow = enemy.PoseTip.parent, hand = NpcWalkAnimator.FindDeep(go.transform, EnemyWeaponDefinition.OffSocket);
+                var arrow = bow.Find("NockedArrow").GetComponent<Renderer>();
+                const float dt = 1f / 72f, telegraph = 0.75f;
+                type.GetField("telegraph", F).SetValue(enemy, telegraph);
+                float worst = 0f, aside = 0f;
+                for (float t = 0f; t < telegraph + 0.3f; t += dt)
+                {
+                    motion.Restore();
+                    bool windup = t < telegraph;
+                    state.SetValue(enemy, System.Enum.Parse(state.FieldType, windup ? "Windup" : "Active"));
+                    type.GetField("timer", F).SetValue(enemy, windup ? t : t - telegraph);
+                    float share = windup ? MeleeAttacker.WindupPoseProgress(t, telegraph) : 1f;
+                    type.GetMethod("PoseWeapon", F).Invoke(enemy, new object[] { rest, Euler("WindEuler"), share });
+                    motion.Tick(dt);
+                    if (enemy.PhaseProgress <= RigMotionCurves.BowGrab && windup) continue;
+                    worst = Mathf.Max(worst, (hand.position - bow.TransformPoint(enemy.StringPoint(enemy.BowPull))).magnitude);
+                    foreach (string bone in new[] { "Rig_Body", "Rig_Head" })
+                        aside = Mathf.Max(aside, Mathf.Abs(go.transform.InverseTransformPoint(motion.Bone(bone).position).x * go.transform.lossyScale.x));
+                }
+                Assert.Less(worst, 0.03f, $"the hand is on the string, {worst:F3} m off");
+                Assert.Less(aside, 0.13f, "chest and head stay inside the hit capsule");
+                Assert.Greater(enemy.BowPull, 0.2f, "a full draw");
+                Assert.IsTrue(arrow.enabled);
+
+                type.GetMethod("Enter", F).Invoke(enemy, new[] { System.Enum.Parse(state.FieldType, shoots ? "Recover" : "Stagger") });
+                Assert.AreEqual(shoots, arrow.enabled, "the drawn arrow covers the frame of the shot; a cancel drops it at once");
+                Assert.AreEqual(0f, enemy.BowPull);
+                if (shoots) type.GetField("loosedAt", F).SetValue(enemy, Time.frameCount - 1);
+                type.GetMethod("Update", F).Invoke(enemy, null);
+                Assert.IsFalse(arrow.enabled);
+                Assert.Less((motion.Bone("Rig_ArmL").localPosition - armRest).magnitude, 1e-5f, "the shoulder goes back");
+            }
+            finally { Object.DestroyImmediate(player); }
+        }
+
+        [Test]
+        public void AlongLine_EndsAtTheReach_OrAtTheNearestPoint()
+        {
+            Assert.AreEqual(4f, RigMotionCurves.AlongLine(Vector3.up * 3f, Vector3.right, Vector3.zero, 5f), 1e-4f);
+            Assert.AreEqual(2f, RigMotionCurves.AlongLine(Vector3.up * 3f, Vector3.right, Vector3.right * 2f, 1f), 1e-4f);
         }
 
         [Test]
