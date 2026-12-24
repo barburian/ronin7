@@ -126,7 +126,7 @@ The Coil Ganger can also roll them, but no sector uses it, so it is left out (se
 
 - [x] B4-1 to B4-3 One enemy at a time, all four weapons
 - [x] B4-4 The four fixed pairs
-- [ ] B4-5 A limit on shooters firing at the same moment, so five patterns in one room stay readable
+- [x] B4-5 A limit on shooters firing at the same moment, so five patterns in one room stay readable
 - [ ] B4-6 Scripted fights for all 16 pairs: hits on a standing and on a moving player, compared with 0.18.6
 
 **Watch:** this is the biggest phase and the easiest to make unfair. Damage per second per shooter stays at today's level unless the user wants otherwise.
