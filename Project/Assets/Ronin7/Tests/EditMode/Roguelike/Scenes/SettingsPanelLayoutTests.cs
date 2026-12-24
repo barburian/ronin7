@@ -42,6 +42,12 @@ namespace Ronin7.Tests.EditMode
                     }
                 }
 
+                foreach (Transform row in panel.transform)
+                {
+                    var label = row.GetComponentInChildren<Text>(true);
+                    if (label != null && label.text == "Subtitles") Assert.IsFalse(row.gameObject.activeSelf, "nothing shows subtitles, so no switch for them");
+                    if (label != null && label.text == "Replay Tutorial") Assert.IsTrue(row.gameObject.activeSelf);
+                }
                 foreach (var toggle in panel.GetComponentsInChildren<Toggle>(true))
                     Assert.Greater(toggle.targetGraphic.color.grayscale, 0.4f, toggle.transform.parent.name + " OFF box is too dark.");
             }

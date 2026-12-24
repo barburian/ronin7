@@ -247,6 +247,23 @@ namespace Ronin7.EditorTools
             }
         }
 
+        /// <summary>Settings panel: hides the Subtitles switch, which did nothing. Additive and idempotent.</summary>
+        [MenuItem("Tools/Space Samurai/Roguelike/Patch Settings Hide Subtitles", priority = 518)]
+        public static void RoguePatchHideSubtitles()
+        {
+            foreach (var path in new[] { RogueBootScenePath, RogueRunArenaScenePath, SceneFolder + "/Training.unity" })
+            {
+                PatchScene(path, () =>
+                {
+                    bool changed = false;
+                    foreach (var panel in Object.FindObjectsByType<Ronin7.Audio.SettingsPanel>(FindObjectsInactive.Include))
+                        changed |= SettingsPanelBuilder.HideSubtitlesRow(panel);
+                    Debug.Log("[RogueEntry] Subtitles row " + (changed ? "hidden in " : "already hidden in ") + path);
+                    return changed;
+                });
+            }
+        }
+
         private const string RogueRunArenaScenePath = SceneFolder + "/RunArena.unity";
         private const string RogueWristHudName = Ronin7.Player.HandednessRig.WristHudName;
 

@@ -156,6 +156,7 @@ namespace Ronin7.EditorTools
             AddComfortOptionRows(panel);
             AddAccessibilityColumn(panel);
             AddReplayTutorialRow(panel);
+            HideSubtitlesRow(panel);
             return panel;
         }
 
@@ -276,6 +277,24 @@ namespace Ronin7.EditorTools
             ((RectTransform)toggle.transform.parent).anchoredPosition = new Vector2(300f, rowY);
             SetRef(so, "replayTutorialToggle", toggle);
             so.ApplyModifiedPropertiesWithoutUndo();
+            return true;
+        }
+
+        /// <summary>The game has no voices, so nothing shows subtitles: the switch did nothing. Hidden, not deleted, and
+        /// the rows below move up one. Idempotent.</summary>
+        internal static bool HideSubtitlesRow(SettingsPanel panel)
+        {
+            var so = new SerializedObject(panel);
+            var subs = so.FindProperty("subtitlesToggle").objectReferenceValue as Component;
+            if (subs == null || !subs.transform.parent.gameObject.activeSelf) return false;
+            var hidden = (RectTransform)subs.transform.parent;
+            hidden.gameObject.SetActive(false);
+            foreach (RectTransform row in hidden.parent)
+            {
+                if (Mathf.Abs(row.anchoredPosition.x - hidden.anchoredPosition.x) > 1f || row.anchoredPosition.y >= hidden.anchoredPosition.y) continue;
+                row.anchoredPosition += new Vector2(0f, 70f);
+                EditorUtility.SetDirty(row);
+            }
             return true;
         }
 
