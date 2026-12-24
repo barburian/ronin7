@@ -51,6 +51,20 @@ namespace Ronin7.Enemies
             return m;
         }
 
+        /// <summary>From end to end of an <see cref="ArcMesh"/> along Z, in mesh units.</summary>
+        public const float ArcLength = 1.046f;
+        private static readonly Mesh[] arcs = new Mesh[3];
+
+        /// <summary>One of the charged shot's sparks on its own, not turning.</summary>
+        public static Mesh ArcMesh(int seed)
+        {
+            if (arcs[seed] != null) return arcs[seed];
+            var b = new Builder();
+            b.Paint(new Color(1.6f, 1.6f, 1.6f), Glow);
+            b.Arc(seed);
+            return arcs[seed] = b.ToMesh("Arc_" + seed);
+        }
+
         private static Mesh Build(BulletShape shape)
         {
             var b = new Builder();

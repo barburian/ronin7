@@ -23,8 +23,17 @@ namespace Ronin7.World
         private float lastYaw, turn, flare, slack, clock;
         private Vector2 trail, trailSpeed, tail; // body space x/z, degrees
         private bool tracking;
+        private JellyEnemy jelly;
+        private JellyArcs arcs;
 
-        private void Awake() => Bind();
+        private void Awake()
+        {
+            Bind();
+            jelly = (JellyEnemy)melee;
+            var tips = new Transform[lower.Length];
+            for (int i = 0; i < tips.Length; i++) tips[i] = lower[i].Find(TipName);
+            arcs = new JellyArcs(jelly, tips);
+        }
 
         internal void Bind()
         {
@@ -51,8 +60,9 @@ namespace Ronin7.World
 
         private void LateUpdate()
         {
-            if (skin.isVisible) Tick(Time.deltaTime);
-            else tracking = false;
+            if (!skin.isVisible && !jelly.Zapping) { tracking = false; arcs.Hide(); return; }
+            Tick(Time.deltaTime);
+            arcs.Tick(Time.deltaTime);
         }
 
         internal void Tick(float dt)

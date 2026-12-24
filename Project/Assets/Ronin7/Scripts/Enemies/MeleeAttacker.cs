@@ -696,9 +696,10 @@ namespace Ronin7.Enemies
         private DodgeEyes eyes;
         private Color StrikeColor => DodgeEyes.TintFor(DodgeEyes.IsDodge(strike), TelegraphColor);
 
+        protected virtual bool HasEyes => true;
         private void TickEyes()
         {
-            bool dodge = DodgeEyes.ShouldShow(state == State.Windup || state == State.Active, strike);
+            bool dodge = HasEyes && DodgeEyes.ShouldShow(state == State.Windup || state == State.Active, strike);
             if (eyes == null)
             {
                 if (!dodge) return;

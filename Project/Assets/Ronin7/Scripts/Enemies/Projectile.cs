@@ -183,7 +183,7 @@ namespace Ronin7.Enemies
 
             if (blastRadius > 0f && !reflected)
             {
-                ring.widthMultiplier = Mathf.Lerp(0.07f, 0.16f, 1f - (landsIn -= dt) / flightTime); // thicker = sooner
+                ring.widthMultiplier = RingWidth(1f - (landsIn -= dt) / flightTime);
                 ring.transform.rotation = FlatRing; // the bomb tumbles, its ring does not
             }
 
@@ -231,10 +231,35 @@ namespace Ronin7.Enemies
             }
         }
 
-        private const int RingPoints = 40;
+        private const int RingPoints = 80; // two laps: the trail texture fades out at both ends, one lap left a piece of the ring invisible
         private static readonly Quaternion FlatRing = Quaternion.LookRotation(Vector3.down, Vector3.forward); // a TransformZ line shows its face against Z
         private float blastRadius, landsIn, flightTime;
         private LineRenderer ring; // made on this pooled bolt's first bomb, then reused
+
+        /// <summary>The floor ring of everything that hits an area.</summary>
+        internal static LineRenderer NewRing(Transform parent, Material trailMaterial, Color color)
+        {
+            var r = new GameObject("BlastRing").AddComponent<LineRenderer>();
+            r.transform.SetParent(parent, false);
+            r.sharedMaterial = trailMaterial;
+            r.loop = true;
+            r.positionCount = RingPoints;
+            r.alignment = LineAlignment.TransformZ;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.startColor = r.endColor = color;
+            return r;
+        }
+        internal static void PlaceRing(LineRenderer r, Vector3 at, float radius)
+        {
+            r.transform.rotation = FlatRing;
+            for (int i = 0; i < RingPoints; i++)
+            {
+                float a = i * 4f * Mathf.PI / RingPoints;
+                r.SetPosition(i, at + new Vector3(Mathf.Cos(a) * radius, 0.03f, Mathf.Sin(a) * radius));
+            }
+        }
+        /// <summary>Thicker = sooner. <paramref name="t"/> 0..1 through the warning.</summary>
+        internal static float RingWidth(float t) => Mathf.Lerp(0.07f, 0.16f, t);
 
         /// <summary>Marks where this lob really comes down (from its launch, not from what it was aimed at).</summary>
         private void ArmBlast(float radius)
@@ -248,21 +273,9 @@ namespace Ronin7.Enemies
             landsIn = flightTime = time;
             if (ring == null)
             {
-                ring = new GameObject("BlastRing").AddComponent<LineRenderer>();
-                ring.transform.SetParent(transform, false);
-                ring.sharedMaterial = trail.sharedMaterial;
-                ring.loop = true;
-                ring.positionCount = RingPoints;
-                ring.alignment = LineAlignment.TransformZ;
-                ring.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                ring.startColor = ring.endColor = Enemy.OpenColor;
+                ring = NewRing(transform, trail.sharedMaterial, Enemy.OpenColor);
             }
-            ring.transform.rotation = FlatRing;
-            for (int i = 0; i < RingPoints; i++)
-            {
-                float a = i * 2f * Mathf.PI / RingPoints;
-                ring.SetPosition(i, at + new Vector3(Mathf.Cos(a) * radius, 0.03f, Mathf.Sin(a) * radius));
-            }
+            PlaceRing(ring, at, radius);
         }
 
         private static readonly RaycastHit[] _sweepBuf = new RaycastHit[16];
