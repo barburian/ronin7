@@ -177,8 +177,11 @@ namespace Ronin7.Enemies
         }, strike.unparryable, heavyArmScale);
         // P8-04: a dodge-only strike draws back 1.5x as far (arm and torso), so it reads without colour.
         private const float HeavyPoseScale = 1.5f;
+        /// <summary>Beta B6-6: a gun held out at the player. A torso twist would swing the barrel 25 to 45 degrees off them.</summary>
+        private bool HeldLevel => strike.direction is StrikeDirection.Aim or StrikeDirection.Level or StrikeDirection.Kneel;
+        private float StrikeBody => HeldLevel ? 0f : -StrikeLunge;
         private float WindBody => strike.unparryable ? HeavyPoseScale
-            : strike.direction is StrikeDirection.Level or StrikeDirection.Kneel ? 0f : strike.direction == StrikeDirection.Draw ? -0.4f : 1f; // square behind the crossbow, bow shoulder forward
+            : HeldLevel ? 0f : strike.direction == StrikeDirection.Draw ? -0.4f : 1f; // square behind the gun, bow shoulder forward
         /// <summary>Pure (P8-04): the windup pose, exaggerated from rest for a dodge-only (unparryable) strike.</summary>
         public static Vector3 WindupPose(Vector3 rest, Vector3 wind, bool unparryable, float scale = HeavyPoseScale)
             => unparryable ? rest + (wind - rest) * scale : wind;
@@ -580,7 +583,7 @@ namespace Ronin7.Enemies
                 case State.Active:
                     float strikeT = StrikePoseProgress(timer, strike.risen ? Mathf.Min(StrikeActive, SlamSeconds) : StrikeActive);
                     PoseWeapon(WindEuler, StrikeEuler, strikeT);
-                    PoseBody(WindBody, -StrikeLunge, strikeT);
+                    PoseBody(WindBody, StrikeBody, strikeT);
                     if (strike.Ranged && weaponKit != null) { UpdateEdge(); OnShotTick(); }
                     // P2-10 (BUG-29): land the hit when the strike pose lands (end of its ease-out arc),
                     // not 0.65 x Active later; the rest of Active is follow-through.
@@ -600,7 +603,7 @@ namespace Ronin7.Enemies
                     // P2-11: eased (not linear) settle so the pose doesn't kink into the walk; same duration.
                     float settle = Mathf.SmoothStep(0f, 1f, timer / SettleTime);
                     PoseWeapon(StrikeEuler, restEuler, settle);
-                    PoseBody(-StrikeLunge, 0f, settle);
+                    PoseBody(StrikeBody, 0f, settle);
                     Tint(Color.Lerp(StrikeColor, IdleColor, timer / SettleTime),
                          Color.Lerp(StrikeColor * 2.5f, RestRim, timer / SettleTime));
                     if (timer >= StrikeRecover) Enter(StateAfterRecover);
