@@ -165,7 +165,7 @@ First list (24):
 - [x] B6-9 Take the Program Grunt out of every sector, Training and the Edition fight (user, 2026-12-24). His files stay. Done 2026-12-24: the Dominion Trooper took his place in Rust and Silent Garden, the Ash Scavenger in Program, Iron Dojo and Obsidian Throne; Troopers shoot in the Edition fight. Still three kinds of enemy in every first room
 
 ### B7. Release 0.19.0
-- [ ] Both test gates, Quest render check, 12-pair video. Status 2026-12-25: gates green on `65eabe8c` (EditMode 3081/0/0, PlayMode 26/26), Quest render check of all nine sectors done, video being recorded
+- [x] Both test gates, Quest render check, 12-pair video. Done 2026-12-25: gates green on `65eabe8c` (EditMode 3081/0/0, PlayMode 26/26), Quest render check of all nine sectors done, video in `Backups/beta-b7/attacks.mp4` (12 pairs, Mantis, Jelly; not in it: the Broker's later phases, the Jelly's zap, the Bone Caller raising the dead, Troopers taking turns). Known look flaw: the Bone Caller's bone is one flat yellow shape
 - [x] Update the design doc (Amendment 22), the playtest checklist (`Beta-Playtest-Checklist.md`) and the test baseline
 - [ ] One signed Quest build, installed only on the user's word. Waits for the user (2026-12-25: no build for now). The version number (0.19.0, Android code 30) is raised at build time
 
