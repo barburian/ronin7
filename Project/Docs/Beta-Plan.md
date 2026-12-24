@@ -129,6 +129,7 @@ The Coil Ganger can also roll them, but no sector uses it, so it is left out (se
 - [x] B4-5 A limit on shooters firing at the same moment, so five patterns in one room stay readable
 - [x] Added by the user (2026-12-24): bullets and bombs batted back at the enemy hit twice as hard, and ignore the "not my weak point" cut
 - [x] B4-6 Scripted fights for all 16 pairs: hits on a standing and on a moving player, compared with 0.18.6. No single shot of the 12 rolled pairs hits harder than 24 now (was up to 30), same damage per second. Still open: the video of the 12 pairs left after B6-9 (made in B7)
+- [ ] B6-10 Two new non-human enemies (user, 2026-12-24, Unity AI credits approved), working names Scrap Mantis (melee, two blade arms grown into the body, weakness: hit it from alternating sides) and Void Jelly (floats, no arms or legs, fires the orb ring and the fan the Grunt had). Pictures go to the user before the 3D step
 
 **Watch:** this is the biggest phase and the easiest to make unfair. Damage per second per shooter stays at today's level unless the user wants otherwise.
 **Done when:** no two pairs in the tables play the same, and a video shows all 16.
