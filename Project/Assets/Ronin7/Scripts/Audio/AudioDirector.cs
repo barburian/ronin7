@@ -59,6 +59,7 @@ namespace Ronin7.Audio
         [SerializeField] private AudioClip boltImpact;
         [SerializeField] private AudioClip boltFired;
         [SerializeField] private AudioClip postureBroken;
+        [SerializeField] private AudioClip uiClick;
 
         [Header("Flow one-shots")]
         [SerializeField] private AudioClip landing;
@@ -218,6 +219,7 @@ namespace Ronin7.Audio
             EventBus.Subscribe<AbilityActivated>(OnAbilityActivated);
             EventBus.Subscribe<PassiveProc>(OnPassiveProc);
             EventBus.Subscribe<BoonChosen>(OnBoonChosen);
+            EventBus.Subscribe<UiClicked>(OnUiClicked);
             EventBus.Subscribe<EnemySpawning>(OnEnemySpawning);
             EventBus.Subscribe<RunNodeEntered>(OnRunNodeEntered);
             EventBus.Subscribe<RunEnded>(OnRunEnded);
@@ -245,6 +247,7 @@ namespace Ronin7.Audio
             EventBus.Unsubscribe<AbilityActivated>(OnAbilityActivated);
             EventBus.Unsubscribe<PassiveProc>(OnPassiveProc);
             EventBus.Unsubscribe<BoonChosen>(OnBoonChosen);
+            EventBus.Unsubscribe<UiClicked>(OnUiClicked);
             EventBus.Unsubscribe<EnemySpawning>(OnEnemySpawning);
             EventBus.Unsubscribe<RunNodeEntered>(OnRunNodeEntered);
             EventBus.Unsubscribe<RunEnded>(OnRunEnded);
@@ -522,6 +525,7 @@ namespace Ronin7.Audio
             if (PassiveProcLogic.Chimes(e.Id)) PlayAt(abilityActivate, ListenerPoint(), PassiveChimeGain, PassiveChimePitch);
         }
         private void OnBoonChosen(BoonChosen _) => PlayAt(boonChosen, ListenerPoint());
+        private void OnUiClicked(UiClicked _) => PlayAt(uiClick, ListenerPoint(), 0.5f);
         internal static bool ShouldDropRunBeds(bool inRun, bool inRunNode) => !inRun && inRunNode;
 
         private void OnRunEnded(RunEnded e)

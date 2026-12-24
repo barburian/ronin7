@@ -28,6 +28,23 @@ namespace Ronin7.Tests.EditMode
             Assert.AreSame(own, AudioDirector.PickWindup(false, true, heavy, null, own));
         }
 
+        [TestCase(true, 1)]
+        [TestCase(false, 0)]
+        public void UiClick_OnlyAButtonThatWorksIsHeard(bool works, int heard)
+        {
+            var go = new GameObject("button", typeof(UnityEngine.UI.Button));
+            int clicks = 0;
+            System.Action<Ronin7.Flow.UiClicked> on = _ => clicks++;
+            Ronin7.Core.EventBus.Subscribe(on);
+            try
+            {
+                go.GetComponent<UnityEngine.UI.Button>().interactable = works;
+                Ronin7.Flow.UiClicks.OnClick(go, null);
+                Assert.AreEqual(heard, clicks);
+            }
+            finally { Ronin7.Core.EventBus.Unsubscribe(on); Object.DestroyImmediate(go); }
+        }
+
         [Test]
         public void PerfectParry_RingsHigherThanAPlainOne()
         {
@@ -39,6 +56,7 @@ namespace Ronin7.Tests.EditMode
         [TestCase("postureBroken")]
         [TestCase("boltFired")]
         [TestCase("windupRanged")]
+        [TestCase("uiClick")]
         public void BootScene_HasAClipInTheSlot(string field) =>
             StringAssert.IsMatch(@"\n  " + field + @": \{fileID: 8300000, guid: ", System.IO.File.ReadAllText("Assets/Ronin7/Scenes/Phase6_Boot.unity"));
 
