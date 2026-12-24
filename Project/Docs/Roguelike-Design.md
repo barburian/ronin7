@@ -1483,6 +1483,9 @@ Binding as of Phase 3. The Phase 3 brief called this "Amendment 9"; 9 (Phase 1) 
 - **A11.4 Reflect uses player-owned bolts.** `Projectile.Reflect` (blade speed >= `ReflectMinSpeed` 2.5 m/s)
   hands ownership to the player root, re-aims at the firer, and doubles speed, once per bolt. The hit then
   reaches `Health` as a player-sourced `Projectile`, which is what `WeaknessKind.Reflect` exploits.
+  **Beta B4 (user, 2026-12-24):** a bolt or bomb blast batted back deals double damage (`Projectile.ReflectDamage`) and is never
+  cut for missing the weakness. The Reflect weakness keeps its fixed hit (no double on top), PostureOnly still resists, a boss's
+  guard and per-opening limit still apply, and a hit that misses the weakness still builds no posture.
 - **A11.5 Elite affixes (`EliteAffixes`).** `Armored, Swift, Unflinching, Vampiric, Volatile` (append-only:
   the values are part of the seeded pick order). Picked from their **own RNG stream,
   `RunRng.ForNode(runSeed, nodeId ^ 0x0E117E)`,** never the map or spawn stream, so existing golden vectors

@@ -55,6 +55,8 @@ namespace Ronin7.Enemies
 
         /// <summary>P3-05: minimum blade speed (m/s) that deflects a bolt instead of letting it through.</summary>
         public const float ReflectMinSpeed = 2.5f;
+        /// <summary>A bolt or bomb blast that was batted back hits this much harder (user, Beta B4).</summary>
+        public const float ReflectDamage = 2f;
         internal bool Reflected => reflected;
 
         private static readonly System.Collections.Generic.List<Projectile> flying = new System.Collections.Generic.List<Projectile>();
@@ -461,7 +463,7 @@ namespace Ronin7.Enemies
         /// <summary>
         /// P3-05: the player's blade deflects this bolt. Ownership passes to <paramref name="playerRoot"/>
         /// (so the hit reaches Health as a player-sourced Projectile hit, which Reflect weakness exploits),
-        /// it re-aims at the original firer and flies at double speed. Once per bolt.
+        /// it re-aims at the original firer, flies at double speed and hits for <see cref="ReflectDamage"/>. Once per bolt.
         /// </summary>
         internal void Reflect(GameObject playerRoot)
         {
@@ -472,6 +474,7 @@ namespace Ronin7.Enemies
             owner = playerRoot;
             if (ring != null) ring.enabled = false;
             speed *= 2f;
+            damage *= ReflectDamage;
             gravity = 0f;
             homing = null;
             reflected = true;

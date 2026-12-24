@@ -1183,6 +1183,13 @@ namespace Ronin7.Enemies
                 posture.NextHitGainScale = kind == WeaknessKind.PostureOnly ? WeaknessRules.PostureOnlyPostureMultiplier
                     : resistedThisHit ? 0f : 1f;
 
+            // A shot batted back (the only Projectile hit a player causes) is never cut for missing the weakness. It still builds no posture then.
+            if (resistedThisHit && isPlayer && info.Type == DamageType.Projectile && kind != WeaknessKind.PostureOnly)
+            {
+                resistedThisHit = false;
+                return info.Amount;
+            }
+
             if (result == WeaknessResult.Resisted)
             {
                 EventBus.Publish(new HitResisted(info.Point, gameObject));

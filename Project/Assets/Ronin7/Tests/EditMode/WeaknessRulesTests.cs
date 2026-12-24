@@ -226,6 +226,76 @@ namespace Ronin7.Tests.EditMode
             finally { EventBus.Unsubscribe(onResisted); Destroy(e.gameObject, src); }
         }
 
+        // ---- user request (Beta B4): a shot batted back hits harder ----
+
+        // A real bolt (10 damage, fired by the enemy), sent back into it. The player stands in front, so nothing is exploited by position.
+        static void BatBack(Enemy e, GameObject player)
+        {
+            var col = e.gameObject.AddComponent<BoxCollider>();
+            var go = new GameObject("bolt");
+            var bolt = go.AddComponent<Projectile>();
+            try
+            {
+                typeof(Projectile).GetMethod("Awake", Bf).Invoke(bolt, null);
+                bolt.Launch(null, e.gameObject, e.transform.position + Vector3.forward * 3f, Quaternion.LookRotation(Vector3.back), 4f, 10f, 4f, 0.12f, Color.red, null);
+                bolt.Reflect(player);
+                Assert.IsTrue((bool)typeof(Projectile).GetMethod("TryHit", Bf).Invoke(bolt, new object[] { col, e.transform.position + Vector3.up, Vector3.back }));
+            }
+            finally { Destroy(go); }
+        }
+
+        [TestCase(WeaknessKind.None, 80f, TestName = "BattedBack_NoWeakness_Doubled")]
+        [TestCase(WeaknessKind.Recovery, 80f, TestName = "BattedBack_NotRecovering_Doubled")]
+        [TestCase(WeaknessKind.Backstab, 80f, TestName = "BattedBack_NotItsWeakPoint_IsNotCut")]
+        [TestCase(WeaknessKind.HeavyBreak, 80f, TestName = "BattedBack_IntoAShield_IsNotCut")]
+        [TestCase(WeaknessKind.ParryGate, 80f, TestName = "BattedBack_IntoAWarden_IsNotCut")]
+        [TestCase(WeaknessKind.CounterHit, 80f, TestName = "BattedBack_IntoACounterHitter_IsNotCut")]
+        [TestCase(WeaknessKind.Reflect, 80f, TestName = "BattedBack_ReflectWeakness_KeepsItsFixedHit")] // 100 x 0.2, not doubled again
+        [TestCase(WeaknessKind.PostureOnly, 96f, TestName = "BattedBack_PostureOnly_StillResists")]   // 20 x 0.2
+        public void BattedBack(WeaknessKind kind, float left)
+        {
+            var e = Spawn(kind, superArmor: true);
+            var def = (EnemyDefinition)typeof(Enemy).GetField("definition", Bf).GetValue(e);
+            if (kind == WeaknessKind.Reflect) def.exploitMultiplier = 0.2f;
+            var player = Source(Front);
+            player.AddComponent<Ronin7.Combat.PlayerCombatModifiers>();
+            try
+            {
+                BatBack(e, player);
+                Assert.AreEqual(left, e.GetComponent<Health>().Current, 1e-3f);
+            }
+            finally { Destroy(e.gameObject, player); }
+        }
+
+        [Test] public void BattedBack_NotItsWeakPoint_BuildsNoPosture_AndDoesNotRingAsBlocked()
+        {
+            var e = Spawn(WeaknessKind.ParryGate, superArmor: true, postureMaxFraction: 1f);
+            var player = Source(Front);
+            player.AddComponent<Ronin7.Combat.PlayerCombatModifiers>();
+            int resisted = 0;
+            Action<HitResisted> on = r => { if (r.Victim == e.gameObject) resisted++; };
+            EventBus.Subscribe(on);
+            try
+            {
+                BatBack(e, player);
+                Assert.AreEqual(0f, e.GetComponent<PostureMeter>().Current);
+                Assert.AreEqual(0, resisted);
+            }
+            finally { EventBus.Unsubscribe(on); Destroy(e.gameObject, player); }
+        }
+
+        [Test] public void AnotherEnemysBolt_IsStillCut()
+        {
+            var e = Spawn(WeaknessKind.Backstab);
+            var other = Source(Front);
+            try
+            {
+                e.GetComponent<Health>().ApplyDamage(new DamageInfo(10f, Vector3.up, Vector3.forward, other, DamageType.Projectile));
+                Assert.AreEqual(95f, e.GetComponent<Health>().Current, 1e-4f); // 10 x resist 0.5
+            }
+            finally { Destroy(e.gameObject, other); }
+        }
+
         [Test] public void FilterDamage_Exploited_MultipliesAndPublishes()
         {
             var e = Spawn(WeaknessKind.Backstab);

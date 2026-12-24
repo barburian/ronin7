@@ -111,8 +111,8 @@ namespace Ronin7.Tests.EditMode.Roguelike
                 b.transform.rotation = Quaternion.identity;
                 b.FlyBomb(Vector3.forward * 10f, Radius);
                 Assert.AreEqual(2, bursts.Count);
-                Assert.AreEqual(full - 10f, hit.Current, 1e-3f);
-                Assert.AreEqual(full - 10f, near.Current, 1e-3f);
+                Assert.AreEqual(full - 10f * Projectile.ReflectDamage, hit.Current, 1e-3f);
+                Assert.AreEqual(full - 10f * Projectile.ReflectDamage, near.Current, 1e-3f);
                 Assert.AreEqual(full, outside.Current, 1e-3f);
             }
             finally { foreach (var h in new[] { hit, near, outside }) Health.Active.Remove(h); }
