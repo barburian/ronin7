@@ -172,6 +172,26 @@ First list (24):
 ### After 0.19.0
 - [ ] N1 Controls page (user, 2026-12-24): swap actions between buttons, with a reset to default. A swap never leaves an action without a button, tap and hold pairs keep working, and every tip shows the new button. Works left-handed too
 
+**N2 Tutorial: a sequence of gates (user, 2026-12-25).** A special set of rooms, each one teaches one important thing and its gate opens once the player has done it. Proposed gates, to be confirmed:
+- [ ] N2-1 Move: walk, turn, dash
+- [ ] N2-2 Cut: draw the katana, real swings count, weak ones do not
+- [ ] N2-3 Parry: a slow enemy, parry it and punish the stagger
+- [ ] N2-4 Bullets: bat one back, dodge what is red
+- [ ] N2-5 Weak spots: gold means "hit here or now", one enemy to hit from behind and one with a weak moment
+- [ ] N2-6 Boons and skills: pick a boon, use one skill by its gesture
+- [ ] N2-7 Doors: choose a path, then a small final fight that uses everything
+- [ ] N2-8 Starts by itself for a new player, can be skipped and replayed from the menu, works left-handed, saves nothing from its fights. It replaces the first-run prompts (P2-08) and the "Replay tutorial" switch then starts it
+
+**N3 Demo (user, 2026-12-25).** A separate, smaller build: the tutorial plus the first three sectors we made (Rust, The Program, Silent Garden) with their bosses.
+- [ ] N3-1 One demo switch in the code that decides everything below, so the full game and the demo stay one project
+- [ ] N3-2 Only the Katana. No other weapon is offered, and no boon, skill, relic or tip that needs one
+- [ ] N3-3 No achievements, no Daily Fracture, no Shop
+- [ ] N3-4 An end screen after the third boss: thanks, and what the full game has
+- [ ] N3-5 Its own app name, package id and save, so it never touches a full-game save. Never submitted under the full game's store app (see Store-Meta.md: the first submission must be Coming Soon)
+- [ ] N3-6 Tests for the switch in both positions, full gates, Quest render check, a playtest by somebody who has never played
+
+Order after 0.19.0: fixes from the headset test, then N1 and N2, then N3 (the demo needs the tutorial).
+
 ---
 
 ## 3. Order
