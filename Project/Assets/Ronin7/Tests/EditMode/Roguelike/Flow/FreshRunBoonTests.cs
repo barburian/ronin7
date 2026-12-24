@@ -57,6 +57,24 @@ namespace Ronin7.Tests.EditMode
             director.StartRun(seed);
         }
 
+        /// <summary>The run's first offer is a fixed skill pick, so a reroll there would show the same cards for a token.</summary>
+        [TestCase(true, 1)]
+        [TestCase(false, 0)]
+        public void Reroll_TheFixedFirstSkillOfferCostsNoToken(bool skillOffer, int left)
+        {
+            RunState.Begin(1);
+            RunState.AddRerollToken(1 - RunState.RerollTokens);
+            if (skillOffer)
+            {
+                director.Catalog.boons[0].effect = BoonEffectKind.GrantSkill;
+                director.Catalog.boons[0].abilityId = SkillTable.ChargedSlash;
+            }
+            const BindingFlags bf = BindingFlags.NonPublic | BindingFlags.Instance;
+            typeof(RunDirector).GetField("offerNode", bf).SetValue(director, RunState.CurrentNode);
+            typeof(RunDirector).GetMethod("OnRerollRequested", bf).Invoke(director, null);
+            Assert.AreEqual(left, RunState.RerollTokens);
+        }
+
         [Test]
         public void StartRun_Fresh_HasNoRunBoons()
         {

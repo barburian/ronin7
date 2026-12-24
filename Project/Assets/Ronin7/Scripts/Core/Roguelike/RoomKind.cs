@@ -43,7 +43,7 @@ namespace Ronin7.Core
             RoomKind.Combat => "a fight, then a boon",
             RoomKind.Elite => "rarer boons",
             RoomKind.Treasure => "a free boon",
-            RoomKind.Forge => "heal and +1 reroll",
+            RoomKind.Forge => "heal, or temper a boon",
             RoomKind.Boss => "the sector guardian",
             RoomKind.Shop => "spend run Shards",
             RoomKind.Event => "an unknown choice",

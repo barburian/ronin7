@@ -722,6 +722,7 @@ namespace Ronin7.Flow
                 return;
             }
             offerPanel.SetRerollTokens(RunState.RerollTokens);
+            if (FirstSkillCards().Count > 0) offerPanel.SetRerollInteractable(false);
             offerPanel.ChoiceSelected += OnBoonChoiceSelected;
             offerPanel.RerollRequested += OnRerollRequested;
             offerFallbackDeadline = Time.unscaledTime + BoonOfferFallbackSeconds;
@@ -741,6 +742,9 @@ namespace Ronin7.Flow
             return OfferResolution.ShowPanel;
         }
 
+        private List<BoonDefinition> FirstSkillCards() =>
+            BoonOfferPicker.PickFirstSkill(boonCatalog != null ? boonCatalog.boons : null, RunState.LoadoutId, RunState.OwnedActives.Count);
+
         private List<BoonDefinition> PickBoonChoices(RoomKind kind)
         {
             if (boonCatalog == null || boonCatalog.boons == null)
@@ -749,7 +753,7 @@ namespace Ronin7.Flow
                 return new List<BoonDefinition>();
             }
             // A16.7: the run's first offer is the guaranteed skill pick (falls through when the weapon has none to offer).
-            var first = BoonOfferPicker.PickFirstSkill(boonCatalog.boons, RunState.LoadoutId, RunState.OwnedActives.Count);
+            var first = FirstSkillCards();
             if (first.Count > 0) return first;
             return BoonOfferPicker.Pick(boonCatalog.boons, RunState.BoonCount, kind, ref offerRng, 3, Luck, allowSkills: true);
         }
@@ -865,6 +869,7 @@ namespace Ronin7.Flow
         /// </summary>
         private void OnRerollRequested()
         {
+            if (FirstSkillCards().Count > 0) return; // the fixed first pick: the same cards again for a token
             if (!RunState.TrySpendRerollToken()) return;
             offerChoices = PickBoonChoices(offerNode.Kind);
             if (offerChoices.Count == 0)
