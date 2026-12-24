@@ -101,7 +101,7 @@ namespace Ronin7.Player
     /// <summary>
     /// P4-04 S4 / P10-03a Charged Slash (Weapon Art <see cref="ArtId.ChargedSlash"/>). While armed with the sword in the
     /// main hand: blade overhead 0.4 s (haptic ramp), then a fast downswing sends a wave (2 m wide, 6 m, 0.4 s)
-    /// dealing 60% of the swing's damage to each enemy as it reaches them. No trigger.
+    /// dealing 60% of a full hit to each enemy as it reaches them. No trigger.
     /// </summary>
     public class ChargedSlashController : MonoBehaviour
     {
@@ -188,7 +188,7 @@ namespace Ronin7.Player
             blade.WorldEndpoints(out Vector3 bladeBase, out Vector3 tip);
             Transform head = VRRig.Instance != null && VRRig.Instance.Head != null ? VRRig.Instance.Head : transform;
             Vector3 dir = ChargeLogic.SlashDirection(head.forward, tip - bladeBase, blade.Velocity);
-            wave.Launch(head, dir, ChargeLogic.DamageFraction * blade.SwingDamageNow(), blade.Speed, blade.Velocity, false);
+            wave.Launch(head, dir, ChargeLogic.DamageFraction * blade.FullHitDamage(), blade.Speed, blade.Velocity, false);
             Haptics.Pulse(HandednessRig.MainHand(GameSettings.Active.LeftHanded), 1f, 0.15f);
             EventBus.Publish(new AbilityActivated(ArtId.ChargedSlash)); // like every other Art: the panel cast flow listens
         }

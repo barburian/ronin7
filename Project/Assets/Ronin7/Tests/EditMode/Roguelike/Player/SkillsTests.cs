@@ -29,6 +29,16 @@ namespace Ronin7.Tests.EditMode
             Time.timeScale = 1f;
         }
 
+        // ---- S4 Charged Slash ----
+        [Test]
+        public void ChargedSlash_Katana_Deals24_WhateverTheSwingSpeed()
+        {
+            a.AddComponent<BoxCollider>();
+            var blade = a.AddComponent<BladeDamager>(); // at rest: speed 0
+            blade.SetDefinition(UnityEditor.AssetDatabase.LoadAssetAtPath<WeaponDefinition>("Assets/Ronin7/Data/Katana.asset"));
+            Assert.AreEqual(24f, ChargeLogic.DamageFraction * blade.FullHitDamage(), 1e-4f);
+        }
+
         // ---- S1 Riposte ----
         [Test]
         public void Riposte_MatchingTargetInWindow()

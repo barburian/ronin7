@@ -244,7 +244,7 @@ namespace Ronin7.Tests.EditMode
             blade.SetDefinition(def);
             Assert.IsFalse(blade.CanParry);
             Assert.IsFalse(blade.IsShield);
-            Assert.AreEqual(0f, blade.SwingDamageNow());
+            Assert.AreEqual(0f, blade.FullHitDamage());
             Assert.IsFalse(WeaponId.AllowsWeaponArt(WeaponId.Whip));
             Assert.IsFalse(WeaponId.ParryAvailable(WeaponId.Whip), "A15.10: ParryGate reads Neutral on a Whip run");
         }

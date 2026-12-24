@@ -131,13 +131,13 @@ namespace Ronin7.Combat
             tipWorld = transform.TransformPoint(b);
         }
 
-        /// <summary>P4-04 S4: what a plain swing at the current speed would deal (DamageForSpeed x the wielder's
+        /// <summary>P4-04 S4: what a full-speed swing would deal, whatever the speed now (maxDamage x the wielder's
         /// <see cref="PlayerCombatModifiers.DamageMultiplier"/>), without consuming any skill bonus.</summary>
-        public float SwingDamageNow()
+        public float FullHitDamage()
         {
             if (definition == null) return 0f;
             var mods = Mods();
-            return definition.DamageForSpeed(speed, ThresholdScale()) * (mods != null ? mods.DamageMultiplier : 1f);
+            return definition.maxDamage * (mods != null ? mods.DamageMultiplier : 1f);
         }
 
         private void Awake()
