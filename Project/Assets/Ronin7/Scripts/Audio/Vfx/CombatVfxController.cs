@@ -41,7 +41,7 @@ namespace Ronin7.Audio.Vfx
         private static readonly Color32 PostureBlue = new Color32(80, 140, 255, 255);
         private static readonly Color32 OverdriveMagenta = new Color32(255, 50, 180, 255);
         private static readonly Color32 SpawnViolet = new Color32(170, 90, 255, 255);
-        private const float BlastRingSize = 2.4f;
+        private const float BlastRingSize = 2.6f; // the bomb's real blast, twice its 1.3 m radius
         private static readonly Color32 BulletGold = new Color32(255, 170, 60, 255), BulletBlue = new Color32(50, 180, 255, 255);
         private const float RingSize = 0.5f;      // parry ring <= 0.5 m
         private static readonly Color32 WeaknessTint = new Color32(255, 200, 60, 255);  // gold
@@ -354,7 +354,7 @@ namespace Ronin7.Audio.Vfx
             {
                 case BulletShape.Bolt: Emit(spark, e.WorldPoint, BoltBurst, GoldWhiteTint); break;      // hard steel spark
                 case BulletShape.Swirl: Emit(ring, e.WorldPoint, 1, tint, RingSize); Emit(wisp, e.WorldPoint, 6, tint); break; // ripple
-                case BulletShape.Grenade: // looks only: the hit is still the grenade itself
+                case BulletShape.Grenade:
                     Emit(death, e.WorldPoint, DeathBurst * 2, tint, 0.12f);
                     Emit(groundRing, new Vector3(e.WorldPoint.x, 0.05f, e.WorldPoint.z), 1, tint, BlastRingSize);
                     break;

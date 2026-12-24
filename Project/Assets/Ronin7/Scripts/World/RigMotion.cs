@@ -230,15 +230,18 @@ namespace Ronin7.World
             gait = Mathf.Lerp(gait, oldLegs ? -walk.LegSwing : Mathf.Clamp(ahead, -1f, 1f) * moving, Rate(14f, dt));
 
             // One signed coil drives hips and chest: + = right shoulder back. A right-to-left backhand coils the other way.
-            float side = melee.PoseDirection == StrikeDirection.Right ? -1f : melee.PoseDirection == StrikeDirection.Aim ? 0f : 1f;
+            float side = melee.PoseDirection is StrikeDirection.Right or StrikeDirection.Draw ? -1f // an archer stands side-on behind the bow arm
+                : melee.PoseDirection is StrikeDirection.Aim or StrikeDirection.Level or StrikeDirection.Plant ? 0f : 1f;
+            bool still = melee.PoseDirection is StrikeDirection.Draw or StrikeDirection.Level; // the aim is held from the windup until the shot leaves, no lunge
             float hipCoil = 0f, chestCoil = 0f, crouch = 0f, push = 0f, bend = 0f;
             float elbowWant = armStands ? 14f * moving * (0.5f + 0.5f * gait) : 20f + 8f * moving, aimWant = guard ? 1f : 0f;
             float stanceWantL = 0.1f, stanceWantR = -0.1f;
-            if (windup)
+            if (windup || strike && still)
             {
+                if (strike) p = 1f;
                 hipCoil = RigMotionCurves.HipCoil(p); chestCoil = RigMotionCurves.ChestCoil(p);
                 crouch = 0.05f * chestCoil; push = -0.07f * hipCoil; bend = -1f * chestCoil;
-                elbowWant = RigMotionCurves.ElbowCock(p); aimWant = 1f;
+                elbowWant = still ? 6f : RigMotionCurves.ElbowCock(p); aimWant = 1f;
                 stanceWantR = -0.2f;
             }
             else if (strike)
@@ -297,7 +300,7 @@ namespace Ronin7.World
             armR = Vector3.Lerp(armR, now == MeleeAttacker.PosePhase.None && !guard ? new Vector3(-20f * gait, 0f, 1.5f * breath) * m : Vector3.zero, Rate(9f, dt));
             elbowR = Mathf.Lerp(elbowR, elbowWant, Rate(windup ? 20f : 9f, dt));
             aim = strike && p < contact ? 1f : Mathf.MoveTowards(aim, aimWant, dt * 6f);
-            hold = Mathf.Max(windup ? RigMotionCurves.BladeHold(p) : strike && p <= contact ? 1f : 0f, Mathf.MoveTowards(hold, 0f, dt * 7f));
+            hold = still ? Mathf.MoveTowards(hold, 0f, dt * 7f) : Mathf.Max(windup ? RigMotionCurves.BladeHold(p) : strike && p <= contact ? 1f : 0f, Mathf.MoveTowards(hold, 0f, dt * 7f));
             stanceL = stanceWantL * (1f - moving);
             stanceR = stanceWantR * (1f - moving);
         }

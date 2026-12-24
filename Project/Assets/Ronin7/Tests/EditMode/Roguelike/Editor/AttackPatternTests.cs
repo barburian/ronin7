@@ -94,7 +94,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
 
             // Blaster Burst fires 3 shots.
             var blaster = LoadOrFail("Blaster");
-            Assert.AreEqual(3, blaster.patterns.Find(p => p.name == "Burst").strikes.FindAll(s => s.Ranged).Count);
+            Assert.AreEqual(3, blaster.patterns.Find(p => p.name == "Burst").strikes[0].Shots);
         }
 
         [Test]

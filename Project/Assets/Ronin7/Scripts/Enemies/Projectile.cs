@@ -65,7 +65,7 @@ namespace Ronin7.Enemies
             int n = 0;
             foreach (var p in flying)
             {
-                if (!p.live || p.reflected || p.owner == player || !IsIncoming(p.transform.position, p.transform.forward, at)) continue;
+                if (!p.live || p.reflected || p.owner == player || !p.landed && !IsIncoming(p.transform.position, p.transform.forward, at)) continue;
                 p.Reflect(player);
                 n++;
             }
@@ -125,7 +125,7 @@ namespace Ronin7.Enemies
         public void Launch(ProjectilePool owningPool, GameObject firer, Vector3 worldPosition,
             Quaternion worldRotation, float boltSpeed, float boltDamage, float lifetime,
             float radius, Color color, Transform parent, float boltGravity = 0f,
-            BulletShape boltShape = BulletShape.Orb)
+            BulletShape boltShape = BulletShape.Orb, float blast = 0f)
         {
             gravity = boltGravity;
             pool = owningPool;
@@ -158,6 +158,7 @@ namespace Ronin7.Enemies
             }
             SetColor(color, new Color(color.r, color.g * 0.65f, color.b * 0.5f), new Color(color.r, color.g * 0.4f, 0f, 0f)); // additive: pure gold reads green
             live = true;
+            ArmBlast(blast);
             OnLaunched();
         }
 
@@ -175,6 +176,13 @@ namespace Ronin7.Enemies
             {
                 Recycle();
                 return;
+            }
+
+            if (landed && (fuseLeft -= dt) <= 0f) { Blast(); return; }
+            if (blastRadius > 0f)
+            {
+                ring.widthMultiplier = Mathf.Lerp(0.07f, 0.16f, 1f - (goesOffIn -= dt) / fullFuse); // thicker = sooner
+                ring.transform.rotation = FlatRing; // the bomb tumbles, its ring does not
             }
 
             if (gravity > 0f)
@@ -216,8 +224,73 @@ namespace Ronin7.Enemies
             if (gravity > 0f && transform.position.y < floorY) // a lob that missed: it used to sink through the floor
             {
                 transform.position += Vector3.up * (floorY - transform.position.y);
+                if (blastRadius > 0f) // lies on its ring's centre until the fuse is out
+                {
+                    transform.position = blastAt;
+                    landed = true;
+                    speed = gravity = 0f;
+                    return;
+                }
                 Land(transform.position);
             }
+        }
+
+        /// <summary>Beta B3: how long a bomb lies on the floor before it goes off.</summary>
+        public const float FuseSeconds = 0.5f;
+        private const int RingPoints = 40;
+        private static readonly Quaternion FlatRing = Quaternion.LookRotation(Vector3.down, Vector3.forward); // a TransformZ line shows its face against Z
+        private float blastRadius, fuseLeft, goesOffIn, fullFuse, launchSpeed;
+        private bool landed;
+        private Vector3 blastAt;
+        private LineRenderer ring; // made on this pooled bolt's first bomb, then reused
+
+        /// <summary>Marks where this lob really comes down (from its launch, not from what it was aimed at).</summary>
+        private void ArmBlast(float radius)
+        {
+            landed = false;
+            blastRadius = gravity > 0f && trail != null ? radius : 0f;
+            launchSpeed = speed;
+            if (ring != null) ring.enabled = blastRadius > 0f;
+            if (blastRadius <= 0f) return;
+            float time = ShotRules.FlightTime(transform.forward, speed, gravity, transform.position.y - floorY);
+            blastAt = transform.position + Vector3.ProjectOnPlane(transform.forward, Vector3.up) * (speed * time);
+            blastAt.y = floorY;
+            fuseLeft = FuseSeconds;
+            goesOffIn = fullFuse = time + FuseSeconds;
+            if (ring == null)
+            {
+                ring = new GameObject("BlastRing").AddComponent<LineRenderer>();
+                ring.transform.SetParent(transform, false);
+                ring.sharedMaterial = trail.sharedMaterial;
+                ring.loop = true;
+                ring.positionCount = RingPoints;
+                ring.alignment = LineAlignment.TransformZ;
+                ring.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                ring.startColor = ring.endColor = Enemy.OpenColor;
+            }
+            ring.transform.rotation = FlatRing;
+            for (int i = 0; i < RingPoints; i++)
+            {
+                float a = i * 2f * Mathf.PI / RingPoints;
+                ring.SetPosition(i, blastAt + new Vector3(Mathf.Cos(a) * radius, 0.03f, Mathf.Sin(a) * radius));
+            }
+        }
+
+        private void Blast()
+        {
+            Health player = MeleeAttacker.FindPlayer(Health.Active);
+            if (player != null && player.IsAlive)
+            {
+                var cam = Camera.main;
+                Vector3 p = cam != null ? cam.transform.position : player.transform.position; // the head: the rig root can be metres off
+                if (ShotRules.InBlast(blastAt, p, blastRadius) && !IncomingGuard.TryBlock(owner, blastAt, false))
+                {
+                    player.ApplyDamage(new DamageInfo(damage, blastAt, Vector3.up, owner, DamageType.Projectile));
+                    OnHit(blastAt, player);
+                    if (!player.IsInvulnerable) EventBus.Publish(new PlayerHit(damage, blastAt, owner != null ? owner.transform.position : blastAt));
+                }
+            }
+            Land(blastAt);
         }
 
         /// <summary>Pure: <paramref name="dir"/> bent toward <paramref name="to"/> by at most <paramref name="step"/> degrees and what is
@@ -318,6 +391,7 @@ namespace Ronin7.Enemies
 
             var damageable = other.GetComponentInParent<Health>();
             if (!ShouldDamage(owner, other.transform, damageable?.IsAlive ?? false)) return false;
+            if (blastRadius > 0f && other.GetComponentInParent<CharacterController>() != null) return false; // only the blast hurts, and only inside its ring
             if (other.GetComponentInParent<CharacterController>() != null && IncomingGuard.TryBlock(owner, point, false))
             {
                 EventBus.Publish(new ProjectileImpact(point, shape, reflected)); // P10-04a Spirit Blade guard eats the bolt: no damage, no PlayerHit
@@ -353,6 +427,10 @@ namespace Ronin7.Enemies
                 : firer.TryGetComponent(out Collider c) ? c.bounds.center : firer.transform.position + Vector3.up;
             transform.rotation = Quaternion.LookRotation(ReflectDirection(transform.position, aim, transform.forward));
             owner = playerRoot;
+            if (landed) { speed = launchSpeed; transform.position += Vector3.up * 0.2f; }
+            landed = false;
+            blastRadius = 0f;
+            if (ring != null) ring.enabled = false;
             speed *= 2f;
             gravity = 0f;
             homing = null;

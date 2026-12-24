@@ -4,8 +4,10 @@ using UnityEngine;
 namespace Ronin7.Enemies
 {
     /// <summary>P8-02: strike direction. Serialized: append-only. P8-03 adds the horizontal slashes (Left = blade
-    /// sweeps toward the body's left, Right = toward its right), Thrust (straight forward) and Low (knee-height sweep).</summary>
-    public enum StrikeDirection { Overhead, Aim, Left, Right, Thrust, Low }
+    /// sweeps toward the body's left, Right = toward its right), Thrust (straight forward) and Low (knee-height sweep).
+    /// Beta B3, one warning pose per ranged weapon: Draw (bow, side-on), Level (crossbow, held still along its aiming line), Plant (staff,
+    /// raised, then set down) and Lob (bomb, arm thrown back). Aim stays the blaster.</summary>
+    public enum StrikeDirection { Overhead, Aim, Left, Right, Thrust, Low, Draw, Level, Plant, Lob }
 
     /// <summary>P8-02: one strike of a pattern. Timings are multipliers of the body's own
     /// <see cref="EnemyDefinition"/> telegraph/active/recover times (1 = today's chop), so sector and Heat
@@ -25,6 +27,29 @@ namespace Ronin7.Enemies
         public float aoeRadius;
         /// <summary>The blaster's big shot: flies as <see cref="Ronin7.Combat.BulletShape.Charged"/> instead of the weapon's own bullet.</summary>
         public bool charged;
+
+        // Beta B3. Every field at 0 / false = a single shot at the player's chest at release, from the 5 to 7 m band, standing still.
+        /// <summary>The aim is fixed when the windup ends, with a line showing it: moving after that beats the shot.</summary>
+        public bool lockAim;
+        /// <summary>Aims where the player will be when the shot arrives (for a bomb: when it goes off).</summary>
+        public bool aimAhead;
+        /// <summary>Shots in this strike, seconds between them (0 = all at once) and the degrees they are spread over.</summary>
+        public int shots;
+        public float shotGap, spread;
+        /// <summary>Walks sideways through the whole attack at this share of the body's moveSpeed.</summary>
+        public float strafe;
+        /// <summary>Distance (m) this strike is used from; the shooter steps back under the min and walks up over the max.</summary>
+        public float rangeMin, rangeMax;
+        /// <summary>Extra attack cooldowns spent in Recover before the next attack: the opening.</summary>
+        public float reload;
+        /// <summary>Multiplies the damage of each shot.</summary>
+        public float power;
+        /// <summary>&gt; 0 = lands on the floor and goes off after <see cref="Projectile.FuseSeconds"/>, hitting only inside this radius (m).</summary>
+        public float blastRadius;
+        public int Shots => Mathf.Max(1, shots);
+        public float Power => power > 0f ? power : 1f;
+        public float KiteMin => rangeMin > 0f ? rangeMin : Enemy.KiteMin;
+        public float KiteMax => rangeMax > 0f ? rangeMax : Enemy.KiteMax;
         public static Strike Chop => new Strike { direction = StrikeDirection.Overhead, windup = 1f, active = 1f, recovery = 1f };
     }
 
@@ -34,6 +59,8 @@ namespace Ronin7.Enemies
         public string name = "Chop";
         [Tooltip("P8-03 weighted picker: relative chance of this pattern.")]
         public int weight = 1;
+        [Tooltip("Beta B3: never rolled; used instead of the others while the player stands in reach (the staff's jab).")]
+        public bool inReachOnly;
         public List<Strike> strikes = new List<Strike> { Strike.Chop };
     }
 
@@ -66,6 +93,8 @@ namespace Ronin7.Enemies
         public bool loosed;
         [Tooltip("What this weapon's shots look and sound like (BulletModels: mesh, trail, spin, curve).")]
         public Ronin7.Combat.BulletShape bullet;
+        [Tooltip("Bow: the glowing string's ends in the weapon's local space; it is drawn back during the windup. Zero = no string.")]
+        public Vector3 stringTop, stringBottom;
         public List<AttackPattern> patterns = new List<AttackPattern> { new AttackPattern() };
 
         /// <summary>Applies this weapon's stat mods to the body's (runtime, already-scaled) definition.</summary>

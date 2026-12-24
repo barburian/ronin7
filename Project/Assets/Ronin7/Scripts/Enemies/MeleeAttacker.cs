@@ -168,14 +168,17 @@ namespace Ronin7.Enemies
         private static readonly Vector3 RightWind = new Vector3(15f, -130f, 70f), RightHit = new Vector3(15f, 50f, 50f);
         private static readonly Vector3 ThrustWind = new Vector3(15f, 70f, 45f), ThrustHit = new Vector3(-25f, -5f, 0f);
         private static readonly Vector3 LowWind = new Vector3(5f, 110f, 0f), LowHit = new Vector3(5f, -80f, 0f);
+        private static readonly Vector3 PlantWind = new Vector3(-130f, 0f, 0f), PlantHit = AimEuler;
         private Vector3 WindEuler => WindupPose(restEuler, strike.direction switch
         {
             StrikeDirection.Aim => AimEuler, StrikeDirection.Left => LeftWind, StrikeDirection.Right => RightWind,
-            StrikeDirection.Thrust => ThrustWind, StrikeDirection.Low => LowWind, _ => windupEuler,
+            StrikeDirection.Thrust => ThrustWind, StrikeDirection.Low => LowWind,
+            StrikeDirection.Draw => AimEuler, StrikeDirection.Level => AimEuler, StrikeDirection.Plant => PlantWind, _ => windupEuler,
         }, strike.unparryable, heavyArmScale);
         // P8-04: a dodge-only strike draws back 1.5x as far (arm and torso), so it reads without colour.
         private const float HeavyPoseScale = 1.5f;
-        private float WindBody => strike.unparryable ? HeavyPoseScale : 1f;
+        private float WindBody => strike.unparryable ? HeavyPoseScale
+            : strike.direction == StrikeDirection.Level ? 0f : strike.direction == StrikeDirection.Draw ? -0.4f : 1f; // square behind the crossbow, bow shoulder forward
         /// <summary>Pure (P8-04): the windup pose, exaggerated from rest for a dodge-only (unparryable) strike.</summary>
         public static Vector3 WindupPose(Vector3 rest, Vector3 wind, bool unparryable, float scale = HeavyPoseScale)
             => unparryable ? rest + (wind - rest) * scale : wind;
@@ -191,18 +194,34 @@ namespace Ronin7.Enemies
         /// <summary>Pure (P8-04): windup-sound pitch by weapon length (m): short blades chirp, polearms growl.</summary>
         public static float WindupPitch(float tipLength) => Mathf.Clamp(1.4f - 0.45f * tipLength, 0.7f, 1.4f);
 
+        private bool HasString => weaponKit != null && weaponKit.stringTop != weaponKit.stringBottom;
+
         private void UpdateEdge()
         {
             if (bladeEdge == null) return;
-            float i = EdgeIntensity(timer, telegraph, pulsePhase, GameSettings.Active.ReduceFlashes);
+            bool set = state == State.Active; // a shot keeps its glow until it leaves
+            float i = set ? 1f : EdgeIntensity(timer, telegraph, pulsePhase, GameSettings.Active.ReduceFlashes);
             bladeEdge.enabled = true;
+            if (strike.lockAim) // thin and dim while it follows you, thick and white once it is fixed
+            {
+                bladeEdge.startColor = bladeEdge.endColor = set ? Color.white : new Color(1f, 0.4f, 0.1f, 1f);
+                bladeEdge.widthMultiplier = set ? 0.035f : 0.015f;
+                return;
+            }
+            if (HasString) // brighter than a blade's edge: most of it is behind the archer
+            {
+                bladeEdge.startColor = bladeEdge.endColor = new Color(i, 0.8f * i, 0.4f * i, i);
+                bladeEdge.widthMultiplier = Mathf.Lerp(0.03f, 0.1f, i);
+                return;
+            }
             bladeEdge.startColor = bladeEdge.endColor = new Color(i, 0.55f * i, 0.2f * i, i);
             bladeEdge.widthMultiplier = Mathf.Lerp(0.04f, 0.14f, i); // peak ~3x a sword blade so a halo shows around white steel (additive orange on white saturates)
         }
         private Vector3 StrikeEuler => strike.direction switch
         {
             StrikeDirection.Aim => AimEuler, StrikeDirection.Left => LeftHit, StrikeDirection.Right => RightHit,
-            StrikeDirection.Thrust => ThrustHit, StrikeDirection.Low => LowHit, _ => strikeEuler,
+            StrikeDirection.Thrust => ThrustHit, StrikeDirection.Low => LowHit,
+            StrikeDirection.Draw => AimEuler, StrikeDirection.Level => AimEuler, StrikeDirection.Lob => AimEuler, StrikeDirection.Plant => PlantHit, _ => strikeEuler,
         };
         /// <summary>P8-03 preview hook (editor captures, P8-04 telegraph tuning): hold a direction's full windup or landed
         /// strike pose without touching the state machine.</summary>
@@ -213,7 +232,11 @@ namespace Ronin7.Enemies
             if (landed) PoseWeapon(WindEuler, StrikeEuler, 1f); else PoseWeapon(restEuler, WindEuler, 1f);
         }
         /// <summary>The strike the next attack uses: a held peek, consumed by <see cref="BeginAttack"/>.</summary>
-        protected internal virtual Strike NextStrike() => Strikes != null ? Strikes.Peek : Strike.Chop;
+        protected internal virtual Strike NextStrike() => Picker != null ? Picker.Peek : Strike.Chop;
+        private StrikeSequencer closeStrikes;
+        /// <summary>Beta B3: the player is in reach, so an <see cref="AttackPattern.inReachOnly"/> pattern takes over (Enemy sets it while chasing).</summary>
+        protected bool useCloseStrikes;
+        private StrikeSequencer Picker => useCloseStrikes && closeStrikes != null ? closeStrikes : Strikes;
         private float StrikeActive => ActiveTime * strike.active;
         /// <summary>P13-18: seconds the landed strike is held before Recover starts (it used to stand still for 0.65 x Active).</summary>
         internal const float StrikeHold = 0.2f;
@@ -224,7 +247,11 @@ namespace Ronin7.Enemies
         protected float StrikeCut => StrikeActive - StrikeEnd;
         /// <summary>Windup or Active, plus the part of Recover that was Active before P13-18: the CounterHit window keeps its length.</summary>
         protected bool AttackOpen => state == State.Windup || state == State.Active || (state == State.Recover && timer < StrikeCut);
-        protected float StrikeRecover => RecoverTime * strike.recovery;
+        protected float StrikeRecover => RecoverTime * strike.recovery + ReloadTime;
+        /// <summary>Beta B3: extra seconds of Recover after this strike.</summary>
+        protected virtual float ReloadTime => 0f;
+        /// <summary>A shooter lowers its weapon at the usual speed and keeps it down for the rest of a long reload.</summary>
+        private float SettleTime => strike.Ranged && weaponKit != null ? Mathf.Min(RecoverTime, StrikeRecover) : StrikeRecover;
 
         /// <summary>P8-02: bind the composed kit. A guard renderer (the shield) becomes the archetype mark. P8-03: the
         /// off-hand's patterns (Shield bash) join the main hand's for picking, in a per-enemy copy (the assets are shared);
@@ -236,7 +263,10 @@ namespace Ronin7.Enemies
             if (guardMark != null) archetypeMark = guardMark;
             var all = new System.Collections.Generic.List<AttackPattern>(main.patterns);
             if (off != null && off != main) all.AddRange(off.patterns);
+            var near = all.FindAll(p => p.inReachOnly);
+            all.RemoveAll(p => p.inReachOnly);
             Strikes = new StrikeSequencer(all, new System.Random(Random.Range(0, int.MaxValue)));
+            closeStrikes = near.Count > 0 ? new StrikeSequencer(near, new System.Random(Random.Range(0, int.MaxValue))) : null;
         }
         // Body material reads _RimColor/_FlashAmount (GrittyCyber). False for e.g. SamuraiToon bodies, whose
         // own material _RimColor must not be overridden by an MPB black.
@@ -316,6 +346,8 @@ namespace Ronin7.Enemies
 
         /// <summary>Runs at the end of Active, after the LandHit check, before the Recover transition.</summary>
         protected virtual void OnActiveEnd() { }
+        /// <summary>Beta B3: every Active frame of a shot from a held weapon (the lock and the earlier shots of a burst).</summary>
+        protected virtual void OnShotTick() { }
 
         /// <summary>Extra death pose (e.g. lock the weapon at strike before the body topples).</summary>
         protected virtual void OnDeathPose() { }
@@ -363,7 +395,7 @@ namespace Ronin7.Enemies
         internal float PhaseProgress => state switch
         {
             State.Windup => Mathf.Clamp01(timer / telegraph), State.Active => StrikeProgress(timer),
-            State.Recover => Mathf.Clamp01(timer / StrikeRecover), State.Stagger => Mathf.Clamp01(timer / staggerLen), _ => 0f,
+            State.Recover => Mathf.Clamp01(timer / SettleTime), State.Stagger => Mathf.Clamp01(timer / staggerLen), _ => 0f,
         };
         // 0..StrikeFraction up to the hit as before; the shorter hold then runs through the rest, so the follow-through is not cut off.
         private float StrikeProgress(float t)
@@ -519,6 +551,7 @@ namespace Ronin7.Enemies
                     float strikeT = StrikePoseProgress(timer, StrikeActive);
                     PoseWeapon(WindEuler, StrikeEuler, strikeT);
                     PoseBody(WindBody, -StrikeLunge, strikeT);
+                    if (strike.Ranged && weaponKit != null) { UpdateEdge(); OnShotTick(); }
                     // P2-10 (BUG-29): land the hit when the strike pose lands (end of its ease-out arc),
                     // not 0.65 x Active later; the rest of Active is follow-through.
                     if (!strikeResolved && strikeT >= 1f)
@@ -535,11 +568,11 @@ namespace Ronin7.Enemies
 
                 case State.Recover:
                     // P2-11: eased (not linear) settle so the pose doesn't kink into the walk; same duration.
-                    float settle = Mathf.SmoothStep(0f, 1f, timer / StrikeRecover);
+                    float settle = Mathf.SmoothStep(0f, 1f, timer / SettleTime);
                     PoseWeapon(StrikeEuler, restEuler, settle);
                     PoseBody(-StrikeLunge, 0f, settle);
-                    Tint(Color.Lerp(StrikeColor, IdleColor, timer / StrikeRecover),
-                         Color.Lerp(StrikeColor * 2.5f, RestRim, timer / StrikeRecover));
+                    Tint(Color.Lerp(StrikeColor, IdleColor, timer / SettleTime),
+                         Color.Lerp(StrikeColor * 2.5f, RestRim, timer / SettleTime));
                     if (timer >= StrikeRecover) Enter(StateAfterRecover);
                     break;
 
@@ -584,12 +617,27 @@ namespace Ronin7.Enemies
         // After all pose/animator writes, so the edge tracks the real blade tip. Only runs the work while visible.
         protected virtual void LateUpdate() => DrawEdge();
 
+        /// <summary>Beta B3: far end of a <see cref="Strike.lockAim"/> strike's aiming line.</summary>
+        protected virtual Vector3 AimLineEnd => SwingTrackPoint.position;
+
         internal void DrawEdge()
         {
             if (bladeEdge == null || !bladeEdge.enabled) return;
             Transform tip = SwingTrackPoint;
             Transform from = EdgeBase;
             if (from == null || tip == null) return;
+            if (strike.lockAim) { bladeEdge.SetPosition(0, tip.position); bladeEdge.SetPosition(1, AimLineEnd); return; }
+            bool bow = HasString && tip.parent != null;
+            if (bladeEdge.positionCount != (bow ? 3 : 2)) bladeEdge.positionCount = bow ? 3 : 2;
+            if (bow)
+            {
+                Vector3 mid = (weaponKit.stringTop + weaponKit.stringBottom) * 0.5f;
+                float draw = state == State.Active ? 1f : WindupPoseProgress(timer, telegraph);
+                bladeEdge.SetPosition(0, tip.parent.TransformPoint(weaponKit.stringTop));
+                bladeEdge.SetPosition(1, tip.parent.TransformPoint(mid) - transform.forward * (0.35f * draw));
+                bladeEdge.SetPosition(2, tip.parent.TransformPoint(weaponKit.stringBottom));
+                return;
+            }
             bladeEdge.SetPosition(0, from.position);
             bladeEdge.SetPosition(1, tip.position);
         }
@@ -629,14 +677,15 @@ namespace Ronin7.Enemies
             OnBeginAttack();
             // P4-09 Quick Telegraph shortens the base (floor 0.6 s) before the off-cone grace is added.
             strike = NextStrike();
-            Strikes?.Consume(); // P8-03: advance the held peek (combo strike or next pattern)
+            Picker?.Consume(); // P8-03: advance the held peek (combo strike or next pattern)
             telegraph = TelegraphFor(Heat.Telegraph(Difficulty.Telegraph(TelegraphTime * strike.windup, RunState.Difficulty), RunState.HeatRankOf(HeatRank.QuickTelegraph)), AngleFromPlayerForward()); // R13 mode first, then Heat (its 0.6 s floor wins)
             Log("telegraph");
             deflectedThisSwing = false;
             strikeResolved = false;
             Enter(State.Windup);
             EventBus.Publish(new AttackWindupStarted(weapon != null ? weapon.position : transform.position, gameObject,
-                weaponKit != null ? WindupPitch(weaponKit.tip.magnitude) : 1f, strike.unparryable, strike.Ranged));
+                weaponKit != null ? WindupPitch(weaponKit.tip.magnitude) : 1f, strike.unparryable, strike.Ranged,
+                strike.charged ? BulletShape.Charged : weaponKit != null ? weaponKit.bullet : BulletShape.Orb));
         }
 
         /// <summary>Yaw angle between the player's view direction and this enemy (0 when unknown).</summary>

@@ -21,17 +21,31 @@ MonoBehaviour:
   ranged: 1
   loosed: 1
   bullet: 2
+  stringTop: {x: 0, y: 0, z: 0}
+  stringBottom: {x: 0, y: 0, z: 0}
   patterns:
-  - name: Bolt
+  - name: Locked bolt
     weight: 1
+    inReachOnly: 0
     strikes:
-    - direction: 1
-      windup: 0.6
+    - direction: 7
+      windup: 0.75
       active: 1
-      recovery: 2.5
-      boltSpeed: 10
+      recovery: 3.3
+      boltSpeed: 16
       boltGravity: 0
       boltRadius: 0.06
       unparryable: 0
       aoeRadius: 0
       charged: 0
+      lockAim: 1
+      aimAhead: 0
+      shots: 0
+      shotGap: 0
+      spread: 0
+      strafe: 0
+      rangeMin: 6
+      rangeMax: 8
+      reload: 0
+      power: 1.25
+      blastRadius: 0

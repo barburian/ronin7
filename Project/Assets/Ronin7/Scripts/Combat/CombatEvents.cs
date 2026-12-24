@@ -48,8 +48,10 @@ namespace Ronin7.Combat
         public readonly bool Heavy;
         /// <summary>The strike being wound up is a shot, whatever body carries the weapon.</summary>
         public readonly bool Ranged;
-        public AttackWindupStarted(Vector3 point, GameObject attacker, float pitch = 1f, bool heavy = false, bool ranged = false)
-        { Point = point; Attacker = attacker; Pitch = pitch; Heavy = heavy; Ranged = ranged; }
+        /// <summary>Which bullet is coming: every ranged weapon has its own warning sound.</summary>
+        public readonly BulletShape Shape;
+        public AttackWindupStarted(Vector3 point, GameObject attacker, float pitch = 1f, bool heavy = false, bool ranged = false, BulletShape shape = BulletShape.Orb)
+        { Shape = shape; Point = point; Attacker = attacker; Pitch = pitch; Heavy = heavy; Ranged = ranged; }
     }
 
     /// <summary>What a shot looks and sounds like. Serialized in the weapon data: append-only; Orb (0) = a shooter without a weapon.</summary>

@@ -466,7 +466,24 @@ namespace Ronin7.Audio
         private void OnHitResisted(HitResisted e) { latch.Mark(e.Victim); PlayAt(hitResisted, e.Point, 1f, Vary()); }
         private void OnWeaknessExploited(WeaknessExploited e) { duck.Trigger(Time.unscaledTime); latch.Mark(e.Victim); PlayAt(weaknessHit, e.Point, ExploitGain); }
 
-        private void OnAttackWindup(AttackWindupStarted e) => PlayAt(PickWindup(e.Heavy, e.Ranged, windupHeavy, windupRanged, WindupFor(e.Attacker)), e.Point, 1f, e.Pitch);
+        private void OnAttackWindup(AttackWindupStarted e)
+        {
+            var (clip, pitch) = e.Ranged ? ShotWarning(e.Shape) : (null, 1f);
+            if (clip != null) PlayAt(clip, e.Point, 1f, pitch);
+            else PlayAt(PickWindup(e.Heavy, e.Ranged, windupHeavy, windupRanged, WindupFor(e.Attacker)), e.Point, 1f, e.Pitch);
+        }
+
+        /// <summary>Beta B3: each ranged weapon warns with its own sound, so you know what is coming before you turn round. Null = the shared cue.</summary>
+        internal (AudioClip clip, float pitch) ShotWarning(BulletShape shape) => shape switch
+        {
+            BulletShape.Arrow => (skillBladeThrow, 0.55f),   // the string pulled back
+            BulletShape.Bolt => (skillChainHook, 1.5f),      // the crank
+            BulletShape.Energy => (windupRanged, 1.4f),
+            BulletShape.Charged => (windupRanged, 0.7f),
+            BulletShape.Swirl => (skillSpiritBlade, 0.7f),
+            BulletShape.Grenade => (skillChargedSlash, 1.3f),
+            _ => (null, 1f),
+        };
 
         /// <summary>Pure: dodge-only wins, then a shot, then the attacker's own voice; an empty slot falls through.</summary>
         internal static AudioClip PickWindup(bool heavy, bool ranged, AudioClip heavyClip, AudioClip rangedClip, AudioClip own) =>

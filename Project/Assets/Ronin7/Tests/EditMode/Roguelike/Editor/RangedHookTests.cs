@@ -19,7 +19,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
         public void SetUp()
         {
             calls = 0;
-            Enemy.FireProjectile = (owner, pos, rot, speed, dmg, life, radius, col, grav, shape) => { calls++; lastSpeed = speed; lastGravity = grav; };
+            Enemy.FireProjectile = (owner, pos, rot, speed, dmg, life, radius, col, grav, shape, blast) => { calls++; lastSpeed = speed; lastGravity = grav; };
         }
 
         [TearDown] public void TearDown() => Enemy.FireProjectile = null;
@@ -105,7 +105,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
                         if (s.Ranged)
                         {
                             ranged++;
-                            Assert.That(s.boltSpeed, Is.GreaterThan(0f).And.LessThanOrEqualTo(12f), kit.main.name);
+                            Assert.That(s.boltSpeed, Is.GreaterThan(0f).And.LessThanOrEqualTo(s.lockAim ? 16f : 12f), kit.main.name); // a locked aim shows its line first
                             Assert.IsTrue(kit.main.ranged, kit.main.name + " has a ranged strike but the kit flag is off");
                         }
             Assert.Greater(ranged, 0);
@@ -136,7 +136,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             const float eyes = 1.6f, speed = 10f, radius = 0.25f;
             Vector3 muzzle = Vector3.zero;
             Vector3 dir = Vector3.zero;
-            Enemy.FireProjectile = (owner, pos, rot, sp, dmg, life, r, col, grav, shape) => { muzzle = pos; dir = rot * Vector3.forward; };
+            Enemy.FireProjectile = (owner, pos, rot, sp, dmg, life, r, col, grav, shape, blast) => { muzzle = pos; dir = rot * Vector3.forward; };
             GameObject shooter = new GameObject("shooter"), camGo = null;
             Camera old = Camera.main;
             shooter.SetActive(false);

@@ -21,32 +21,15 @@ MonoBehaviour:
   ranged: 1
   loosed: 0
   bullet: 3
+  stringTop: {x: 0, y: 0, z: 0}
+  stringBottom: {x: 0, y: 0, z: 0}
   patterns:
   - name: Burst
     weight: 2
+    inReachOnly: 0
     strikes:
     - direction: 1
       windup: 0.8
-      active: 1
-      recovery: 0.3
-      boltSpeed: 6
-      boltGravity: 0
-      boltRadius: 0.1
-      unparryable: 0
-      aoeRadius: 0
-      charged: 0
-    - direction: 1
-      windup: 0.15
-      active: 1
-      recovery: 0.3
-      boltSpeed: 6
-      boltGravity: 0
-      boltRadius: 0.1
-      unparryable: 0
-      aoeRadius: 0
-      charged: 0
-    - direction: 1
-      windup: 0.15
       active: 1
       recovery: 1
       boltSpeed: 6
@@ -55,8 +38,20 @@ MonoBehaviour:
       unparryable: 0
       aoeRadius: 0
       charged: 0
+      lockAim: 0
+      aimAhead: 0
+      shots: 3
+      shotGap: 0.17
+      spread: 4
+      strafe: 0.6
+      rangeMin: 4
+      rangeMax: 6
+      reload: 1
+      power: 0
+      blastRadius: 0
   - name: Charged
     weight: 1
+    inReachOnly: 0
     strikes:
     - direction: 1
       windup: 1.4
@@ -68,3 +63,14 @@ MonoBehaviour:
       unparryable: 0
       aoeRadius: 0
       charged: 1
+      lockAim: 0
+      aimAhead: 0
+      shots: 0
+      shotGap: 0
+      spread: 0
+      strafe: 0.6
+      rangeMin: 4
+      rangeMax: 6
+      reload: 1
+      power: 0
+      blastRadius: 0

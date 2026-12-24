@@ -21,11 +21,14 @@ MonoBehaviour:
   ranged: 1
   loosed: 0
   bullet: 5
+  stringTop: {x: 0, y: 0, z: 0}
+  stringBottom: {x: 0, y: 0, z: 0}
   patterns:
-  - name: Bolt cast
-    weight: 2
+  - name: Orbs
+    weight: 1
+    inReachOnly: 0
     strikes:
-    - direction: 1
+    - direction: 8
       windup: 1.2
       active: 1
       recovery: 1
@@ -35,8 +38,20 @@ MonoBehaviour:
       unparryable: 0
       aoeRadius: 0
       charged: 0
+      lockAim: 0
+      aimAhead: 0
+      shots: 2
+      shotGap: 0.35
+      spread: 0
+      strafe: 0
+      rangeMin: 0
+      rangeMax: 0
+      reload: 1.2
+      power: 0.7
+      blastRadius: 0
   - name: Jab
     weight: 1
+    inReachOnly: 1
     strikes:
     - direction: 4
       windup: 1
@@ -48,3 +63,14 @@ MonoBehaviour:
       unparryable: 0
       aoeRadius: 0
       charged: 0
+      lockAim: 0
+      aimAhead: 0
+      shots: 0
+      shotGap: 0
+      spread: 0
+      strafe: 0
+      rangeMin: 0
+      rangeMax: 0
+      reload: 0
+      power: 0
+      blastRadius: 0

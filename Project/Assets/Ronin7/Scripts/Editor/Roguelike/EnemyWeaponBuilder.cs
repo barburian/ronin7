@@ -146,6 +146,13 @@ namespace Ronin7.EditorTools
             boltSpeed = speed, boltGravity = gravity, boltRadius = radius, charged = charged,
         };
 
+        /// <summary>Beta B3: upper end of the bow's string (local; the lower one mirrors it).</summary>
+        public static readonly Vector3 BowString = new Vector3(0f, 0.19f, 0.64f);
+
+        private delegate void Tune(ref Strike s);
+        private static Strike Style(Strike s, StrikeDirection pose, Tune tune = null) { s.direction = pose; tune?.Invoke(ref s); return s; }
+        private static void Walk(ref Strike s) { s.strafe = 0.6f; s.reload = 1f; s.rangeMin = 4f; s.rangeMax = 6f; }
+
         // P8-03 melee strike: windup multiplier on the body's telegraph; dodge = unparryable (a blade parry won't stop it).
         private static Strike Hit(StrikeDirection d, float windup, bool dodge = false, float recovery = 1f) => new Strike
         {
@@ -177,15 +184,16 @@ namespace Ronin7.EditorTools
                                 Pat("Low sweep", 1, Hit(StrikeDirection.Low, 1.3f, dodge: true)) },
             "Claws" => new[] { Pat("Swipe", 2, Hit(StrikeDirection.Right, 1f)),
                                Pat("Double swipe", 1, Hit(StrikeDirection.Left, 0.8f), Hit(StrikeDirection.Right, 0.8f)) },
-            "Bow" => new[] { Pat("Aimed", 2, Shot(1.5f, 1f, 8f, 6f, 0.1f)), Pat("Snap", 1, Shot(0.8f, 1f, 10f, 3f, 0.1f)) },
-            "Crossbow" => new[] { Pat("Bolt", 1, Shot(0.6f, 2.5f, 10f, 0f, 0.06f)) },
-            // Burst shots 1-2 recover at 0.3x so the 3 bolts read as one burst, not three separate attacks.
-            "Blaster" => new[] { Pat("Burst", 2, Shot(0.8f, 0.3f, 6f, 0f, 0.1f), Shot(0.15f, 0.3f, 6f, 0f, 0.1f), Shot(0.15f, 1f, 6f, 0f, 0.1f)),
-                                 Pat("Charged", 1, Shot(1.4f, 1f, 3f, 0f, 0.25f, charged: true)) },
+            // Beta B3: damage x shots per full cycle stays at what each weapon did before (RangedStyleTests pins it).
+            "Bow" => new[] { Pat("Draw", 1, Style(Shot(1.2f, 1f, 8f, 6f, 0.1f), StrikeDirection.Draw)) },
+            "Crossbow" => new[] { Pat("Locked bolt", 1, Style(Shot(0.75f, 3.3f, 16f, 0f, 0.06f), StrikeDirection.Level, (ref Strike s) => { s.lockAim = true; s.power = 1.25f; s.rangeMin = 6f; s.rangeMax = 8f; })) },
+            "Blaster" => new[] { Pat("Burst", 2, Style(Shot(0.8f, 1f, 6f, 0f, 0.1f), StrikeDirection.Aim, (ref Strike s) => { s.shots = 3; s.shotGap = 0.17f; s.spread = 4f; Walk(ref s); })),
+                                 Pat("Charged", 1, Style(Shot(1.4f, 1f, 3f, 0f, 0.25f, charged: true), StrikeDirection.Aim, Walk)) },
             "Banner" => new[] { Pat("Banner jab", 1, Hit(StrikeDirection.Thrust, 1.3f)) }, // P8-06: weak, slow
             // P13-09 Sapper: a slow, high-ish lob (7 m/s under 5 m/s^2 reaches the 7 m kite band) that a swing bats back (Projectile reflect).
-            "Bomb" => new[] { Pat("Lob", 1, Shot(1.3f, 1.2f, 7f, 5f, 0.16f)) },
-            "Staff" => new[] { Pat("Bolt cast", 2, Shot(1.2f, 1f, 4f, 0f, 0.12f)), Pat("Jab", 1, Hit(StrikeDirection.Thrust, 1f)) },
+            "Bomb" => new[] { Pat("Lob", 1, Style(Shot(1.65f, 1.2f, 7f, 5f, 0.16f), StrikeDirection.Lob, (ref Strike s) => { s.active = 0.3f; s.aimAhead = true; s.blastRadius = 1.3f; })) },
+            "Staff" => new[] { Pat("Orbs", 1, Style(Shot(1.2f, 1f, 4f, 0f, 0.12f), StrikeDirection.Plant, (ref Strike s) => { s.shots = 2; s.shotGap = 0.35f; s.power = 0.7f; s.reload = 1.2f; })),
+                               new AttackPattern { name = "Jab", weight = 1, inReachOnly = true, strikes = new System.Collections.Generic.List<Strike> { Hit(StrikeDirection.Thrust, 1f) } } },
             _ => new[] { new AttackPattern() },
         };
 
@@ -303,6 +311,7 @@ namespace Ronin7.EditorTools
                 def.ranged = def.patterns.Exists(p => p.strikes.Exists(k => k.Ranged));
                 def.loosed = spec.name is "Bow" or "Crossbow" or "Bomb";
                 def.bullet = BulletFor(spec.name);
+                if (spec.name == "Bow") { def.stringTop = BowString; def.stringBottom = Vector3.Scale(BowString, new Vector3(1f, 1f, -1f)); }
                 def.forearm = spec.name == "Shield";
                 if (spec.parts != null)
                 {

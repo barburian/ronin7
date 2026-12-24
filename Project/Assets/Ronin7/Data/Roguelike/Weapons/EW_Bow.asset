@@ -21,12 +21,15 @@ MonoBehaviour:
   ranged: 1
   loosed: 1
   bullet: 1
+  stringTop: {x: 0, y: 0.19, z: 0.64}
+  stringBottom: {x: 0, y: 0.19, z: -0.64}
   patterns:
-  - name: Aimed
-    weight: 2
+  - name: Draw
+    weight: 1
+    inReachOnly: 0
     strikes:
-    - direction: 1
-      windup: 1.5
+    - direction: 6
+      windup: 1.2
       active: 1
       recovery: 1
       boltSpeed: 8
@@ -35,16 +38,14 @@ MonoBehaviour:
       unparryable: 0
       aoeRadius: 0
       charged: 0
-  - name: Snap
-    weight: 1
-    strikes:
-    - direction: 1
-      windup: 0.8
-      active: 1
-      recovery: 1
-      boltSpeed: 10
-      boltGravity: 3
-      boltRadius: 0.1
-      unparryable: 0
-      aoeRadius: 0
-      charged: 0
+      lockAim: 0
+      aimAhead: 0
+      shots: 0
+      shotGap: 0
+      spread: 0
+      strafe: 0
+      rangeMin: 0
+      rangeMax: 0
+      reload: 0
+      power: 0
+      blastRadius: 0

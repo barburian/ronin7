@@ -29,12 +29,12 @@ namespace Ronin7.Enemies
         private readonly List<Projectile> liveOrder = new(); // FIFO so we can evict the oldest if starved
         private bool warnedStarvation; // one-shot guard so a starved pool warns once, not every frame
 
-        private System.Action<GameObject, Vector3, Quaternion, float, float, float, float, Color, float, BulletShape> hook;
+        private System.Action<GameObject, Vector3, Quaternion, float, float, float, float, Color, float, BulletShape, float> hook;
 
         // P8-02c: armed enemies (Ronin7.Enemies, which cannot see Ship) fire through this static hook.
         private void OnEnable()
         {
-            hook = (o, pos, rot, spd, dmg, life, rad, col, grav, shape) => Fire(o, pos, rot, spd, dmg, life, rad, col, null, grav, shape);
+            hook = (o, pos, rot, spd, dmg, life, rad, col, grav, shape, blast) => Fire(o, pos, rot, spd, dmg, life, rad, col, null, grav, shape, blast);
             Ronin7.Enemies.Enemy.FireProjectile = hook;
         }
 
@@ -62,7 +62,7 @@ namespace Ronin7.Enemies
         /// universe transform = moving-world space (enemies).
         /// </summary>
         public Projectile Fire(GameObject owner, Vector3 worldPosition, Quaternion worldRotation,
-            float speed, float damage, float lifetime, float radius, Color color, Transform parent, float gravity = 0f, BulletShape shape = BulletShape.Orb)
+            float speed, float damage, float lifetime, float radius, Color color, Transform parent, float gravity = 0f, BulletShape shape = BulletShape.Orb, float blastRadius = 0f)
         {
             Projectile bolt = available.Count > 0 ? available.Dequeue() : EvictOldest();
             // Defensive: EvictOldest only returns null when no bolt is live, which can't happen while
@@ -71,7 +71,7 @@ namespace Ronin7.Enemies
 
             bolt.IsPooled = false;
             liveOrder.Add(bolt);
-            bolt.Launch(this, owner, worldPosition, worldRotation, speed, damage, lifetime, radius, color, parent, gravity, shape);
+            bolt.Launch(this, owner, worldPosition, worldRotation, speed, damage, lifetime, radius, color, parent, gravity, shape, blastRadius);
             return bolt;
         }
 

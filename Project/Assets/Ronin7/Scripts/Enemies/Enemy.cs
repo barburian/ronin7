@@ -466,8 +466,9 @@ namespace Ronin7.Enemies
         // original per-case FacePlayer placement.
         protected override void BeforeStateTick()
         {
-            if (state == State.Idle || state == State.Chase || state == State.Windup)
+            if (state == State.Idle || state == State.Chase || state == State.Windup || (CurrentStrike.strafe > 0f && (state == State.Active || state == State.Recover)))
                 FacePlayer();
+            StrafeTick();
             aroundCover = false; // the chase tick sets it again while a piece stands in the way
             if (state != State.Chase)
             {
@@ -533,6 +534,19 @@ namespace Ronin7.Enemies
             if (displaceLeft <= 0f) Displace(transform.forward * (chaseSpeed * dt), 0f); // never cancels a running slide
         }
 
+        // Beta B3: walks sideways through a Strike.strafe attack; turns round at a wall or a piece of cover.
+        private float strafeSpeed, strafeSide;
+        private const float StrafeProbe = 0.7f;
+        private void StrafeTick()
+        {
+            if (CurrentStrike.strafe <= 0f || (state != State.Windup && state != State.Active && state != State.Recover)) { strafeSpeed = 0f; return; }
+            if (strafeSide == 0f) strafeSide = Random.value < 0.5f ? -1f : 1f;
+            Vector3 p = transform.position, probe = p + transform.right * (strafeSide * StrafeProbe);
+            if (ClampToArena(probe, arenaHalfExtent) != probe || Cover.PushOut(probe, BodyRadius) != probe) { strafeSide = -strafeSide; strafeSpeed = 0f; return; }
+            strafeSpeed = MovementSmoothing.StepSpeed(strafeSpeed, CurrentStrike.strafe * definition.moveSpeed, definition.acceleration, definition.deceleration, Time.deltaTime);
+            if (displaceLeft <= 0f) transform.position = p + transform.right * (strafeSide * strafeSpeed * Time.deltaTime);
+        }
+
         protected override void OnIdleTick()
         {
             // Brief settle on spawn before chasing (original used a dedicated Idle→Chase
@@ -545,6 +559,7 @@ namespace Ronin7.Enemies
             base.Update();
             if (IsBoss && state != State.Dead) TickBossGuard();
             TickWeakMarks();
+            if (CurrentStrike.aimAhead && (state == State.Windup || state == State.Active)) TrackHead(Time.deltaTime);
             if (hovering && state != State.Dead) HoverTick(Time.deltaTime);
             if (displaceLeft <= 0f) return;
             if (state == State.Dead || (state == State.Stagger && !displaceForced)) { displaceLeft = 0f; return; } // a deflected lunge stops
@@ -557,6 +572,7 @@ namespace Ronin7.Enemies
 
         protected override void OnBeginAttack()
         {
+            shotsFired = 0; aimLocked = false; headVelocity = Vector3.zero; headSeen = false;
             if (Time.time > chainDeadline) { chainDone = 0; comboCut = 0f; } // a broken chain (parry/flinch) starts fresh
             if (BossGuarded) guardArmed = true;
             else openingLeft = bossTotalHealth * OpeningShare;
@@ -579,9 +595,11 @@ namespace Ronin7.Enemies
             Vector3 to = target.transform.position - transform.position;
             to.y = 0f;
             float dist = to.magnitude;
-            bool ranged = NextStrike().Ranged;
-            float range = ranged ? KiteMax : HoldRange; // P8-02c: shooters hold off at KiteMax
-            if (ranged && dist < KiteMin && Time.time >= nextBackstep && state == State.Chase)
+            useCloseStrikes = dist <= definition.attackRange && Time.time >= nextAttackTime; // not ready yet = back away as a shooter
+            Strike next = NextStrike();
+            bool ranged = next.Ranged;
+            float range = ranged ? next.KiteMax : HoldRange; // P8-02c: shooters hold off at KiteMax
+            if (ranged && dist < next.KiteMin && Time.time >= nextBackstep && state == State.Chase)
             {
                 nextBackstep = Time.time + 1.5f;
                 Displace(-to / Mathf.Max(dist, 1e-3f) * 1.5f, 0.35f);
@@ -708,8 +726,8 @@ namespace Ronin7.Enemies
                 direction = StrikeDirection.Overhead, windup = 1.8f, active = 1f, recovery = 1.6f, unparryable = true, aoeRadius = radius } },
         };
 
-        /// <summary>P8-02c: wired by ProjectilePool (Enemies cannot see Ship): owner, muzzle, rotation, speed, damage, life, radius, colour, gravity, shape.</summary>
-        public static System.Action<GameObject, Vector3, Quaternion, float, float, float, float, Color, float, BulletShape> FireProjectile;
+        /// <summary>P8-02c: wired by ProjectilePool (Enemies cannot see Ship): owner, muzzle, rotation, speed, damage, life, radius, colour, gravity, shape, blast radius.</summary>
+        public static System.Action<GameObject, Vector3, Quaternion, float, float, float, float, Color, float, BulletShape, float> FireProjectile;
         public const float KiteMin = 5f, KiteMax = 7f;
         /// <summary>Bolts aim at the upper chest: the body capsule ends at the eyes, so one aimed there slid over a standing player.</summary>
         internal const float AimBelowEyes = 0.3f;
@@ -729,25 +747,82 @@ namespace Ronin7.Enemies
             return flat / x * Mathf.Cos(theta) + Vector3.up * Mathf.Sin(theta);
         }
 
+        private int shotsFired;
+        private bool aimLocked, headSeen;
+        private Vector3 lockedAim, headAt, headVelocity;
+
+        /// <summary>The player's upper chest right now.</summary>
+        private Vector3 AimPoint(Vector3 muzzle)
+        {
+            var cam = Camera.main;
+            return cam != null ? cam.transform.position + Vector3.down * AimBelowEyes
+                : target != null ? target.transform.position + Vector3.up * (1.6f - AimBelowEyes) : muzzle + transform.forward * 5f;
+        }
+
+        // World seconds on purpose: in slow time the player really covers more ground per second of flight.
+        private void TrackHead(float dt)
+        {
+            Vector3 p = AimPoint(transform.position);
+            if (headSeen && dt > 0f) headVelocity = Vector3.Lerp(headVelocity, Vector3.ClampMagnitude((p - headAt) / dt, ShotRules.MaxLeadSpeed), 1f - Mathf.Exp(-8f * dt));
+            headAt = p;
+            headSeen = true;
+        }
+
+        /// <summary>Launch direction for <paramref name="s"/>: at <paramref name="chest"/>, ahead of it, or at the floor under either.</summary>
+        internal Vector3 AimDirection(Strike s, Vector3 muzzle, Vector3 chest)
+        {
+            Vector3 aim = chest;
+            if (s.blastRadius > 0f) aim.y = groundY;
+            Vector3 dir = BallisticDirection(muzzle, aim, s.boltSpeed, s.boltGravity);
+            if (!s.aimAhead) return dir;
+            Vector3 still = aim;
+            for (int i = 0; i < 3; i++) // the lead changes the flight time a little, so settle it
+            {
+                float time = s.blastRadius > 0f ? ShotRules.FlightTime(dir, s.boltSpeed, s.boltGravity, muzzle.y - aim.y) + Projectile.FuseSeconds
+                    : Vector3.Distance(muzzle, aim) / s.boltSpeed;
+                aim = ClampToArena(ShotRules.Lead(still, headVelocity, time), arenaHalfExtent);
+                dir = BallisticDirection(muzzle, aim, s.boltSpeed, s.boltGravity);
+            }
+            return dir;
+        }
+
+        protected override float ReloadTime => CurrentStrike.reload > 0f ? NextCooldown() * CurrentStrike.reload : 0f;
+
+        protected override Vector3 AimLineEnd
+        {
+            get
+            {
+                Vector3 from = SwingTrackPoint.position;
+                if (!aimLocked) return AimPoint(from);
+                return lockedAim + (lockedAim - from).normalized * 4f; // past the player: it shows the path to stay out of
+            }
+        }
+
+        protected override void OnShotTick()
+        {
+            Strike s = CurrentStrike;
+            if (s.lockAim && !aimLocked) { lockedAim = AimPoint(transform.position); aimLocked = true; }
+            while (shotsFired < s.Shots - 1 && s.shotGap > 0f && timer >= ShotRules.FireAt(shotsFired, s.Shots, s.shotGap, ActiveTime * s.active)) FireStrike(s);
+        }
+
         /// <summary>Fires <paramref name="s"/> as a bolt at the player's upper chest from the weapon tip; no-op for melee or without a pool.</summary>
         internal void FireStrike(Strike s)
         {
             if (!s.Ranged || FireProjectile == null) return;
             Vector3 muzzle = bladeTip != null ? bladeTip.position : weapon != null ? weapon.position : transform.position + Vector3.up;
-            var cam = Camera.main;
-            Vector3 aim = cam != null ? cam.transform.position + Vector3.down * AimBelowEyes
-                : target != null ? target.transform.position + Vector3.up * (1.6f - AimBelowEyes) : muzzle + transform.forward * 5f;
-            Vector3 dir = BallisticDirection(muzzle, aim, s.boltSpeed, s.boltGravity);
+            Vector3 dir = AimDirection(s, muzzle, aimLocked ? lockedAim : AimPoint(muzzle));
+            float yaw = ShotRules.Yaw(shotsFired++, s.Shots, s.spread);
+            if (yaw != 0f) dir = Quaternion.AngleAxis(yaw, Vector3.up) * dir;
             BulletShape shape = s.charged ? BulletShape.Charged : WeaponKit != null ? WeaponKit.bullet : BulletShape.Orb;
-            FireProjectile(gameObject, muzzle, Quaternion.LookRotation(dir), s.boltSpeed, AttackDamage, 4f, s.boltRadius, OpenColor, s.boltGravity, shape); // BUG-39: gold = "send it back" (Reflect)
+            FireProjectile(gameObject, muzzle, Quaternion.LookRotation(dir), s.boltSpeed, AttackDamage * s.Power, 4f, s.boltRadius, OpenColor, s.boltGravity, shape, s.blastRadius); // BUG-39: gold = "send it back" (Reflect)
             EventBus.Publish(new BoltFired(muzzle, WeaponKit != null && WeaponKit.loosed, shape));
         }
 
         protected override void OnActiveEnd()
         {
-            if (CurrentStrike.Ranged) FireStrike(CurrentStrike);
+            if (CurrentStrike.Ranged) do FireStrike(CurrentStrike); while (shotsFired < CurrentStrike.Shots);
             if (ComboPending) { comboCut += StrikeCut; chainDeadline = Time.time + StrikeRecover + ChainGrace; return; } // P8-03: next strike of the pattern
-            if (CurrentStrike.Ranged) { nextAttackTime = Time.time + NextCooldown(); return; }
+            if (CurrentStrike.Ranged) { nextAttackTime = Time.time + NextCooldown() + ReloadTime; return; }
             if (++chainDone < definition.chainHits) { comboCut += StrikeCut; chainDeadline = Time.time + RecoverTime + ChainGrace; return; }
             chainDone = 0;
             nextAttackTime = Time.time + NextCooldown() + comboCut;
