@@ -56,7 +56,9 @@ namespace Ronin7.Combat
     public readonly struct BoltFired
     {
         public readonly Vector3 Point;
-        public BoltFired(Vector3 point) { Point = point; }
+        /// <summary>An arrow or a throw, not a gun.</summary>
+        public readonly bool Loosed;
+        public BoltFired(Vector3 point, bool loosed = false) { Point = point; Loosed = loosed; }
     }
 
     /// <summary>An enemy attack landed on the player.</summary>

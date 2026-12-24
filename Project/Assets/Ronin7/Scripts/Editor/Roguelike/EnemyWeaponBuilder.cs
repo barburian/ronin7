@@ -290,6 +290,7 @@ namespace Ronin7.EditorTools
                 def.reach = spec.reach;
                 def.patterns = new System.Collections.Generic.List<AttackPattern>(PatternsFor(spec.name));
                 def.ranged = def.patterns.Exists(p => p.strikes.Exists(k => k.Ranged));
+                def.loosed = spec.name is "Bow" or "Crossbow" or "Bomb";
                 def.forearm = spec.name == "Shield";
                 if (spec.parts != null)
                 {

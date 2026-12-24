@@ -19,6 +19,7 @@ MonoBehaviour:
   forearm: 0
   damage: 2
   ranged: 1
+  loosed: 1
   patterns:
   - name: Aimed
     weight: 2

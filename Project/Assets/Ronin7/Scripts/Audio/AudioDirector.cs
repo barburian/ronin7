@@ -575,7 +575,8 @@ namespace Ronin7.Audio
         {
             if (!ShouldPlaySameClip(Time.unscaledTime, lastShotCue, SameClipGap)) return; // a volley is one bang
             lastShotCue = Time.unscaledTime;
-            PlayAt(boltFired, e.Point, 0.6f);
+            if (e.Loosed) PlayAt(skillKiaiPalm, e.Point, 0.8f, 1.6f); // the palm's air blast, pitched up: a short whoosh
+            else PlayAt(boltFired, e.Point, 0.6f);
         }
 
         private void OnModeChanged(GameModeChanged e)

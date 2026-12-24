@@ -50,6 +50,13 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             finally { Object.DestroyImmediate(go); }
         }
 
+        [TestCase("Bow", true)]
+        [TestCase("Crossbow", true)]
+        [TestCase("Bomb", true)]
+        [TestCase("Blaster", false)]
+        [TestCase("Staff", false)]
+        public void OnlyArrowsAndThrowsWhoosh(string weapon, bool loosed) => Assert.AreEqual(loosed, EnemyWeaponBuilder.Load(weapon).loosed);
+
         /// <summary>A humanoid with a bow must warn as a shooter: the windup event carries it, not the body's components.</summary>
         [TestCase("Bow", true)]
         [TestCase("Blaster", true)]

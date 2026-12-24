@@ -19,6 +19,7 @@ MonoBehaviour:
   forearm: 0
   damage: 1
   ranged: 1
+  loosed: 1
   patterns:
   - name: Lob
     weight: 1

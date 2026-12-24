@@ -60,6 +60,8 @@ namespace Ronin7.Enemies
         public float damage = 1f;
         [Tooltip("Staff: casts the P3-05 bolts. Data only until P8-03 wires casting (RangedEnemy lives in Ship).")]
         public bool ranged;
+        [Tooltip("Bow, crossbow, thrown bomb: the shot whooshes instead of banging.")]
+        public bool loosed;
         public List<AttackPattern> patterns = new List<AttackPattern> { new AttackPattern() };
 
         /// <summary>Applies this weapon's stat mods to the body's (runtime, already-scaled) definition.</summary>
