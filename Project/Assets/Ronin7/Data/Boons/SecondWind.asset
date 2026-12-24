@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ronin7.Combat::Ronin7.Combat.BoonDefinition
   id: boon_second_wind
   displayName: Second Wind
-  description: Survive one lethal blow this run.
+  description: Once per run, a killing blow leaves you at 30% HP.
   rarity: 1
   effect: 5
   magnitude: 0

@@ -110,7 +110,7 @@ namespace Ronin7.EditorTools
             new BoonSpec
             {
                 AssetName = "SecondWind", Id = BoonId.SecondWind,
-                DisplayName = "Second Wind", Description = "Survive one lethal blow this run.",
+                DisplayName = "Second Wind", Description = "Once per run, a killing blow leaves you at 30% HP.",
                 Rarity = BoonRarity.Rare, Effect = BoonEffectKind.ReviveOnce,
                 // A1.8/task spec: every ReviveOnce boon is maxStacks 1. Magnitude is unused by
                 // BoonInventory for this effect kind (HasRevive/ConsumeRevive are stack-counted, not

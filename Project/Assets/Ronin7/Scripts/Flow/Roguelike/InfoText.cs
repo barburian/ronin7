@@ -35,11 +35,11 @@ namespace Ronin7.Flow
                 case BoonId.ComboInitiate: return "Reversed swings count twice";
                 case BoonId.SunderBeat: return "Perfect parries throw enemies back";
                 case BoonId.FollowThrough: return "Every 5th combo hit sends a wave";
-                case BoonId.SecondWind: return "Survive one killing blow";
+                case BoonId.SecondWind: return "A killing blow leaves you at 30% HP";
                 case BoonId.GrantWeakpointSight: return "Head hits deal +60%";
                 case BoonId.GrantOverdrive: return "Slow time and hit 50% harder";
                 case BoonId.GrantPhaseStep: return "Blink up to 4 m";
-                case BoonId.GrantUnbroken: return "Survive one killing blow";
+                case BoonId.GrantUnbroken: return "A killing blow leaves you at 1 HP";
                 case BoonId.GrantMirror: return "A ghost fights beside you";
                 case BoonId.IronWall: return "Blocks one strike every 10 s";
                 case BoonId.LongStagger: return "Enemies stagger 20% longer";
@@ -197,7 +197,7 @@ namespace Ronin7.Flow
                 case BoonEffectKind.MirrorDuration: return "Counts on every Mirror summon.";
                 case BoonEffectKind.LastStand: return "On while you are below " + Pct(PlayerCombatModifiers.LastStandThreshold) + " HP.";
                 case BoonEffectKind.RiposteChain: return "Fires when a riposte lands.";
-                case BoonEffectKind.ComboBleed: return "On at combo 3 or higher.";
+                case BoonEffectKind.ComboBleed: return "On at combo 3 or higher. Hits on different enemies build the combo.";
                 case BoonEffectKind.GhostStep: return "Fires when you Phase Step just before a strike lands.";
                 case BoonEffectKind.EpicWeight: return "Counts in every boon offer.";
                 default: return "Always on.";

@@ -26,6 +26,13 @@ namespace Ronin7.Tests.EditMode
             }
         }
 
+        [Test]
+        public void NoTwoBoonCardsReadTheSame()
+        {
+            var lines = Catalog.boons.Where(b => b != null).Select(b => InfoText.Headline(b.id)).ToArray();
+            CollectionAssert.AllItemsAreUnique(lines);
+        }
+
         private static void HasActivation(string text, string id)
         {
             Assert.IsNotNull(text, id);
