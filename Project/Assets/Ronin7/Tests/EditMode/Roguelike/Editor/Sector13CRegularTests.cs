@@ -51,7 +51,7 @@ namespace Ronin7.Tests.EditMode
             foreach (var guid in UnityEditor.AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Ronin7/Prefabs/Roguelike/Enemies" }))
             {
                 var p = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(UnityEditor.AssetDatabase.GUIDToAssetPath(guid));
-                if (!p.TryGetComponent(out Enemy e) || !e.ArmsOutBody) continue;
+                if (!p.TryGetComponent(out Enemy e) || !e.ArmsOutBody || p.name == EditorTools.EnemyPrefabBaker.JellyBody) continue; // no arms
                 seen++;
                 float down = new UnityEditor.SerializedObject(p.GetComponent<World.NpcWalkAnimator>()).FindProperty("armsDownDegrees").floatValue;
                 Assert.Greater(down, 0f, p.name);

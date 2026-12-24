@@ -171,12 +171,13 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
 
                     // P3-04: hover drones are 0.8 m art floating 1.4 m above the (still y=0) root pivot.
                     bool drone = prefab.name == "Hunter_Drone" || prefab.name == "Dominion_Scan-Drone";
-                    Assert.AreEqual(drone ? 1.4f : 0f, b.min.y, 0.02f,
+                    bool jelly = prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.JellyBody; // B6-10: floats too, 1.2 m wide
+                    Assert.AreEqual(drone ? 1.4f : jelly ? 0.6f : 0f, b.min.y, 0.02f,
                         $"'{prefab.name}' feet must sit on the root's pivot (y=0), but bounds.min.y is {b.min.y:F3}.");
                     float tall = prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.JuggernautBody ? 1.8f * Ronin7.EditorTools.EnemyPrefabBaker.JuggernautScale // P8-06: huge on purpose
                         : prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.JackalBody ? 1.8f * 1.06f // his ears count in the height
                         : prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.MantisBody ? 1.9f : 1.8f; // his crest
-                    Assert.AreEqual(drone ? 0.8f : tall, b.size.y, 0.05f,
+                    Assert.AreEqual(drone ? 0.8f : jelly ? 1.1f : tall, b.size.y, 0.05f,
                         $"'{prefab.name}' must be normalised to adult human height, but is {b.size.y:F3} m tall.");
                 }
                 finally
@@ -275,7 +276,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
                 Assert.IsTrue(path.StartsWith(Folder + "/RL_"), $"Spawn table points at non-RL asset {path}.");
                 count++;
             }
-            Assert.AreEqual(34, count, "Expected 25 trash + 9 boss definitions."); // B6-10 ScrapMantis; + RustJackal, SlagHauler, ChainMarshal; P13-13: + Broker, Collector, Diver, GlassKnight; P8-06: + Duelist, Juggernaut, Leaper, BannerCommander; P13-09: + StanceMonk, BoneCaller, Sapper; + Kaelen, Aldric, Sever
+            Assert.AreEqual(35, count, "Expected 26 trash + 9 boss definitions."); // B6-10 ScrapMantis, VoidJelly; + RustJackal, SlagHauler, ChainMarshal; P13-13: + Broker, Collector, Diver, GlassKnight; P8-06: + Duelist, Juggernaut, Leaper, BannerCommander; P13-09: + StanceMonk, BoneCaller, Sapper; + Kaelen, Aldric, Sever
 
             foreach (var guid in AssetDatabase.FindAssets("t:EnemyDefinition", new[] { Folder }))
             {

@@ -68,7 +68,7 @@ namespace Ronin7.Tests
         }
 
         [Test]
-        public void Assets_MatchTheBuilder([Values("Bow", "Crossbow", "Blaster", "Staff", "Bomb")] string weapon)
+        public void Assets_MatchTheBuilder([Values("Bow", "Crossbow", "Blaster", "Staff", "Bomb", "JellyCore")] string weapon)
         {
             var want = EnemyWeaponBuilder.PatternsFor(weapon);
             var have = Load(weapon).patterns;
@@ -116,7 +116,7 @@ namespace Ronin7.Tests
         /// <summary>A walker who reacts 0.3 s after the warning gets out of the way of every shot, also one aimed ahead of the walk.
         /// Warnings: the windup, the lock of a locked aim, the ring of a bomb.</summary>
         [Test]
-        public void EveryShot_CanBeWalkedOutOf([Values("Bow", "Crossbow", "Blaster", "Staff", "Bomb")] string weapon, [Values(3f, 5f, 8f)] float distance, [Values(false, true)] bool walkingBefore)
+        public void EveryShot_CanBeWalkedOutOf([Values("Bow", "Crossbow", "Blaster", "Staff", "Bomb", "JellyCore")] string weapon, [Values(3f, 5f, 8f)] float distance, [Values(false, true)] bool walkingBefore)
         {
             const float shortestTelegraph = 0.6f * 0.85f, shortestActive = 0.35f; // the quickest body on Hard
             foreach (var p in Load(weapon).patterns.Where(p => !p.inReachOnly))

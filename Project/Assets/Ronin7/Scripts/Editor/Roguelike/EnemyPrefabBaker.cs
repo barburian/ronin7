@@ -518,6 +518,33 @@ namespace Ronin7.EditorTools
         }
 
         /// <summary>B6-10: the insect machine. Its two blades are its forearms: nothing held, no fists.</summary>
+        internal const string JellyBody = "Void_Jelly";
+        private const float JellyWidth = 1.2f, JellyBottom = 0.6f; // tendril tips 0.6 m up, bell centre near 1.45 m
+        private static readonly Color JellyGlow = new Color(0.8f, 0.75f, 1.6f);
+
+        /// <summary>B6-10: weight 0 and in no sector until its zap is in.</summary>
+        public static void BakeVoidJelly()
+        {
+            EnemyWeaponBuilder.BuildWeapons("JellyCore");
+            Ronin7.Editor.Art.JellyRigger.Build();
+            BakeSector13CRegular(JellyBody, typeof(JellyEnemy), RlDef("VoidJelly", d =>
+            {
+                d.maxHealth = 55f; d.moveSpeed = 1.6f; d.acceleration = 3f; d.deceleration = 3f; d.turnRateDegrees = 240f;
+                d.attackRange = 1.7f; d.telegraphTime = 0.9f; d.activeTime = 0.5f; d.recoverTime = 0.8f;
+                d.staggerTime = 1.4f; d.attackCooldown = 1f; d.damage = 15f;
+                d.weakness = WeaknessKind.Recovery; d.resistMultiplier = 0.5f; d.exploitMultiplier = 1.5f;
+                d.postureMaxFraction = 0.6f; d.naturalWeapon = true;
+                d.poseWholeBody = true; d.poseArmScale = 0f; d.poseTwistDegrees = 0f; d.poseLeanDegrees = 14f;
+            }), "JellyCore", 0, 0, 2);
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(MaterialFolder + "/Void_Jelly_Rigged_Enemy.mat"); // BakeOne wrote a black mask
+            mat.SetTexture("_EmissionMap", AssetDatabase.LoadAssetAtPath<Texture2D>(ArmsOutFolder + "/Void_Jelly_Tex/Glow.png"));
+            mat.SetColor("_EmissionColor", JellyGlow);
+            mat.SetFloat("_EdgeFresnel", 16f);
+            mat.SetFloat("_Smoothness", 0.55f);
+            EditorUtility.SetDirty(mat);
+            AssetDatabase.SaveAssets();
+        }
+
         internal const string MantisBody = "Scrap_Mantis";
 
         /// <summary>His rest pose, right side (left mirrored), as turns of upper arm, forearm and blade: elbow in front, forearm folded up, blade forward and down.
@@ -1003,6 +1030,7 @@ namespace Ronin7.EditorTools
                 if (name == MantisBody) FoldMantisArms(root); // last: sockets and arms-down roll are measured on the open arms
                 eso.ApplyModifiedPropertiesWithoutUndo();
                 if (hover) BakeHover(root);
+                if (name == JellyBody) FloatJelly(root);
                 PrefabUtility.SaveAsPrefabAsset(root, path);
             }
             finally { PrefabUtility.UnloadPrefabContents(root); }
@@ -1057,6 +1085,22 @@ namespace Ronin7.EditorTools
             if (root.name == "Hunter_Drone") TurnNoseForward(root);
             FitArt(root, DroneArtHeight, DroneHoverBottom, 0.3f);
             if (root.GetComponent<HoverMotion>() == null) root.AddComponent<HoverMotion>(); // P13-17
+        }
+
+        /// <summary>The body capsule covers the bell and the upper tendrils: a cut that looks like a hit is one.</summary>
+        private static void FloatJelly(GameObject root)
+        {
+            Bounds art = ArtBounds(root);
+            FitArt(root, JellyWidth * art.size.y / Mathf.Max(art.size.x, art.size.z), JellyBottom, 0.45f);
+            var cap = root.GetComponent<CapsuleCollider>();
+            float s = root.transform.localScale.y, top = (cap.center.y + cap.height * 0.5f) * s;
+            cap.height = 0.9f / s;
+            cap.center = new Vector3(0f, (top - 0.45f) / s, 0f);
+            var socket = SettingsPanelBuilder.FindChildByName(root.transform, EnemyWeaponDefinition.MainSocket);
+            socket.localPosition = Vector3.zero; // the arm bone sits in the core
+            socket.localRotation = Quaternion.identity;
+            root.AddComponent<HoverMotion>();
+            root.AddComponent<TendrilSway>();
         }
 
         /// <summary>The Hunter Drone mesh was made nose along +X. Turns the bones under Rig_Root, so the game's lean and bank keep their axes.</summary>

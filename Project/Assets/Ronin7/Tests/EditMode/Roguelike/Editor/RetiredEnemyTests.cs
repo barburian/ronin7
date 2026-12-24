@@ -12,7 +12,7 @@ namespace Ronin7.Tests.EditMode
     public class RetiredEnemyTests
     {
         internal static readonly string[] Retired = { "RL_Juggernaut", "RL_HumanoidAutomaton", "RL_CoilGanger", "RL_ProgramGrunt" /* user, 2026-12-24 */,
-            "RL_ScrapMantis" /* B6-10: not retired, waits here until he enters the sectors together with the Void Jelly */ };
+            "RL_ScrapMantis" /* B6-10: not retired, waits here until he enters the sectors together with the Void Jelly */, "RL_VoidJelly" /* the same */ };
 
         private static EnemySpawnTable Table() => AssetDatabase.LoadAssetAtPath<EnemySpawnTable>("Assets/Ronin7/Data/Roguelike/EnemySpawnTable.asset");
 

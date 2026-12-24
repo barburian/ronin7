@@ -106,6 +106,8 @@ namespace Ronin7.EditorTools
             ("Claws", new Vector3(0f, 0f, 0.25f), 1f, false, null),
             // B6-10: his forearms are the blades. Real tip in the right hand socket's frame; Equip mirrors it for the left.
             ("MantisBlades", new Vector3(0.146f, -0.203f, 0f), 1f, false, null),
+            // B6-10 Void Jelly: its shots leave the core, where its Rig_ArmR sits.
+            ("JellyCore", Vector3.zero, 1f, true, null),
             // Juggernaut: the Gravelkin mesh has its club sculpted in; the kit is meshless (no second held weapon), tip at the sculpted club head.
             ("Club", new Vector3(0f, 0f, 0.8f), 1f, false, null),
             // P8-06 Banner Commander (fixed kit, never rolled): an upright pole from the hand (~2.8 m tall in the rest pose), its bright
@@ -187,6 +189,9 @@ namespace Ronin7.EditorTools
             "Glaive" => new[] { Pat("Three-hit chain", 2, Hit(StrikeDirection.Left, 1f, recovery: 0.35f), Hit(StrikeDirection.Right, 0.65f, recovery: 0.35f), Hit(StrikeDirection.Thrust, 0.8f)),
                                 Pat("Low sweep", 1, Hit(StrikeDirection.Low, 1.3f, dodge: true)) },
             "MantisBlades" => new[] { Pat("Double cut", 1, Hit(StrikeDirection.Overhead, 1f, recovery: 0.3f), OffHand(Hit(StrikeDirection.Overhead, 0.6f))) },
+            // Its reload is the weak window. 28 degrees: at 20 all three hit someone 2 m away, at 40 the outer ones follow a sidestep.
+            "JellyCore" => new[] { Pat("Fan", 1, Style(Shot(1f, 1f, 6f, 0f, 0.1f), StrikeDirection.Aim, (ref Strike s) => { s.shots = 3; s.spread = 28f; s.reload = 0.8f; })),
+                                   Pat("Orb ring", 1, Style(Shot(1.3f, 1f, 4.5f, 0f, 0.1f), StrikeDirection.Aim, (ref Strike s) => { s.shots = 6; s.spread = 360f; s.reload = 0.8f; })) },
             "Claws" => new[] { Pat("Swipe", 2, Hit(StrikeDirection.Right, 1f)),
                                Pat("Double swipe", 1, Hit(StrikeDirection.Left, 0.8f), Hit(StrikeDirection.Right, 0.8f)) },
             // Beta B3: damage x shots per full cycle stays at what each weapon did before (RangedStyleTests pins it).

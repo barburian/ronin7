@@ -16,7 +16,7 @@ namespace Ronin7.Enemies
             direction = StrikeDirection.Overhead, windup = 1f, active = 1f, recovery = 1f, boltSpeed = 4f, boltRadius = 0.12f,
         };
 
-        protected internal override Strike NextStrike() => Bolt;
+        protected internal override Strike NextStrike() => WeaponKit != null ? base.NextStrike() : Bolt;
         protected override bool Shoots => true;
 
         protected override void OnChaseTick()
@@ -28,7 +28,7 @@ namespace Ronin7.Enemies
             bool outOfBand = dist > KiteMax || dist < KiteMin;
             Hover(outOfBand ? to / Mathf.Max(dist, 1e-3f) * (dist > KiteMax ? 1f : -1f) : Vector3.zero);
             if (dist > KiteMax || Time.time < nextAttackTime) return;
-            if (TakeSlot(Bolt)) BeginAttack();
+            if (TakeSlot(NextStrike())) BeginAttack();
             else if (crowded && !outOfBand) // waits its turn on the move
             {
                 if (strafeSide == 0f) strafeSide = Random.value < 0.5f ? -1f : 1f;

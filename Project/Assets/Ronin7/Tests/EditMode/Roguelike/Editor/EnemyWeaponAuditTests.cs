@@ -28,6 +28,11 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
                     if (t.name == NpcWalkAnimator.ArmLBoneName) armL = t;
                 }
                 if (armR == null || FindDeep(armR, EnemyWeaponDefinition.MainSocket) == null) bad.Add(e.prefab.name + ": no Socket_MainHand under Rig_ArmR");
+                if (e.prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.JellyBody) // no hands: its kit is only the attacks and the muzzle
+                {
+                    if (e.mainHand == null || e.mainHand.name != "EW_JellyCore" || e.mainHand.prefab != null || e.offHand != null || !e.definition.naturalWeapon) bad.Add(e.prefab.name + ": its core and nothing else");
+                    continue;
+                }
                 if (armL == null || FindDeep(armL, EnemyWeaponDefinition.OffSocket) == null) bad.Add(e.prefab.name + ": no Socket_OffHand under Rig_ArmL");
                 if (armL == null || FindDeep(armL, EnemyWeaponDefinition.ShieldSocket) == null) bad.Add(e.prefab.name + ": no Socket_Shield under Rig_ArmL");
                 if (armR != null && FindDeep(armR, "Sword") != null) bad.Add(e.prefab.name + ": baked Rig_ArmR/Sword (D-17)");
@@ -64,7 +69,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             foreach (var b in table.bosses) if (b.definition.naturalWeapon) natural.Add(b.prefab.name);
             CollectionAssert.AreEquivalent(new[] { "Hunter_Drone", "Dominion_Scan-Drone", "Redaction_Construct",
                 "Spectral_Grave-Guardian", "Dream_Ghost_Manifestation",
-                Ronin7.EditorTools.EnemyPrefabBaker.LeaperBody, Ronin7.EditorTools.EnemyPrefabBaker.MantisBody }, natural); // P8-06 Leaper: natural claws
+                Ronin7.EditorTools.EnemyPrefabBaker.LeaperBody, Ronin7.EditorTools.EnemyPrefabBaker.MantisBody, Ronin7.EditorTools.EnemyPrefabBaker.JellyBody }, natural); // P8-06 Leaper: natural claws
         }
 
         private static EnemySpawnTable LoadTable()
@@ -273,6 +278,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
                     : e.prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.JackalBody ? "EW_TwinBlade"
                     : e.prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.HaulerBody ? "EW_Hammer"
                     : e.prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.MantisBody ? "EW_MantisBlades"
+                    : e.prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.JellyBody ? "EW_JellyCore"
                     : e.prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.MarshalBody ? "EW_Glaive"
                     : e.prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.BannerBody ? "EW_Banner" : null; // P8-06 Banner Commander
                 Assert.AreEqual(want != null, e.fixedKit, e.prefab.name);
@@ -280,7 +286,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
                 found++;
                 for (int i = 0; i < 20; i++) Assert.AreEqual(want, table.RollKit(e, ref rng, 99).main.name, e.prefab.name);
             }
-            Assert.AreEqual(13, found); // B6-10 Scrap Mantis; Rust Jackal, Slag Hauler, Chain Marshal; P13-13 Collector, Diver, Glass Knight; Automaton, Warden-Cadre, P8-06 Juggernaut, Banner Commander, P13-09 Bone Caller, Sapper
+            Assert.AreEqual(14, found); // B6-10 Scrap Mantis, Void Jelly; Rust Jackal, Slag Hauler, Chain Marshal; P13-13 Collector, Diver, Glass Knight; Automaton, Warden-Cadre, P8-06 Juggernaut, Banner Commander, P13-09 Bone Caller, Sapper
         }
     }
 }

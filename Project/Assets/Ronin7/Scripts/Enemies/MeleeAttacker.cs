@@ -1001,13 +1001,15 @@ namespace Ronin7.Enemies
             {
                 // Lethal: gray tint with topple pose.
                 Tint(Color.gray);
-                toppleTo = Quaternion.Euler(85f, transform.eulerAngles.y, 0f);
+                toppleTo = Quaternion.Euler(ToppleDegrees, transform.eulerAngles.y, 0f);
             }
         }
 
         /// <summary>A trigger body blocks nobody, and unlike a disabled one keeps the bounds thrown blades and reflected bolts aim at.</summary>
         protected void SetBodySolid(bool solid) { if (TryGetComponent(out Collider c)) c.isTrigger = !solid; }
 
+        /// <summary>How far a killed body tips forward about its feet.</summary>
+        protected virtual float ToppleDegrees => 85f;
         private const float ToppleTime = 0.35f;
         private Quaternion toppleFrom, toppleTo;
         private float toppleT = 1f;

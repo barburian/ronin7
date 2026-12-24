@@ -1,0 +1,92 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2cd4ec7528da05e4f804759a5517367d, type: 3}
+  m_Name: EW_JellyCore
+  m_EditorClassIdentifier: Ronin7.Enemies::Ronin7.Enemies.EnemyWeaponDefinition
+  prefab: {fileID: 0}
+  tip: {x: 0, y: 0, z: 0}
+  edgeBase: {x: 0, y: 0, z: 0}
+  reach: 1
+  forearm: 0
+  damage: 1
+  ranged: 1
+  loosed: 0
+  bullet: 0
+  stringTop: {x: 0, y: 0, z: 0}
+  stringBottom: {x: 0, y: 0, z: 0}
+  patterns:
+  - name: Fan
+    weight: 1
+    inReachOnly: 0
+    strikes:
+    - direction: 1
+      windup: 1
+      active: 1
+      recovery: 1
+      boltSpeed: 6
+      boltGravity: 0
+      boltRadius: 0.1
+      unparryable: 0
+      aoeRadius: 0
+      charged: 0
+      lockAim: 0
+      aimAhead: 0
+      shots: 3
+      shotGap: 0
+      spread: 28
+      strafe: 0
+      rangeMin: 0
+      rangeMax: 0
+      reload: 0.8
+      power: 0
+      blastRadius: 0
+      airTime: 0
+      move: 0
+      takeTurns: 0
+      wild: 0
+      risen: 0
+      forked: 0
+      bone: 0
+      offHand: 0
+  - name: Orb ring
+    weight: 1
+    inReachOnly: 0
+    strikes:
+    - direction: 1
+      windup: 1.3
+      active: 1
+      recovery: 1
+      boltSpeed: 4.5
+      boltGravity: 0
+      boltRadius: 0.1
+      unparryable: 0
+      aoeRadius: 0
+      charged: 0
+      lockAim: 0
+      aimAhead: 0
+      shots: 6
+      shotGap: 0
+      spread: 360
+      strafe: 0
+      rangeMin: 0
+      rangeMax: 0
+      reload: 0.8
+      power: 0
+      blastRadius: 0
+      airTime: 0
+      move: 0
+      takeTurns: 0
+      wild: 0
+      risen: 0
+      forked: 0
+      bone: 0
+      offHand: 0

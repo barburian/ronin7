@@ -69,6 +69,16 @@ namespace Ronin7.Core
             r.SetPropertyBlock(_mpb);
         }
 
+        /// <summary>Sets the live strength of a glow mask (GrittyCyber _EmissionColor) on the same MPB.</summary>
+        public static void Glow(Renderer r, Color c)
+        {
+            if (r == null) return;
+            if (_mpb == null) _mpb = new MaterialPropertyBlock();
+            r.GetPropertyBlock(_mpb);
+            _mpb.SetColor(EmissionColorId, c);
+            r.SetPropertyBlock(_mpb);
+        }
+
         /// <summary>Peak hit flash: bright enough to confirm the hit, low enough that the body stays a body and not a white cut-out.</summary>
         public const float HitFlash = 0.4f;
 
