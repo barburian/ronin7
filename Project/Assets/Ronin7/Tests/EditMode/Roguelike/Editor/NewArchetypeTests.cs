@@ -348,6 +348,17 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
         }
 
         [Test]
+        public void Banner_IsAShapedClothWithAnEmblem()
+        {
+            var root = EntryFor(LoadTable(), "BannerCommander").mainHand.prefab;
+            var flag = System.Array.Find(root.GetComponentsInChildren<MeshRenderer>(true), r => r.name == BannerCommander.FlagName);
+            Assert.IsTrue(UnityEditor.AssetDatabase.IsMainAsset(flag.GetComponent<MeshFilter>().sharedMesh), "saved cloth mesh, not a plain cube");
+            Assert.IsNotNull(flag.sharedMaterial.GetTexture("_BaseMap"), "the emblem");
+            Assert.AreEqual("Universal Render Pipeline/Unlit", flag.sharedMaterial.shader.name, "bright in every room: it is the rally signal");
+            Assert.IsNotNull(System.Array.Find(root.GetComponentsInChildren<MeshRenderer>(true), r => r.name == "Blade"), "the attack tint hook");
+        }
+
+        [Test]
         public void Banner_WeakInMelee()
         {
             var t = LoadTable();

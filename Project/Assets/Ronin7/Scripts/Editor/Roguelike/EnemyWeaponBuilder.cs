@@ -105,12 +105,9 @@ namespace Ronin7.EditorTools
             ("Claws", new Vector3(0f, 0f, 0.25f), 1f, false, null),
             // Juggernaut: the Gravelkin mesh has its club sculpted in; the kit is meshless (no second held weapon), tip at the sculpted club head.
             ("Club", new Vector3(0f, 0f, 0.8f), 1f, false, null),
-            // P8-06 Banner Commander (fixed kit, never rolled): an upright pole from the hand (~2.8 m tall in the rest pose)
-            // with a white (Steel: reads by value in greyscale) flag flying out to the bearer's right, facing the player full-on. Finial = tip ("Blade": tint hook).
-            ("Banner", new Vector3(0f, 2f, 0f), 1f, false, new[] {
-                new Part("Pole", PrimitiveType.Cylinder, M.Grip, new Vector3(0f, 0.85f, 0f), new Vector3(0.035f, 1.15f, 0.035f)),
-                new Part(BannerCommander.FlagName, PrimitiveType.Cube, M.Steel, new Vector3(0.3f, 1.62f, 0f), new Vector3(0.56f, 0.46f, 0.015f)),
-                new Part("Blade", PrimitiveType.Sphere, M.Steel, new Vector3(0f, 2f, 0f), new Vector3(0.09f, 0.09f, 0.09f)) }),
+            // P8-06 Banner Commander (fixed kit, never rolled): an upright pole from the hand (~2.8 m tall in the rest pose), its bright
+            // cloth (reads by value in greyscale) out to the bearer's right, facing the player full-on. Spear head = tip ("Blade": tint hook).
+            ("Banner", new Vector3(0f, 2f, 0f), 1f, false, new Part[0]),
             // P13-09 Sapper (fixed kit, never rolled): a dark bomb in the fist with a brass fuse; the lobbed bolt leaves from its centre.
             ("Bomb", new Vector3(0f, 0f, 0.08f), 1f, true, new Part[0]),
             // 2026-12-22 replacements (fixed kits, never rolled): Rust Jackal, Slag Hauler, Chain Marshal.

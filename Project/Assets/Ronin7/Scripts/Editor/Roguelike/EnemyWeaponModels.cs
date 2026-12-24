@@ -63,6 +63,18 @@ namespace Ronin7.EditorTools
                     handle.at = Matrix4x4.TRS(new Vector3(0f, 0f, 0.115f), Quaternion.Euler(-60f, 0f, 0f), Vector3.one);
                     Brass(handle, 8, (0.066f, 0.024f), (0.084f, 0.022f), (0.086f, 0.008f), (0.125f, 0.006f), (0.126f, 0f));
                     break;
+                case "Banner": // upright (+Y): the spear head on top is the tint hook, the cloth hangs from a crossbar
+                    name = "Pole"; pole = true;
+                    handle.at = Matrix4x4.Rotate(Quaternion.Euler(-90f, 0f, 0f));
+                    Pole(handle, -0.3f, 1.8f, 0.0175f);
+                    Brass(handle, 8, (1.77f, 0.018f), (1.775f, 0.03f), (1.8f, 0.03f), (1.81f, 0.02f), (1.82f, 0f));
+                    handle.at = Matrix4x4.TRS(new Vector3(0f, 1.755f, 0f), Quaternion.Euler(0f, 90f, 0f), Vector3.one);
+                    Tube(handle, 6, Round(new[] { (-0.04f, 0f), (-0.04f, 0.012f), (0.63f, 0.012f), (0.63f, 0f) }), 0f, 1f, 0.28f, 0.57f);
+                    steel.at = Matrix4x4.Rotate(Quaternion.Euler(-90f, 0f, 0f) * Quaternion.Euler(0f, 0f, 90f)); // broad side to the player
+                    Leaf(steel, (1.8f, 0.016f, 0.03f), (1.85f, 0.05f, 0.075f), (1.89f, 0.046f, 0.075f), (2f, 0f, 0.004f));
+                    Part(root, Ronin7.Enemies.BannerCommander.FlagName, Save(Cloth()), Mat("EnemyBanner_Cloth", "Universal Render Pipeline/Unlit", ClothTexture()));
+                    root.Find(Ronin7.Enemies.BannerCommander.FlagName).localPosition = new Vector3(0.32f, 1.2f, 0f);
+                    break;
                 default: return false;
             }
             Part(root, "Blade", Save(steel.Build("EW_" + weapon + "Blade")), AssetDatabase.LoadAssetAtPath<Material>(MatFolder + "/EnemySword_Blade.mat"));
@@ -78,6 +90,36 @@ namespace Ronin7.EditorTools
             float grain = 0.5f + 0.5f * Mathf.Sin(v * 110f + 1.5f * Mathf.Sin(u * Mathf.PI * 4f));
             return Color.Lerp(new Color(0.3f, 0.17f, 0.09f), new Color(0.46f, 0.28f, 0.15f), grain);
         }));
+
+        /// <summary>The rally banner, two-sided with a torn lower edge. Its origin sits low on the cloth: the rally cue stands a small copy on an ally's head.</summary>
+        private static Mesh Cloth()
+        {
+            const float Half = 0.28f, Low = 0.23f, Top = 0.55f; const int Rows = 4;
+            float[] torn = { -0.2f, -0.23f, -0.11f, -0.19f, -0.14f, -0.22f, -0.03f, -0.2f, -0.23f, -0.15f, -0.21f, -0.08f, -0.17f };
+            var b = new MB(); int cols = torn.Length - 1;
+            Vector3 P(int c, int r)
+            {
+                float u = c / (float)cols, y = Mathf.Lerp(Top, torn[c], r / (float)Rows);
+                return new Vector3((u - 0.5f) * 2f * Half, y, (0.02f + 0.06f * (Top - y)) * Mathf.Sin(u * Mathf.PI * 4f));
+            }
+            Vector2 UV(Vector3 p) => new Vector2(p.x / (2f * Half) + 0.5f, (p.y + Low) / (Top + Low));
+            for (int c = 0; c < cols; c++) for (int r = 0; r < Rows; r++)
+            {
+                Vector3 a = P(c, r + 1), d = P(c, r), e = P(c + 1, r), f = P(c + 1, r + 1);
+                b.Quad(a, d, e, f, UV(a), UV(d), UV(e), UV(f)); b.Quad(f, e, d, a, UV(f), UV(e), UV(d), UV(a));
+            }
+            return b.Build("EW_BannerCloth");
+        }
+
+        /// <summary>Bone cloth (the signal is its brightness) with two dark chevrons pointing up: rally. Unlit, so the folds are painted.</summary>
+        private static Texture2D ClothTexture() => Tex("EnemyBanner_Cloth", 128, 256, (u, v) =>
+        {
+            float x = Mathf.Abs(u - 0.5f), y = v + x * 0.45f;
+            bool ink = v > 0.96f || (x < 0.3f && ((y > 0.70f && y < 0.80f) || (y > 0.50f && y < 0.60f)));
+            var c = ink ? new Color(0.13f, 0.1f, 0.24f) : new Color(1f, 0.99f, 0.95f);
+            float fold = 0.95f + 0.05f * Mathf.Sin(u * Mathf.PI * 4f), dirt = Mathf.Lerp(0.8f, 1f, Mathf.Clamp01(v / 0.25f + 0.12f * Mathf.Sin(u * 23f)));
+            return c * (fold * dirt);
+        });
 
         /// <summary>One cutting edge (-Y), a flat spine (+Y). Sections: z, spine y, edge y, thickness.</summary>
         private static void Edge(MB b, params (float z, float top, float edge, float th)[] s) => Loft(b, s.Length, i =>

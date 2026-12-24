@@ -61,7 +61,7 @@ namespace Ronin7.EditorTools
             m.SetFloat("_Metallic", 0.2f); m.SetFloat("_Smoothness", 0.4f); m.SetColor("_EmissionColor", Color.black); m.SetFloat("_EdgeFresnel", 12f);
             return m;
         }
-        private static Material Mat(string name, string shader, Texture2D map)
+        internal static Material Mat(string name, string shader, Texture2D map)
         {
             string path = MatFolder + "/" + name + ".mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (m == null) { m = new Material(Shader.Find(shader)); AssetDatabase.CreateAsset(m, path); }
