@@ -102,10 +102,10 @@ Each phase ends the same way: EditMode gate green, a played before/after check, 
 | Staff | Plants the staff and sends slow orbs that follow you; no more walking up close (K3) | Cut the orb or break the cast |
 | Bomb | Lobs to where you will be; a ring shows the blast, a fuse gives you time | Bat it back or leave the ring |
 
-- [ ] B3-1 Attack data gains: movement while attacking, number and spread of shots, aim (at you, ahead of you, at the floor), distance, reload
-- [ ] B3-2 The five base styles above
-- [ ] B3-3 A different warning pose and sound per weapon
-- [ ] B3-4 Tests for each new aim and spread rule
+- [x] B3-1 Attack data gains: movement while attacking, number and spread of shots, aim (at you, ahead of you, at the floor), distance, reload
+- [x] B3-2 The five base styles above
+- [x] B3-3 A different warning pose and sound per weapon
+- [x] B3-4 Tests for each new aim and spread rule
 
 ### B4. Weapon + enemy pairs (U2, part 2)
 Three enemies can roll any of four ranged weapons (12 pairs) and four more have a fixed one: **16 pairs**.
