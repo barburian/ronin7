@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Ronin7.Core;
 using UnityEngine;
 
 namespace Ronin7.Audio.Vfx
@@ -21,6 +22,8 @@ namespace Ronin7.Audio.Vfx
         private static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int CutId = Shader.PropertyToID("_Cut");
+        private static readonly int EdgeColorId = Shader.PropertyToID("_EdgeColor");
+        private const float SpawnEdgeGlow = 3f; // HDR
         private static MaterialPropertyBlock mpb;
 
         private readonly List<Renderer> renderers = new();
@@ -73,6 +76,7 @@ namespace Ronin7.Audio.Vfx
                     if (tex != null) mpb.SetTexture(BaseMapId, tex); // SetTexture(null) throws (untextured enemies, e.g. drones)
                     if (src.HasProperty(BaseColorId) && !mpb.HasColor(BaseColorId)) mpb.SetColor(BaseColorId, src.GetColor(BaseColorId));
                 }
+                if (reverse) mpb.SetColor(EdgeColorId, SectorText.Color(RunState.CurrentSector) * SpawnEdgeGlow); // the material's own hot pink read as a broken shader
                 mpb.SetFloat(DissolveId, reverse ? 1f : 0f);
                 mpb.SetVector(CutId, reverse ? Vector4.zero : d.CutPoint); // zeroed on spawn: a raised body still carries its death block
                 r.SetPropertyBlock(mpb);

@@ -681,6 +681,9 @@ namespace Ronin7.World
             if (hf.x * hf.x + hf.z * hf.z > 1e-4f) fwd = new Vector2(hf.x, hf.z);
         }
 
+        /// <summary>HDR violet, as the spawn beam: "an enemy arrives here". Red and orange floor marks are left to things that hurt.</summary>
+        internal static readonly Color SpawnDiscColor = new Color(0.75f, 0.3f, 2f, 1f);
+
         private int ShowTelegraph(Vector3 local)
         {
             if (discs == null)
@@ -696,7 +699,7 @@ namespace Ronin7.World
                     r.sharedMaterial = VrUiMaterials.SharedUnlit;
                     r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                     r.receiveShadows = false;
-                    RendererTint.Apply(r, new Color(2.5f, 0.35f, 0.1f, 1f)); // HDR orange-red: reads as danger, not a pickup
+                    RendererTint.Apply(r, SpawnDiscColor);
                     go.SetActive(false);
                     discs[d] = r;
                 }

@@ -132,7 +132,7 @@ namespace Ronin7.World
                 r.sharedMaterial = VrUiMaterials.SharedUnlit;
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 r.receiveShadows = false;
-                RendererTint.Apply(r, new Color(2.5f, 0.35f, 0.1f, 1f));
+                RendererTint.Apply(r, RunArenaController.SpawnDiscColor);
                 disc = go.transform;
             }
             disc.localPosition = new Vector3(p.x, 0.02f, p.z);
