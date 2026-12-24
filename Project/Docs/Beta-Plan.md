@@ -185,7 +185,7 @@ First list (24):
 **N3 Demo (user, 2026-12-25).** A separate, smaller build: the tutorial plus the first three sectors we made (Rust, The Program, Silent Garden) with their bosses.
 - [ ] N3-1 One demo switch in the code that decides everything below, so the full game and the demo stay one project
 - [ ] N3-2 Only the Katana. No other weapon is offered, and no boon, skill, relic or tip that needs one
-- [ ] N3-3 No achievements, no Daily Fracture, no Shop
+- [ ] N3-3 No achievements, no Daily Fracture, no Shop rooms, no Shrine at all (user, 2026-12-25). Without the Shrine, Echoes have no use: the demo does not show or pay them, and nothing in it mentions them, upgrades or relics
 - [ ] N3-4 An end screen after the third boss: thanks, and what the full game has
 - [ ] N3-5 Its own app name, package id and save, so it never touches a full-game save. Never submitted under the full game's store app (see Store-Meta.md: the first submission must be Coming Soon)
 - [ ] N3-6 Tests for the switch in both positions, full gates, Quest render check, a playtest by somebody who has never played
