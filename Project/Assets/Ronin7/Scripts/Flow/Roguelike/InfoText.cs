@@ -43,7 +43,7 @@ namespace Ronin7.Flow
                 case BoonId.GrantMirror: return "A ghost fights beside you";
                 case BoonId.IronWall: return "Blocks one strike every 10 s";
                 case BoonId.LongStagger: return "Enemies stagger 20% longer";
-                case BoonId.Riposte: return "Parry, then hit: +75% damage";
+                case BoonId.Riposte: return "Parry, then hit: +75%. All boons: x2 at most";
                 case BoonId.Counterweight: return "Heal 4 HP per perfect parry";
                 case BoonId.Zanshin: return "Enemies slow down for 1.5 s";
                 case BoonId.RecklessFlow: return "Stronger parry streaks, easier to break";
@@ -264,7 +264,7 @@ namespace Ronin7.Flow
                         + " s\n" + Auto + trigger + ": meet the strike at the last moment.\n" + With + "Riposte.";
                 case AbilityId.Riposte:
                     return "Your next hit deals +" + Pct(RiposteLogic.DamageScale - 1f) + " and x" + N(RiposteLogic.PostureScale) + " posture damage.\n" + Auto + trigger
-                        + ", then hit within " + N(RiposteLogic.Window) + " s.\n" + With + "Thunder Riposte.";
+                        + ", then hit within " + N(RiposteLogic.Window) + " s.\nAll damage boons together stop at x" + N(PlayerCombatModifiers.MaxBoonMultiplier) + ".\n" + With + "Thunder Riposte.";
                 case AbilityId.QuickDraw:
                     return "The first hit within " + N(QuickDrawLogic.HitWindow) + " s of a fast draw deals x" + N(QuickDrawLogic.DamageScale) + ".\n" + Auto
                         + trigger + ": pull the sheathed weapon out quickly. Sheathe it to re-arm.";

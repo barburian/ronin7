@@ -336,10 +336,10 @@ namespace Ronin7.Combat
         internal static float PrecisionMultiplier(bool precision, bool sightActive)
             => PrecisionMultiplier(precision, sightActive, 0f);
 
-        /// <summary>P4-02 Precision: the base 1.25x rises by the boon bonus, capped at Sight's 2x.</summary>
+        /// <summary>P4-02 Precision: the boon bonus (0.75 at most) adds to the base 1.25x, or to Sight's 2x (B6-5: it added nothing there).</summary>
         internal static float PrecisionMultiplier(bool precision, bool sightActive, float precisionBonus)
-            => !precision ? 1f : sightActive ? PrecisionSightMultiplier
-                : Mathf.Min(PrecisionBaseMultiplier + Mathf.Max(0f, precisionBonus), PrecisionSightMultiplier);
+            => !precision ? 1f : (sightActive ? PrecisionSightMultiplier : PrecisionBaseMultiplier)
+                + Mathf.Clamp(precisionBonus, 0f, PrecisionSightMultiplier - PrecisionBaseMultiplier);
 
         // Resolved lazily: at Awake the sword is unparented, the rig only sits above it once grabbed.
         private PlayerCombatModifiers Mods()

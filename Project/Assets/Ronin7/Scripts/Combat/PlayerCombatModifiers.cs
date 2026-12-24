@@ -28,7 +28,7 @@ namespace Ronin7.Combat
 
         /// <summary>A1.5: separate hard cap on <see cref="BoonMultiplier"/>, applied after the transient
         /// cap rather than folded into the same product (see <see cref="DamageMultiplier"/>'s doc for why).</summary>
-        private const float MaxBoonMultiplier = 2f;
+        public const float MaxBoonMultiplier = 2f;
 
         /// <summary>Weakpoint Sight on: raises the precision-hit multiplier 1.25x -> 2x (see
         /// <see cref="BladeDamager.PrecisionMultiplier"/>). No longer a flat damage slot (BUG-12).</summary>

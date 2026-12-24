@@ -143,6 +143,22 @@ namespace Ronin7.Tests
             Assert.IsFalse(IncomingGuard.TryBlock(null, Vector3.zero, false));
         }
 
+        [Test]
+        public void PaperWard_StopsTheVolatileBlast_Once_AndNeverForAnEnemy()
+        {
+            if (!player.TryGetComponent<CharacterController>(out _)) player.gameObject.AddComponent<CharacterController>();
+            var foe = Foe();
+            var foeHealth = foe.GetComponent<Health>();
+            float full = foeHealth.Current;
+            Carry(RelicId.PaperWard);
+            Ronin7.World.RunArenaController.BlastHit(foeHealth, 5f);
+            Assert.AreEqual(full - 5f, foeHealth.Current, 1e-3f, "an enemy in the ring is hit and leaves the ward alone");
+            Ronin7.World.RunArenaController.BlastHit(player, 25f);
+            Assert.AreEqual(100f, player.Current, 1e-3f, "the ward eats the blast");
+            Ronin7.World.RunArenaController.BlastHit(player, 25f);
+            Assert.AreEqual(75f, player.Current, 1e-3f, "one per room");
+        }
+
         // ---- parry relics ----
 
         [Test]

@@ -27,6 +27,14 @@ namespace Ronin7.Tests.EditMode
         }
 
         [Test]
+        public void RiposteCard_NamesTheSharedDamageLimit()
+        {
+            string limit = "x" + Ronin7.Combat.PlayerCombatModifiers.MaxBoonMultiplier.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+            StringAssert.Contains(limit, InfoText.Headline(BoonId.Riposte));
+            StringAssert.Contains("stop at " + limit, Catalog.boons.First(b => b != null && b.id == BoonId.Riposte).description);
+        }
+
+        [Test]
         public void NoTwoBoonCardsReadTheSame()
         {
             var lines = Catalog.boons.Where(b => b != null).Select(b => InfoText.Headline(b.id)).ToArray();

@@ -161,7 +161,7 @@ namespace Ronin7.EditorTools
             // Kensei (parry)
             B("IronWall", BoonId.IronWall, "Iron Dojo Wall", "Once every 10 s, a strike about to hit you is parried if your blade is close to it. Not red strikes.", BoonRarity.Common, BoonTag.Parry, BoonEffectKind.AutoParry, 1f, 1),
             B("LongStagger", BoonId.LongStagger, "Long Stagger", "+20% enemy stagger duration per stack.", BoonRarity.Common, BoonTag.Parry, BoonEffectKind.StaggerDuration, 0.2f, 2),
-            B("Riposte", BoonId.Riposte, "Riposte", "{trigger}, then hit within 1.2 s: +75% damage. Extra stacks +25%.", BoonRarity.Rare, BoonTag.Parry,
+            B("Riposte", BoonId.Riposte, "Riposte", "{trigger}, then hit within 1.2 s: +75% damage. Extra stacks +25%. All damage boons together stop at x2.", BoonRarity.Rare, BoonTag.Parry,
                 BoonEffectKind.GrantAbility, 0f, 2, AbilityId.Riposte, BoonEffectKind.RiposteDamage, 0.25f),
             B("Counterweight", BoonId.Counterweight, "Counterweight", "Heal 4 HP on every perfect parry.", BoonRarity.Rare, BoonTag.Parry, BoonEffectKind.HealOnPerfectParry, 4f, 2),
             B("Zanshin", BoonId.Zanshin, "Zanshin", "{trigger}: enemies slow down for 1.5 s. 5 s cooldown.", BoonRarity.Epic, BoonTag.Parry, BoonEffectKind.GrantAbility, 0f, 1, AbilityId.Zanshin),

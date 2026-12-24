@@ -62,7 +62,7 @@ namespace Ronin7.Player
             if (IncomingGuard.Ward == ward) IncomingGuard.Ward = null;
         }
 
-        /// <summary>Paper Ward. Guard chips, damage over time and hazards never ask IncomingGuard, so they do not use it up.</summary>
+        /// <summary>Paper Ward. Strikes, shots and the Volatile blast ask it; guard chips, damage over time and hazards do not, so they do not use it up.</summary>
         private bool Ward(GameObject attacker)
         {
             if (wardSpent || !RunState.HasRelic(RelicId.PaperWard)) return false;

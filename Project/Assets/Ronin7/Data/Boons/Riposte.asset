@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ronin7.Combat::Ronin7.Combat.BoonDefinition
   id: boon_riposte
   displayName: Riposte
-  description: '{trigger}, then hit within 1.2 s: +75% damage. Extra stacks +25%.'
+  description: '{trigger}, then hit within 1.2 s: +75% damage. Extra stacks +25%. All damage boons together stop at x2.'
   rarity: 1
   effect: 6
   magnitude: 0

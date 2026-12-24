@@ -46,7 +46,8 @@ namespace Ronin7.Tests.EditMode.Roguelike.Boons
             Assert.AreEqual(1.25f, BladeDamager.PrecisionMultiplier(true, false, 0f), 1e-6f);
             Assert.AreEqual(1.5f, BladeDamager.PrecisionMultiplier(true, false, 0.25f), 1e-6f);
             Assert.AreEqual(2f, BladeDamager.PrecisionMultiplier(true, false, 3f), 1e-6f);
-            Assert.AreEqual(2f, BladeDamager.PrecisionMultiplier(true, true, 3f), 1e-6f, "Sight stays 2x");
+            Assert.AreEqual(2.25f, BladeDamager.PrecisionMultiplier(true, true, 0.25f), 1e-6f, "adds to Weakpoint Sight");
+            Assert.AreEqual(2.75f, BladeDamager.PrecisionMultiplier(true, true, 3f), 1e-6f, "by 0.75 at most");
             Assert.AreEqual(1f, BladeDamager.PrecisionMultiplier(false, false, 1f), 1e-6f, "body hits untouched");
         }
 

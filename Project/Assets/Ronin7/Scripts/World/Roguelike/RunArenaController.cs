@@ -795,9 +795,16 @@ namespace Ronin7.World
                     if (h >= Health.Active.Count) continue;
                     Health hp = Health.Active[h];
                     if (hp == null || !hp.IsAlive || !EliteAffixes.InBlast(c, hp.transform.position)) continue;
-                    hp.ApplyDamage(new DamageInfo(blastDamage, hp.transform.position, Vector3.up, null));
+                    BlastHit(hp, blastDamage);
                 }
             }
+        }
+
+        /// <summary>B6-5: Paper Ward eats the blast too, but only that ward: guards and Lacquered Armor stay for enemy strikes.</summary>
+        internal static void BlastHit(Health hp, float damage)
+        {
+            if (!hp.IsInvulnerable && hp.TryGetComponent<CharacterController>(out _) && IncomingGuard.Ward != null && IncomingGuard.Ward(null)) return;
+            hp.ApplyDamage(new DamageInfo(damage, hp.transform.position, Vector3.up, null));
         }
 
         private void Update()
