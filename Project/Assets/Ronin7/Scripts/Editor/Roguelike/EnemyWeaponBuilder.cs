@@ -322,7 +322,7 @@ namespace Ronin7.EditorTools
         public static void BuildEyeMaterial()
         {
             BuildGlowMaterial(DodgeEyes.MaterialResource, DodgeEyes.DodgeColor * 6f);
-            BuildGlowMaterial(BackCore.MaterialResource, BackCore.CoreColor * 5f);       // P10-00b
+            BuildGlowMaterial(BackCore.MaterialResource, BackCore.CoreColor * 2f);       // P10-00b, B6-2: gold at 5x blooms to white
             AssetDatabase.SaveAssets();
         }
 

@@ -104,6 +104,41 @@ namespace Ronin7.Tests.EditMode
         }
 
         [Test]
+        public void BackstabArrows_OnlyWhereAHitIsResisted_AndPointBackwards()
+        {
+            var go = new GameObject("BackstabEnemy");
+            var camGo = new GameObject("cam") { tag = "MainCamera" };
+            var def = ScriptableObject.CreateInstance<EnemyDefinition>();
+            def.weakness = WeaknessKind.Backstab;
+            try
+            {
+                camGo.AddComponent<Camera>();
+                var enemy = go.AddComponent<Enemy>();
+                enemy.Configure(def);
+                const System.Reflection.BindingFlags F = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+                typeof(Enemy).GetMethod("InitWeakMarks", F).Invoke(enemy, null);
+                typeof(MeleeAttacker).GetField("aggroCounted", F).SetValue(enemy, true);
+                var marks = (Renderer[])typeof(Enemy).GetField("weakMarks", F).GetValue(enemy);
+                Assert.AreEqual(2, marks.Length);
+                foreach (var m in marks)
+                {
+                    Vector3 tip = m.transform.rotation * Vector3.down;
+                    Assert.Less(tip.z, -0.3f, "leads to the back");
+                    Assert.Greater(tip.x * m.transform.localPosition.x, 0f, "and round the outside");
+                }
+                var tick = typeof(Enemy).GetMethod("TickWeakMarks", F);
+                Vector3 eye = Camera.main.transform.position; // whichever camera is main: move the enemy, not the camera
+                go.transform.position = eye + new Vector3(0f, -1.6f, -2f);
+                tick.Invoke(enemy, null);
+                Assert.IsTrue(marks[0].enabled && marks[1].enabled, "in front: go round");
+                go.transform.position = eye + new Vector3(0f, -1.6f, 2f);
+                tick.Invoke(enemy, null);
+                Assert.IsFalse(marks[0].enabled || marks[1].enabled, "behind it the core takes over");
+            }
+            finally { Object.DestroyImmediate(go); Object.DestroyImmediate(camGo); Object.DestroyImmediate(def); }
+        }
+
+        [Test]
         public void SideArrows_ShrinkUpClose_UnchangedAtRange()
         {
             Assert.AreEqual(1f, Enemy.SideMarkScale(2.2f), 1e-4f);
@@ -113,13 +148,13 @@ namespace Ronin7.Tests.EditMode
         }
 
         [Test]
-        public void WantsBackCore_CachedPerDefinition_NoPerFrameAlloc()
+        public void WantsBackCore_EveryBackstabEnemy_NoPerFrameAlloc()
         {
             var go = new GameObject("BackCoreEnemy");
             var automaton = ScriptableObject.CreateInstance<EnemyDefinition>();
-            automaton.name = "RL_HumanoidAutomaton"; automaton.weakness = WeaknessKind.Backstab;
+            automaton.name = "RL_Juggernaut"; automaton.weakness = WeaknessKind.Backstab;
             var other = ScriptableObject.CreateInstance<EnemyDefinition>();
-            other.name = "RL_HumanoidAutomaton"; other.weakness = WeaknessKind.HeavyBreak;
+            other.name = "RL_Juggernaut"; other.weakness = WeaknessKind.HeavyBreak;
             try
             {
                 var enemy = go.AddComponent<Enemy>();
@@ -130,7 +165,7 @@ namespace Ronin7.Tests.EditMode
                 for (int i = 0; i < 1000; i++) sink ^= enemy.WantsBackCore;
                 Assert.AreEqual(0, System.GC.GetAllocatedBytesForCurrentThread() - before);
                 enemy.Configure(other);
-                Assert.IsFalse(enemy.WantsBackCore, "cache resets when the definition changes");
+                Assert.IsFalse(enemy.WantsBackCore, "follows the definition");
                 Assert.IsNotNull(sink.ToString());
             }
             finally

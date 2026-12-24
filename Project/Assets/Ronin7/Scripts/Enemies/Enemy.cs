@@ -182,7 +182,8 @@ namespace Ronin7.Enemies
         private static Mesh sideArrow;
         private bool sideMarks;
 
-        /// <summary>Alternating: a gold arrow over each shoulder, pointing down at the side to hit. Replaces the baked slabs (too small to
+        /// <summary>Backstab (B6-2): a gold arrow beside each hip, pointing round the body to the core on its back; from the front nothing else says "go behind".
+        /// Alternating: a gold arrow over each shoulder, pointing down at the side to hit. Replaces the baked slabs (too small to
         /// notice in a fight) and gives the bosses, which never had any, the same mark.</summary>
         private void BuildSideArrows()
         {
@@ -198,6 +199,7 @@ namespace Ronin7.Enemies
             if (bodyRenderer != null) { DodgeEyes.RootBounds(transform, bodyRenderer, out Vector3 c, out Vector3 size); h = c.y + size.y * 0.5f; }
             weakMarks = new Renderer[2];
             sideMarks = true;
+            bool round = definition.weakness == WeaknessKind.Backstab;
             for (int i = 0; i < 2; i++)
             {
                 var go = new GameObject("SideArrow" + i) { hideFlags = HideFlags.DontSave };
@@ -207,14 +209,16 @@ namespace Ronin7.Enemies
                 r.receiveShadows = false;
                 go.transform.SetParent(transform, false);
                 go.transform.localPosition = new Vector3((i == 0 ? -0.15f : 0.15f) * h, 0.96f * h, 0f);
+                if (round) go.transform.SetLocalPositionAndRotation(new Vector3((i == 0 ? -0.34f : 0.34f) * h, 0.6f * h, 0f), Quaternion.Euler(0f, i == 0 ? -30f : 30f, i == 0 ? -90f : 90f));
                 go.transform.localScale = new Vector3(0.12f, 0.14f, 0.12f) * h;
+                if (round) go.transform.localScale = new Vector3(0.1f, 0.2f, 0.1f) * h; // slimmer: seen from the side it must still read as an arrow
                 weakMarks[i] = r;
             }
         }
 
         private void InitWeakMarks()
         {
-            if (definition.weakness == WeaknessKind.Alternating) BuildSideArrows();
+            if (definition.weakness == WeaknessKind.Alternating || definition.weakness == WeaknessKind.Backstab) BuildSideArrows();
             int n = weakMarks != null ? weakMarks.Length : 0;
             markBaseScale = new Vector3[n + 1];
             for (int i = 0; i < n; i++)
@@ -223,8 +227,8 @@ namespace Ronin7.Enemies
                 weakMarks[i].sharedMaterial = VrUiMaterials.SharedUnlit;
                 markBaseScale[i] = weakMarks[i].transform.localScale;
                 RendererTint.Apply(weakMarks[i], definition.weakness == WeaknessKind.PostureOnly ? GuardMarkColor : OpenMarkColor);
-                // Alternating shoulders only show while open; Backstab plate / Construct crack are always on.
-                weakMarks[i].enabled = definition.weakness != WeaknessKind.Alternating;
+                // The side arrows are switched by TickWeakMarks; the Construct crack is always on.
+                weakMarks[i].enabled = !sideMarks;
             }
             if (ArchetypeMark != null) markBaseScale[n] = ArchetypeMark.transform.localScale;
         }
@@ -259,7 +263,18 @@ namespace Ronin7.Enemies
 
             int n = weakMarks != null ? weakMarks.Length : 0;
             float fx = MarkFxScale();
-            if (sideMarks && kind != WeaknessKind.Alternating) { SetMark(0, false); SetMark(1, false); } // a boss phase with another rule
+            if (kind == WeaknessKind.Backstab && sideMarks)
+            {
+                // Only while the player stands where a hit is resisted: behind it the core takes over, staggered the gold edge does.
+                Camera cam = Camera.main;
+                bool on = cam != null && IsAggro && !broken && !WeaknessRules.IsBehind(transform.position, transform.forward, cam.transform.position);
+                SetMark(0, on);
+                SetMark(1, on);
+                if (on) fx *= SideMarkScale(Vector3.Distance(cam.transform.position, transform.position + Vector3.up));
+                ScaleMark(weakMarks[0], markBaseScale[0], fx);
+                ScaleMark(weakMarks[1], markBaseScale[1], fx);
+            }
+            else if (sideMarks && kind != WeaknessKind.Alternating) { SetMark(0, false); SetMark(1, false); } // a boss phase with another rule
             if (kind == WeaknessKind.Alternating && n >= 2)
             {
                 // Gold on the shoulder opposite the last hit while the alternating window is live.
@@ -800,29 +815,15 @@ namespace Ronin7.Enemies
             }
         }
 
-        // P10-00b: Automaton back core (Backstab weak spot). Lazy, then only toggled.
+        // P10-00b, B6-2: back core of every Backstab enemy (Juggernaut and Warden had no mark at all). Lazy, then only toggled.
         private BackCore backCore;
-        // Cached per definition: Object.name allocates a string, and this runs every frame (TickMarkers).
-        private EnemyDefinition backCoreDef;
-        private bool wantsBackCore;
-        internal bool WantsBackCore
-        {
-            get
-            {
-                if (!ReferenceEquals(definition, backCoreDef))
-                {
-                    backCoreDef = definition;
-                    wantsBackCore = definition != null && definition.weakness == WeaknessKind.Backstab && definition.name.Contains("HumanoidAutomaton");
-                }
-                return wantsBackCore;
-            }
-        }
+        internal bool WantsBackCore => definition != null && definition.weakness == WeaknessKind.Backstab;
 
         protected override void TickMarkers()
         {
             if (WantsBackCore)
             {
-                if (backCore == null) backCore = BackCore.Create(transform, TorsoOrRoot, bodyRenderer);
+                if (backCore == null) backCore = BackCore.Create(transform, bodyRenderer);
                 backCore.Tick(true, Time.time, GameSettings.Active.ReduceFlashes);
             }
         }

@@ -3,17 +3,18 @@ using UnityEngine;
 namespace Ronin7.Enemies
 {
     /// <summary>
-    /// P10-00b: a pulsing cyan weak-spot core on the BACK of a Backstab enemy (the Automaton), readable from behind.
-    /// One shared quad mesh + one shared unlit Resources material = 1 draw per Automaton, no collider; created once on
+    /// P10-00b: a pulsing gold weak-spot core on the BACK of a Backstab enemy, readable from behind.
+    /// One shared quad mesh + one shared unlit Resources material = 1 draw per enemy, no collider; created once on
     /// first tick (the <see cref="DodgeEyes"/> pattern), afterwards only toggled / scaled (no allocations).
     /// </summary>
     public sealed class BackCore
     {
         public const float PulseHz = 1.5f;
         public const float PulseMin = 0.8f, PulseMax = 1.2f;
-        /// <summary>Core diameter (m) at pulse 1. Cyan: distinct from the orange parry telegraph and the red dodge eyes.</summary>
+        /// <summary>Core diameter (m) at pulse 1.</summary>
         public const float Size = 0.3f;
-        public static readonly Color CoreColor = new Color(0.1f, 0.8f, 1f);
+        /// <summary>B6-2: gold like every other "hit here" sign; blue means guarded.</summary>
+        public static readonly Color CoreColor = MeleeAttacker.OpenColor;
         public const string MaterialResource = "BackCore";
 
         /// <summary>Pure: pulse scale factor at time t; steady (1) when Reduce Flashes is on.</summary>
@@ -46,7 +47,7 @@ namespace Ronin7.Enemies
         private readonly float baseScale;
         private BackCore(Transform t, MeshRenderer r) { this.t = t; renderer = r; baseScale = t.localScale.x; }
 
-        public static BackCore Create(Transform root, Transform parent, Renderer body)
+        public static BackCore Create(Transform root, Renderer body)
         {
             var go = new GameObject("BackCore") { hideFlags = HideFlags.DontSave };
             go.AddComponent<MeshFilter>().sharedMesh = Quad();
@@ -57,11 +58,12 @@ namespace Ronin7.Enemies
             mr.receiveShadows = false;
             Vector3 pos = new Vector3(0f, 1.2f, -0.3f);
             if (body != null) { DodgeEyes.RootBounds(root, body, out Vector3 c, out Vector3 size); pos = Layout(c, size); }
-            go.transform.SetParent(root, false);
+            // The bounds of a skinned body reach far past its back; 1.6 hit capsules clears a backpack and a lean.
+            if (root.TryGetComponent(out CapsuleCollider cap)) pos.z = Mathf.Max(pos.z, cap.center.z - cap.radius * 1.6f);
+            go.transform.SetParent(root, false); // not the torso: a swing turns that sideways, and the core edge-on, just when you are behind it
             go.transform.localPosition = pos;
             go.transform.localRotation = Quaternion.identity;
             go.transform.localScale = Vector3.one * Size / Mathf.Max(root.lossyScale.x, 1e-3f);
-            if (parent != root) go.transform.SetParent(parent, true);
             return new BackCore(go.transform, mr);
         }
 

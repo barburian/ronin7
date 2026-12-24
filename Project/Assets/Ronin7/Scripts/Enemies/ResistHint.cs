@@ -67,7 +67,7 @@ namespace Ronin7.Enemies
             t.fontStyle = FontStyles.Bold;
             t.fontSize = FontSize;
             t.fontSharedMaterial = VrUiMaterials.OnTopText(t.fontSharedMaterial);
-            Color c = kind == WeaknessKind.Backstab ? BackCore.CoreColor : MeleeAttacker.OpenColor; // the colour of the mark or glow it talks about
+            Color c = MeleeAttacker.OpenColor; // the colour of the mark or glow it talks about
             t.color = GameSettings.Active.ReduceFlashes ? c : c * 1.5f; // HDR blooms
             t.text = Text(kind);
             Object.Destroy(go, Seconds);
