@@ -993,6 +993,7 @@ namespace Ronin7.Enemies
             if (definition != null) health.Configure(definition.maxHealth);
             transform.SetPositionAndRotation(position, Quaternion.identity);
             groundY = position.y;
+            SetBodySolid(true);
             currentEuler = restEuler;
             ResetWeaponRest();
             PoseBody(0f, 0f, 0f);

@@ -190,6 +190,19 @@ namespace Ronin7.Tests.EditMode
             Assert.AreEqual(200f - 6f - 50f, h.Current, 1e-3f);
         }
 
+        [Test] public void DeadBody_DoesNotBlockThePlayer_AndIsSolidAgainWhenRaised()
+        {
+            var e = Spawn<Enemy>(Vector3.zero);
+            var body = e.gameObject.AddComponent<CapsuleCollider>();
+            var h = e.GetComponent<Health>();
+            h.ApplyDamage(new DamageInfo(1000f, Vector3.up, Vector3.forward, null, DamageType.Status, 0f));
+            Assert.IsFalse(h.IsAlive);
+            Assert.IsTrue(body.isTrigger);
+            Assert.IsTrue(body.enabled);
+            e.Respawn(Vector3.zero);
+            Assert.IsFalse(body.isTrigger);
+        }
+
         // ---- Support drone ----
 
         [Test] public void Support_BeamHalvesDamage_OnSingleTarget()

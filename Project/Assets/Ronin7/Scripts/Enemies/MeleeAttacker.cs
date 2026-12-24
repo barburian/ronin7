@@ -840,6 +840,7 @@ namespace Ronin7.Enemies
             diedAt = Time.unscaledTime;
             corpseSunk = 0f;
             OnDeathPose();
+            SetBodySolid(false); // the topple would shove the player's rig
 
             // P2-11: topple/slump eases in over ToppleTime (TickTopple) instead of popping in one frame.
             toppleFrom = transform.rotation;
@@ -857,6 +858,9 @@ namespace Ronin7.Enemies
                 toppleTo = Quaternion.Euler(85f, transform.eulerAngles.y, 0f);
             }
         }
+
+        /// <summary>A trigger body blocks nobody, and unlike a disabled one keeps the bounds thrown blades and reflected bolts aim at.</summary>
+        protected void SetBodySolid(bool solid) { if (TryGetComponent(out Collider c)) c.isTrigger = !solid; }
 
         private const float ToppleTime = 0.35f;
         private Quaternion toppleFrom, toppleTo;
