@@ -1,3 +1,4 @@
+using System;
 using Ronin7.Core;
 
 namespace Ronin7.Flow
@@ -6,7 +7,7 @@ namespace Ronin7.Flow
     public enum TutorialRoom { Move, Cut, Parry, Bullets, WeakSpots, Skills, Fight }
 
     /// <summary>One thing to do. WeakSwing is reported by the room but is no step: it never counts.</summary>
-    public enum TutorialAct { Walk, Turn, Dash, Draw, Cut, Parry, Punish, ReturnBullet, DodgeRed, HitOtherSide, HitAfterAttack, PickBoon, UseSkill, Win, WeakSwing }
+    public enum TutorialAct { Walk, Turn, Run, Crouch, Dash, Draw, Cut, Parry, Punish, ReturnBullet, DodgeRed, HitOtherSide, HitAfterAttack, PickBoon, UseSkill, Win, WeakSwing }
 
     /// <summary>N2: the pure step logic of one tutorial room. Only the act asked for right now counts, so no
     /// order of events can skip a lesson or block one: every act can be done again.</summary>
@@ -23,6 +24,8 @@ namespace Ronin7.Flow
         public bool Done => index >= acts.Length;
         /// <summary>The act asked for now; only valid while not <see cref="Done"/>.</summary>
         public TutorialAct Current => acts[index];
+        /// <summary>One more of the current act finishes its step.</summary>
+        public bool OneLeft => !Done && count + 1 >= Need(Current);
 
         /// <summary>True when this act finished the current step.</summary>
         public bool Report(TutorialAct act)
@@ -38,7 +41,7 @@ namespace Ronin7.Flow
 
         internal static TutorialAct[] ActsOf(TutorialRoom room) => room switch
         {
-            TutorialRoom.Move => new[] { TutorialAct.Walk, TutorialAct.Turn, TutorialAct.Dash },
+            TutorialRoom.Move => new[] { TutorialAct.Walk, TutorialAct.Turn, TutorialAct.Run, TutorialAct.Crouch, TutorialAct.Dash },
             TutorialRoom.Cut => new[] { TutorialAct.Draw, TutorialAct.Cut },
             TutorialRoom.Parry => new[] { TutorialAct.Parry, TutorialAct.Punish },
             TutorialRoom.Bullets => new[] { TutorialAct.ReturnBullet, TutorialAct.DodgeRed },
@@ -52,6 +55,8 @@ namespace Ronin7.Flow
         {
             TutorialAct.Walk => teleport ? "MOVE\nPush the LEFT STICK, aim, let go" : "WALK\nPush the LEFT STICK",
             TutorialAct.Turn => "TURN\nPush the RIGHT STICK to the side",
+            TutorialAct.Run => "RUN\nPress " + ControlMap.Name(ControlPair.Run, leftHanded) + ", again to walk",
+            TutorialAct.Crouch => "CROUCH\nTap " + ControlMap.Name(ControlPair.CrouchWeakpoints, leftHanded) + ", again to stand up",
             TutorialAct.Dash => "DASH\nTap " + ControlMap.Name(ControlPair.DashOverdrive, leftHanded),
             TutorialAct.Draw => "DRAW YOUR KATANA\nReach to your hip, hold GRIP",
             TutorialAct.Cut => "CUT\nSwing fast. Slow swings do nothing",
@@ -66,5 +71,46 @@ namespace Ronin7.Flow
             TutorialAct.Win => "LAST FIGHT\nUse everything",
             _ => "TOO SLOW\nSwing faster",
         };
+
+        /// <summary>One thing on a controller and what to do with it.</summary>
+        public readonly struct Press
+        {
+            /// <summary>A B X Y; L R: a stick pushed in; l r: a stick pushed to a side; g h: left and right grip; t u: left and right trigger.</summary>
+            public readonly char Button;
+            public readonly string Do;
+            public Press(char button, string what) { Button = button; Do = what; }
+            public bool OnLeft => "XYLlgt".IndexOf(Button) >= 0;
+            public string Name => Button switch
+            {
+                'L' or 'l' => "LEFT STICK", 'R' or 'r' => "RIGHT STICK",
+                'g' => "LEFT GRIP", 'h' => "RIGHT GRIP", 't' => "LEFT TRIGGER", 'u' => "RIGHT TRIGGER", _ => Button.ToString(),
+            };
+        }
+
+        /// <summary>The buttons one act needs, for the controllers that float in front of the player. Empty when it needs none.</summary>
+        public static Press[] Presses(TutorialAct act, bool leftHanded, bool teleport)
+        {
+            Press On(ControlPair pair, string what)
+            {
+                char button = ControlMap.Button(pair, leftHanded);
+                return new Press(button, (button is 'L' or 'R' ? "push it in: " : "press: ") + what);
+            }
+            char grip = leftHanded ? 'g' : 'h';
+            return act switch
+            {
+                TutorialAct.Walk => new[] { new Press('l', teleport ? "push, aim, let go" : "push to walk") },
+                TutorialAct.Turn => new[] { new Press('r', "push left or right to turn") },
+                TutorialAct.Run => new[] { On(ControlPair.Run, "run") },
+                TutorialAct.Crouch => new[] { On(ControlPair.CrouchWeakpoints, "crouch, stand up") },
+                TutorialAct.Dash => new[] { On(ControlPair.DashOverdrive, "dash") },
+                TutorialAct.Draw => new[] { new Press(grip, "hold it at your hip") },
+                TutorialAct.Cut => new[] { new Press(grip, "keep holding, swing fast") },
+                TutorialAct.DodgeRed => new[] { new Press('l', "push to the side"), On(ControlPair.DashOverdrive, "dash") },
+                TutorialAct.PickBoon => new[] { new Press(grip, "let go, point, squeeze") },
+                TutorialAct.UseSkill => new[] { On(ControlPair.SkillPanel, "open your skills"), new Press(leftHanded ? 'r' : 'l', "choose"), new Press(leftHanded ? 'u' : 't', "use it") },
+                TutorialAct.Win => new[] { On(ControlPair.SkillPanel, "skills"), On(ControlPair.DashOverdrive, "dash") },
+                _ => Array.Empty<Press>(),
+            };
+        }
     }
 }

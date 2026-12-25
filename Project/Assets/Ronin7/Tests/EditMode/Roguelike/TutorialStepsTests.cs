@@ -54,6 +54,30 @@ namespace Ronin7.Tests.EditMode
             foreach (string l in lines) Assert.That(l.Length, Is.InRange(1, 48), l);
         }
 
+        /// <summary>User, 0.19.1: "you didn't show what button to use". Every act that needs a button shows it, on a part the model has.</summary>
+        [Test]
+        public void Buttons_AreShownOnTheController([Values] TutorialAct act, [Values] bool leftHanded, [Values] bool teleport)
+        {
+            var presses = TutorialSteps.Presses(act, leftHanded, teleport);
+            bool bladeOnly = act is TutorialAct.Parry or TutorialAct.Punish or TutorialAct.ReturnBullet or TutorialAct.HitOtherSide or TutorialAct.HitAfterAttack or TutorialAct.WeakSwing;
+            Assert.AreEqual(bladeOnly, presses.Length == 0);
+            var model = UnityEngine.Resources.Load<UnityEngine.GameObject>("Tutorial/ControllerHint");
+            foreach (var p in presses)
+            {
+                Assert.IsTrue(System.Array.Exists(model.GetComponentsInChildren<UnityEngine.Renderer>(), r => r.name == ControllerHint.PartOf(p.Button)), p.Name);
+                Assert.IsNotEmpty(p.Do);
+            }
+        }
+
+        [Test]
+        public void Buttons_FollowTheHand()
+        {
+            Assert.IsFalse(TutorialSteps.Presses(TutorialAct.Draw, false, false)[0].OnLeft);
+            Assert.IsTrue(TutorialSteps.Presses(TutorialAct.Draw, true, false)[0].OnLeft);
+            Assert.IsTrue(System.Array.TrueForAll(TutorialSteps.Presses(TutorialAct.UseSkill, false, false), p => p.OnLeft), "the skill panel is the off hand's");
+            Assert.IsFalse(System.Array.Exists(TutorialSteps.Presses(TutorialAct.UseSkill, true, false), p => p.OnLeft));
+        }
+
         [Test]
         public void Dash_NamesTheMappedButton()
         {

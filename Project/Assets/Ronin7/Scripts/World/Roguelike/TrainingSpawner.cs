@@ -27,6 +27,8 @@ namespace Ronin7.World
 
         /// <summary>True from TrySpawn until the enemy dies (telegraph included).</summary>
         public bool IsAlive => pendingEnemy != null || (liveEnemy != null && liveEnemy.IsAlive);
+        /// <summary>The enemy standing in the room; null before it appears and once it is dead.</summary>
+        public Health Live => liveEnemy;
         /// <summary>Raised when the enemy dies (player HP already refilled).</summary>
         public event Action EnemyDied;
 

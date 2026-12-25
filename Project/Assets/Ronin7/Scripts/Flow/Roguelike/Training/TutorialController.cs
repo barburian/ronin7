@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Ronin7.Combat;
 using Ronin7.Core;
@@ -36,7 +37,11 @@ namespace Ronin7.Flow
         private Renderer doorway;
         private MeleeAttacker redAttacker; // its red strike is on its way and has not hit yet
         private int gateWall;
-        private bool started, leaving, lessonOver;
+        private bool started, leaving;
+        private ControllerHint hint;
+        private Health lessonFoe, punishable; // whose lesson is over; who staggers right now
+        private float clearAt;
+        private const float ClearDelay = 3f; // time for the returned bullet or the skill to reach it
         private Vector3 walkFrom, turnFrom;
 
         private enum TutorialFoe { None, Slow, Shooter, Red, Sides, AfterAttack, Duelist }
@@ -101,7 +106,7 @@ namespace Ronin7.Flow
         {
             if (e.FeedbackOnly || e.Victim == null || !e.Victim.TryGetComponent<MeleeAttacker>(out var foe)) return;
             Report(TutorialAct.Cut);
-            if (foe.IsStaggered) Report(TutorialAct.Punish);
+            if (foe.IsStaggered || (punishable != null && punishable.gameObject == e.Victim)) Report(TutorialAct.Punish); // the hit that killed it ended the stagger
         }
 
         private void OnWindup(AttackWindupStarted e)
@@ -120,8 +125,13 @@ namespace Ronin7.Flow
             if (!started) return;
             TutorialFoe was = steps.Done ? TutorialFoe.None : FoeFor(steps.Current);
             if (!steps.Report(act)) return;
-            if (steps.Done || FoeFor(steps.Current) != was) lessonOver = true;
-            if (steps.Done) OpenGate();
+            if ((steps.Done || FoeFor(steps.Current) != was) && spawners[0].Live is var foe && foe != null && foe.IsAlive)
+            {
+                lessonFoe = foe;
+                clearAt = Time.time + ClearDelay;
+                foe.SetCurrent(1f); // the next hit, or the one landing right now, kills it: it does not just vanish
+            }
+            if (steps.Done) { hint.Show(Array.Empty<TutorialSteps.Press>(), false); OpenGate(); }
             else BeginStep();
         }
 
@@ -132,7 +142,10 @@ namespace Ronin7.Flow
             turnFrom = rig.forward;
             redAttacker = null;
             GameSettings g = GameSettings.Active;
-            SetSigns(TutorialSteps.Text(steps.Current, g.LeftHanded, g.Locomotion == LocomotionMode.Teleport));
+            bool teleport = g.Locomotion == LocomotionMode.Teleport;
+            SetSigns(TutorialSteps.Text(steps.Current, g.LeftHanded, teleport));
+            if (hint == null) hint = ControllerHint.Create(rig);
+            hint.Show(TutorialSteps.Presses(steps.Current, g.LeftHanded, teleport), FoeFor(steps.Current) != TutorialFoe.None || steps.Current is TutorialAct.PickBoon or TutorialAct.Win);
             foreach (var s in signs) s.transform.parent.gameObject.SetActive(steps.Current != TutorialAct.PickBoon); // the boon panel stands in front of it
         }
 
@@ -141,17 +154,24 @@ namespace Ronin7.Flow
             Camera cam = Camera.main;
             if (leaving || cam == null || VRRig.Instance == null || GameFlowManager.Instance == null || GameFlowManager.Instance.Transitioning) return;
             if (!started) { started = true; BeginStep(); }
-            if (lessonOver) // not in Report: that runs inside this very enemy's hit or strike
+            if (lessonFoe != null && Time.time >= clearAt)
             {
-                lessonOver = false;
-                spawners[0].Clear();
+                if (!steps.Done && spawners[0].Live == lessonFoe) spawners[0].Clear(); // the next lesson needs its own enemy
+                lessonFoe = null;
             }
             if (steps.Done) { PollGate(cam.transform.position); return; }
 
+            Weaken();
             Transform rig = VRRig.Instance.transform;
             if (Vector3.ProjectOnPlane(rig.position - walkFrom, Vector3.up).magnitude >= WalkMetres) Report(TutorialAct.Walk);
             if (Vector3.Angle(rig.forward, turnFrom) >= TurnDegrees) Report(TutorialAct.Turn);
-            if (ContinuousLocomotion.Instance != null && ContinuousLocomotion.Instance.IsDashing) Report(TutorialAct.Dash);
+            ContinuousLocomotion legs = ContinuousLocomotion.Instance;
+            if (legs != null)
+            {
+                if (legs.IsRunning) Report(TutorialAct.Run);
+                if (legs.IsCrouching) Report(TutorialAct.Crouch);
+                if (legs.IsDashing) Report(TutorialAct.Dash);
+            }
             if (redAttacker != null && !redAttacker.AttackOpen)
             {
                 bool dodged = !redAttacker.IsStaggered && redAttacker.TryGetComponent<Health>(out var h) && h.IsAlive;
@@ -163,6 +183,23 @@ namespace Ronin7.Flow
             else if (steps.Current == TutorialAct.PickBoon) { if (boonPanel == null) OfferBoons(cam); }
             else if (room == TutorialRoom.Fight) KeepFighting();
             else if (FoeFor(steps.Current) is var foe && foe != TutorialFoe.None && !spawners[0].IsAlive) Spawn(spawners[0], foe);
+        }
+
+        /// <summary>The blow that ends a lesson must kill, so that it cuts: the last of the cuts, and any hit on a staggered enemy.</summary>
+        private void Weaken()
+        {
+            punishable = null;
+            Health foe = spawners[0].Live;
+            if (steps.Done || foe == null || !foe.IsAlive) return;
+            float hp = foe.Current;
+            if (steps.Current == TutorialAct.Cut && steps.OneLeft) hp = 1f;
+            else if (steps.Current == TutorialAct.Punish)
+            {
+                bool open = foe.TryGetComponent<MeleeAttacker>(out var m) && m.IsStaggered;
+                hp = open ? 1f : foe.Max;
+                if (open) punishable = foe;
+            }
+            if (hp != foe.Current) foe.SetCurrent(hp);
         }
 
         private void KeepFighting()
