@@ -24,11 +24,11 @@ C# source lives under `Project/Assets/Ronin7/Scripts/<Area>/`, split into modula
 
 Tests: `Ronin7.Tests.EditMode` and `Ronin7.Tests.PlayMode`. The EditMode suite is the gate.
 Scenes (all in Build Settings, nothing else exists): `Phase6_Boot` (main menu + Shrine) →
-`RunArena` + `Rooms/<Biome>/Room_<Biome>_NN_{8m,11m}` (18 rooms, 3 biomes) and `Training`.
+`RunArena` + `Rooms/<Biome>/Room_<Biome>_NN_{8m,11m}` (90 rooms, 9 biomes, 5 designs each) and `Training`.
 
 ## Build / Run / Test
 
-EditMode gate (baseline: **3139 tests green, 0 skips** at `roguelike`, 0.19.1 in progress; PlayMode: **26/26 green**; run it via the `test-gate` skill):
+EditMode gate (baseline: **3241 tests green, 0 skips** at `roguelike`, 0.19.1 in progress; PlayMode: **26/26 green**; run it via the `test-gate` skill):
 
 ```
 Unity.exe -runTests -batchmode -projectPath "Project" -testPlatform EditMode -testResults res.xml
