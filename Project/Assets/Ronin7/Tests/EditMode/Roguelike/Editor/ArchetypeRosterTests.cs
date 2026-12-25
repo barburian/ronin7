@@ -21,7 +21,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             new object[] { "ProgramGrunt", 70f, WeaknessKind.Alternating },
             new object[] { "HunterDrone", 35f, WeaknessKind.Reflect },
             new object[] { "ScanDrone", 25f, WeaknessKind.Linchpin },
-            new object[] { "HumanoidAutomaton", 160f, WeaknessKind.Backstab },
+            new object[] { "HumanoidAutomaton", 160f, WeaknessKind.None },
             new object[] { "IronWarden", 120f, WeaknessKind.ParryGate },
             new object[] { "GraveGuardian", 120f, WeaknessKind.CounterHit },
             new object[] { "RedactionConstruct", 180f, WeaknessKind.PostureOnly },
@@ -29,8 +29,8 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             new object[] { "RustJackal", 45f, WeaknessKind.Recovery },
             new object[] { "SlagHauler", 110f, WeaknessKind.Recovery },
             new object[] { "ChainMarshal", 120f, WeaknessKind.Alternating },
-            new object[] { "Warden", 450f, WeaknessKind.Backstab },
-            new object[] { "Warden_P2", 450f, WeaknessKind.Backstab },
+            new object[] { "Warden", 450f, WeaknessKind.HeavyBreak },
+            new object[] { "Warden_P2", 450f, WeaknessKind.HeavyBreak },
             new object[] { "VaneWraith", 650f, WeaknessKind.Alternating },
             new object[] { "VaneWraith_P2", 650f, WeaknessKind.Blink },
             new object[] { "Maelgorn", 300f, WeaknessKind.HeavyBreak },
@@ -82,8 +82,6 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             Assert.AreEqual(18f, heavy.damage);
             Assert.AreEqual(1.2f, heavy.telegraphTime);
             Assert.IsTrue(heavy.superArmor);
-            Assert.AreEqual(0.3f, heavy.resistMultiplier);
-            Assert.AreEqual(2.5f, heavy.exploitMultiplier);
             var parry = L("IronWarden");
             Assert.AreEqual(2, parry.chainHits);
             Assert.AreEqual(2f, parry.staggerTime);
@@ -105,7 +103,8 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             {
                 var d = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(AssetDatabase.GUIDToAssetPath(guid));
                 // P8-05: the Trooper body is unweaknessed; its HeavyBreak comes from a rolled shield kit.
-                if (d.name == "RL_AshScavenger" || d.name == "RL_DominionTrooper") Assert.AreEqual(WeaknessKind.None, d.weakness, d.name);
+                if (d.name is "RL_AshScavenger" or "RL_DominionTrooper" or "RL_HumanoidAutomaton" or "RL_Juggernaut") // N0-11: the last two are retired
+                    Assert.AreEqual(WeaknessKind.None, d.weakness, d.name);
                 else Assert.AreNotEqual(WeaknessKind.None, d.weakness, d.name);
             }
         }

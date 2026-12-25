@@ -22,18 +22,17 @@ namespace Ronin7.Tests.EditMode
 
         static WeaknessResult E(WeaknessKind k, WeaknessContext c) => WeaknessRules.Evaluate(k, c, Heavy);
 
-        [Test] public void Backstab()
+        [Test] public void NoKind_CaresWhereTheHitComesFrom()
         {
-            Assert.AreEqual(WeaknessResult.Resisted, E(WeaknessKind.Backstab, C(Front)));
-            Assert.AreEqual(WeaknessResult.Exploited, E(WeaknessKind.Backstab, C(Back)));
-            Assert.AreEqual(WeaknessResult.Exploited, E(WeaknessKind.Backstab, C(Front, stag: true)));
+            foreach (WeaknessKind k in Enum.GetValues(typeof(WeaknessKind)))
+                foreach (float speed in new[] { 0f, 99f })
+                    Assert.AreEqual(E(k, C(Front, speed: speed)), E(k, C(Back, speed: speed)), $"{k} at {speed} m/s");
         }
 
         [Test] public void HeavyBreak()
         {
             Assert.AreEqual(WeaknessResult.Resisted, E(WeaknessKind.HeavyBreak, C(Front, speed: Heavy - 0.01f)));
             Assert.AreEqual(WeaknessResult.Exploited, E(WeaknessKind.HeavyBreak, C(Front, speed: Heavy)));
-            Assert.AreEqual(WeaknessResult.Neutral, E(WeaknessKind.HeavyBreak, C(Back, speed: 99f)));
         }
 
         [Test] public void Recovery()
@@ -197,7 +196,7 @@ namespace Ronin7.Tests.EditMode
             e.GetComponent<Health>().ApplyDamage(new DamageInfo(amount, HitPointToward(e, src),
                 Vector3.forward, src, DamageType.Melee, speed));
 
-        // Melee backstab reads the hit point, so land it on the side of the enemy facing the source.
+        // A melee hit on a shield reads the hit point, so land it on the side of the enemy facing the source.
         static Vector3 HitPointToward(Enemy e, GameObject src)
         {
             Vector3 d = src.transform.position - e.transform.position; d.y = 0f;
@@ -210,7 +209,7 @@ namespace Ronin7.Tests.EditMode
 
         [Test] public void FilterDamage_Resisted_NoFlinchNoPosture()
         {
-            var e = Spawn(WeaknessKind.Backstab, postureMaxFraction: 1f);
+            var e = Spawn(WeaknessKind.HeavyBreak, postureMaxFraction: 1f);
             var src = Source(Front);
             int resisted = 0;
             Action<HitResisted> onResisted = r => { if (r.Victim == e.gameObject) resisted++; };
@@ -246,7 +245,6 @@ namespace Ronin7.Tests.EditMode
 
         [TestCase(WeaknessKind.None, 80f, TestName = "BattedBack_NoWeakness_Doubled")]
         [TestCase(WeaknessKind.Recovery, 80f, TestName = "BattedBack_NotRecovering_Doubled")]
-        [TestCase(WeaknessKind.Backstab, 80f, TestName = "BattedBack_NotItsWeakPoint_IsNotCut")]
         [TestCase(WeaknessKind.HeavyBreak, 80f, TestName = "BattedBack_IntoAShield_IsNotCut")]
         [TestCase(WeaknessKind.ParryGate, 80f, TestName = "BattedBack_IntoAWarden_IsNotCut")]
         [TestCase(WeaknessKind.CounterHit, 80f, TestName = "BattedBack_IntoACounterHitter_IsNotCut")]
@@ -286,7 +284,7 @@ namespace Ronin7.Tests.EditMode
 
         [Test] public void AnotherEnemysBolt_IsStillCut()
         {
-            var e = Spawn(WeaknessKind.Backstab);
+            var e = Spawn(WeaknessKind.HeavyBreak);
             var other = Source(Front);
             try
             {
@@ -298,16 +296,16 @@ namespace Ronin7.Tests.EditMode
 
         [Test] public void FilterDamage_Exploited_MultipliesAndPublishes()
         {
-            var e = Spawn(WeaknessKind.Backstab);
-            var src = Source(Back);
+            var e = Spawn(WeaknessKind.HeavyBreak);
+            var src = Source(Front);
             int kind = -1;
             Action<WeaknessExploited> onExploit = x => { if (x.Victim == e.gameObject) kind = x.Kind; };
             EventBus.Subscribe(onExploit);
             try
             {
-                Hit(e, src);
+                Hit(e, src, speed: Heavy);
                 Assert.AreEqual(80f, e.GetComponent<Health>().Current, 1e-4f); // 10 x exploit 2
-                Assert.AreEqual((int)WeaknessKind.Backstab, kind);
+                Assert.AreEqual((int)WeaknessKind.HeavyBreak, kind);
                 Assert.AreEqual("Stagger", StateOf(e)); // a non-resisted hit still flinches
             }
             finally { EventBus.Unsubscribe(onExploit); Destroy(e.gameObject, src); }
@@ -346,19 +344,6 @@ namespace Ronin7.Tests.EditMode
                 Hit(e, src); // exploited (already staggered) - must not re-enter Stagger
                 Assert.AreEqual("Stagger", StateOf(e));
                 Assert.AreEqual(0.3f, (float)timer.GetValue(e), 1e-5f);
-            }
-            finally { Destroy(e.gameObject, src); }
-        }
-
-        [Test] public void Backstab_UsesHitPoint_NotRigRoot()
-        {
-            var e = Spawn(WeaknessKind.Backstab);
-            var src = Source(Front); // rig root in front...
-            try
-            {
-                e.GetComponent<Health>().ApplyDamage(new DamageInfo(10f, e.transform.position + Back.normalized * 0.5f + Vector3.up,
-                    Vector3.forward, src, DamageType.Melee)); // ...but the blade landed on the back
-                Assert.AreEqual(80f, e.GetComponent<Health>().Current, 1e-4f); // exploited x2
             }
             finally { Destroy(e.gameObject, src); }
         }

@@ -52,12 +52,7 @@ namespace Ronin7.Enemies
         {
             switch (k)
             {
-                case WeaknessKind.Backstab:
-                    return c.Staggered || IsBehind(c.EnemyPos, c.EnemyForward, c.SourcePos)
-                        ? WeaknessResult.Exploited : WeaknessResult.Resisted;
-
-                case WeaknessKind.HeavyBreak:
-                    if (IsBehind(c.EnemyPos, c.EnemyForward, c.SourcePos)) return WeaknessResult.Neutral;
+                case WeaknessKind.HeavyBreak: // a carried shield is passed from behind: Enemy.FilterDamage
                     return c.Speed >= heavySwingSpeed ? WeaknessResult.Exploited : WeaknessResult.Resisted;
 
                 case WeaknessKind.Recovery:
@@ -93,14 +88,13 @@ namespace Ronin7.Enemies
 
         /// <summary>BUG-39: true while the enemy's state-based weakness is open right now, i.e. the body rim
         /// shows gold ("hit now"). Only the kinds whose window is a state: the positional / swing-speed / side
-        /// / projectile kinds (Backstab plate, HeavyBreak slab, Alternating shoulders, Reflect bolts) carry
-        /// their own marker instead, so they are false here except Backstab's stagger window.</summary>
+        /// / projectile kinds (HeavyBreak slab, Alternating shoulders, Reflect bolts) carry
+        /// their own marker instead, so they are false here.</summary>
         public static bool IsOpen(WeaknessKind k, bool staggered, bool attacking, bool recovering, bool recentlyBlinked, bool parryAvailable = true)
         {
             switch (k)
             {
                 case WeaknessKind.Recovery: return staggered || recovering;
-                case WeaknessKind.Backstab: return staggered;
                 case WeaknessKind.ParryGate: return parryAvailable && staggered;
                 case WeaknessKind.CounterHit: return attacking || staggered;
                 case WeaknessKind.Blink: return recentlyBlinked;

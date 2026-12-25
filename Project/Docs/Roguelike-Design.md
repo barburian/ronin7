@@ -1452,8 +1452,8 @@ Binding as of Phase 3. The Phase 3 brief called this "Amendment 9"; 9 (Phase 1) 
 
   | Kind | Exploited | Resisted | Else |
   |---|---|---|---|
-  | Backstab | staggered, or hit from >= 110 deg off forward | front hit | - |
-  | HeavyBreak | swing speed >= `heavySwingSpeed`, or (P8-05) a hit within 0.2 m of the shield's weak spot | slower swing | Neutral from behind |
+  | Backstab | retired 2026-12-25 (N0-11): value kept for old saves, does nothing | - | Neutral |
+  | HeavyBreak | swing speed >= `heavySwingSpeed`, or (P8-05) a hit within 0.2 m of the shield's weak spot | slower swing | with a carried shield: Neutral from behind |
   | Recovery | staggered or recovering | attacking | Neutral |
   | Alternating | opposite side to the last hit | same side as the last hit within 4 s | Neutral (first hit or > 4 s) |
   | Reflect | player-sourced Projectile | - | Neutral |
@@ -1514,10 +1514,10 @@ Binding as of Phase 3. The Phase 3 brief called this "Amendment 9"; 9 (Phase 1) 
 
 - **A12.1 BUG-39 weakness tells (P4-00).** Colour rule: **gold = open now, blue-grey = guarded**, applied as HDR
   MPB tints via `RendererTint` (no new material, no light). `WeaknessRules.IsOpen(kind, staggered, attacking,
-  recovering, recentlyBlinked)` is the pure state test (Recovery: staggered or recovering; Backstab and ParryGate:
+  recovering, recentlyBlinked)` is the pure state test (Recovery: staggered or recovering; ParryGate:
   staggered; CounterHit: attacking or staggered; Blink: recently blinked; the rest are false because they carry their
   own marker). `RestsGuarded` kinds (ParryGate, CounterHit, PostureOnly) rest blue-grey whenever not open. Per-kind
-  markers: Alternating shoulders (gold on the side opposite the last hit), Backstab back plate, HeavyBreak shield
+  markers: Alternating shoulders (gold on the side opposite the last hit), HeavyBreak shield
   (hidden while shattered; P8-05: its gold weak-spot seam flickers blue-grey on a too-slow hit, steady with Reduce
   Flashes), Construct chest crack (grows with posture, gold at the break).
   - **P8-05: HeavyBreak follows the shield.** No trash body definition carries HeavyBreak (the Trooper body is None).
@@ -1704,7 +1704,7 @@ User answers on 2026-10-23 for the design calls the roadmap left open:
 - A14.27. **Attack line removed (P7-06, BUG-53).** `MeleeAttacker` no longer enables its `bladeEdge` LineRenderer (component, baker and prefabs kept). The windup telegraph is now the rim pulse (A14.5) plus the per-archetype windup voice (A14.21); P8-04 brings the replacement pattern.
 - A14.28. **New archetypes: Duelist and Juggernaut (P8-06 part 1).** Bodies come from unused Tripo prefabs through the additive baker menu `Tools/Space Samurai/Roguelike/Bake Archetype Bodies (additive)` (idempotent, touches no other prefab, appends spawn entries; re-run it after a full Spawn Table build, which does not know them).
   - **Duelist** (`Samurai-4`, `RL_Duelist`, `DuelistEnemy`): 70 HP, 1.9 m/s, Recovery weakness; spawn w8, minDepth 3, max 2 per room, melee kits only (`meleeOnly`), main hand Sword. Holds its weapon in a diagonal guard pose in Idle/Chase. Frontal melee hits are blocked (0 damage, clang + spark + haptic); hits from behind or the side land. 0.35 s after a block it ripostes; every 2.5 s in range it sidesteps 1.1 m. The guard reads by pose and sound, not by colour.
-  - **Juggernaut** (`Gravelkin_variant_02` at 1.25x, 2.25 m, `RL_Juggernaut`): 150 HP, 0.8 m/s, turn 90 deg/s, telegraph 1.2 s, Backstab weakness, Armored; spawn w5, minDepth 4, max 1 per room, fixed kit `EW_HeavyAxe`. Hyper-armour during windup (`hyperArmourWindup`: flinch does not cancel it) and an extra unparryable Overhead ground slam (`groundSlamRadius` 2.6 m AoE, windup 1.8x, recovery 1.6x) appended to its own pattern list (the shared axe asset is untouched).
+  - **Juggernaut** (`Gravelkin_variant_02` at 1.25x, 2.25 m, `RL_Juggernaut`): 150 HP, 0.8 m/s, turn 90 deg/s, telegraph 1.2 s, no weakness (N0-11), Armored; spawn w5, minDepth 4, max 1 per room, fixed kit `EW_HeavyAxe`. Hyper-armour during windup (`hyperArmourWindup`: flinch does not cancel it) and an extra unparryable Overhead ground slam (`groundSlamRadius` 2.6 m AoE, windup 1.8x, recovery 1.6x) appended to its own pattern list (the shared axe asset is untouched).
   - **Leaper** (P8-06 part 2, `Obsidian-Synod_variant_03` spiky clawed demon, `RL_Leaper`, `LeaperEnemy`): 55 HP, 2.2 m/s, attackRange 1.6, telegraph 0.55 s, recovery 0.9 s, Recovery weakness, natural claws (skips the kit roll); spawn w6, minDepth 3, max 2 per room. Waits at 6-8 m (Chase holds at 7 m). From 6-8 m it telegraphs a leap: 0.7 s crouch (claws overhead, torso hunched forward) plus the heavy windup growl + hand haptic, then a scripted parabola (0.6 s airtime, 1.1 m apex, no physics) that lands at strike range on its own side of the player (target locked at take-off, so a sidestep dodges it; never on or over the player). It then strikes (its own parryable telegraph) and skitters back out to 7 m over 1.1 s. Leap cooldown 1.5 s after landing. Rushed inside 6 m it backs off (3 s cooldown); within strike range it fights. A stagger or death mid-leap drops it to the ground.
   - **Banner Commander** (P8-06 part 2, `Voll_variant_01` big coat, `RL_BannerCommander`, `BannerCommander`): 45 HP, 1.2 m/s, 6 damage, telegraph 1.0 s, Recovery weakness (resist 0.6); spawn w4, minDepth 4, max 1 per room, fixed kit `EW_Banner` (procedural stand-in: dark pole ~2.8 m tall in the rest pose, white flag, steel finial; shared weapon palette, no new material; one slow "Banner jab" thrust, windup 1.3x). While alive it rallies every other enemy within 6 m: their windups run at x0.8 (`Enemy.WindupScale`, read at each windup start). One commander per ally (`Enemy.RalliedBy`), so a second commander never stacks it (x0.8, not x0.64); its death releases every ally at once. The check runs every 0.25 s over `Health.Active`, not per frame. Rallied allies show a small steady copy of the white flag above the head (shape, no pulse/flash/light; Reduce Flashes safe; one instanced draw each). With allies alive it holds at 4 m (behind the melee line) and only jabs inside its 1.8 m reach: a weak priority target. Body pick: `Voll_variant_01` over `Kerrax` (Kerrax is a Named story character; Voll is a generic variant at half the vertices) and the coat + toad face silhouette is unlike any roster body.
 
@@ -1819,7 +1819,12 @@ Background found in the code: the five Arts exist (`ArtSlots.cs` `ArtId`: Charge
 - Spirit Blade's one auto-parry blocks melee and projectiles. Implementer defaults (vetoable): it never blocks unparryable strikes; Shield Bash Wave staggers only (posture, no HP damage).
 - Rapid Lash casts on two fast whip snaps in the air (hand speed), enemy hit or not; its 5 s buff follows the Imbue ruling (game time, real-time cooldown from buff end). *Amended with it in B1.*
 
-**Beta B6-2 (2026-12-24): weak-spot marks.** Every Backstab enemy (Automaton, Juggernaut, Warden) shows two gold arrows beside the hips that
+**Beta N0-11 (2026-12-25): no extra damage from behind.** Nobody is weaker from behind any more. The Warden takes HeavyBreak instead (both phases, resist
+x0.15, exploit x2): only hard swings hurt him, from every side; tip "ONLY HARD SWINGS HURT IT", own seen flag (`ResistHint.Bit`), so an earlier shield
+tip does not eat it. The retired Automaton and Juggernaut have no weakness. An Armored elite without a weakness gets health x1.5
+(`EliteAffixes.ArmoredHealth`); with one, resist x0.5 as before. Hip arrows, `BackCore` and the back plate are gone.
+
+**Beta B6-2 (2026-12-24): weak-spot marks (arrows and core removed by N0-11).** Every Backstab enemy (Automaton, Juggernaut, Warden) shows two gold arrows beside the hips that
 point round the body while the player stands where a hit is resisted, and a gold core (`BackCore`, 0.3 m) behind its back; the cyan core and the
 Automaton's extra plate are gone. Gold = hit here or now, blue-grey = guarded. The arrows follow `Enemy.SideMarkScale`, so they shrink up close.
 `RunLogEntry.weakByKind` / `resistedByKind` (append-only) count hits per `WeaknessKind`; `Guard` = blocked by a raised guard, glass armour or a

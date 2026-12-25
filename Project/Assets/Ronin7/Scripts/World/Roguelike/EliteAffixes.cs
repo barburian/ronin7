@@ -61,13 +61,15 @@ namespace Ronin7.World
         /// <summary>P13-18: m/s; a Swift elite of the fastest walkers would otherwise reach 3.8.</summary>
         internal const float SwiftMaxSpeed = 3.2f;
 
+        internal const float ArmoredHealth = 1.5f;
+
         /// <summary>Mutates the runtime CLONE only (never pass a shared asset).</summary>
         public static void Apply(EnemyDefinition clone, EliteAffix a)
         {
             switch (a)
             {
                 case EliteAffix.Armored:
-                    if (clone.weakness == WeaknessKind.None) clone.weakness = WeaknessKind.Backstab;
+                    if (clone.weakness == WeaknessKind.None) clone.maxHealth *= ArmoredHealth; // N0-11: nothing to resist with, so it just lasts longer
                     else clone.resistMultiplier *= 0.5f;
                     clone.eliteRim = new Color(0.35f, 0.55f, 1f) * RimIntensity; // steel blue
                     break;

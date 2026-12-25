@@ -341,10 +341,10 @@ namespace Ronin7.EditorTools
             var juggernaut = RlDef("Juggernaut", d =>
             {
                 d.maxHealth = 150f; d.moveSpeed = 0.8f; // under the elite Automaton (160); 180 tipped combat-room threat over elite
-                d.acceleration = 2f; d.deceleration = 4f; d.turnRateDegrees = 90f; // slow turn: get behind it
+                d.acceleration = 2f; d.deceleration = 4f; d.turnRateDegrees = 90f;
                 d.attackRange = 2f; d.telegraphTime = 1.2f; d.activeTime = 0.8f; d.recoverTime = 0.9f;
                 d.staggerTime = 1.2f; d.attackCooldown = 1.3f; d.damage = 20f;
-                d.weakness = WeaknessKind.Backstab; d.resistMultiplier = 0.3f; d.exploitMultiplier = 2f;
+                d.weakness = WeaknessKind.None;
                 d.postureMaxFraction = 0.5f; d.materialClass = MaterialClass.Armored;
                 d.hyperArmourWindup = true; d.groundSlamRadius = 2.6f;
                 d.poseTwistDegrees = 35f; d.poseLeanDegrees = 18f; // big body, big draw-back
@@ -1148,7 +1148,6 @@ namespace Ronin7.EditorTools
         {
             ("Program_Operative_Grunt", "Cube", "Rig_Body", new Vector3(-0.22f, 0.8f, 0f),   new Vector3(0.2f, 0.07f, 0.2f)),   // [0] left shoulder (Alternating)
             ("Program_Operative_Grunt", "Cube", "Rig_Body", new Vector3(0.22f, 0.8f, 0f),    new Vector3(0.2f, 0.07f, 0.2f)),   // [1] right shoulder
-            ("Humanoid_Automaton",      "Cube", "Rig_Body", new Vector3(0f, 0.62f, -0.32f),  new Vector3(0.4f, 0.45f, 0.04f)),  // back plate (Backstab): body hides it from the front
             (MarshalBody,               "Cube", "Rig_Body", new Vector3(-0.25f, 0.84f, 0f),  new Vector3(0.2f, 0.06f, 0.2f)),   // shoulders (Alternating), wired by PatchOne
             (MarshalBody,               "Cube", "Rig_Body", new Vector3(0.25f, 0.84f, 0f),   new Vector3(0.2f, 0.06f, 0.2f)),
             (MantisBody,                "Cube", "Rig_Body", new Vector3(-0.2f, 0.83f, 0f),  new Vector3(0.16f, 0.05f, 0.16f)), // shoulders (Alternating), wired by PatchOne

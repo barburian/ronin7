@@ -235,7 +235,7 @@ namespace Ronin7.EditorTools
                 case "ScanDrone": // Support (SupportDrone)
                     return d => { d.maxHealth = 25f; d.weakness = WeaknessKind.Linchpin; };
                 case "HumanoidAutomaton": // Armored heavy
-                    return d => { d.maxHealth = 160f; d.damage = 18f; d.telegraphTime = 1.2f; d.superArmor = true; Weak(d, WeaknessKind.Backstab, 0.3f, 2.5f); };
+                    return d => { d.maxHealth = 160f; d.damage = 18f; d.telegraphTime = 1.2f; d.superArmor = true; d.weakness = WeaknessKind.None; };
                 case "IronWarden": // Parry master (BUG-11 keeps super-armor)
                     return d => { d.maxHealth = 120f; d.moveSpeed = 2.15f; d.superArmor = true; d.staggerTime = 2f; d.chainHits = 2; Weak(d, WeaknessKind.ParryGate, 0.1f, 2f); };
                 case "GraveGuardian": // Phaser (BUG-08 stub source)
@@ -246,9 +246,9 @@ namespace Ronin7.EditorTools
                     return d => { d.maxHealth = 90f; d.damage = 12f; d.moveSpeed = 1.9f; d.attackCooldown = 1.0f; Weak(d, WeaknessKind.Blink, 0.15f, 1.75f); };
                 // Bosses. BUG-11: super-armor keeps their windups when hit. Base damage is BossBaseDamage for all (see Overrides).
                 case "Warden":
-                    return d => { d.maxHealth = 450f; d.moveSpeed = 1.2f; d.superArmor = true; d.telegraphTime = 1f; d.weakness = WeaknessKind.Backstab; };
+                    return d => { d.maxHealth = 450f; d.moveSpeed = 1.2f; d.superArmor = true; d.telegraphTime = 1f; d.weakness = WeaknessKind.HeavyBreak; };
                 case "Warden_P2": // P3-07 adds 2 Scan-Drones at the swap
-                    return d => { d.maxHealth = 450f; d.moveSpeed = 1.2f; d.superArmor = true; d.telegraphTime = 1f; d.weakness = WeaknessKind.Backstab; };
+                    return d => { d.maxHealth = 450f; d.moveSpeed = 1.2f; d.superArmor = true; d.telegraphTime = 1f; d.weakness = WeaknessKind.HeavyBreak; };
                 case "VaneWraith": // P3-07 feints: telegraph drawn from 0.6-1.0 s per windup (seeded by the node)
                     return d => { d.maxHealth = 650f; d.moveSpeed = 2f; d.superArmor = true; d.weakness = WeaknessKind.Alternating; d.telegraphTime = 0.6f; d.telegraphMaxTime = 1f; };
                 case "VaneWraith_P2": // BlinkEnemy: blinks only under the Blink weakness; behind the player

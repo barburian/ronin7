@@ -32,7 +32,7 @@ MonoBehaviour:
   naturalWeapon: 0
   superArmor: 1
   postureGainMultiplier: 1
-  weakness: 1
+  weakness: 2
   resistMultiplier: 0.15
   exploitMultiplier: 2
   heavySwingSpeed: 5.5

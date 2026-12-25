@@ -27,7 +27,7 @@ namespace Ronin7.Enemies
         [SerializeField] private bool debugLogs = false;
 
         [Header("BUG-39 weak-point markers (baked by EnemyPrefabBaker)")]
-        [Tooltip("Alternating: [0] left, [1] right shoulder. Backstab: [0] back plate. PostureOnly: [0] crack bar.")]
+        [Tooltip("Alternating: [0] left, [1] right shoulder. PostureOnly: [0] crack bar.")]
         [SerializeField] private Renderer[] weakMarks;
         [Tooltip("Baked: the body mesh was modelled with its arms held out (ArmsOut folder), so its bounds are wider than the body.")]
         [SerializeField] private bool armsOutBody;
@@ -182,8 +182,7 @@ namespace Ronin7.Enemies
         private static Mesh sideArrow;
         private bool sideMarks;
 
-        /// <summary>Backstab (B6-2): a gold arrow beside each hip, pointing round the body to the core on its back; from the front nothing else says "go behind".
-        /// Alternating: a gold arrow over each shoulder, pointing down at the side to hit. Replaces the baked slabs (too small to
+        /// <summary>Alternating: a gold arrow over each shoulder, pointing down at the side to hit. Replaces the baked slabs (too small to
         /// notice in a fight) and gives the bosses, which never had any, the same mark.</summary>
         private void BuildSideArrows()
         {
@@ -199,7 +198,6 @@ namespace Ronin7.Enemies
             if (bodyRenderer != null) { DodgeEyes.RootBounds(transform, bodyRenderer, out Vector3 c, out Vector3 size); h = c.y + size.y * 0.5f; }
             weakMarks = new Renderer[2];
             sideMarks = true;
-            bool round = definition.weakness == WeaknessKind.Backstab;
             for (int i = 0; i < 2; i++)
             {
                 var go = new GameObject("SideArrow" + i) { hideFlags = HideFlags.DontSave };
@@ -209,16 +207,14 @@ namespace Ronin7.Enemies
                 r.receiveShadows = false;
                 go.transform.SetParent(transform, false);
                 go.transform.localPosition = new Vector3((i == 0 ? -0.15f : 0.15f) * h, 0.96f * h, 0f);
-                if (round) go.transform.SetLocalPositionAndRotation(new Vector3((i == 0 ? -0.34f : 0.34f) * h, 0.6f * h, 0f), Quaternion.Euler(0f, i == 0 ? -30f : 30f, i == 0 ? -90f : 90f));
                 go.transform.localScale = new Vector3(0.12f, 0.14f, 0.12f) * h;
-                if (round) go.transform.localScale = new Vector3(0.1f, 0.2f, 0.1f) * h; // slimmer: seen from the side it must still read as an arrow
                 weakMarks[i] = r;
             }
         }
 
         private void InitWeakMarks()
         {
-            if (definition.weakness == WeaknessKind.Alternating || definition.weakness == WeaknessKind.Backstab) BuildSideArrows();
+            if (definition.weakness == WeaknessKind.Alternating) BuildSideArrows();
             int n = weakMarks != null ? weakMarks.Length : 0;
             markBaseScale = new Vector3[n + 1];
             for (int i = 0; i < n; i++)
@@ -263,18 +259,7 @@ namespace Ronin7.Enemies
 
             int n = weakMarks != null ? weakMarks.Length : 0;
             float fx = MarkFxScale();
-            if (kind == WeaknessKind.Backstab && sideMarks)
-            {
-                // Only while the player stands where a hit is resisted: behind it the core takes over, staggered the gold edge does.
-                Camera cam = Camera.main;
-                bool on = cam != null && IsAggro && !broken && !WeaknessRules.IsBehind(transform.position, transform.forward, cam.transform.position);
-                SetMark(0, on);
-                SetMark(1, on);
-                if (on) fx *= SideMarkScale(Vector3.Distance(cam.transform.position, transform.position + Vector3.up));
-                ScaleMark(weakMarks[0], markBaseScale[0], fx);
-                ScaleMark(weakMarks[1], markBaseScale[1], fx);
-            }
-            else if (sideMarks && kind != WeaknessKind.Alternating) { SetMark(0, false); SetMark(1, false); } // a boss phase with another rule
+            if (sideMarks && kind != WeaknessKind.Alternating) { SetMark(0, false); SetMark(1, false); } // a boss phase with another rule
             if (kind == WeaknessKind.Alternating && n >= 2)
             {
                 // Gold on the shoulder opposite the last hit while the alternating window is live.
@@ -815,25 +800,6 @@ namespace Ronin7.Enemies
             }
         }
 
-        // P10-00b, B6-2: back core of every Backstab enemy (Juggernaut and Warden had no mark at all). Lazy, then only toggled.
-        private BackCore backCore;
-        internal bool WantsBackCore => definition != null && definition.weakness == WeaknessKind.Backstab;
-
-        protected override void TickMarkers()
-        {
-            if (WantsBackCore)
-            {
-                if (backCore == null) backCore = BackCore.Create(transform, bodyRenderer);
-                backCore.Tick(true, Time.time, GameSettings.Active.ReduceFlashes);
-            }
-        }
-
-        protected override void OnDied()
-        {
-            backCore?.Tick(false, 0f, true);
-            base.OnDied();
-        }
-
         protected override void TryDetectParry()
         {
             var blade = PlayerBladeWithin(ParryRadius);
@@ -1190,6 +1156,7 @@ namespace Ronin7.Enemies
 
             var kind = definition.weakness;
             var result = shieldGuard && staggered ? WeaknessResult.Exploited // the shield is knocked aside
+                : shieldGuard && WeaknessRules.IsBehind(ctx.EnemyPos, ctx.EnemyForward, ctx.SourcePos) ? WeaknessResult.Neutral // past the shield
                 : WeaknessRules.Evaluate(kind, ctx, definition.heavySwingSpeed);
             bool onShield = shieldGuard && !staggered && result != WeaknessResult.Neutral;
             resistedThisHit = result == WeaknessResult.Resisted;
@@ -1209,7 +1176,7 @@ namespace Ronin7.Enemies
             if (result == WeaknessResult.Resisted)
             {
                 EventBus.Publish(new HitResisted(info.Point, gameObject, (int)kind));
-                ResistHint.TryShow(kind, result, info.Point);
+                ResistHint.TryShow(kind, result, info.Point, shieldGuard);
                 if (kind == WeaknessKind.HeavyBreak && ArchetypeMark != null
                     && !(shieldEdge != null && GameSettings.Active.ReduceFlashes)) // the shield's edge stays steady
                 {

@@ -101,7 +101,6 @@ namespace Ronin7.Flow
         {
             switch (k)
             {
-                case WeaknessKind.Backstab: return "Strike its back";
                 case WeaknessKind.HeavyBreak: return "Swing hard";
                 case WeaknessKind.Recovery: return "Hit its recovery";
                 case WeaknessKind.Alternating: return "Hit the other side";

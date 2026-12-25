@@ -6,7 +6,7 @@ namespace Ronin7.Enemies
 {
     /// <summary>
     /// P10-00b, 0.18.3: the first time per run an enemy of each weakness kind resists a hit, float a large call-out of what to do
-    /// instead ("STRIKE ITS BACK") toward the hit for <see cref="Seconds"/>, <see cref="Distance"/> m away, always inside the view and drawn over
+    /// instead ("SWING HARDER") toward the hit for <see cref="Seconds"/>, <see cref="Distance"/> m away, always inside the view and drawn over
     /// the enemies. Static, placed and faced once at spawn (no motion: comfort-safe), then destroys itself. The once-per-run flags live on <see cref="RunState"/> and reset in Begin/ClearRun.
     /// </summary>
     public static class ResistHint
@@ -19,12 +19,11 @@ namespace Ronin7.Enemies
         private static GameObject live;
 
         /// <summary>The call-out for a kind; null for the kinds that never resist a hit.</summary>
-        public static string Text(WeaknessKind kind)
+        public static string Text(WeaknessKind kind, bool shield = false)
         {
             switch (kind)
             {
-                case WeaknessKind.Backstab: return "STRIKE ITS BACK\n<size=160%>V</size>";
-                case WeaknessKind.HeavyBreak: return "SWING HARDER\nTHEN HIT AGAIN";
+                case WeaknessKind.HeavyBreak: return shield ? "SWING HARDER\nTHEN HIT AGAIN" : "ONLY HARD\nSWINGS HURT IT";
                 case WeaknessKind.Recovery: return "WAIT FOR THE\nGOLD GLOW";
                 case WeaknessKind.Alternating: return "HIT THE\nOTHER SIDE";
                 case WeaknessKind.ParryGate: return "PARRY FIRST\nTHEN STRIKE";
@@ -35,8 +34,11 @@ namespace Ronin7.Enemies
         }
 
         /// <summary>Pure: a resisted hit on a kind whose call-out has not shown yet this run (<paramref name="shown"/>: one bit per kind).</summary>
-        public static bool ShouldShow(WeaknessKind kind, WeaknessResult result, int shown)
-            => result == WeaknessResult.Resisted && Text(kind) != null && (shown & (1 << (int)kind)) == 0;
+        public static bool ShouldShow(WeaknessKind kind, WeaknessResult result, int shown, bool shield = false)
+            => result == WeaknessResult.Resisted && Text(kind) != null && (shown & Bit(kind, shield)) == 0;
+
+        /// <summary>A shield and a body that only hard swings hurt say different things, so each has its own flag.</summary>
+        internal static int Bit(WeaknessKind kind, bool shield) => 1 << ((int)kind + (shield ? 16 : 0));
 
         /// <summary>Pure: where the call-out floats. Toward the hit, but at most <see cref="MaxSideDeg"/> off the view direction and
         /// a little above it, so the whole text is in sight.</summary>
@@ -50,11 +52,11 @@ namespace Ronin7.Enemies
             return head + (flat * Mathf.Cos(pitch * Mathf.Deg2Rad) + Vector3.up * Mathf.Sin(pitch * Mathf.Deg2Rad)) * Distance;
         }
 
-        public static void TryShow(WeaknessKind kind, WeaknessResult result, Vector3 point)
+        public static void TryShow(WeaknessKind kind, WeaknessResult result, Vector3 point, bool shield = false)
         {
-            if (!RunState.InRun || !ShouldShow(kind, result, RunState.ResistHintsShown)) return;
+            if (!RunState.InRun || !ShouldShow(kind, result, RunState.ResistHintsShown, shield)) return;
             if (live != null) return; // all call-outs float in the same spot: the second one waits for its next resisted hit
-            RunState.ResistHintsShown |= 1 << (int)kind;
+            RunState.ResistHintsShown |= Bit(kind, shield);
             var go = new GameObject("ResistHint") { hideFlags = HideFlags.DontSave };
             live = go;
             go.transform.position = point;
@@ -73,7 +75,7 @@ namespace Ronin7.Enemies
             t.fontSharedMaterial = VrUiMaterials.OnTopText(t.fontSharedMaterial);
             Color c = MeleeAttacker.OpenColor; // the colour of the mark or glow it talks about
             t.color = GameSettings.Active.ReduceFlashes ? c : c * 1.5f; // HDR blooms
-            t.text = Text(kind);
+            t.text = Text(kind, shield);
             AddPlate(t);
             Object.Destroy(go, Seconds);
         }

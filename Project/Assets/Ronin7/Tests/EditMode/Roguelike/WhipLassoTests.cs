@@ -812,7 +812,6 @@ namespace Ronin7.Tests.EditMode
         }
 
         [TestCase(WeaknessKind.HeavyBreak)]
-        [TestCase(WeaknessKind.Backstab)]
         [TestCase(WeaknessKind.Recovery)]
         [TestCase(WeaknessKind.CounterHit)]
         [TestCase(WeaknessKind.PostureOnly)]
@@ -823,7 +822,7 @@ namespace Ronin7.Tests.EditMode
             var e = MakeEnemy(new Vector3(0f, 0f, LassoOrbit.MinRadius), d => d.weakness = kind);
             var other = MakeEnemy(new Vector3(0.5f, 0f, LassoOrbit.MinRadius), d => d.weakness = kind);
             Assert.IsTrue(Grab(Vector3.forward));
-            Assert.IsTrue(e.IsStaggered, "a staggered captive is what Backstab / Recovery / CounterHit exploit");
+            Assert.IsTrue(e.IsStaggered, "a staggered captive is what Recovery / CounterHit exploit");
             int events = 0;
             Action<HitResisted> r = _ => events++;
             Action<WeaknessExploited> x = _ => events++;

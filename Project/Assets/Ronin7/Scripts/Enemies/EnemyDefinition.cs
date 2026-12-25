@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Ronin7.Enemies
 {
     /// <summary>Per-enemy exploit rule (P3). Serialized: append-only.</summary>
-    public enum WeaknessKind { None, Backstab, HeavyBreak, Recovery, Alternating, Reflect,
+    public enum WeaknessKind { None, Backstab /* retired in N0-11, kept for old saves: no enemy uses it and it does nothing */, HeavyBreak, Recovery, Alternating, Reflect,
                                Linchpin, ParryGate, CounterHit, PostureOnly, Blink }
 
     /// <summary>Body material class, drives hit VFX + audio. Serialized: append-only.</summary>

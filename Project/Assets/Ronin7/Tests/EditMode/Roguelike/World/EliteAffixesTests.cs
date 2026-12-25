@@ -62,8 +62,11 @@ namespace Ronin7.Tests.EditMode.Roguelike.World
         public void Apply_Armored_Unflinching_Vampiric()
         {
             var d = ScriptableObject.CreateInstance<EnemyDefinition>();
+            float hp = d.maxHealth;
             EliteAffixes.Apply(d, EliteAffix.Armored);
-            Assert.AreEqual(WeaknessKind.Backstab, d.weakness);
+            Assert.AreEqual(WeaknessKind.None, d.weakness, "no weak side out of nowhere");
+            Assert.AreEqual(hp * EliteAffixes.ArmoredHealth, d.maxHealth, 1e-3f);
+            d.weakness = WeaknessKind.Recovery;
             float r = d.resistMultiplier;
             EliteAffixes.Apply(d, EliteAffix.Armored); // weakness now set -> resist halves
             Assert.AreEqual(r * 0.5f, d.resistMultiplier, 1e-6f);

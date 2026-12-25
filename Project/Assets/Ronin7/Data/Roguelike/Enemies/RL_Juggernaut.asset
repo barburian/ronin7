@@ -34,8 +34,8 @@ MonoBehaviour:
   damageAddedPerGalaxy: 0
   superArmor: 0
   postureGainMultiplier: 1
-  weakness: 1
-  resistMultiplier: 0.3
+  weakness: 0
+  resistMultiplier: 0.15
   exploitMultiplier: 2
   heavySwingSpeed: 5.5
   materialClass: 3

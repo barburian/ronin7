@@ -398,7 +398,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
                 Assert.Greater(e.minDepth, 0, rl + " must not appear in the depth-0 tutorial room");
                 if (rl != "Juggernaut") Assert.Greater(e.weight, 0, rl); // retired 2026-12-22
                 Assert.IsFalse(e.eliteOnly, rl);
-                Assert.AreNotEqual(WeaknessKind.None, e.definition.weakness, rl);
+                if (rl != "Juggernaut") Assert.AreNotEqual(WeaknessKind.None, e.definition.weakness, rl); // N0-11
             }
             Assert.AreEqual(1, EntryFor(t, "Juggernaut").maxPerRoom, "one juggernaut per room");
             Assert.AreEqual(1, EntryFor(t, "BannerCommander").maxPerRoom, "one commander per room");

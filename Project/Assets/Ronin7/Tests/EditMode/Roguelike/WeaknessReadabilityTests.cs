@@ -26,7 +26,7 @@ namespace Ronin7.Tests.EditMode.Roguelike
         // ---- IsOpen: full truth table (every kind x all 16 flag combinations). Every rule is an OR of
         // its opening flags, so "open" == any flag in the kind's mask is set. ----
         [TestCase(WeaknessKind.None, 0)]
-        [TestCase(WeaknessKind.Backstab, S)]
+        [TestCase(WeaknessKind.Backstab, 0)]
         [TestCase(WeaknessKind.HeavyBreak, 0)]
         [TestCase(WeaknessKind.Recovery, S | R)]
         [TestCase(WeaknessKind.Alternating, 0)]
@@ -63,8 +63,8 @@ namespace Ronin7.Tests.EditMode.Roguelike
         public void SeenWeaknesses_RoundTripThroughJson()
         {
             MetaProgression.MarkSeen((int)WeaknessKind.Blink);
-            MetaProgression.MarkSeen((int)WeaknessKind.Backstab);
-            MetaProgression.MarkSeen((int)WeaknessKind.Backstab);
+            MetaProgression.MarkSeen((int)WeaknessKind.Recovery);
+            MetaProgression.MarkSeen((int)WeaknessKind.Recovery);
             var data = new MetaSaveData();
             MetaProgression.WriteTo(data);
             string json = JsonUtility.ToJson(data);
@@ -72,11 +72,11 @@ namespace Ronin7.Tests.EditMode.Roguelike
             MetaProgression.ResetForTests();
             Assert.IsFalse(MetaProgression.HasSeen((int)WeaknessKind.Blink));
             var loaded = JsonUtility.FromJson<MetaSaveData>(json);
-            CollectionAssert.AreEqual(new[] { (int)WeaknessKind.Backstab, (int)WeaknessKind.Blink }, loaded.seenWeaknesses);
+            CollectionAssert.AreEqual(new[] { (int)WeaknessKind.Recovery, (int)WeaknessKind.Blink }, loaded.seenWeaknesses);
             MetaProgression.ApplyFrom(loaded);
             Assert.IsTrue(MetaProgression.HasSeen((int)WeaknessKind.Blink));
-            Assert.IsTrue(MetaProgression.HasSeen((int)WeaknessKind.Backstab));
-            Assert.IsFalse(MetaProgression.HasSeen((int)WeaknessKind.Recovery));
+            Assert.IsTrue(MetaProgression.HasSeen((int)WeaknessKind.Recovery));
+            Assert.IsFalse(MetaProgression.HasSeen((int)WeaknessKind.Reflect));
             Assert.AreEqual(1, MetaSaveData.CurrentVersion);
         }
 
@@ -136,7 +136,7 @@ namespace Ronin7.Tests.EditMode.Roguelike
                 EventBus.Publish(new SwordImpact(Vector3.zero, 5f, victim));
                 Assert.AreEqual(1, vfx.HandledCount, "resisted: only the blue-grey deflect");
 
-                EventBus.Publish(new WeaknessExploited(Vector3.zero, other, (int)WeaknessKind.Backstab));
+                EventBus.Publish(new WeaknessExploited(Vector3.zero, other, (int)WeaknessKind.Recovery));
                 EventBus.Publish(new EntityDamaged(other, info, 1f, 1f));
                 EventBus.Publish(new SwordImpact(Vector3.zero, 5f, other));
                 Assert.AreEqual(2, vfx.HandledCount, "exploited: only the gold sparks");
@@ -163,15 +163,15 @@ namespace Ronin7.Tests.EditMode.Roguelike
             {
                 var t = go.AddComponent<WeaknessTeach>();
                 Assert.IsFalse(t.TryTeach(WeaknessKind.None));
-                Assert.IsTrue(t.TryTeach(WeaknessKind.Backstab));
-                Assert.IsFalse(t.TryTeach(WeaknessKind.Backstab), "second aggro of the same kind");
+                Assert.IsTrue(t.TryTeach(WeaknessKind.Recovery));
+                Assert.IsFalse(t.TryTeach(WeaknessKind.Recovery), "second aggro of the same kind");
                 Assert.IsTrue(t.TryTeach(WeaknessKind.Blink), "a different kind still teaches");
-                Assert.IsTrue(MetaProgression.HasSeen((int)WeaknessKind.Backstab));
+                Assert.IsTrue(MetaProgression.HasSeen((int)WeaknessKind.Recovery));
 
-                t.OnExploited(new WeaknessExploited(Vector3.zero, null, (int)WeaknessKind.Backstab));
+                t.OnExploited(new WeaknessExploited(Vector3.zero, null, (int)WeaknessKind.Recovery));
                 Assert.AreEqual(WeaknessTeach.SlowScale, TimeScaleArbiter.EffectiveScale, 1e-5f);
                 Invoke(t, "RestoreTime");
-                t.OnExploited(new WeaknessExploited(Vector3.zero, null, (int)WeaknessKind.Backstab));
+                t.OnExploited(new WeaknessExploited(Vector3.zero, null, (int)WeaknessKind.Recovery));
                 Assert.AreEqual(1f, TimeScaleArbiter.EffectiveScale, 1e-5f, "slow-mo only on the first exploit");
                 t.OnExploited(new WeaknessExploited(Vector3.zero, null, (int)WeaknessKind.Recovery));
                 Assert.AreEqual(1f, TimeScaleArbiter.EffectiveScale, 1e-5f, "untaught kind: no slow-mo");
@@ -210,7 +210,7 @@ namespace Ronin7.Tests.EditMode.Roguelike
             foreach (WeaknessKind k in System.Enum.GetValues(typeof(WeaknessKind)))
             {
                 string h = WeaknessTeach.Hint(k);
-                Assert.AreEqual(k == WeaknessKind.None, h.Length == 0, k.ToString());
+                Assert.AreEqual(k is WeaknessKind.None or WeaknessKind.Backstab, h.Length == 0, k.ToString());
                 Assert.LessOrEqual(h.Split(' ').Length, 5, h);
                 Assert.LessOrEqual(h.Length, 18, h);
             }

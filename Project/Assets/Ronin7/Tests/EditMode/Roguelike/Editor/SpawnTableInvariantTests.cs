@@ -377,7 +377,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
                 Assert.IsFalse(mx > 0f && c.g / mx < 0.2f && c.r / mx > 0.5f && c.b / mx > 0.5f, $"'{e.prefab.name}' mark {c} reads as error-shader magenta.");
 
                 int want = e.prefab.name == "Program_Operative_Grunt" || e.prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.MantisBody || e.prefab.name == Ronin7.EditorTools.EnemyPrefabBaker.MarshalBody ? 2
-                    : e.prefab.name == "Humanoid_Automaton" || e.prefab.name == "Redaction_Construct" ? 1 : 0;
+                    : e.prefab.name == "Redaction_Construct" ? 1 : 0;
                 var weak = so.FindProperty("weakMarks");
                 Assert.AreEqual(want, weak.arraySize, $"'{e.prefab.name}' weak-point markers - run Patch Archetype Prefabs.");
                 for (int i = 0; i < weak.arraySize; i++)
