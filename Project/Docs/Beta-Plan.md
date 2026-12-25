@@ -238,11 +238,12 @@ What is there already (checked 2026-12-25): `DamageInfo` carries point, directio
 - [ ] N7-3 Also in the demo **Nothing keeps it out; check once the demo (N3) exists.**
 
 **N8 Encyclopedia.** Opens from the main menu and from the pause menu. Not in the demo.
-- [ ] N8-1 Pages: enemies, bosses, sectors (one page each, not every room), player weapons, enemy weapons
-- [ ] N8-2 Pointing at an entry shows a short description; enemies and bosses also show their stats and weakness. Stats as bars, read from the game's own data, not typed in by hand
-- [ ] N8-3 An entry is a dark shape and "???" until the player meets it. Met = faced in a fight, sector entered, weapon held, enemy weapon used against the player. The tutorial counts. Kept across runs; old saves must load
-- [ ] N8-4 Big entries, a few per page, pictures and no live 3D models at first
-- [ ] N8-5 Write the texts and show them to the user before they go in
+- [x] N8-1 Pages: enemies, bosses, sectors (one page each, not every room), player weapons, enemy weapons
+- [x] N8-2 Pointing at an entry shows a short description; enemies and bosses also show their stats and weakness. Stats as bars, read from the game's own data, not typed in by hand
+- [x] N8-3 An entry is a dark shape and "???" until the player meets it. Met = faced in a fight, sector entered, weapon held, enemy weapon used against the player. The tutorial counts. Kept across runs; old saves must load
+- [x] N8-4 Big entries, a few per page, pictures and no live 3D models at first
+- [ ] N8-5 Write the texts and show them to the user before they go in. Status 2026-12-25: written and built in, all of them in `Backups/n8/texts.md`; open until the user says yes. Changing one = one line in `EncyclopediaText.cs`
+- Notes: 57 entries. Claws, mantis blades and the jelly's light have no page of their own (part of the body), the Whip has none while it is COMING SOON, free Training does not count. New models or balance: run Tools/Space Samurai/Roguelike/Build Encyclopedia (a test fails until then). No demo flag exists yet: N3 must leave out both ENCYCLOPEDIA buttons
 
 **N14 Player weapon polish (user, 2026-12-25: "they look very bad").** Proposed place: right after N8, before the talks. Looks only: reach, hitboxes, damage and grip stay as they are.
 - [ ] N14-1 Katana first, as a trial: a real blade (curve, edge, ridge, pointed tip) instead of today's stretched box, better guard and wrapped handle. Pictures in the hand and on the hip at Quest settings; the user judges them before the other weapons are made. **Look chosen by the user 2026-12-25: real steel, cyan light only along the cutting edge.**
