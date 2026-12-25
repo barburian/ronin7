@@ -19,6 +19,23 @@ MonoBehaviour:
     ceilColor: {r: 0.14, g: 0.08, b: 0.05, a: 1}
     accentColor: {r: 0.95, g: 0.45, b: 0.15, a: 1}
     propPrefabs: []
+    wallProps:
+    - {fileID: 7179282919126670359, guid: a6e1e18da2563364bb5c70bd76e4bf7d, type: 3}
+    - {fileID: 5351251029400570165, guid: e733d55407c212c439bb4b27dbfd533d, type: 3}
+    - {fileID: 7788917088583253907, guid: b2687dd1a0c518a4e8566037ce81747d, type: 3}
+    - {fileID: 6167073854661481374, guid: caf3126b24729d847a28763d2065be89, type: 3}
+    - {fileID: 3164573268848115730, guid: a390aead90d1e394eb1bb43b866e55dd, type: 3}
+    - {fileID: 8288725432564164782, guid: 780cc148863eb514291c5ea0d6856ce0, type: 3}
+    - {fileID: 3621813551780177222, guid: 1d603f92d35529041bd96975cc5c281e, type: 3}
+    eyeCatchers:
+    - {fileID: 2017394089005312192, guid: cd53c375930d7f74dae1f1cc146871f2, type: 3}
+    - {fileID: 4226827016011428798, guid: 6d084877c0dc7f14f9f4de0d66b3743c, type: 3}
+    hangingProps:
+    - {fileID: 6968862889571005079, guid: 1f9fb32cb64ef1a4d86d8a8066c0ad42, type: 3}
+    - {fileID: 5282209905382513521, guid: 85df492633cd9dd4594100abe2037ee8, type: 3}
+    coverProps:
+    - {fileID: 404339948424044606, guid: ea629e72f133f3d4ca3f215d75978932, type: 3}
+    - {fileID: 3075243937745694109, guid: ea7e5365e4f75054d928d3df33648b4a, type: 3}
     roomScenes:
     - Room_Rust_01_8m
     - Room_Rust_01_11m
@@ -26,6 +43,10 @@ MonoBehaviour:
     - Room_Rust_02_11m
     - Room_Rust_03_8m
     - Room_Rust_03_11m
+    - Room_Rust_04_8m
+    - Room_Rust_04_11m
+    - Room_Rust_05_8m
+    - Room_Rust_05_11m
     skybox: {fileID: 2100000, guid: ac88c6283f803b0498dc401e47836a6f, type: 2}
     vista: {fileID: 1927254662523630462, guid: bd06fd437473c5c4385b4d01ed60cb53, type: 3}
   - id: program
@@ -33,6 +54,10 @@ MonoBehaviour:
     ceilColor: {r: 0.04, g: 0.05, b: 0.09, a: 1}
     accentColor: {r: 0.25, g: 0.75, b: 0.95, a: 1}
     propPrefabs: []
+    wallProps: []
+    eyeCatchers: []
+    hangingProps: []
+    coverProps: []
     roomScenes:
     - Room_Program_01_8m
     - Room_Program_01_11m
@@ -47,6 +72,10 @@ MonoBehaviour:
     ceilColor: {r: 0.05, g: 0.1, b: 0.07, a: 1}
     accentColor: {r: 0.55, g: 0.9, b: 0.55, a: 1}
     propPrefabs: []
+    wallProps: []
+    eyeCatchers: []
+    hangingProps: []
+    coverProps: []
     roomScenes:
     - Room_Garden_01_8m
     - Room_Garden_01_11m
@@ -61,6 +90,10 @@ MonoBehaviour:
     ceilColor: {r: 0.08, g: 0.05, b: 0.05, a: 1}
     accentColor: {r: 0.9, g: 0.2, b: 0.2, a: 1}
     propPrefabs: []
+    wallProps: []
+    eyeCatchers: []
+    hangingProps: []
+    coverProps: []
     roomScenes:
     - Room_IronDojo_01_8m
     - Room_IronDojo_01_11m
@@ -75,6 +108,10 @@ MonoBehaviour:
     ceilColor: {r: 0.12, g: 0.11, b: 0.09, a: 1}
     accentColor: {r: 0.92, g: 0.86, b: 0.7, a: 1}
     propPrefabs: []
+    wallProps: []
+    eyeCatchers: []
+    hangingProps: []
+    coverProps: []
     roomScenes:
     - Room_BoneCanyon_01_8m
     - Room_BoneCanyon_01_11m
@@ -89,6 +126,10 @@ MonoBehaviour:
     ceilColor: {r: 0.06, g: 0.04, b: 0.09, a: 1}
     accentColor: {r: 0.65, g: 0.35, b: 0.95, a: 1}
     propPrefabs: []
+    wallProps: []
+    eyeCatchers: []
+    hangingProps: []
+    coverProps: []
     roomScenes:
     - Room_NinefoldMines_01_8m
     - Room_NinefoldMines_01_11m
@@ -103,6 +144,10 @@ MonoBehaviour:
     ceilColor: {r: 0.09, g: 0.05, b: 0.08, a: 1}
     accentColor: {r: 1, g: 0.78, b: 0.25, a: 1}
     propPrefabs: []
+    wallProps: []
+    eyeCatchers: []
+    hangingProps: []
+    coverProps: []
     roomScenes:
     - Room_Velorum_01_8m
     - Room_Velorum_01_11m
@@ -117,6 +162,10 @@ MonoBehaviour:
     ceilColor: {r: 0.03, g: 0.06, b: 0.1, a: 1}
     accentColor: {r: 0.2, g: 0.4, b: 1, a: 1}
     propPrefabs: []
+    wallProps: []
+    eyeCatchers: []
+    hangingProps: []
+    coverProps: []
     roomScenes:
     - Room_Tide_01_8m
     - Room_Tide_01_11m
@@ -131,6 +180,10 @@ MonoBehaviour:
     ceilColor: {r: 0.06, g: 0.03, b: 0.04, a: 1}
     accentColor: {r: 0.75, g: 0.05, b: 0.18, a: 1}
     propPrefabs: []
+    wallProps: []
+    eyeCatchers: []
+    hangingProps: []
+    coverProps: []
     roomScenes:
     - Room_ObsidianThrone_01_8m
     - Room_ObsidianThrone_01_11m

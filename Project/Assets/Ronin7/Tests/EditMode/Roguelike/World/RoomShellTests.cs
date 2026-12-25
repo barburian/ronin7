@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using Ronin7.Core;
 using Ronin7.World;
@@ -15,10 +17,9 @@ namespace Ronin7.Tests.EditMode.Roguelike.World
         public void Biome_EmptyRoomScenes_UsesGreybox()
         {
             var biome = new ArenaRoomLibrary.Biome();
-            RunRng rng = RunRng.ForNode(1u, 1);
             Assert.IsNotNull(biome.roomScenes);
-            Assert.IsNull(ArenaRoomLibrary.PickRoomScene(biome.roomScenes, 8f, ref rng));
-            Assert.IsNull(ArenaRoomLibrary.PickRoomScene(null, 8f, ref rng));
+            Assert.IsNull(ArenaRoomLibrary.PickRoomScene(biome.roomScenes, 8f, 1u, 1));
+            Assert.IsNull(ArenaRoomLibrary.PickRoomScene(null, 8f, 1u, 1));
         }
 
         [Test]
@@ -26,44 +27,43 @@ namespace Ronin7.Tests.EditMode.Roguelike.World
         {
             for (uint seed = 1; seed < 20; seed++)
             {
-                RunRng a = RunRng.ForNode(seed, 3), b = RunRng.ForNode(seed, 3);
-                StringAssert.EndsWith("_8m", ArenaRoomLibrary.PickRoomScene(Scenes, 8f, ref a));
-                StringAssert.EndsWith("_11m", ArenaRoomLibrary.PickRoomScene(Scenes, 11f, ref b));
+                StringAssert.EndsWith("_8m", ArenaRoomLibrary.PickRoomScene(Scenes, 8f, seed, 3));
+                StringAssert.EndsWith("_11m", ArenaRoomLibrary.PickRoomScene(Scenes, 11f, seed, 3));
             }
         }
 
         [Test]
         public void PickRoomScene_NoMatchingFootprint_ReturnsNull()
         {
-            RunRng rng = RunRng.ForNode(1u, 1);
-            Assert.IsNull(ArenaRoomLibrary.PickRoomScene(Scenes, 5f, ref rng));
-            Assert.IsNull(ArenaRoomLibrary.PickRoomScene(Scenes, 9f, ref rng));
+            Assert.IsNull(ArenaRoomLibrary.PickRoomScene(Scenes, 5f, 1u, 1));
+            Assert.IsNull(ArenaRoomLibrary.PickRoomScene(Scenes, 9f, 1u, 1));
         }
 
+        /// <summary>N0-14: same seed, same rooms; and never the design of the room before, whether the next one is small or large.</summary>
         [Test]
-        public void PickRoomScene_IsDeterministicPerSeedAndNode()
+        public void PickRoomScene_SameSeedSameRooms_NeverTwiceInARow([Values(2, 3, 5)] int designs)
         {
-            bool sawBoth = false;
-            string first = null;
-            for (uint seed = 1; seed < 40; seed++)
-            {
-                RunRng a = RunRng.ForNode(seed, 5), b = RunRng.ForNode(seed, 5);
-                string pa = ArenaRoomLibrary.PickRoomScene(Scenes, 8f, ref a);
-                Assert.AreEqual(pa, ArenaRoomLibrary.PickRoomScene(Scenes, 8f, ref b));
-                first ??= pa;
-                sawBoth |= pa != first;
-            }
-            Assert.IsTrue(sawBoth, "pick never varies across seeds");
+            string[] rooms = Enumerable.Range(1, designs).SelectMany(l => new[] { $"R_{l:00}_8m", $"R_{l:00}_11m" }).ToArray();
+            var seen = new HashSet<string>();
+            for (uint seed = 1; seed < 300; seed++)
+                for (int depth = 0; depth < 15; depth++)
+                {
+                    string small = ArenaRoomLibrary.PickRoomScene(rooms, 8f, seed, depth), next = ArenaRoomLibrary.PickRoomScene(rooms, 11f, seed, depth + 1);
+                    Assert.AreEqual(small, ArenaRoomLibrary.PickRoomScene(rooms, 8f, seed, depth));
+                    Assert.AreNotEqual(small.Substring(0, 4), next.Substring(0, 4), $"seed {seed} depth {depth}");
+                    seen.Add(small);
+                }
+            Assert.AreEqual(designs, seen.Count, "every design turns up");
         }
 
-        [TestCase("program", "Program")]
-        [TestCase("rust", "Rust")]
-        [TestCase("garden", "Garden")]
-        public void BiomeShells_NamesEncodeShellFootprints(string id, string folder)
+        [TestCase("program", "Program", 6)]
+        [TestCase("rust", "Rust", 10)]
+        [TestCase("garden", "Garden", 6)]
+        public void BiomeShells_NamesEncodeShellFootprints(string id, string folder, int count)
         {
             var library = AssetDatabase.LoadAssetAtPath<ArenaRoomLibrary>("Assets/Ronin7/Data/Roguelike/ArenaRoomLibrary.asset");
             var biome = System.Array.Find(library.biomes, b => b.id == id);
-            Assert.AreEqual(6, biome.roomScenes.Length);
+            Assert.AreEqual(count, biome.roomScenes.Length);
             foreach (string name in biome.roomScenes)
             {
                 var m = System.Text.RegularExpressions.Regex.Match(name, @"_(\d+)m$");

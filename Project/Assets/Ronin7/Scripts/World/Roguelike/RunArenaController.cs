@@ -246,8 +246,7 @@ namespace Ronin7.World
 
             halfExtent = arenaHalfExtent > 0f ? arenaHalfExtent : RunScaling.ArenaHalfExtent(node.Kind);
             ArenaRoomLibrary.Biome biome = roomLibrary.ForSector((int)RunState.CurrentSector);
-            RunRng shellRng = RunRng.ForNode(RunState.Seed ^ 0x5EE11u, node.Index); // own stream: never moves spawn/prop goldens
-            string shell = biome != null ? ArenaRoomLibrary.PickRoomScene(biome.roomScenes, halfExtent, ref shellRng) : null;
+            string shell = biome != null ? ArenaRoomLibrary.PickRoomScene(biome.roomScenes, halfExtent, RunState.Seed, node.Depth) : null;
             if (shell != null && Application.CanStreamedLevelBeLoaded(shell))
             {
                 LoadShell(shell, biome);
@@ -350,6 +349,12 @@ namespace Ronin7.World
                 Transform floor = t.name == "Floor" ? t : t.Find("Floor");
                 if (floor != null && floor.GetComponent<TeleportationArea>() == null)
                     floor.gameObject.AddComponent<TeleportationArea>().interactionLayers = ArenaGeometryBuilder.TeleportLayerMask;
+            }
+            if (biome != null)
+            {
+                RunNode node = RunState.CurrentNode;
+                RunRng rng = RunRng.ForNode(runSeed ^ 0xD2E55u, node.Index); // N0-12, own stream
+                RoomDressing.Place(transform, biome, halfExtent, queued.Count + pending.Count + aliveCount > 0, ref rng);
             }
             foreach (PendingSpawn ps in pending) // the first wave was placed before the shell's cover existed
             {

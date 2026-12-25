@@ -22,6 +22,9 @@ namespace Ronin7.World
             /// <summary>Optional. Empty/null falls back to a greybox room with no scatter props.</summary>
             public GameObject[] propPrefabs;
 
+            /// <summary>N0-12, all optional: what <see cref="RoomDressing"/> places anew in every room.</summary>
+            public GameObject[] wallProps, eyeCatchers, hangingProps, coverProps;
+
             /// <summary>P5-05 baked room-shell scene names (must be in Build Settings). Empty falls back to
             /// the <see cref="ArenaGeometryBuilder"/> greybox. Footprint is encoded in the name: a shell
             /// authored for a room half-extent of N metres ends in <c>_Nm</c> (e.g. <c>Room_Program_01_8m</c>);
@@ -37,10 +40,10 @@ namespace Ronin7.World
         }
 
         /// <summary>P5-05 pure pick: among scenes whose name ends in <c>_{round(halfExtent)}m</c> (the
-        /// room's <c>ArenaHalfExtent</c>), choose one with <paramref name="rng"/>. Null when none match
-        /// (the caller then uses the greybox, which fits any half-extent). Draws from the rng only
-        /// when at least one scene matches.</summary>
-        public static string PickRoomScene(string[] roomScenes, float halfExtent, ref RunRng rng)
+        /// room's <c>ArenaHalfExtent</c>), the run's design for this depth. Null when none match (the caller then uses the
+        /// greybox, which fits any half-extent). N0-14: never the design of the room before; it follows from seed and depth
+        /// alone, so every door at one depth leads to the same design and a resumed run finds the same room.</summary>
+        public static string PickRoomScene(string[] roomScenes, float halfExtent, uint seed, int depth)
         {
             if (roomScenes == null || roomScenes.Length == 0) return null;
             string suffix = "_" + Mathf.RoundToInt(halfExtent) + "m";
@@ -48,7 +51,12 @@ namespace Ronin7.World
             foreach (string s in roomScenes)
                 if (!string.IsNullOrEmpty(s) && s.EndsWith(suffix, System.StringComparison.Ordinal)) count++;
             if (count == 0) return null;
-            int pick = rng.NextInt(count);
+            int pick = 0;
+            for (int d = 0; d <= depth; d++)
+            {
+                RunRng rng = RunRng.ForNode(seed ^ 0x5EE11u, d); // own stream: never moves spawn/prop goldens
+                pick = d == 0 || count == 1 ? rng.NextInt(count) : (pick + 1 + rng.NextInt(count - 1)) % count;
+            }
             foreach (string s in roomScenes)
                 if (!string.IsNullOrEmpty(s) && s.EndsWith(suffix, System.StringComparison.Ordinal) && pick-- == 0) return s;
             return null;

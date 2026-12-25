@@ -176,6 +176,18 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Ronin7/Scenes/Rooms/ObsidianThrone/Room_ObsidianThrone_03_11m.unity
     guid: ac38ab8af56abae4796194aab6328758
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/Rust/Room_Rust_04_8m.unity
+    guid: 349420d72091bde44ad020e0cbe6a816
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/Rust/Room_Rust_04_11m.unity
+    guid: 1223d907ee6674b45a71ff4d4b431baf
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/Rust/Room_Rust_05_8m.unity
+    guid: e0e007e21c69b8b41ab588e41bbdae9f
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/Rust/Room_Rust_05_11m.unity
+    guid: fc288de16c0d4ec409258205fbd2d8b0
   m_configObjects:
     Unity.XR.Oculus.Settings: {fileID: 11400000, guid: 9b706728c01987b43bdf3acac015b69a, type: 2}
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}

@@ -32,7 +32,7 @@ namespace Ronin7.Tests.EditMode.Art
             {
                 var all = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Collider>(true)).ToArray();
                 Assert.IsEmpty(all.OfType<MeshCollider>());
-                var covers = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Cover>(true)).ToArray();
+                var covers = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Cover>(true)).Where(c => c.name.Contains("_Cover_")).ToArray(); // not the silo's corner keep-outs
                 Assert.AreEqual(RoomShellBuilder.CoverSpots.Count(s => RoomShellBuilder.ScenePath(s.kit, s.layout, 8) == path), covers.Length);
                 var mine = all.Where(c => c.GetComponentInParent<Cover>() != null).ToArray();
                 Physics.SyncTransforms();

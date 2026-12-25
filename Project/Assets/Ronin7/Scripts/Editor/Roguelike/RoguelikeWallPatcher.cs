@@ -43,7 +43,7 @@ namespace Ronin7.EditorTools
             foreach (var spot in RoomShellBuilder.CoverSpots) if (kits.Add(spot.kit)) BiomeKitBuilder.SaveCover(spot.kit);
             AssetDatabase.SaveAssets();
             foreach (var kit in kits)
-                for (int layout = 1; layout <= RoomShellBuilder.LayoutCount; layout++)
+                for (int layout = 1; layout <= RoomShellBuilder.Layouts(kit); layout++)
                 {
                     int l = layout, n = 0;
                     PatchScene(RoomShellBuilder.ScenePath(kit, l, 8), () => (n = RoomShellBuilder.ApplyCover(kit, l, 8, GameObject.Find("Shell").transform)) > 0);

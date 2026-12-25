@@ -29,7 +29,7 @@ namespace Ronin7.Tests.EditMode.Art
 
         private static IEnumerable<(KitPiece piece, GameObject prefab)> Prefabs(BiomeKit kit)
         {
-            foreach (var p in kit.Pieces.Concat(BiomeKitBuilder.CoverPieces(kit)))
+            foreach (var p in kit.Pieces.Concat(BiomeKitBuilder.CoverPieces(kit)).Concat(RoomShellBuilder.Layouts(kit) > RoomShellBuilder.LayoutCount ? BiomeKitBuilder.RoomPieces(kit) : new KitPiece[0]))
             {
                 var go = AssetDatabase.LoadAssetAtPath<GameObject>(kit.PrefabPath(p));
                 Assert.IsNotNull(go, $"missing prefab {kit.PrefabPath(p)}");
@@ -97,7 +97,7 @@ namespace Ronin7.Tests.EditMode.Art
                         mats.Add(m);
                     }
             }
-            Assert.LessOrEqual(mats.Count, 4);
+            Assert.LessOrEqual(mats.Count, Kit(kit).Extra != null ? 5 : 4); // N0-14: plus the flow of the bridge room
         }
 
         /// <summary>P5-05 spawn fix: WaveComposer spawns anywhere inside (halfExtent - WallMargin), so no hero collider in
@@ -108,7 +108,7 @@ namespace Ronin7.Tests.EditMode.Art
             var k = Kit(kit);
             var hero = System.Array.Find(k.Pieces, p => p.SourceModel != null);
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(k.PrefabPath(hero));
-            for (int layout = 1; layout <= RoomShellBuilder.LayoutCount; layout++)
+            for (int layout = 1; layout <= RoomShellBuilder.Layouts(k); layout++)
                 foreach (int half in RoomShellBuilder.Footprints)
                 {
                     var (pos, yaw) = RoomShellBuilder.HeroPose(k, layout, half);

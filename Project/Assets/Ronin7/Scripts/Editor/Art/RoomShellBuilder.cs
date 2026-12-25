@@ -21,8 +21,10 @@ namespace Ronin7.Editor.Art
         private const string LibraryPath = "Assets/Ronin7/Data/Roguelike/ArenaRoomLibrary.asset";
         public static readonly int[] Footprints = { 8, 11 };
         public const int LayoutCount = 3;
+        /// <summary>N0-14: layouts 4 (bridge between two open pits) and 5 (tall eight-sided silo) exist for these kits so far.</summary>
+        public static int Layouts(BiomeKit kit) => kit == BiomeKitBuilder.Rust ? 5 : LayoutCount;
         private const float WallH = 4.5f, WallT = 0.5f, KitWallW = 4f, BarY = 3.6f;
-        private const float LightmapScale = 0.6f;
+        private const float LightmapScale = 0.6f, FarLightmapScale = 0.3f; // far: pit and upper storey, never close to the eye
         private static readonly Color Sodium = new Color(1f, 0.6f, 0.22f);
 
         public static string Dir(BiomeKit kit) => $"Assets/Ronin7/Scenes/Rooms/{kit.Name}";
@@ -31,6 +33,19 @@ namespace Ronin7.Editor.Art
 
         [MenuItem("Tools/Space Samurai/Art/Build Room Shells/Program", priority = 21)]
         public static void BuildProgramMenu() => BuildAll(BiomeKitBuilder.Program, "program");
+
+        /// <summary>N0-14: only the new layouts 4 and 5; the shipped scenes 1 to 3 are not opened.</summary>
+        public static void BuildNewLayouts(BiomeKit kit, string biomeId)
+        {
+            BiomeKitBuilder.SaveRoomPieces(kit);
+            for (int l = LayoutCount + 1; l <= Layouts(kit); l++)
+                foreach (int h in Footprints)
+                    Debug.Log("[RoomShellBuilder] " + BuildOne(kit, l, h, bake: true));
+            Wire(kit, biomeId);
+        }
+
+        [MenuItem("Tools/Space Samurai/Art/Build Room Shells/Rust New Rooms 04 + 05", priority = 21)]
+        public static void BuildRustNewMenu() => BuildNewLayouts(BiomeKitBuilder.Rust, "rust");
 
         [MenuItem("Tools/Space Samurai/Art/Build Room Shells/Rust", priority = 21)]
         public static void BuildRustMenu() => BuildAll(BiomeKitBuilder.Rust, "rust");
@@ -57,7 +72,10 @@ namespace Ronin7.Editor.Art
         public static void BuildObsidianThroneMenu() => BuildAll(BiomeKitBuilder.ObsidianThrone, "obsidianthrone");
 
         private const float AlcoveDepth = 4f;
-        public static int Segments(int half) => Mathf.CeilToInt(2f * half / KitWallW);
+        private const float PitDepth = 3f, PitWidth = 5f;
+        /// <summary>Layout 5: how much of each wall end the slanted corner takes. The room's bounds stay the full square.</summary>
+        public static float Cut(int layout, int half) => layout != 5 ? 0 : half == 8 ? 3 : 4;
+        public static int Segments(int layout, int half) => Mathf.CeilToInt(2f * (half - Cut(layout, half)) / KitWallW);
         private static float SegT(float h, int n, int i) => -h + 2 * h / n * (i + 0.5f);
 
         /// <summary>Hero alcove (side, wall segment) behind the rim, outside the combat footprint, or null
@@ -65,12 +83,14 @@ namespace Ronin7.Editor.Art
         public static (int side, int seg)? Alcove(BiomeKit kit, int layout, int half)
         {
             if (kit == BiomeKitBuilder.Program) return null;
-            int n = Segments(half);
+            int n = Segments(layout, half);
             bool garden = kit == BiomeKitBuilder.Garden;
             return layout switch
             {
                 1 => garden ? (3, n / 2) : (0, n / 2),
                 2 => garden ? (2, n - 1) : (3, 1),   // garden 02: tree alcove behind the north-east rim
+                4 => (0, n - 1),
+                5 => (2, n / 2),
                 _ => (0, n / 2 - 1),
             };
         }
@@ -80,7 +100,7 @@ namespace Ronin7.Editor.Art
         {
             float h = half;
             if (Alcove(kit, layout, half) is (int s, int i))
-                return (SidePoint(s, h + AlcoveDepth / 2, SegT(h, Segments(half), i), 0), SideYaw(s));
+                return (SidePoint(s, h + AlcoveDepth / 2, SegT(h - Cut(layout, half), Segments(layout, half), i), 0), SideYaw(s));
             if (layout == 2) return (new Vector3(0, 5.75f, 0), 0);
             if (layout == 1) return (SidePoint(0, h - 0.5f, 0, 5.25f), SideYaw(0));
             return (SidePoint(2, h - 0.5f, 0, 5.25f), SideYaw(2));
@@ -136,21 +156,22 @@ namespace Ronin7.Editor.Art
             }
 
             // Walls + roof ring: n pieces per side, scaled in X to fit the footprint exactly (22 m = 6 x 3.67 m).
-            int n = Segments(half);
-            float w = 2 * h / n;
+            int n = Segments(layout, half);
+            float cut = Cut(layout, half), reach = h - cut, w = 2 * reach / n;
             // True when p sits at the rim in front of the hero alcove's opening (fixtures / pillars skip it).
             bool Blocked(Vector3 p)
             {
                 if (alcove is not (int sa, int ia)) return false;
                 var lp = Quaternion.Inverse(SideRot(sa)) * p;
-                return Mathf.Abs(lp.x - SegT(h, n, ia)) < w / 2 + 0.6f && -lp.z > h - 1.5f;
+                return Mathf.Abs(lp.x - SegT(reach, n, ia)) < w / 2 + 0.6f && -lp.z > h - 1.5f;
             }
             var lights = new GameObject("BakedLights").transform;
             var probes = new List<Vector3>();
             for (int s = 0; s < 4; s++)
                 for (int i = 0; i < n; i++)
                 {
-                    float t = -h + w * (i + 0.5f);
+                    if (layout == 4 && s >= 2) continue; // open: BuildPit
+                    float t = -reach + w * (i + 0.5f);
                     bool door = layout == 3 && s >= 2 && i % 2 == 1; // 03: E/W rack aisles with door recesses
                     Vector3 pos = SidePoint(s, h + WallT / 2, t, 0);
                     if (alcove == (s, i))
@@ -159,11 +180,14 @@ namespace Ronin7.Editor.Art
                         continue;
                     }
                     Place(door ? "Wall_Door" : "Wall_Straight", shell, pos, SideYaw(s), w / KitWallW);
-                    Place("RoofRing_Segment", shell, pos, SideYaw(s), w / KitWallW);
+                    if (layout != 5) Place("RoofRing_Segment", shell, pos, SideYaw(s), w / KitWallW);
                     if (!door) continue;
                     Place("Wall_Straight", shell, SidePoint(s, h + 1.75f, t, 0), SideYaw(s), w / KitWallW);
                     Place("Floor_A", shell, SidePoint(s, h + 1f, t, 0), SideYaw(s));
                 }
+
+            if (layout == 4) foreach (int s in new[] { 2, 3 }) BuildPit(shell, lights, s, h, n, rust ? Sodium : garden ? GardenGreen : kit.Light);
+            if (layout == 5) BuildSilo(shell, lights, h, cut, n, rust ? Sodium : garden ? GardenGreen : kit.Light);
 
             // Pillars: always the 4 corners (hides the wall seams); layout extras on the E/W rim only
             // (the north wall carries the runtime exit gates).
@@ -176,6 +200,12 @@ namespace Ronin7.Editor.Art
             else if (rust && layout == 1) // foundry hall: I-beam colonnade on the E/W + S rim
                 foreach (float a in new[] { -h / 3, h / 3 }) { pillars.Add(new(-h, 0, a)); pillars.Add(new(h, 0, a)); pillars.Add(new(a, 0, -h)); }
             else if (layout == 1) { pillars.Add(new(-h, 0, 0)); pillars.Add(new(h, 0, 0)); }
+            if (layout == 4) foreach (float sx in new[] { -1f, 1f }) foreach (float a in new[] { -0.55f * h, 0.55f * h }) pillars.Add(new(sx * h, 0, a));
+            if (layout == 5)
+            {
+                pillars.Clear();
+                foreach (float a in new[] { -reach, reach }) foreach (float b in new[] { -h, h }) { pillars.Add(new(a, 0, b)); pillars.Add(new(b, 0, a)); }
+            }
             if (layout == 2) foreach (float sx in new[] { -1f, 1f }) foreach (float sz in new[] { -0.5f, 0.5f }) pillars.Add(new(sx * h, 0, sz * h));
             foreach (var p in pillars)
                 if (!Blocked(p)) Place("Pillar", shell, p, garden ? Mathf.Atan2(-p.x, -p.z) * Mathf.Rad2Deg : 0);
@@ -185,7 +215,7 @@ namespace Ronin7.Editor.Art
             if (half >= 11) bars.Add((0, 0));
             foreach (var (side, t) in bars)
             {
-                if (Blocked(SidePoint(side, h, t, 0))) continue;
+                if (Blocked(SidePoint(side, h, t, 0)) || (layout == 4 && side >= 2)) continue;
                 var bar = Place(garden ? "PodCluster" : rust ? "SodiumCage" : "LightBar", shell, SidePoint(side, h, t, BarY), SideYaw(side));
                 var mount = bar.transform.Find("LightMount");
                 var go = new GameObject("BarLight");
@@ -206,7 +236,7 @@ namespace Ronin7.Editor.Art
             sl.lightmapBakeType = LightmapBakeType.Baked; sl.shadows = LightShadows.Soft;
 
             // HoloGlyphs (animated later, P5 "layer 4"), 0.1 m proud of the wall face at eye height.
-            var glyphs = layout == 3
+            var glyphs = layout == 5 ? new[] { (0, -0.45f * h), (0, 0.45f * h), (3, 0f) } : layout == 3 || layout == 4
                 ? new[] { (0, -0.6f * h), (0, 0.6f * h) }
                 : layout == 2 ? new[] { (2, -0.65f * h), (2, 0.65f * h), (3, -0.65f * h), (3, 0.65f * h) }
                 : new[] { (2, -0.65f * h), (3, -0.65f * h) };
@@ -247,11 +277,15 @@ namespace Ronin7.Editor.Art
             foreach (float y in new[] { 0.3f, 1.5f, 3f })
                 for (int ix = 0; ix <= cells; ix++)
                     for (int iz = 0; iz <= cells; iz++)
-                        probes.Add(new Vector3(-h + 0.5f + ix * (2 * h - 1) / cells, y, -h + 0.5f + iz * (2 * h - 1) / cells));
+                    {
+                        var p = new Vector3(-h + 0.5f + ix * (2 * h - 1) / cells, y, -h + 0.5f + iz * (2 * h - 1) / cells);
+                        if (cut == 0 || Mathf.Abs(p.x) + Mathf.Abs(p.z) < 2 * h - cut - 0.4f) probes.Add(p); // none in the dark behind a slanted wall
+                    }
             new GameObject("LightProbes").AddComponent<LightProbeGroup>().probePositions = probes.ToArray();
             var rp = new GameObject("ReflectionProbe").AddComponent<ReflectionProbe>();
             rp.mode = ReflectionProbeMode.Baked; rp.boxProjection = true; rp.resolution = 128;
-            rp.center = new Vector3(0, WallH / 2, 0); rp.size = new Vector3(2 * h, WallH, 2 * h);
+            float top = layout == 5 ? 2 * WallH : WallH;
+            rp.center = new Vector3(0, top / 2, 0); rp.size = new Vector3(2 * h, top, 2 * h);
 
             Lightmapping.lightingSettings = LightingAsset(kit);
             string path = ScenePath(kit, layout, half);
@@ -290,7 +324,7 @@ namespace Ronin7.Editor.Art
         {
             var names = new List<string>();
             var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
-            for (int l = 1; l <= LayoutCount; l++)
+            for (int l = 1; l <= Layouts(kit); l++)
                 foreach (int h in Footprints)
                 {
                     names.Add(SceneName(kit, l, h));
@@ -303,7 +337,14 @@ namespace Ronin7.Editor.Art
 
             var lib = AssetDatabase.LoadAssetAtPath<ArenaRoomLibrary>(LibraryPath);
             foreach (var b in lib.biomes)
-                if (b.id == biomeId) b.roomScenes = names.ToArray();
+                if (b.id == biomeId)
+                {
+                    b.roomScenes = names.ToArray();
+                    GameObject[] Set(string prefix) => System.Array.ConvertAll(System.Array.FindAll(BiomeKitBuilder.DressingPieces(kit), p => p.Name.StartsWith(prefix)),
+                        p => AssetDatabase.LoadAssetAtPath<GameObject>(kit.PrefabPath(p)));
+                    b.wallProps = Set("Wall_"); b.eyeCatchers = Set("Eye_"); b.hangingProps = Set("Hang_");
+                    if (b.wallProps.Length > 0) b.coverProps = System.Array.ConvertAll(BiomeKitBuilder.CoverPieces(kit), p => AssetDatabase.LoadAssetAtPath<GameObject>(kit.PrefabPath(p)));
+                }
             EditorUtility.SetDirty(lib);
             AssetDatabase.SaveAssets();
         }
@@ -336,6 +377,69 @@ namespace Ronin7.Editor.Art
                     probes.Add(SidePoint(s, h + o, t, y));
         }
 
+        /// <summary>N0-14, layout 4: this side has no wall. A railing on the rim (the side's Bound collider stands on it), a glowing pit
+        /// behind it and the far wall beyond, half sunk.</summary>
+        private static void BuildPit(Transform shell, Transform lights, int s, float h, int n, Color tint)
+        {
+            float w = 2 * h / n, yaw = SideYaw(s);
+            for (int i = 0; i < n; i++)
+            {
+                float t = SegT(h, n, i);
+                Place("Rail", shell, SidePoint(s, h, t, 0), yaw, w / KitWallW);
+                Place("PitFloor", shell, SidePoint(s, h + PitWidth / 2, t, -PitDepth), yaw, w / KitWallW, FarLightmapScale);
+                foreach (float y in new[] { -PitDepth, WallH - PitDepth })
+                    Place("Wall_Straight", shell, SidePoint(s, h + PitWidth + WallT / 2, t, y), yaw, w / KitWallW, FarLightmapScale);
+                Place("RoofRing_Segment", shell, SidePoint(s, h + PitWidth + WallT / 2, t, WallH - PitDepth), yaw, w / KitWallW, FarLightmapScale);
+            }
+            foreach (float e in new[] { -1f, 1f })
+                foreach (float y in new[] { -PitDepth, WallH - PitDepth })
+                    Place("Wall_Straight", shell, SidePoint(s, h + PitWidth / 2, e * (h + WallT / 2), y), yaw - e * 90, PitWidth / KitWallW, FarLightmapScale);
+            foreach (float a in new[] { -0.28f, 0.28f })
+            {
+                Place("Fall", shell, SidePoint(s, h + PitWidth, a * h, -PitDepth), yaw, 1, FarLightmapScale);
+                AddLight(lights, "FallLight", SidePoint(s, h + PitWidth - 2.2f, a * h, 0.5f), tint, 9f, 6f);
+            }
+        }
+
+        /// <summary>N0-14, layout 5: slanted corners (enemies are kept out of them by a <see cref="Ronin7.Core.Cover"/> circle), a second storey
+        /// with a walkway around it and the kit's centre piece hanging high over the middle.</summary>
+        private static void BuildSilo(Transform shell, Transform lights, float h, float cut, int n, Color tint)
+        {
+            float reach = h - cut, w = 2 * reach / n, slant = cut * Mathf.Sqrt(2);
+            void Tall(Vector3 pos, float yaw, float sx, bool low)
+            {
+                if (low) Place("Wall_Straight", shell, pos, yaw, sx);
+                Place("Wall_Straight", shell, pos + Vector3.up * WallH, yaw, sx, FarLightmapScale);
+                Place("Walkway", shell, pos + Vector3.up * WallH, yaw, sx, FarLightmapScale);
+                Place("RoofRing_Segment", shell, pos + Vector3.up * WallH, yaw, sx, FarLightmapScale);
+            }
+            for (int s = 0; s < 4; s++)
+            {
+                for (int i = 0; i < n; i++) Tall(SidePoint(s, h + WallT / 2, SegT(reach, n, i), 0), SideYaw(s), w / KitWallW, false);
+                float yaw = SideYaw(s) + 45; // the corner on this side's right hand
+                Vector3 face = Quaternion.Euler(0, yaw, 0) * Vector3.forward, corner = SideRot(s) * new Vector3(-h, 0, -h);
+                Tall(corner + face * (slant / 2 - WallT / 2), yaw, slant / KitWallW, true);
+                var keepOut = new GameObject("CornerKeepOut");
+                keepOut.transform.SetParent(shell, false);
+                keepOut.transform.localPosition = corner;
+                keepOut.AddComponent<Ronin7.Core.Cover>().Radius = cut * 0.83f;
+                AddLight(lights, "UpperLight", SidePoint(s, h - 1.6f, 0, WallH + 2.6f), tint, 8f, 3f);
+            }
+            foreach (float z in new[] { -0.7f, 0.7f })
+                for (int i = 0; i < 4; i++) Place("Gantry_Beam", shell, new Vector3(-h + h / 2 * (i + 0.5f), 2 * WallH - 0.05f, z), 0, h / 2 / KitWallW, FarLightmapScale);
+            Place("Centre", shell, new Vector3(0, 5f, 0), 0, 1, FarLightmapScale);
+            AddLight(lights, "CentreLight", new Vector3(0, 4.6f, 0), tint, 7f, 2f);
+        }
+
+        private static void AddLight(Transform parent, string name, Vector3 pos, Color color, float range, float intensity)
+        {
+            var l = new GameObject(name).AddComponent<Light>();
+            l.transform.SetParent(parent, false);
+            l.transform.position = pos;
+            l.type = LightType.Point; l.color = color; l.range = range; l.intensity = intensity;
+            l.lightmapBakeType = LightmapBakeType.Baked; l.shadows = LightShadows.Soft;
+        }
+
         // Sides: 0 = S (faces +Z), 1 = N, 2 = E (faces -X), 3 = W. The kit's arena-facing side is local +Z.
         private static float SideYaw(int s) => s switch { 0 => 0f, 1 => 180f, 2 => 270f, _ => 90f };
         private static Quaternion SideRot(int s) => Quaternion.Euler(0, SideYaw(s), 0);
@@ -346,7 +450,7 @@ namespace Ronin7.Editor.Art
 
         private static BiomeKit kitPrefabs; // the kit Place() instantiates from (set per Build)
 
-        private static GameObject Place(string piece, Transform parent, Vector3 pos, float yaw, float scaleX = 1f)
+        private static GameObject Place(string piece, Transform parent, Vector3 pos, float yaw, float scaleX = 1f, float lightmapScale = LightmapScale)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{kitPrefabs.PrefabDir}/{kitPrefabs.Name}_{piece}.prefab");
             var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent.gameObject.scene);
@@ -356,7 +460,7 @@ namespace Ronin7.Editor.Art
             // The kit's auto-unwrapped UV2 charts pack ~3x denser than the 14 texel/m setting (back faces,
             // rack detail), which blows the <= 2 x 1024 lightmap budget at 11 m; shrink every kit instance.
             var so = new SerializedObject(go.GetComponent<MeshRenderer>());
-            so.FindProperty("m_ScaleInLightmap").floatValue = LightmapScale;
+            so.FindProperty("m_ScaleInLightmap").floatValue = lightmapScale;
             so.ApplyModifiedPropertiesWithoutUndo();
             return go;
         }
@@ -390,6 +494,8 @@ namespace Ronin7.Editor.Art
             (BiomeKitBuilder.Program, 3, "Cover_Pillar", new Vector3(-3.9f, 0, 0.6f), 0),
             (BiomeKitBuilder.Rust, 1, "Cover_Wall", new Vector3(-0.8f, 0, 3.9f), -10),
             (BiomeKitBuilder.Rust, 3, "Cover_Pillar", new Vector3(3.8f, 0, -0.5f), 20),
+            (BiomeKitBuilder.Rust, 4, "Cover_Wall", new Vector3(0.8f, 0, -3.9f), 8),
+            (BiomeKitBuilder.Rust, 5, "Cover_Pillar", new Vector3(-3.8f, 0, 0.5f), 0),
             (BiomeKitBuilder.Garden, 2, "Cover_Wall", new Vector3(-3.8f, 0, 0.7f), 100),
             (BiomeKitBuilder.IronDojo, 1, "Cover_Pillar", new Vector3(3.8f, 0, 0.4f), 0),
             (BiomeKitBuilder.IronDojo, 1, "Cover_Pillar", new Vector3(-3.8f, 0, -0.4f), 0),
@@ -406,7 +512,7 @@ namespace Ronin7.Editor.Art
         /// room has none planned or already has them).</summary>
         public static int ApplyCover(BiomeKit kit, int layout, int half, Transform shell)
         {
-            if (half != 8 || shell.GetComponentInChildren<Ronin7.Core.Cover>(true) != null) return 0;
+            if (half != 8 || shell.GetComponentsInChildren<Ronin7.Core.Cover>(true).Length > (layout == 5 ? 4 : 0)) return 0; // layout 5: the corner keep-outs
             kitPrefabs = kit;
             int n = 0;
             foreach (var c in CoverSpots)

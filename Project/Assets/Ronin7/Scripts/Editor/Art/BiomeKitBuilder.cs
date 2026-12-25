@@ -9,7 +9,9 @@ using Ronin7.EditorTools;
 namespace Ronin7.Editor.Art
 {
     /// <summary>Material slot a kit part is drawn with. Max 4 per room (roadmap P5-05).</summary>
-    public enum KitSlot { Floor, Trim, Neon, Decal }
+    /// <summary>The first four are the kit's shell materials. N0-12/14 (<see cref="BiomeKit.Extra"/>): three worn paints for the dressing and the
+    /// kit's molten / glowing flow.</summary>
+    public enum KitSlot { Floor, Trim, Neon, Decal, PaintA, PaintB, PaintC, Flow }
 
     /// <summary>One modular kit piece: a single multi-submesh mesh + BoxColliders, pivot floor-centre.</summary>
     public sealed class KitPiece
@@ -58,6 +60,9 @@ namespace Ronin7.Editor.Art
         public Color Light = new Color(0.25f, 0.85f, 1f), Sun = new Color(0.7f, 0.8f, 1f);
         public float SunIntensity = 0.6f;
         public KitPiece[] Pieces;
+        /// <summary>N0-12/14: PaintA, PaintB, PaintC, Flow (HDR glow). Null = the kit has no new rooms or dressing yet.</summary>
+        public Color[] Extra;
+        public string SlotMat(KitSlot s) => s <= KitSlot.Decal ? SlotMaterials[(int)s] : $"{Root}/Materials/{Name}_{s}.mat";
         public string MeshDir => Root + "/Meshes";
         public string PrefabDir => Root + "/Prefabs";
         public string PrefabPath(KitPiece p) => $"{PrefabDir}/{Name}_{p.Name}.prefab";
@@ -68,7 +73,7 @@ namespace Ronin7.Editor.Art
     /// triangle targets and skinned with the Unity AI materials already in the biome's Materials/ folder.
     /// Idempotent: mesh assets are refilled in place and prefabs overwritten, so GUIDs (and scene refs) survive.
     /// </summary>
-    public static class BiomeKitBuilder
+    public static partial class BiomeKitBuilder
     {
         private const string NeonMat = "Assets/Ronin7/Art/Materials/Mat_CyberNeon_Cyan.mat";
         private const string ProgramRoot = "Assets/Ronin7/Art/Biomes/Program";
@@ -133,6 +138,7 @@ namespace Ronin7.Editor.Art
             DecalBase = Color.white,
             DecalAtlas = RustDecalAtlasPng,
             Smoothness = 0.35f, Metallic = 0.6f,
+            Extra = new[] { new Color(0.95f, 0.62f, 0.1f), new Color(0.72f, 0.17f, 0.1f), new Color(0.16f, 0.5f, 0.5f), new Color(4.2f, 1.7f, 0.5f) },
             Pieces = new[]
             {
                 new KitPiece { Name = "Floor_A", Size = new Vector3(2, 0.1f, 2), MaxTris = 200, Build = m => FloorPlain(m) },
