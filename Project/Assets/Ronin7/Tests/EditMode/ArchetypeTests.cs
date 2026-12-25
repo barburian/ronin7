@@ -146,28 +146,25 @@ namespace Ronin7.Tests.EditMode
             Assert.AreEqual(8f, p.x, 1e-4f);
         }
 
-        [Test] public void BehindTarget_IsBehindPlayer_AndInsideArena()
+        [Test] public void BlinkBehind_LandsOutOfReach_WithASound_AndWalksUp([Values(0f, -7f)] float playerZ) // -7: back to the wall of a small room
         {
-            Vector3 p = BlinkEnemy.BehindTarget(Vector3.zero, Vector3.forward, 3f, 12f);
-            Assert.AreEqual(-3f, p.z, 1e-4f);
-            Assert.AreEqual(0f, p.x, 1e-4f);
-            Vector3 wall = BlinkEnemy.BehindTarget(new Vector3(0f, 0f, -11f), Vector3.forward, 3f, 12f); // back to the south wall
-            Assert.AreEqual(-11.5f, wall.z, 1e-4f);
-        }
-
-        [Test] public void BlinkBehind_StrikeReachesAPlayerWhoStandsStill()
-        {
-            var e = Spawn<BlinkEnemy>(new Vector3(0f, 0f, 5f), halfExtent: 12f, weakness: WeaknessKind.Blink);
+            var e = Spawn<BlinkEnemy>(new Vector3(0f, 0f, 5f), halfExtent: 8f, weakness: WeaknessKind.Blink);
             ((EnemyDefinition)typeof(Enemy).GetField("definition", Bf).GetValue(e)).blinkBehind = true;
             var player = new GameObject("Player");
             spawned.Add(player);
+            player.transform.position = new Vector3(0f, 0f, playerZ);
             typeof(MeleeAttacker).GetField("target", Bf).SetValue(e, player.AddComponent<Health>());
             var chase = typeof(BlinkEnemy).GetMethod("OnChaseTick", Bf);
+            Vector3 heard = Vector3.zero;
+            System.Action<AttackWindupStarted> on = w => heard = w.Point;
+            EventBus.Subscribe(on);
             chase.Invoke(e, null); // announces the point
+            EventBus.Unsubscribe(on);
             typeof(BlinkEnemy).GetField("blinkAt", Bf).SetValue(e, float.NegativeInfinity);
-            chase.Invoke(e, null); // blinks and attacks
-            Assert.AreEqual("Windup", StateOf(e));
-            Assert.IsTrue((bool)typeof(Enemy).GetMethod("IsInLandHitRange", Bf).Invoke(e, null), e.transform.position.ToString());
+            chase.Invoke(e, null); // blinks
+            Assert.AreNotEqual("Windup", StateOf(e), "no strike yet");
+            Assert.GreaterOrEqual(Vector3.Distance(e.transform.position, player.transform.position), 4f, e.transform.position.ToString());
+            Assert.Less(Vector3.Distance(heard, e.transform.position + Vector3.up), 0.1f, "the sound comes from where it lands");
         }
 
         // ---- Construct: posture break bonus = 25% of max HP ----

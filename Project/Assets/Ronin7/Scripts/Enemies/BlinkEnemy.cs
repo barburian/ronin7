@@ -14,11 +14,13 @@ namespace Ronin7.Enemies
     public class BlinkEnemy : Enemy
     {
         public const float FlankDistance = 3f, Lead = 0.5f, Cooldown = 4f;
+        /// <summary>N0-10: behind the player it lands well out of reach and has to walk up, so there is time to turn round.</summary>
+        internal const float BehindDistance = 4.5f;
 
         [Tooltip("Optional floor glyph, moved to the destination during the lead time.")]
         [SerializeField] private Transform glyph;
 
-        private bool pending;
+        private bool pending, walkingUp;
         private float blinkAt, nextBlinkTime;
         private Vector3 destination;
         private int side = 1;
@@ -35,15 +37,6 @@ namespace Ronin7.Enemies
             Vector3 p = playerPos + right * (s * distance);
             if (ClampToArena(p, halfExtent) != p) p = playerPos - right * (s * distance);
             return ClampToArena(p, halfExtent);
-        }
-
-        /// <summary>Pure (P3-07): a point <paramref name="distance"/> m behind the player (opposite its flattened
-        /// forward), clamped inside +-(halfExtent - 0.5).</summary>
-        public static Vector3 BehindTarget(Vector3 playerPos, Vector3 playerFwd, float distance, float halfExtent)
-        {
-            playerFwd.y = 0f;
-            if (playerFwd.sqrMagnitude < 1e-6f) playerFwd = Vector3.forward;
-            return ClampToArena(playerPos - playerFwd.normalized * distance, halfExtent);
         }
 
         protected override void Awake()
@@ -91,6 +84,8 @@ namespace Ronin7.Enemies
                 Displace(destination - transform.position, 0f);
                 MarkBlinked();
                 nextBlinkTime = Time.time + Cooldown;
+                walkingUp = Definition.blinkBehind;
+                if (walkingUp) return;
                 if (!Cover.Between(transform.position, target.transform.position)) BeginAttack(); // behind a piece: walk round first
                 return;
             }
@@ -100,14 +95,16 @@ namespace Ronin7.Enemies
                 Vector3 fwd = cam != null ? cam.transform.forward : target.transform.forward;
                 side = -side;
                 destination = Definition.blinkBehind
-                    ? BehindTarget(target.transform.position, fwd, Definition.attackRange, ArenaHalfExtent) // within reach: the strike hits a player who stands still
+                    ? AwaySpot(target.transform.position, -fwd, BehindDistance, ArenaHalfExtent)
                     : BlinkTarget(target.transform.position, fwd, side, FlankDistance, ArenaHalfExtent);
                 pending = true;
                 blinkAt = Time.time + Lead;
                 if (glyph != null) { glyph.position = new Vector3(destination.x, glyph.position.y, destination.z); glyph.gameObject.SetActive(true); }
+                if (Definition.blinkBehind) EventBus.Publish(new AttackWindupStarted(destination + Vector3.up, gameObject)); // heard from where it will stand
                 return;
             }
             base.OnChaseTick();
+            if (walkingUp && state == State.Windup) { walkingUp = false; MarkBlinked(); } // the gold second would be over before it is in reach
         }
     }
 }
