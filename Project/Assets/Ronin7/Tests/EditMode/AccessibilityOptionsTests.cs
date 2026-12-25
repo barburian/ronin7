@@ -31,7 +31,7 @@ namespace Ronin7.Tests.EditMode
             {
                 SnapTurn = true, SnapTurnDegrees = 30f, ComfortVignette = false,
                 SfxVolume = 0.3f, MusicVolume = 0.2f, AmbienceVolume = 0.1f, EyeHeightOffset = 0.07f,
-                Quality = GraphicsQuality.Low, CombatBlood = false, Dismemberment = false,
+                Quality = GraphicsQuality.Low, CombatBlood = false, Dismemberment = false, Buttons = "YBLAXR",
                 Seated = true, LeftHanded = true, Locomotion = LocomotionMode.Teleport,
                 HapticIntensity = 0.4f, ReduceFlashes = true, SlowMoFloor = 0.4f, VignetteStrength = 0.6f,
                 UiScale = 1.3f, DamageTaken = 0.7f, EnemyCooldownScale = 1.25f, Subtitles = false, ReplayTutorial = true,
@@ -48,6 +48,7 @@ namespace Ronin7.Tests.EditMode
             Assert.AreEqual(s.Quality, l.Quality);
             Assert.AreEqual(s.CombatBlood, l.CombatBlood);
             Assert.AreEqual(s.Dismemberment, l.Dismemberment);
+            Assert.AreEqual(s.Buttons, l.Buttons);
             Assert.IsFalse(l.Seated, "A15.15: standing only, a saved Seated always loads off");
             Assert.AreEqual(s.LeftHanded, l.LeftHanded);
             Assert.AreEqual(s.Locomotion, l.Locomotion);

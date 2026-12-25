@@ -22,7 +22,7 @@ namespace Ronin7.Player
     /// so the Hold interaction is respected.
     ///
     /// LEFT-HANDED (P13-15): B then opens the skill panel, so the hold moves to the left Y button (a binding
-    /// override, see <see cref="BindToHand"/>); <see cref="SkillText.Trigger"/> names the same button.
+    /// override, see <see cref="ControlMap"/>); <see cref="SkillText.Trigger"/> names the same button.
     ///
     /// PHANTOM: a ghost-tinted greybox swordsman (via <c>MemoryFlashbackController.MakeGhostMaterial</c>,
     /// the same translucent treatment Ch11 uses for its dreamscape ghosts) carrying an
@@ -80,27 +80,14 @@ namespace Ronin7.Player
             logic?.ForceEnd();
         }
 
-        private bool? boundLeft;
-
-        /// <summary>Left-handed: Y (left), because B toggles the skill panel there. Right-handed goes back to the asset's B.
-        /// Only the button moves: the asset's Hold (Mirror) or Tap (<see cref="PhaseStepController"/>) stays.</summary>
-        internal static void BindToHand(InputAction action, ref bool? boundLeft)
-        {
-            bool lh = GameSettings.Active.LeftHanded;
-            if (action == null || boundLeft == lh) return;
-            boundLeft = lh;
-            if (lh) action.ApplyBindingOverride(0, LeftHandedPath);
-            else action.RemoveBindingOverride(0);
-        }
-
-        internal const string LeftHandedPath = "<XRController>{LeftHand}/secondaryButton";
+        private string bound;
 
         private void Update()
         {
             if (logic == null) return;
 
             var action = activateAction != null ? activateAction.action : null;
-            BindToHand(action, ref boundLeft);
+            ControlMap.Bind(action, ControlPair.PhaseStepMirror, ref bound);
             if (!logic.IsActive && action != null && action.WasPerformedThisFrame())
             {
                 if (logic.TrySummon(Ronin7.Combat.PlayerCombatModifiers.CooldownScale(HasteBonus()), // also resolves mods

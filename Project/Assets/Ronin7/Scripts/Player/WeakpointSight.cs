@@ -71,9 +71,12 @@ namespace Ronin7.Player
             HideAllMarkers();
         }
 
+        private string bound;
+
         private void Update()
         {
             var action = toggleAction != null ? toggleAction.action : null;
+            ControlMap.Bind(action, ControlPair.CrouchWeakpoints, ref bound);
             if (action != null && action.WasPerformedThisFrame())
             {
                 bool active = state.Toggle();

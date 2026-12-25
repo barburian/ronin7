@@ -46,15 +46,15 @@ namespace Ronin7.Core
         {
             switch (abilityId)
             {
-                case AbilityId.Mirror: return leftHanded ? "Hold Y" : "Hold B"; // B is the panel button when left-handed (MirrorSummonController)
-                case AbilityId.Overdrive: return "Hold A";
-                case AbilityId.WeakpointSight: return "Hold X";
-                case AbilityId.PhaseStep: return leftHanded ? "Tap Y" : "Tap B";
+                case AbilityId.Mirror: return "Hold " + ControlMap.Name(ControlPair.PhaseStepMirror, leftHanded);
+                case AbilityId.Overdrive: return "Hold " + ControlMap.Name(ControlPair.DashOverdrive, leftHanded);
+                case AbilityId.WeakpointSight: return "Hold " + ControlMap.Name(ControlPair.CrouchWeakpoints, leftHanded);
+                case AbilityId.PhaseStep: return "Tap " + ControlMap.Name(ControlPair.PhaseStepMirror, leftHanded);
                 case AbilityId.Unbroken: return "Automatic";
                 case AbilityId.Zanshin:
                 case AbilityId.Riposte: return "Perfect parry";
                 case AbilityId.QuickDraw: return "Fast draw";
-                default: return Gesture(abilityId) == null ? null : leftHanded ? "Press B" : "Press Y"; // skills are picked on the panel
+                default: return Gesture(abilityId) == null ? null : "Press " + ControlMap.Name(ControlPair.SkillPanel, leftHanded); // skills are picked on the panel
             }
         }
 
@@ -63,9 +63,9 @@ namespace Ronin7.Core
             text?.Replace("{trigger}", Trigger(abilityId, leftHanded));
 
         /// <summary>The panel's buttons, on the hand that wears it (the off hand).</summary>
-        public static string Controls(bool leftHanded) => leftHanded
-            ? "RIGHT STICK: choose\nRIGHT TRIGGER: use it\nB: close"
-            : "LEFT STICK: choose\nLEFT TRIGGER: use it\nY: close";
+        public static string Controls(bool leftHanded) =>
+            (leftHanded ? "RIGHT STICK: choose\nRIGHT TRIGGER: use it\n" : "LEFT STICK: choose\nLEFT TRIGGER: use it\n")
+            + ControlMap.Name(ControlPair.SkillPanel, leftHanded) + ": close";
 
         private static readonly string[] cooldownLabels = BuildLabels();
         private static string[] BuildLabels()

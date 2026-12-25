@@ -23,7 +23,7 @@ namespace Ronin7.Player
     /// interaction is respected. A rare near-terminal tap-blink co-fire against Hack is accepted greybox
     /// (Hack requires a 1.5s hold to complete, so a Tap-length press is harmless to it).
     /// LEFT-HANDED (B6-5): B then opens the skill panel, so the tap moves to the left Y button
-    /// (<see cref="MirrorSummonController.BindToHand"/>), under Mirror's hold as on B.
+    /// (<see cref="ControlMap"/>), under Mirror's hold as on B.
     ///
     /// DIRECTION: horizontal-only, taken from the head's forward look direction (yaw only, pitch
     /// stripped) — mirrors <c>ContinuousLocomotion</c>'s own forward-vector idiom exactly. A simpler
@@ -71,7 +71,7 @@ namespace Ronin7.Player
         private float rechargeRemaining;
         private PlayerCombatModifiers mods;
         private bool blinking;
-        private bool? boundLeft;
+        private string bound;
         // P4-04 i-frames: the player's Health, its multiplier before the blink, and the window start (-1 = none).
         private Health health;
         private float savedIncoming = 1f;
@@ -102,7 +102,7 @@ namespace Ronin7.Player
         private void Update()
         {
             var action = activateAction != null ? activateAction.action : null;
-            MirrorSummonController.BindToHand(action, ref boundLeft);
+            ControlMap.Bind(action, ControlPair.PhaseStepMirror, ref bound);
             // Read at use time (onLoaded pushes boons after Awake).
             float cooldown = cooldownSeconds * PlayerCombatModifiers.CooldownScale(Boon(BoonEffectKind.AbilityHaste)
                 - RunState.RelicValue(RelicId.QuicksilverVial)); // P12-02: no relic changes the dash

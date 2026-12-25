@@ -297,8 +297,14 @@ namespace Ronin7.Player
             if (vignette != null) vignette.SetIntensity(0f); // nothing asks for the ring while we are off
         }
 
+        private string dashOn, runOn, crouchOn, jumpOn; // N1: the button each one is bound to now
+
         private void Update()
         {
+            ControlMap.Bind(dashAction?.action, ControlPair.DashOverdrive, ref dashOn);
+            ControlMap.Bind(runAction?.action, ControlPair.Run, ref runOn);
+            ControlMap.Bind(crouchAction?.action, ControlPair.CrouchWeakpoints, ref crouchOn);
+            ControlMap.Bind(jumpAction?.action, ControlPair.Jump, ref jumpOn);
             moveRing = 0f;
             HandleTurn();
             UpdateEyeHeight();

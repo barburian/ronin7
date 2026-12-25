@@ -157,6 +157,7 @@ namespace Ronin7.EditorTools
             AddAccessibilityColumn(panel);
             AddReplayTutorialRow(panel);
             AddDismembermentRow(panel);
+            AddControlsPage(panel);
             HideSubtitlesRow(panel);
             return panel;
         }
@@ -322,6 +323,69 @@ namespace Ronin7.EditorTools
             ((RectTransform)toggle.transform.parent).anchoredPosition = new Vector2(300f, rowY);
             SetRef(so, "dismembermentToggle", toggle);
             so.ApplyModifiedPropertiesWithoutUndo();
+            return true;
+        }
+
+        /// <summary>N1: a CONTROLS button at the end of the first column and the page it opens over the whole panel. Idempotent.</summary>
+        internal static bool AddControlsPage(SettingsPanel panel)
+        {
+            if (panel.GetComponent<ControlsPage>() != null) return false;
+            var rt = panel.GetComponent<RectTransform>();
+            var fields = new SerializedObject(panel);
+            var menu = fields.FindProperty("returnToMenuButton").objectReferenceValue as Button; // not in the main menu itself
+            var above = menu != null ? (RectTransform)menu.transform
+                : (RectTransform)((Slider)fields.FindProperty("ambienceSlider").objectReferenceValue).transform.parent;
+            Vector2 spot = above.anchoredPosition + Vector2.down * 80f;
+            float y = spot.y;
+            var tint = new Color(0.12f, 0.35f, 0.5f, 1f);
+            var open = MakeButton(rt, "CONTROLS", tint, ref y);
+            ((RectTransform)open.transform).anchoredPosition = spot;
+
+            var pageGo = new GameObject("Controls Page", typeof(RectTransform));
+            var page = pageGo.GetComponent<RectTransform>();
+            page.SetParent(rt, false);
+            page.anchorMin = Vector2.zero; page.anchorMax = Vector2.one;
+            page.sizeDelta = Vector2.zero;
+            pageGo.AddComponent<Image>().color = new Color(0.05f, 0.06f, 0.09f, 1f); // opaque: also keeps rays off the settings behind it
+
+            y = rt.sizeDelta.y * 0.5f - 75f;
+            MakeTitle(page, "CONTROLS", ref y);
+            var hint = NewText(page, "", new Vector2(0f, y + 15f), new Vector2(900f, 40f), 26, TextAnchor.MiddleCenter);
+            y -= 60f;
+            var does = new[] { "Tap: Dash     Hold: Overdrive", "Tap: Phase Step     Hold: Mirror", "Tap: Crouch     Hold: Weakpoint Sight", "Skill panel", "Jump", "Run on / off" };
+            var rows = new Button[does.Length];
+            var keys = new Text[does.Length];
+            for (int i = 0; i < does.Length; i++)
+            {
+                rows[i] = MakeButton(page, does[i], ControlsPage.RowColor, ref y);
+                var row = (RectTransform)rows[i].transform;
+                row.sizeDelta = new Vector2(960f, 68f);
+                var text = rows[i].GetComponentInChildren<Text>();
+                text.alignment = TextAnchor.MiddleLeft;
+                text.rectTransform.offsetMin = new Vector2(30f, 0f);
+                keys[i] = NewText(row, "", new Vector2(300f, 0f), new Vector2(300f, 60f), 28, TextAnchor.MiddleRight);
+                keys[i].fontStyle = FontStyle.Bold;
+            }
+            float foot = y - 10f;
+            var reset = MakeButton(page, "RESET TO DEFAULT", new Color(0.5f, 0.15f, 0.18f, 1f), ref y);
+            ((RectTransform)reset.transform).anchoredPosition = new Vector2(-250f, foot);
+            var back = MakeButton(page, "BACK", tint, ref y);
+            ((RectTransform)back.transform).anchoredPosition = new Vector2(250f, foot);
+
+            var so = new SerializedObject(panel.gameObject.AddComponent<ControlsPage>());
+            SetRef(so, "page", pageGo);
+            SetRef(so, "openButton", open);
+            SetRef(so, "resetButton", reset);
+            SetRef(so, "backButton", back);
+            SetRef(so, "hint", hint);
+            so.FindProperty("rows").arraySize = so.FindProperty("keys").arraySize = rows.Length;
+            for (int i = 0; i < rows.Length; i++)
+            {
+                so.FindProperty("rows").GetArrayElementAtIndex(i).objectReferenceValue = rows[i];
+                so.FindProperty("keys").GetArrayElementAtIndex(i).objectReferenceValue = keys[i];
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+            pageGo.SetActive(false);
             return true;
         }
 

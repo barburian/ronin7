@@ -34,6 +34,7 @@ namespace Ronin7.Audio
         internal const string KeyLeftHanded = "ss.leftHanded";
         internal const string KeyLocomotion = "ss.locomotion";
         internal const string KeyHaptic = "ss.hapticIntensity";
+        internal const string KeyButtons = "ss.buttons";
         internal const string KeyDismemberment = "ss.dismemberment";
         internal const string KeyReduceFlashes = "ss.reduceFlashes";
         internal const string KeySlowMo = "ss.slowMoFloor";
@@ -167,6 +168,12 @@ namespace Ronin7.Audio
             Persist(); Apply();
         }
 
+        public void SetButtons(string map)
+        {
+            settings.Buttons = ControlMap.Valid(map);
+            Persist(); Apply();
+        }
+
         public void SetDismemberment(bool on)
         {
             settings.Dismemberment = on;
@@ -276,6 +283,7 @@ namespace Ronin7.Audio
                 EyeHeightOffset = GameSettings.ClampEyeOffset(PlayerPrefs.GetFloat(KeyEyeHeight, d.EyeHeightOffset)),
                 Quality = (GraphicsQuality)PlayerPrefs.GetInt(KeyQuality, qualityDefault),
                 CombatBlood = PlayerPrefs.GetInt(KeyBlood, d.CombatBlood ? 1 : 0) != 0,
+                Buttons = ControlMap.Valid(PlayerPrefs.GetString(KeyButtons, d.Buttons)),
                 Dismemberment = PlayerPrefs.GetInt(KeyDismemberment, d.Dismemberment ? 1 : 0) != 0,
                 // P2-09: absent on pre-P2-09 installs → defaults (Standing, right-handed, Smooth).
                 Seated = false, // ponytail: seated play removed by A15.15 (standing only); delete the Seated field and its checks if the decision stands
@@ -309,6 +317,7 @@ namespace Ronin7.Audio
             PlayerPrefs.SetFloat(KeyEyeHeight, GameSettings.ClampEyeOffset(settings.EyeHeightOffset));
             PlayerPrefs.SetInt(KeyQuality, (int)settings.Quality);
             PlayerPrefs.SetInt(KeyBlood, settings.CombatBlood ? 1 : 0);
+            PlayerPrefs.SetString(KeyButtons, ControlMap.Valid(settings.Buttons));
             PlayerPrefs.SetInt(KeyDismemberment, settings.Dismemberment ? 1 : 0);
             PlayerPrefs.SetInt(KeySeated, settings.Seated ? 1 : 0);
             PlayerPrefs.SetInt(KeyLeftHanded, settings.LeftHanded ? 1 : 0);

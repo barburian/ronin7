@@ -33,6 +33,7 @@ namespace Ronin7.Core
 
         public GraphicsQuality Quality; // Low (Quest) / High (PCVR) — gates bloom + particles + blade lights
         public bool Dismemberment;      // N4: true = a killing swing cuts the enemy apart; false = it burns away whole
+        public string Buttons;          // N1: which button each action pair sits on, see ControlMap; null = default
         public bool CombatBlood;        // true = red splatter on organic hits; false = neon sparks only
 
         // P2-09 comfort options (appended; zero values ARE the defaults, so older saves load unchanged).
@@ -81,6 +82,7 @@ namespace Ronin7.Core
             EyeHeightOffset = 0f,
             Quality = GraphicsQuality.High, // platform default resolved in SettingsService.Load()
             CombatBlood = true,
+            Buttons = ControlMap.Default,
             Dismemberment = true,
             Seated = false,
             LeftHanded = false,

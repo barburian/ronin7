@@ -82,7 +82,7 @@ namespace Ronin7.Tests.EditMode
         {
             StringAssert.Contains("B: close", SkillText.Controls(true));
             Assert.AreEqual("Hold Y", SkillText.Trigger(AbilityId.Mirror, true));
-            Assert.AreEqual("<XRController>{LeftHand}/secondaryButton", MirrorSummonController.LeftHandedPath);
+            Assert.AreEqual("<XRController>{LeftHand}/secondaryButton", ControlMap.Path(ControlPair.PhaseStepMirror, true));
         }
 
         // B6-5: Phase Step left the panel's B button too; both sit on Y there, told apart by tap and hold as on B.
@@ -98,12 +98,12 @@ namespace Ronin7.Tests.EditMode
                 {
                     var action = input.FindAction(name, true);
                     string press = action.bindings[0].effectiveInteractions;
-                    bool? bound = null;
+                    string bound = null;
                     foreach (bool left in new[] { true, false })
                     {
                         var s = saved; s.LeftHanded = left; GameSettings.Active = s;
-                        MirrorSummonController.BindToHand(action, ref bound);
-                        Assert.AreEqual(left ? MirrorSummonController.LeftHandedPath : "<XRController>{RightHand}/secondaryButton", action.bindings[0].effectivePath);
+                        ControlMap.Bind(action, ControlPair.PhaseStepMirror, ref bound);
+                        Assert.AreEqual(left ? "<XRController>{LeftHand}/secondaryButton" : "<XRController>{RightHand}/secondaryButton", action.bindings[0].effectivePath);
                         Assert.AreEqual(press, action.bindings[0].effectiveInteractions, "tap and hold stay apart");
                     }
                 }

@@ -23,6 +23,7 @@ namespace Ronin7.Player
         public event Action<string> SkillPicked;
 
         private InputAction toggle, stick, pick;
+        private string button;
         private bool lh;
         private StickFlick flick;
 
@@ -53,7 +54,8 @@ namespace Ronin7.Player
             Dispose();
             lh = leftHanded;
             string hand = lh ? "RightHand" : "LeftHand";
-            toggle = new InputAction("SkillPanel", InputActionType.Button, $"<XRController>{{{hand}}}/secondaryButton");
+            button = ControlMap.Path(ControlPair.SkillPanel, lh);
+            toggle = new InputAction("SkillPanel", InputActionType.Button, button);
             stick = new InputAction("SkillPanelStick", InputActionType.Value, $"<XRController>{{{hand}}}/thumbstick");
             pick = new InputAction("SkillPanelPick", InputActionType.Button, $"<XRController>{{{hand}}}/triggerPressed");
             toggle.Enable(); stick.Enable(); pick.Enable();
@@ -80,7 +82,7 @@ namespace Ronin7.Player
         {
             // Skip while a modal/pause menu is up so the real-time browse timeout can't run behind it.
             if (ArtSlots.Blocked) return;
-            if (GameSettings.Active.LeftHanded != lh && !Logic.IsOpen) Build(GameSettings.Active.LeftHanded);
+            if (!Logic.IsOpen && (GameSettings.Active.LeftHanded != lh || button != ControlMap.Path(ControlPair.SkillPanel, lh))) Build(GameSettings.Active.LeftHanded);
 
             if (toggle.WasPressedThisFrame()) Logic.Toggle(Logic.IsOpen ? null : OwnedActives(), SkillPanelView.PassiveCount());
             int dir = flick.Update(stick.ReadValue<Vector2>().x);

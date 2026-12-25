@@ -57,6 +57,7 @@ namespace Ronin7.Tests.EditMode
                     if (label != null && label.text == "Dismemberment") cutSwitch = row.gameObject.activeSelf;
                     if (label != null && label.text == "Replay Tutorial") Assert.IsTrue(row.gameObject.activeSelf);
                 }
+                Assert.IsNotNull(panel.GetComponent<ControlsPage>(), "no controls page (N1)");
                 Assert.IsTrue(cutSwitch, "no Dismemberment switch (N4)");
                 foreach (var toggle in panel.GetComponentsInChildren<Toggle>(true))
                     Assert.Greater(toggle.targetGraphic.color.grayscale, 0.4f, toggle.transform.parent.name + " OFF box is too dark.");

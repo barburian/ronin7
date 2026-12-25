@@ -120,11 +120,14 @@ namespace Ronin7.Player
                              * (1f + (m != null ? Mathf.Max(0f, m.Boon(BoonEffectKind.OverdriveCharge)) : 0f))); // P4-05 Overclock
         }
 
+        private string bound;
+
         private void Update()
         {
             if (logic == null) return;
 
             var action = activateAction != null ? activateAction.action : null;
+            ControlMap.Bind(action, ControlPair.DashOverdrive, ref bound);
             if (!logic.IsActive && action != null && action.WasPerformedThisFrame())
             {
                 if (logic.TryActivate())

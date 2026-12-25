@@ -304,6 +304,23 @@ namespace Ronin7.EditorTools
             }
         }
 
+        /// <summary>N1: the controls page on every settings panel. Additive and idempotent.</summary>
+        [MenuItem("Tools/Space Samurai/Roguelike/Patch Settings Controls Page", priority = 520)]
+        public static void RoguePatchControlsPage()
+        {
+            foreach (var path in new[] { RogueBootScenePath, RogueRunArenaScenePath, SceneFolder + "/Training.unity" })
+            {
+                PatchScene(path, () =>
+                {
+                    bool changed = false;
+                    foreach (var panel in Object.FindObjectsByType<Ronin7.Audio.SettingsPanel>(FindObjectsInactive.Include))
+                        changed |= SettingsPanelBuilder.AddControlsPage(panel);
+                    Debug.Log("[RogueEntry] Controls page " + (changed ? "added to " : "already in ") + path);
+                    return changed;
+                });
+            }
+        }
+
         private const string RogueRunArenaScenePath = SceneFolder + "/RunArena.unity";
         private const string RogueWristHudName = Ronin7.Player.HandednessRig.WristHudName;
 
