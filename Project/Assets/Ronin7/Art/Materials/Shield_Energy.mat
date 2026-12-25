@@ -26,6 +26,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _Fade: 0.26
+    - _Pattern: 0.3
     - _Power: 2.5
     m_Colors:
     - _Color: {r: 0.2, g: 0.8, b: 1.2, a: 1}

@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Ronin7.Editor.Art
 {
     /// <summary>N14-4: the forearm shield in the polearm's steel and gold: a slim ring with a thin cyan outer edge around one
-    /// smooth, nearly clear film, so enemies and their attack signals stay readable behind it. Looks only: the block box stays.</summary>
+    /// nearly clear film with faint hexagons at the rim and a small steel boss, so enemies and their attack signals stay readable behind it. Looks only: the block box stays.</summary>
     public static partial class ArtPrefabBuilder
     {
         [MenuItem("Tools/Space Samurai/Art/Patch Shield Look", priority = 57)]
@@ -14,6 +14,7 @@ namespace Ronin7.Editor.Art
             var film = LoadMaterial(WeaponMeshFit.EnergyMatPath);
             film.SetFloat("_Fade", 0.26f);
             film.SetFloat("_Power", 2.5f);
+            film.SetFloat("_Pattern", 0.3f);
             EditorUtility.SetDirty(film);
             SetWeaponPrefab("Shield", SaveMesh(ShieldMesh(), "PlayerShield"), ArmsSteel(), film);
             var prefab = WeaponMeshFit.Prefab("Shield");
@@ -57,6 +58,12 @@ namespace Ronin7.Editor.Art
                     b.Quad(At(Mathf.Min(i + 2, n - 1), Steps), At(i + 1, Steps), At(i, Steps), At(0, Steps), G(0f, 0f), G(0f, 1f), G(1f, 1f), G(1f, 0f));
                 }
             }
+
+            // Boss in the middle of the film: a steel dome, front and back, in a gold collar. Beside the fist for the player, so kept small.
+            var steel = new Rect(0.7f, 0.51f, 0.2f, 0.48f);
+            Turn(b, 32, steel, 1f, (Front - 0.015f, 0f), (Front - 0.014f, 0.012f), (Front - 0.01f, 0.025f));
+            Turn(b, 32, Gold, 1f, (Front - 0.01f, 0.025f), (Front - 0.012f, 0.027f), (Front - 0.008f, 0.031f), (Front + 0.001f, 0.031f), (Front + 0.004f, 0.027f), (Front + 0.002f, 0.025f));
+            Turn(b, 32, steel, 1f, (Front + 0.002f, 0.025f), (Front + 0.006f, 0.019f), (Front + 0.0085f, 0.01f), (Front + 0.009f, 0f));
             var frame = b.Build("PlayerShield");
 
             // Film: a shallow dome. Its normals lean inward towards the ring, so the player sees a soft glow there and a clear middle.
