@@ -28,7 +28,7 @@ Scenes (all in Build Settings, nothing else exists): `Phase6_Boot` (main menu + 
 
 ## Build / Run / Test
 
-EditMode gate (baseline: **3081 tests green, 0 skips** at `roguelike`, Beta 0.19.0; PlayMode: **26/26 green**; run it via the `test-gate` skill):
+EditMode gate (baseline: **3146 tests green, 0 skips** at `roguelike`, 0.19.1 in progress; PlayMode: **26/26 green**; run it via the `test-gate` skill):
 
 ```
 Unity.exe -runTests -batchmode -projectPath "Project" -testPlatform EditMode -testResults res.xml
