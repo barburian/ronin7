@@ -28,6 +28,7 @@ namespace Ronin7.Flow
         private InputAction menuAction;
         private RunPausePanel panel;
         private SettingsMenuToggle openSettings;
+        private TabbedBoard board; // TIPS
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Bootstrap()
@@ -88,6 +89,7 @@ namespace Ronin7.Flow
         {
             if (!IsPaused) Pause();
             else if (openSettings != null) CloseSettings(); // Menu = "back" out of SETTINGS
+            else if (board != null) Destroy(board.gameObject); // and out of TIPS
         }
 
         private void Update()
@@ -100,7 +102,7 @@ namespace Ronin7.Flow
                 return;
             }
             // A scene load destroys the panel (it lives in the scene); rebuild it once a camera exists.
-            if (panel == null && openSettings == null) ShowPanel();
+            if (panel == null && openSettings == null && board == null) ShowPanel();
         }
 
         /// <summary>Pause the run. No-op outside a run or when already paused.</summary>
@@ -123,6 +125,7 @@ namespace Ronin7.Flow
             IsPaused = false;
             if (openSettings != null) openSettings.Hide();
             openSettings = null;
+            if (board != null) Destroy(board.gameObject);
             DestroyPanel();
             TimeScaleArbiter.ClearRequest(TimeScaleChannel.Pause);
             if (RunDirector.Instance != null) RunDirector.Instance.FreezeOfferTimer(false);
@@ -136,6 +139,7 @@ namespace Ronin7.Flow
             if (panel == null) return; // no camera/EventSystem yet; Update retries
             panel.ResumeRequested += Resume;
             panel.SettingsRequested += OpenSettings;
+            panel.TipsRequested += OpenTips;
             panel.RecalibrateRequested += Recalibrate;
             panel.SaveAndQuitRequested += SaveAndQuit;
             panel.AbandonConfirmed += Abandon;
@@ -146,6 +150,7 @@ namespace Ronin7.Flow
             if (panel == null) return;
             panel.ResumeRequested -= Resume;
             panel.SettingsRequested -= OpenSettings;
+            panel.TipsRequested -= OpenTips;
             panel.RecalibrateRequested -= Recalibrate;
             panel.SaveAndQuitRequested -= SaveAndQuit;
             panel.AbandonConfirmed -= Abandon;
@@ -172,6 +177,16 @@ namespace Ronin7.Flow
             if (openSettings != null) openSettings.Hide();
             openSettings = null;
             if (panel != null) panel.gameObject.SetActive(true);
+        }
+
+        private void OpenTips() => OpenBoard(TipsBoard.Build(Camera.main));
+
+        private void OpenBoard(TabbedBoard opened)
+        {
+            if (opened == null) return;
+            board = opened;
+            if (panel != null) panel.gameObject.SetActive(false);
+            opened.onClosed = () => { if (panel != null) panel.gameObject.SetActive(true); };
         }
 
         private static void Recalibrate() => XREyeHeightCalibrator.Calibrate(TargetEyeHeight);

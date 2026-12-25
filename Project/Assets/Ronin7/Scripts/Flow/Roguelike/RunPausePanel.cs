@@ -13,12 +13,14 @@ namespace Ronin7.Flow
         // Assigned by the factory AFTER AddComponent — see WireButtons for why this cannot be Awake.
         public Button resumeButton;
         public Button settingsButton;
+        public Button tipsButton;
         public Button recalibrateButton;
         public Button saveAndQuitButton;
         public HoldToConfirmButton abandonButton;
 
         public event Action ResumeRequested;
         public event Action SettingsRequested;
+        public event Action TipsRequested;
         public event Action RecalibrateRequested;
         public event Action SaveAndQuitRequested;
         public event Action AbandonConfirmed;
@@ -30,6 +32,7 @@ namespace Ronin7.Flow
         {
             Wire(resumeButton, () => ResumeRequested?.Invoke());
             Wire(settingsButton, () => SettingsRequested?.Invoke());
+            Wire(tipsButton, () => TipsRequested?.Invoke());
             Wire(recalibrateButton, () => RecalibrateRequested?.Invoke());
             Wire(saveAndQuitButton, () => SaveAndQuitRequested?.Invoke());
             if (abandonButton != null)

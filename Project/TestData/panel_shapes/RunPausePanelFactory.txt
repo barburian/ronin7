@@ -1,14 +1,16 @@
 Run Pause Canvas | RectTransform,Canvas,CanvasScaler,GraphicRaycaster,TrackedDeviceGraphicRaycaster,UiScaleFollower,CanvasRenderer,Image,HeldWeaponHider,RunPausePanel | pos 0,-0.1 size 1160,860 scale 0.001,0.001,0.001 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,1
 Run Pause Canvas/Title[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,350 size 560,90 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp 'PAUSED' 60
-Run Pause Canvas/Btn_RESUME[1] | RectTransform,CanvasRenderer,Image,Button | pos -290,230 size 480,90 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.92 | btn target=True
+Run Pause Canvas/Btn_RESUME[1] | RectTransform,CanvasRenderer,Image,Button | pos -290,245 size 480,80 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.92 | btn target=True
 Run Pause Canvas/Btn_RESUME[1]/Label[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp 'RESUME' 34
-Run Pause Canvas/Btn_SETTINGS[2] | RectTransform,CanvasRenderer,Image,Button | pos -290,120 size 480,90 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.92 | btn target=True
+Run Pause Canvas/Btn_SETTINGS[2] | RectTransform,CanvasRenderer,Image,Button | pos -290,152 size 480,80 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.92 | btn target=True
 Run Pause Canvas/Btn_SETTINGS[2]/Label[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp 'SETTINGS' 34
-Run Pause Canvas/Btn_RECALIBRATE_HEIGHT[3] | RectTransform,CanvasRenderer,Image,Button | pos -290,10 size 480,90 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.92 | btn target=True
-Run Pause Canvas/Btn_RECALIBRATE_HEIGHT[3]/Label[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp 'RECALIBRATE HEIGHT' 34
-Run Pause Canvas/Btn_SAVE_&_QUIT[4] | RectTransform,CanvasRenderer,Image,Button | pos -290,-100 size 480,90 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.92 | btn target=True
-Run Pause Canvas/Btn_SAVE_&_QUIT[4]/Label[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp 'SAVE & QUIT' 34
-Run Pause Canvas/Btn_HOLD_TO_ABANDON_RUN[5] | RectTransform,CanvasRenderer,Image,Button,HoldToConfirmButton | pos -290,-320 size 480,90 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.35,0.1,0.1,1 | btn target=True
-Run Pause Canvas/Btn_HOLD_TO_ABANDON_RUN[5]/Fill[0] | RectTransform,CanvasRenderer,Image | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | img 0.85,0.2,0.2,1
-Run Pause Canvas/Btn_HOLD_TO_ABANDON_RUN[5]/Label[1] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp 'HOLD TO ABANDON RUN' 34
-Run Pause Canvas/Boon[6] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 285,285 size 540,44 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp 'NO BOONS YET' 28
+Run Pause Canvas/Btn_TIPS[3] | RectTransform,CanvasRenderer,Image,Button | pos -290,59 size 480,80 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.92 | btn target=True
+Run Pause Canvas/Btn_TIPS[3]/Label[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp 'TIPS' 34
+Run Pause Canvas/Btn_RECALIBRATE_HEIGHT[4] | RectTransform,CanvasRenderer,Image,Button | pos -290,-34 size 480,80 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.92 | btn target=True
+Run Pause Canvas/Btn_RECALIBRATE_HEIGHT[4]/Label[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp 'RECALIBRATE HEIGHT' 34
+Run Pause Canvas/Btn_SAVE_&_QUIT[5] | RectTransform,CanvasRenderer,Image,Button | pos -290,-127 size 480,80 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.3,0.9,1,0.92 | btn target=True
+Run Pause Canvas/Btn_SAVE_&_QUIT[5]/Label[0] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp 'SAVE & QUIT' 34
+Run Pause Canvas/Btn_HOLD_TO_ABANDON_RUN[6] | RectTransform,CanvasRenderer,Image,Button,HoldToConfirmButton | pos -290,-365 size 480,80 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | img 0.35,0.1,0.1,1 | btn target=True
+Run Pause Canvas/Btn_HOLD_TO_ABANDON_RUN[6]/Fill[0] | RectTransform,CanvasRenderer,Image | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | img 0.85,0.2,0.2,1
+Run Pause Canvas/Btn_HOLD_TO_ABANDON_RUN[6]/Label[1] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 0,0 size 0,0 scale 1,1,1 anchors 0,0-1,1 pivot 0.5,0.5 | tmp 'HOLD TO ABANDON RUN' 34
+Run Pause Canvas/Boon[7] | RectTransform,CanvasRenderer,TextMeshProUGUI | pos 285,285 size 540,44 scale 1,1,1 anchors 0.5,0.5-0.5,0.5 pivot 0.5,0.5 | tmp 'NO BOONS YET' 28

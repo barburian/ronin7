@@ -36,12 +36,13 @@ namespace Ronin7.Flow
 
             canvasGo.AddComponent<Ronin7.Player.HeldWeaponHider>();
             var panel = canvasGo.AddComponent<RunPausePanel>();
-            panel.resumeButton = AddButton(rt, "RESUME", 230f);
-            panel.settingsButton = AddButton(rt, "SETTINGS", 120f);
-            panel.recalibrateButton = AddButton(rt, "RECALIBRATE HEIGHT", 10f);
-            panel.saveAndQuitButton = AddButton(rt, "SAVE & QUIT", -100f);
+            panel.resumeButton = AddButton(rt, "RESUME", 245f);
+            panel.settingsButton = AddButton(rt, "SETTINGS", 152f);
+            panel.tipsButton = AddButton(rt, "TIPS", 59f);
+            panel.recalibrateButton = AddButton(rt, "RECALIBRATE HEIGHT", -34f);
+            panel.saveAndQuitButton = AddButton(rt, "SAVE & QUIT", -127f);
             // Destructive, so it sits apart (>= 15 cm below the rest) and needs a 1 s hold.
-            panel.abandonButton = AddHoldButton(rt, "HOLD TO ABANDON RUN", -320f);
+            panel.abandonButton = AddHoldButton(rt, "HOLD TO ABANDON RUN", -365f);
             BuildOwnedBoons(rt);
             // Must follow the assignments above: AddComponent already ran Awake.
             panel.WireButtons();
@@ -137,8 +138,8 @@ namespace Ronin7.Flow
             return hold;
         }
 
-        /// <summary>A large button (480 x 90 mm) — pressed at arm's length with a controller ray.</summary>
+        /// <summary>A large button (480 x 80 mm) — pressed at arm's length with a controller ray.</summary>
         internal static Button AddButton(RectTransform parent, string label, float y) =>
-            UiKit.Button(parent, "Btn_" + label.Replace(' ', '_'), label, new Vector2(480f, 90f), new Vector2(ButtonX, y), 34);
+            UiKit.Button(parent, "Btn_" + label.Replace(' ', '_'), label, new Vector2(480f, 80f), new Vector2(ButtonX, y), 34);
     }
 }
