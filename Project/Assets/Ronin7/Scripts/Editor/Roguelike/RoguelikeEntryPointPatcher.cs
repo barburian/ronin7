@@ -1,4 +1,5 @@
 using Ronin7.Flow;
+using Ronin7.Player;
 using UnityEditor;
 using UnityEditor.Events;
 using UnityEditor.SceneManagement;
@@ -148,6 +149,28 @@ namespace Ronin7.EditorTools
             foreach (var go in doomed) Object.DestroyImmediate(go);
             Debug.Log("[RogueEntry] Removed SAVE GAME section (" + doomed.Count + " objects, " + lifted + " lifted) from " + path);
             return doomed.Count;
+        }
+
+        /// <summary>N0-6: holster anchors onto a belt that follows the player's hips. Additive and idempotent.</summary>
+        [MenuItem("Tools/Space Samurai/Roguelike/Hip Belt In RunArena And Training (additive)")]
+        public static void RoguePatchHipBelt()
+        {
+            foreach (var path in new[] { RogueRunArenaScenePath, SceneFolder + "/Training.unity" })
+                PatchScene(path, () => EnsureHipBelt(Object.FindAnyObjectByType<VRRig>(FindObjectsInactive.Include).transform));
+        }
+
+        /// <summary>N0-8: the player's shield straps to the forearm. Additive and idempotent.</summary>
+        [MenuItem("Tools/Space Samurai/Roguelike/Forearm Shield In RunArena And Training (additive)")]
+        public static void RoguePatchForearmShield()
+        {
+            foreach (var path in new[] { RogueRunArenaScenePath, SceneFolder + "/Training.unity" })
+                PatchScene(path, () =>
+                {
+                    var shield = Object.FindAnyObjectByType<PolearmShieldGear>(FindObjectsInactive.Include).shield.gameObject;
+                    if (shield.GetComponent<ForearmShield>() != null) return false;
+                    shield.AddComponent<ForearmShield>();
+                    return true;
+                });
         }
 
         /// <summary>P2-09: add the Left-Handed / Teleport rows to RunArena's shipped settings

@@ -1792,7 +1792,7 @@ namespace Ronin7.Flow
             bool twin = def != null && loadoutId == WeaponId.TwinWakizashi;
 
             var main = rig.GetComponent<KatanaHolster>();
-            var anchor = rig.Find(KatanaHolster.OffhandAnchorName);
+            var anchor = HipBelt.Find(rig, KatanaHolster.OffhandAnchorName);
             var off = anchor != null ? anchor.GetComponent<KatanaHolster>() : null;
             // P9-02c: always start from the scene's own swords, so switching loadout back is clean.
             if (main != null) main.EquipHome();

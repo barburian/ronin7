@@ -352,7 +352,7 @@ namespace Ronin7.EditorTools
             }
             RogueEnsurePolearmShield(vrRig.transform); // P9-02c: a rebuild keeps them too
             RogueEnsureWhip(vrRig.transform); // P9-02d
-            if (vrRig.transform.Find(KatanaHolster.OffhandAnchorName) != null) return;
+            if (HipBelt.Find(vrRig.transform, KatanaHolster.OffhandAnchorName) != null) { EnsureHipBelt(vrRig.transform); return; }
 
             var anchor = new GameObject(KatanaHolster.OffhandAnchorName).transform;
             anchor.SetParent(vrRig.transform, false);
@@ -369,7 +369,36 @@ namespace Ronin7.EditorTools
             SettingsPanelBuilder.SetRef(so, "sword", left.GetComponent<Grabbable>());
             SettingsPanelBuilder.SetRef(so, "hipAnchor", anchor);
             so.ApplyModifiedPropertiesWithoutUndo();
+            EnsureHipBelt(vrRig.transform);
             EditorSceneManager.MarkSceneDirty(vrRig.gameObject.scene);
+        }
+
+        // N0-6, right-handed baseline (KatanaHolster.SetMirrored flips it). Blades and the pole's butt hang down and back, hilt to the hand.
+        private static readonly (string anchor, Vector3 at, Quaternion hang)[] BeltPoses =
+        {
+            ("HipAnchor", new Vector3(0.2f, 0f, 0.04f), Quaternion.LookRotation(new Vector3(0.12f, -0.6f, -0.8f))),
+            (KatanaHolster.OffhandAnchorName, new Vector3(-0.2f, 0f, 0.04f), Quaternion.LookRotation(new Vector3(-0.12f, -0.6f, -0.8f))),
+            ("PolearmAnchor", new Vector3(0.22f, 0f, 0f), Quaternion.Euler(-135f, 10f, 0f)),
+            ("ShieldAnchor", new Vector3(-0.2f, 0f, 0f), Quaternion.Euler(0f, -90f, 0f)),
+            ("WhipAnchor", new Vector3(0.2f, 0f, 0.04f), Quaternion.Euler(60f, 0f, 0f)),
+        };
+
+        /// <summary>N0-6: moves the holster anchors onto a <see cref="HipBelt"/>. Additive and idempotent; true if it changed anything.</summary>
+        internal static bool EnsureHipBelt(Transform rig)
+        {
+            if (rig.Find(HipBelt.BeltName) != null) return false;
+            var belt = new GameObject(HipBelt.BeltName, typeof(HipBelt)).transform;
+            belt.SetParent(rig, false);
+            belt.localPosition = new Vector3(0f, 0.9f, 0f);
+            foreach (var (name, at, hang) in BeltPoses)
+            {
+                Transform anchor = rig.Find(name);
+                if (anchor == null) continue;
+                anchor.SetParent(belt, false);
+                anchor.localPosition = at;
+                anchor.localRotation = hang;
+            }
+            return true;
         }
 
         private const string RogueCrimsonBladePath = "Assets/Ronin7/Art/Materials/HeroVariants/CyberSword_Blade_Crimson.mat";
@@ -498,6 +527,7 @@ namespace Ronin7.EditorTools
             RoguePrimitive(sv, "Disc", PrimitiveType.Cylinder, new Vector3(0f, 0f, 0.12f), new Vector3(90f, 0f, 0f), new Vector3(0.5f, 0.015f, 0.5f), grey);
             RoguePrimitive(sv, "Boss", PrimitiveType.Sphere, new Vector3(0f, 0f, 0.14f), Vector3.zero, new Vector3(0.12f, 0.12f, 0.06f), glow);
             RogueAddDamager(shield.transform, "ShieldFace", new Vector3(0f, 0f, 0.12f), new Vector3(0.5f, 0.5f, 0.04f), shieldDef);
+            shield.gameObject.AddComponent<ForearmShield>();
             shield.gameObject.SetActive(false);
 
             var so = new SerializedObject(gear);

@@ -180,8 +180,8 @@ namespace Ronin7.Player
             if (fired) return;
             var rig = VRRig.Instance;
             if (rig == null) return;
-            if (holster == null || holster.transform.parent != rig.transform)
-                holster = rig.transform.Find(KatanaHolster.OffhandAnchorName)?.GetComponent<KatanaHolster>();
+            if (holster == null || !holster.transform.IsChildOf(rig.transform))
+                holster = HipBelt.Find(rig.transform, KatanaHolster.OffhandAnchorName)?.GetComponent<KatanaHolster>();
             var grab = holster != null ? holster.Sword : null;
             if (grab == null || !grab.gameObject.activeInHierarchy || !holster.IsSheathed || Returning) { notHolstered = true; return; }
             notHolstered = false;

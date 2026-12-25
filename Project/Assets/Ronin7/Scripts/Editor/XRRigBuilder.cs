@@ -571,7 +571,7 @@ namespace Ronin7.EditorTools
             var vrRig = Object.FindAnyObjectByType<VRRig>(FindObjectsInactive.Include);
             if (vrRig == null) return;
 
-            var hipAnchor = vrRig.transform.Find("HipAnchor");
+            var hipAnchor = HipBelt.Find(vrRig.transform, "HipAnchor");
             if (hipAnchor == null)
             {
                 var anchorGo = new GameObject("HipAnchor");

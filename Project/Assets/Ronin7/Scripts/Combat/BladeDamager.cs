@@ -121,6 +121,10 @@ namespace Ronin7.Combat
 
         private void OnDisable() => Active.Remove(this);
 
+        private Grabbable grabbable;
+        /// <summary>N0-6: hangs at the hip. It turns with the player there, which is no swing. A thrown blade has no parent.</summary>
+        private bool Holstered => grabbable != null && !grabbable.IsHeld && grabbable.transform.parent != null;
+
         /// <summary>N0-7: did a ball flying <paramref name="from"/> to <paramref name="to"/> this frame meet the blade, which moved too?
         /// The trigger alone only looks 50 times a second: a 16 m/s bolt jumps over a 5 cm blade between two looks.</summary>
         public bool Meets(Vector3 from, Vector3 to, float radius, out Vector3 point)
@@ -170,7 +174,7 @@ namespace Ronin7.Combat
             // Same layers the blade's trigger can touch, so the sweep and OnTriggerEnter agree.
             for (int l = 0; l < 32; l++)
                 if (!Physics.GetIgnoreLayerCollision(gameObject.layer, l)) sweepMask |= 1 << l;
-            var grabbable = GetComponentInParent<Grabbable>();
+            grabbable = GetComponentInParent<Grabbable>();
             if (grabbable != null) grabbable.Grabbed += OnGrabbed;
             // NOTE: the wielder's PlayerCombatModifiers is resolved lazily in OnTriggerEnter, not here.
             // At Awake the sword is an unparented world Grabbable (transform.root == the sword itself),
@@ -191,6 +195,7 @@ namespace Ronin7.Combat
         {
             Vector3 speedPos = SpeedPoint();
             speed = SmoothSpeed(lastSpeedPos, speedPos, RealFixedDt(Time.fixedDeltaTime, Time.timeScale), speed, speedSmoothing);
+            if (Holstered) speed = 0f;
             lastSpeedPos = speedPos;
             float realDt = RealFixedDt(Time.fixedDeltaTime, Time.timeScale);
             if (realDt > 0f) bladeVel = (transform.position - lastPos) / realDt;

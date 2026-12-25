@@ -1621,12 +1621,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 265269846}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.15, y: 0.9, z: 0.05}
+  m_LocalRotation: {x: 0.023331642, y: 0.94689304, z: -0.31282872, w: 0.07062194}
+  m_LocalPosition: {x: 0.2, y: 0, z: 0.04}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 408161217}
+  m_Father: {fileID: 1690004021}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &268620962
 GameObject:
@@ -2120,12 +2120,12 @@ Transform:
   m_GameObject: {fileID: 305747625}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: -0.2, y: 0.9, z: 0}
+  m_LocalPosition: {x: -0.2, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1285888202}
-  m_Father: {fileID: 408161217}
+  m_Father: {fileID: 1690004021}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &308491903
 GameObject:
@@ -2829,12 +2829,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 358138406}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.15, y: 0.9, z: 0.05}
+  m_LocalRotation: {x: -0.023331642, y: 0.94689304, z: -0.31282872, w: -0.07062194}
+  m_LocalPosition: {x: -0.2, y: 0, z: 0.04}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 408161217}
+  m_Father: {fileID: 1690004021}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &358138408
 MonoBehaviour:
@@ -3607,13 +3607,9 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1796373159}
-  - {fileID: 265269847}
   - {fileID: 1827282588}
   - {fileID: 139022160}
-  - {fileID: 358138407}
-  - {fileID: 1345045970}
-  - {fileID: 305747626}
-  - {fileID: 1106801784}
+  - {fileID: 1690004021}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &408161219
@@ -7801,12 +7797,12 @@ Transform:
   m_GameObject: {fileID: 1106801783}
   serializedVersion: 2
   m_LocalRotation: {x: 0.5, y: 0, z: 0, w: 0.8660254}
-  m_LocalPosition: {x: 0.15, y: 0.9, z: 0.05}
+  m_LocalPosition: {x: 0.2, y: 0, z: 0.04}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 740692035}
-  m_Father: {fileID: 408161217}
+  m_Father: {fileID: 1690004021}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1110366647
 GameObject:
@@ -8729,6 +8725,7 @@ GameObject:
   - component: {fileID: 1285888202}
   - component: {fileID: 1285888203}
   - component: {fileID: 1285888204}
+  - component: {fileID: 1285888205}
   m_Layer: 0
   m_Name: PlayerShield
   m_TagString: Untagged
@@ -8795,6 +8792,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Ronin7.Core::Ronin7.Core.Grabbable
   attachPoint: {fileID: 561496771}
+--- !u!114 &1285888205
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1285888201}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e55a4a04ee487844f9c6fefac94d3098, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ronin7.Player::Ronin7.Player.ForearmShield
 --- !u!1 &1290425505
 GameObject:
   m_ObjectHideFlags: 0
@@ -9184,12 +9193,12 @@ Transform:
   m_GameObject: {fileID: 1345045969}
   serializedVersion: 2
   m_LocalRotation: {x: -0.9203639, y: 0.033353057, z: 0.0805214, w: 0.3812272}
-  m_LocalPosition: {x: 0.15, y: 0.9, z: 0.05}
+  m_LocalPosition: {x: 0.22, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1316675556}
-  m_Father: {fileID: 408161217}
+  m_Father: {fileID: 1690004021}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1350645666
 GameObject:
@@ -12149,6 +12158,55 @@ RectTransform:
   m_AnchoredPosition: {x: 300, y: -15}
   m_SizeDelta: {x: 560, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &1690004020
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1690004021}
+  - component: {fileID: 1690004022}
+  m_Layer: 0
+  m_Name: HipBelt
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1690004021
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1690004020}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.9, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 265269847}
+  - {fileID: 358138407}
+  - {fileID: 1345045970}
+  - {fileID: 305747626}
+  - {fileID: 1106801784}
+  m_Father: {fileID: 408161217}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1690004022
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1690004020}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 182b1ea111a023d4e96735713f37a79b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ronin7.Player::Ronin7.Player.HipBelt
 --- !u!1 &1693588962
 GameObject:
   m_ObjectHideFlags: 0
