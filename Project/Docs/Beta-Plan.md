@@ -223,8 +223,8 @@ What is there already (checked 2026-12-25): `DamageInfo` carries point, directio
 - [x] N5-1 Find the cause **Done 2026-12-25: the katana is modelled wide along x (4 cm by 1.2 cm), so it lay flat; the grip point was fine.**
 - [x] N5-2 Katana and Double Katana: the edge points down, the way a straight cut moves. Both hands **Done 2026-12-25: visual and hitbox turned together, so it is right in the hand and on the hip.**
 - [x] N5-3 Look at every other player weapon with an edge for the same fault **Done 2026-12-25: the polearm head pointed sideways too, turned as well. The Whip has no edge.**
-- [ ] N5-4 Recheck what may lean on the old angle: parries, thrusts, skills, blade throw and return, holsters, the cut direction **2026-12-25: tutorial rooms Cut, Parry and Bullets completed in the running game, right-handed. Open: left-handed, skills, blade throw.**
-- [ ] N5-5 Before and after pictures in the hand and in the holster; the user judges the feel in the headset **2026-12-25: hand pictures in `Backups/n5`. Open: a holster picture and the headset verdict.**
+- [x] N5-4 Recheck what may lean on the old angle: parries, thrusts, skills, blade throw and return, holsters, the cut direction **2026-12-25: tutorial rooms Cut, Parry and Bullets completed in the running game, right-handed; then Cut left-handed, a Charged Slash, blade throw and its return with both hands. All worked.**
+- [ ] N5-5 Before and after pictures in the hand and in the holster; the user judges the feel in the headset **2026-12-25: pictures in the hand (before and after) and on the hip (after only) in `Backups/n5`. Open: the headset verdict.**
 
 **N6 Remove the Redaction Construct.** The white enemy with the bar on his chest that turns gold: the user does not like him. The bar is his guard (`PostureOnly`), and he is the only regular enemy with that rule.
 - [ ] N6-1 Send the user his picture and get a yes first: he was matched from the code and the run log (two of them in that run), not from the video
@@ -233,9 +233,9 @@ What is there already (checked 2026-12-25): `DamageInfo` carries point, directio
 - [x] N6-4 His hint and lesson no longer show up anywhere; roster tests and `Roguelike-Design.md` follow. Must be done before the demo (N3 has The Program)
 
 **N7 TIPS.** A button on the pause menu that shows the tutorial's texts again.
-- [ ] N7-1 Same source as the tutorial (`TutorialSteps`), so the two never differ. Grouped: move, fight, colours (red = dodge, gold = hit), skills. No "well done" lines
-- [ ] N7-2 Shows the player's own buttons: swapped controls, left-handed, teleport or walk
-- [ ] N7-3 Also in the demo
+- [x] N7-1 Same source as the tutorial (`TutorialSteps`), so the two never differ. Grouped: move, fight, colours (red = dodge, gold = hit), skills. No "well done" lines **Done 2026-12-25: tabs MOVE, FIGHT, COLOURS, SKILLS and BUTTONS (every button and what it does; the left stick click says "Nothing", see N2-10). Pictures in `Backups/n7`.**
+- [x] N7-2 Shows the player's own buttons: swapped controls, left-handed, teleport or walk **Done 2026-12-25, checked in the running game.**
+- [ ] N7-3 Also in the demo **Nothing keeps it out; check once the demo (N3) exists.**
 
 **N8 Encyclopedia.** Opens from the main menu and from the pause menu. Not in the demo.
 - [ ] N8-1 Pages: enemies, bosses, sectors (one page each, not every room), player weapons, enemy weapons
