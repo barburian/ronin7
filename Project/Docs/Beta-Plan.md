@@ -274,7 +274,8 @@ What is there already (checked 2026-12-25): `DamageInfo` carries point, directio
   - Lightning is out for now (user, 2026-12-25: does not fit the theme yet, "we have other things to be OP for now"): Static Edge, Conductor, Thunderclap and Thunder Riposte are no longer offered. Replaces the Q10 answer for Static Edge. Parked, not deleted. The Storm Nail relic (starts a run with Static Edge) needs a new job: relic talk (N10)
   - R7 (user, 2026-12-25): Riposte and Whirlwind are removed; Shadow Twin, Glass Edge and Overclock stay
   - Epics and skills (user, 2026-12-26: "yes to all"): Second Wind is merged into Unbroken (Epic, once per run, survive at 50% health); Mirror, Overdrive and Zanshin stay; all six skill cards stay; a skill hit builds the combo, one per enemy hit
-  - Still open: Heavy Hand (+25% posture damage, max 3) and Long Stagger (+0.5 s per pick, max 2); the go to build
+  - Posture boons (user, 2026-12-26): Heavy Hand stays (+25% posture damage, max 3), Long Stagger is removed. THE BOON REVIEW IS FINISHED: 26 boons (11 Commons, 9 Rares, 5 Epics, 1 Duo) and 6 skill cards
+  - **Build order (user, 2026-12-26: only after all the talks N10 to N13 are done):** 1. posture bar trial on a Trooper and one boss (N15), the user judges it; 2. combo rules, counter, no damage caps; 3. all boon changes in one go, old saves must load
 
 **N15 Posture bar (user, by voice, 2026-12-25; plan only, not built).** Replaces how enemies stagger today. Changes the balance of every fight: numbers open, trial on one enemy and one boss first.
 - [ ] N15-1 Every enemy, bosses too, has two bars: health and posture. A hit lowers both at once, posture faster, so it runs out before the health does
