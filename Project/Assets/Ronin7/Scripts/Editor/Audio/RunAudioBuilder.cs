@@ -52,8 +52,57 @@ namespace Ronin7.Editor
             (ProceduralMusicSynth.Cue.MenuAmbience, CueFolder + "/Loop_MenuAmbience.wav", "menuAmbience"),
         };
 
-        private static string MusicPath(int sector, int intensity) =>
+        private static string SynthPath(int sector, int intensity) =>
             $"{MusicFolder}/Music_{SectorNames[sector]}_{IntensityNames[intensity]}.wav";
+
+        /// <summary>N0-13: the calm loops are synthesized; the fight and boss loops are cut from the approved AI tracks.</summary>
+        internal static string MusicPath(int sector, int intensity) =>
+            intensity == 0 ? SynthPath(sector, 0) : $"{MusicFolder}/{(intensity == 1 ? "Fight" : "Boss")}_{SectorNames[sector]}.ogg";
+
+        /// <summary>Beats per loop, sector x calm/fight/boss.</summary>
+        private static readonly int[] MusicBeats =
+        {
+            64, 160, 128, 64, 160, 160, 64, 160, 128, 64, 128, 192, 64, 128, 128, 64, 160, 160, 64, 128, 160, 64, 128, 192, 64, 128, 160,
+        };
+
+        // Measured on the imported clips: the fights play at -14.5 LUFS (the old ones averaged -14.2), the calm loops at -18.5.
+        private const float FightGain = 1f;
+        private static readonly float[] CalmGain = { 0.59f, 0.91f, 0.48f, 1.1f, 0.77f, 0.54f, 0.67f, 0.63f, 0.66f };
+
+        /// <summary>N0-13 additive path: only the 27 run loops with their beats and loudness, on the Phase6_Boot AudioDirector.</summary>
+        [MenuItem("Tools/Space Samurai/Audio/N0-13 Wire Fight And Boss Music (Phase6_Boot)")]
+        public static void WireFightMusic()
+        {
+            for (int s = 0; s < SectorNames.Length; s++) { ApplyTo(MusicPath(s, 1)); ApplyTo(MusicPath(s, 2)); }
+            var open = SceneManager.GetSceneByPath(BootScenePath);
+            bool opened = !open.isLoaded;
+            var scene = opened ? EditorSceneManager.OpenScene(BootScenePath, OpenSceneMode.Additive) : open;
+            foreach (var root in scene.GetRootGameObjects())
+            {
+                var director = root.GetComponentInChildren<AudioDirector>(true);
+                if (director == null) continue;
+                var so = new SerializedObject(director);
+                WireMusic(so);
+                so.ApplyModifiedPropertiesWithoutUndo();
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+                Debug.Log("[RunAudioBuilder] Wired the fight and boss music onto the Phase6_Boot AudioDirector.");
+            }
+            if (opened) EditorSceneManager.CloseScene(scene, true);
+        }
+
+        private static int WireMusic(SerializedObject so)
+        {
+            SerializedProperty music = so.FindProperty("runMusic"), beats = so.FindProperty("runMusicBeats"), gain = so.FindProperty("runMusicGain");
+            music.arraySize = beats.arraySize = gain.arraySize = MusicBeats.Length;
+            for (int n = 0; n < MusicBeats.Length; n++)
+            {
+                music.GetArrayElementAtIndex(n).objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>(MusicPath(n / 3, n % 3));
+                beats.GetArrayElementAtIndex(n).intValue = MusicBeats[n];
+                gain.GetArrayElementAtIndex(n).floatValue = n % 3 == 0 ? CalmGain[n / 3] : FightGain;
+            }
+            return MusicBeats.Length;
+        }
 
         [MenuItem("Tools/Space Samurai/Audio/P6-01 Generate Run Music And Cues")]
         public static void GenerateClips()
@@ -62,7 +111,7 @@ namespace Ronin7.Editor
             EditorUtil.EnsureFolder(CueFolder);
             for (int s = 0; s < SectorNames.Length; s++)
                 for (int i = 0; i < 3; i++)
-                    ProceduralAudioClipBuilder.CreateOrUpdateClip(MusicPath(s, i),
+                    ProceduralAudioClipBuilder.CreateOrUpdateClip(SynthPath(s, i),
                         ProceduralMusicSynth.GenerateTrack(s, (MusicIntensity)i), ProceduralMusicSynth.MusicRate);
             foreach (var c in Cues)
                 ProceduralAudioClipBuilder.CreateOrUpdateClip(c.path, ProceduralMusicSynth.GenerateCue(c.cue), ProceduralMusicSynth.CueRate);
@@ -132,17 +181,7 @@ namespace Ronin7.Editor
             int n = 0;
             foreach (var c in Cues) n += Set(so, c.field, AssetDatabase.LoadAssetAtPath<AudioClip>(c.path));
             n += WireSkillSfx(so);
-            var music = so.FindProperty("runMusic");
-            if (music != null)
-            {
-                music.arraySize = SectorNames.Length * 3;
-                for (int s = 0; s < SectorNames.Length; s++)
-                    for (int i = 0; i < 3; i++)
-                    {
-                        music.GetArrayElementAtIndex(s * 3 + i).objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>(MusicPath(s, i));
-                        n++;
-                    }
-            }
+            n += WireMusic(so);
             var mixer = AssetDatabase.LoadAssetAtPath<AudioMixer>(MixerPath);
             n += Set(so, "mixer", mixer);
             if (mixer != null)
@@ -205,9 +244,9 @@ namespace Ronin7.Editor
             for (int s = FirstNewSector; s < SectorNames.Length; s++)
                 for (int i = 0; i < 3; i++)
                 {
-                    ProceduralAudioClipBuilder.CreateOrUpdateClip(MusicPath(s, i),
+                    ProceduralAudioClipBuilder.CreateOrUpdateClip(SynthPath(s, i),
                         ProceduralMusicSynth.GenerateTrack(s, (MusicIntensity)i), ProceduralMusicSynth.MusicRate);
-                    ApplyTo(MusicPath(s, i));
+                    ApplyTo(SynthPath(s, i));
                 }
             var open = SceneManager.GetSceneByPath(BootScenePath);
             bool opened = !open.isLoaded;
@@ -268,7 +307,9 @@ namespace Ronin7.Editor
                 sampleRateSetting = AudioSampleRateSetting.PreserveSampleRate,
                 preloadAudioData = preload,
             };
-            imp.forceToMono = true;
+            bool track = path.EndsWith(".ogg"); // N0-13: the real tracks stay stereo and load without stalling a frame
+            imp.forceToMono = !track;
+            imp.loadInBackground = track;
             imp.defaultSampleSettings = s;
             imp.SetOverrideSampleSettings("Android", s);
             imp.SaveAndReimport();

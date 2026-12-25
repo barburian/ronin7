@@ -109,6 +109,10 @@ namespace Ronin7.Audio
 
         [Header("P6-01 run music, indexed by MusicSlot (27 loops: sector x explore/combat/boss)")]
         [SerializeField] private AudioClip[] runMusic = new AudioClip[27];
+        [Tooltip("N0-13: beats in each loop, so a change lands on the beat (0 = change at once).")]
+        [SerializeField] private int[] runMusicBeats = new int[27];
+        [Tooltip("N0-13: evens out the loudness of the loops; the calm ones sit under the fights.")]
+        [SerializeField] private float[] runMusicGain = new float[27];
 
         [Header("P6-01 mixer (Audio/Ronin7.mixer; exposed params MasterVol/MusicVol/SfxVol/AmbienceVol/UiVol)")]
         [SerializeField] private AudioMixer mixer;
@@ -148,6 +152,12 @@ namespace Ronin7.Audio
         private readonly float[] musicLevel = new float[2];
         private int musicCur;
         private AudioClip musicTarget;
+        private readonly float[] musicGain = { 1f, 1f };
+        private int musicBeats, lastBeat;
+        private const float FightFade = 0.4f;
+        // N0-13: enemies left in this room (-1 = not told yet), whether its fight has begun, and which fight track it plays.
+        private int foesLeft = -1;
+        private bool fighting, partnerTrack;
 
         private AudioSource lowHealth;
         private float lowHealthLevel, nextHealthSearch;
@@ -227,6 +237,7 @@ namespace Ronin7.Audio
             EventBus.Subscribe<WeaknessExploited>(OnWeaknessExploited);
             EventBus.Subscribe<RunStarted>(OnRunStarted);
             EventBus.Subscribe<RoomCleared>(OnRoomCleared);
+            EventBus.Subscribe<RoomProgress>(OnRoomProgress);
             EventBus.Subscribe<BoonOffered>(OnBoonOffered);
             EventBus.Subscribe<PostureBroken>(OnPostureBroken);
             EventBus.Subscribe<PerfectParry>(OnPerfectParry);
@@ -255,6 +266,7 @@ namespace Ronin7.Audio
             EventBus.Unsubscribe<WeaknessExploited>(OnWeaknessExploited);
             EventBus.Unsubscribe<RunStarted>(OnRunStarted);
             EventBus.Unsubscribe<RoomCleared>(OnRoomCleared);
+            EventBus.Unsubscribe<RoomProgress>(OnRoomProgress);
             EventBus.Unsubscribe<BoonOffered>(OnBoonOffered);
             EventBus.Unsubscribe<PostureBroken>(OnPostureBroken);
             EventBus.Unsubscribe<PerfectParry>(OnPerfectParry);
@@ -272,37 +284,47 @@ namespace Ronin7.Audio
         }
 
         /// <summary>
-        /// P6-01 equal-time crossfade between two music sources. A target change starts the new clip on the idle
-        /// source (time-synced when both loops are the same length, which the explore/combat pairs are, so the beat
-        /// carries across) while the old one fades out. No allocation.
+        /// P6-01 crossfade between two music sources; N0-13: a change waits for the next beat of the running loop, then a fight
+        /// comes in fast and the calm music slowly. The new loop starts on its first bar. No allocation.
         /// </summary>
         private void StepMusic()
         {
             var cur = music[musicCur];
-            if (cur.clip != musicTarget)
+            int beat = musicBeats > 0 && cur.clip != null ? (int)(cur.time / cur.clip.length * musicBeats) : 0;
+            bool onBeat = musicBeats <= 0 || !cur.isPlaying || beat != lastBeat;
+            lastBeat = beat;
+            if (cur.clip != musicTarget && (musicTarget == null || (IsLoaded(musicTarget) && onBeat)))
             {
                 int next = 1 - musicCur;
                 var nxt = music[next];
                 nxt.Stop();
                 nxt.clip = musicTarget;
                 musicLevel[next] = 0f;
-                if (musicTarget != null)
-                {
-                    nxt.time = (cur.clip != null && cur.isPlaying && Mathf.Approximately(cur.clip.length, musicTarget.length)) ? cur.time : 0f;
-                    nxt.Play();
-                }
+                int slot = runMusic != null && musicTarget != null ? System.Array.IndexOf(runMusic, musicTarget) : -1;
+                musicBeats = slot >= 0 && slot < runMusicBeats.Length ? runMusicBeats[slot] : 0;
+                musicGain[next] = slot >= 0 && slot < runMusicGain.Length && runMusicGain[slot] > 0f ? runMusicGain[slot] : 1f;
+                lastBeat = 0;
+                if (musicTarget != null) nxt.Play();
                 musicCur = next;
             }
-            float rate = musicFade > 0f ? musicVolume / musicFade : musicVolume;
+            float fade = fighting ? FightFade : musicFade;
+            float rate = fade > 0f ? musicVolume / fade : musicVolume;
             float step = rate * Time.unscaledDeltaTime;
             for (int i = 0; i < 2; i++)
             {
                 var src = music[i];
                 bool live = i == musicCur && src.clip != null;
                 musicLevel[i] = Mathf.MoveTowards(musicLevel[i], live ? musicVolume : 0f, step);
-                src.volume = musicLevel[i];
+                src.volume = musicLevel[i] * musicGain[i];
                 if (!live && musicLevel[i] <= 0.001f && src.clip != null) { src.Stop(); src.clip = null; }
             }
+        }
+
+        /// <summary>The fight and boss loops load in the background, so a room never stalls a frame on them.</summary>
+        private static bool IsLoaded(AudioClip clip)
+        {
+            if (clip.loadState == AudioDataLoadState.Unloaded) clip.LoadAudioData();
+            return clip.loadState != AudioDataLoadState.Loading;
         }
 
         private void UpdateDuck()
@@ -344,9 +366,8 @@ namespace Ronin7.Audio
         internal static float LowHealthTarget(float fraction) => fraction > 0f && fraction < LowHealthFraction ? 1f : 0f;
 
         /// <summary>
-        /// Roguelike run explore/combat crossfade: while a run is active, the music bed simply tracks
-        /// <see cref="CombatActivity.OnFootAggro"/> (already maintained by every MeleeAttacker's FSM,
-        /// zero extra bookkeeping) — no aggro'd enemy means explore, any aggro'd enemy means combat.
+        /// Roguelike run explore/combat crossfade: calm until the first enemy comes for the player
+        /// (<see cref="CombatActivity.OnFootAggro"/>), then the fight until the room is empty (<see cref="IsFighting"/>).
         /// Gated on <see cref="RunState.InRun"/> so campaign chapters (which drive music via
         /// <see cref="OnModeChanged"/>/space-encounter events instead) are untouched. A static bool
         /// read; no allocation.
@@ -357,7 +378,7 @@ namespace Ronin7.Audio
             {
                 // SAVE & QUIT (RunDirector.SuspendRun) ends the run without RunEnded: drop the run beds here instead,
                 // or the menu keeps the last sector's music and ambience until the next run.
-                if (ShouldDropRunBeds(RunState.InRun, inRunNode)) { inRunNode = false; musicTarget = null; ambienceTarget = menuAmbience; }
+                if (ShouldDropRunBeds(RunState.InRun, inRunNode)) { inRunNode = false; fighting = false; musicTarget = null; ambienceTarget = menuAmbience; }
                 // P11-03 (A17.9): Training plays the calm sector-0 explore loop; cleared on exit so the menu isn't left with it.
                 if (TrainingController.Active)
                 {
@@ -369,9 +390,26 @@ namespace Ronin7.Audio
             }
             AudioClip legacy = CombatOrExploreMusic(CombatActivity.OnFootAggro, exploreMusic, combatMusic);
             if (!inRunNode) { musicTarget = legacy; return; }
-            int slot = (int)MusicFor(runKind, runSector, CombatActivity.OnFootAggro);
+            fighting = IsFighting(runKind, foesLeft, fighting, CombatActivity.OnFootAggro);
+            int slot = FightSlot(runKind, runSector, fighting, partnerTrack);
             AudioClip clip = runMusic != null && slot < runMusic.Length ? runMusic[slot] : null;
             musicTarget = clip != null ? clip : legacy;
+        }
+
+        /// <summary>N0-13, pure: a fight starts when an enemy comes for the player (a boss: at once) and lasts until the last one
+        /// is down, so there is no calm gap while the next wave walks in.</summary>
+        internal static bool IsFighting(RoomKind kind, int foesLeft, bool fighting, bool aggro) =>
+            foesLeft != 0 && (kind == RoomKind.Boss || fighting || aggro);
+
+        /// <summary>N0-13: which other sector's fight track fits this one, picked by tempo and sound. Index = SectorId.</summary>
+        private static readonly int[] Partner = { 5, 3, 6, 8, 0, 0, 2, 1, 1 };
+
+        /// <summary>N0-13, pure: calm, the boss's own track, or the sector's fight track; every second fight plays the partner's.</summary>
+        internal static int FightSlot(RoomKind kind, int sector, bool fighting, bool partner)
+        {
+            if (!fighting) return (int)MusicFor(RoomKind.Combat, sector);
+            int slot = (int)MusicFor(kind, sector, true);
+            return partner && kind != RoomKind.Boss ? Partner[slot / 3] * 3 + 1 : slot;
         }
 
         /// <summary>P6-01 pure selector: the run-music slot for a node (boss nodes play the sector's boss loop,
@@ -443,6 +481,11 @@ namespace Ronin7.Audio
         }
         private void OnRunStarted(RunStarted _) { PlayAt(runStarted, ListenerPoint()); RouteVoice(); }
         private void OnRoomCleared(RoomCleared _) => PlayAt(roomCleared, ListenerPoint());
+        private void OnRoomProgress(RoomProgress p)
+        {
+            if (foesLeft > 0 && p.Remaining == 0 && runKind != RoomKind.Boss) partnerTrack = !partnerTrack; // the next fight sounds different
+            foesLeft = p.Remaining;
+        }
         private void OnBoonOffered(BoonOffered _) => PlayAt(boonOffered, ListenerPoint());
         private void OnPostureBroken(PostureBroken e)
         {
@@ -552,7 +595,7 @@ namespace Ronin7.Audio
         private void OnRunEnded(RunEnded e)
         {
             PlayAt(e.Won ? runWon : runLost, ListenerPoint());
-            inRunNode = false;
+            inRunNode = false; fighting = false;
             ambienceTarget = menuAmbience; // back to the menu bed; the run music fades out
             musicTarget = null;
         }
@@ -571,6 +614,9 @@ namespace Ronin7.Audio
         {
             ambienceTarget = SectorAmbience((int)e.Sector, sectorAmbienceRust, sectorAmbienceProgram, sectorAmbienceGarden);
             inRunNode = true; runSector = (int)e.Sector; runKind = e.Kind; // UpdateRunMusic picks the loop each frame
+            foesLeft = -1; fighting = false;
+            int next = FightSlot(runKind, runSector, true, partnerTrack);
+            if (runMusic != null && next < runMusic.Length && runMusic[next] != null) IsLoaded(runMusic[next]); // ready before the first enemy
             RouteVoice();
         }
 
