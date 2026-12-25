@@ -31,6 +31,7 @@ namespace Ronin7.Audio.Vfx
         private readonly List<UnityEngine.Rendering.ShadowCastingMode> shadowModes = new();
         private readonly List<bool> hadBlock = new(); // on restore: drop our MPB afterwards so the enemy rejoins the SRP batcher
         private bool reverse;
+        private BodyCut pieces; // N4: the body lies there in pieces instead of burning whole
         private float t;
         private Vector3 cutLocal; // on the body, so the burn follows the topple
 
@@ -55,6 +56,7 @@ namespace Ronin7.Audio.Vfx
                 // A Bone Caller raised the body after its death dissolve ended: undo that one, or the raised enemy fights unseen.
                 bool raised = reverse && !existing.reverse && !existing.enabled;
                 if (!raised && (reverse || !existing.reverse)) return;
+                if (existing.pieces != null) Destroy(existing.pieces.gameObject); // raised: whole again
                 existing.RestoreOriginals();
                 existing.enabled = false; // no Update before the deferred Destroy
                 if (Application.isPlaying) Destroy(existing); else DestroyImmediate(existing);
@@ -89,6 +91,16 @@ namespace Ronin7.Audio.Vfx
                 d.renderers.Add(r);
             }
             if (d.renderers.Count == 0) Destroy(d);
+        }
+
+        /// <summary>N4: the pieces of <paramref name="cut"/> take over from the body, which stays hidden until a raise.</summary>
+        public static void HideBehind(GameObject enemy, BodyCut cut)
+        {
+            var d = enemy.GetComponent<DeathDissolve>();
+            if (d == null || d.reverse) return;
+            d.pieces = cut;
+            foreach (var r in d.renderers) if (r != null) r.enabled = false;
+            d.enabled = false;
         }
 
         private void RestoreOriginals()

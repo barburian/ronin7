@@ -50,6 +50,7 @@ namespace Ronin7.Audio
         [SerializeField] private Text cooldownLabel;
         [SerializeField] private Toggle subtitlesToggle;
         [SerializeField] private Toggle gestureTipsToggle; // P10-02: cast-gesture tips
+        [SerializeField] private Toggle dismembermentToggle; // N4: killing swings cut enemies apart
         [SerializeField] private Toggle replayTutorialToggle; // P6-06: one-shot, next run shows the prompts
 
         [Header("Volume (0..1)")]
@@ -80,6 +81,7 @@ namespace Ronin7.Audio
             if (cooldownSlider != null) cooldownSlider.onValueChanged.AddListener(v => OnA11yChanged(() => SettingsService.Instance.SetEnemyCooldownScale(v)));
             if (subtitlesToggle != null) subtitlesToggle.onValueChanged.AddListener(v => OnA11yChanged(() => SettingsService.Instance.SetSubtitles(v)));
             if (gestureTipsToggle != null) gestureTipsToggle.onValueChanged.AddListener(v => OnA11yChanged(() => SettingsService.Instance.SetGestureTips(v)));
+            if (dismembermentToggle != null) dismembermentToggle.onValueChanged.AddListener(v => OnA11yChanged(() => SettingsService.Instance.SetDismemberment(v)));
             if (replayTutorialToggle != null) replayTutorialToggle.onValueChanged.AddListener(v => OnA11yChanged(() => SettingsService.Instance.SetReplayTutorial(v)));
             if (sfxSlider != null) sfxSlider.onValueChanged.AddListener(OnSfxChanged);
             if (musicSlider != null) musicSlider.onValueChanged.AddListener(OnMusicChanged);
@@ -115,6 +117,7 @@ namespace Ronin7.Audio
             if (cooldownSlider != null) cooldownSlider.value = AccessibilityOptions.ClampCooldownScale(s.EnemyCooldownScale);
             if (subtitlesToggle != null) subtitlesToggle.isOn = s.Subtitles;
             if (gestureTipsToggle != null) gestureTipsToggle.isOn = s.GestureTips;
+            if (dismembermentToggle != null) dismembermentToggle.isOn = s.Dismemberment;
             if (replayTutorialToggle != null) replayTutorialToggle.isOn = s.ReplayTutorial;
             if (sfxSlider != null) sfxSlider.value = s.SfxVolume;
             if (musicSlider != null) musicSlider.value = s.MusicVolume;

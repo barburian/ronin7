@@ -142,6 +142,9 @@ namespace Ronin7.Combat
         /// <summary>P4-04: raw world blade velocity (real time).</summary>
         public Vector3 Velocity => bladeVel;
 
+        /// <summary>N4: where the tip went in the last frame (world metres).</summary>
+        public Vector3 Swing { get; private set; }
+
         /// <summary>P4-04 S5: the rig that last grabbed this sword. Kept while thrown, so a thrown blade still
         /// skips its owner and credits him as <see cref="DamageInfo.Source"/>.</summary>
         public Transform WielderRoot { get; private set; }
@@ -221,6 +224,7 @@ namespace Ronin7.Combat
             if (!Active.Contains(this)) Active.Add(this);
             lastWorldToLocal = transform.worldToLocalMatrix;
             havePrevSamples = false;
+            Swing = Vector3.zero;
             lastPos = transform.position;
             lastSpeedPos = SpeedPoint();
             speed = 0f;
@@ -239,6 +243,8 @@ namespace Ronin7.Combat
             BladeEndpoints(box.center, box.size, out Vector3 a, out Vector3 b);
             Vector3 wa = transform.TransformPoint(a), wb = transform.TransformPoint(b);
             for (int i = 0; i < n; i++) curSamples[i] = SamplePoint(wa, wb, i, n);
+
+            if (havePrevSamples) Swing = curSamples[n - 1] - prevSamples[n - 1];
 
             // Below swing speed nothing can deal damage, so don't pay for casts. P4-02: same effective
             // (EdgeSensitivity-scaled) minimum as DamageForSpeed.

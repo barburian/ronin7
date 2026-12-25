@@ -156,6 +156,7 @@ namespace Ronin7.EditorTools
             AddComfortOptionRows(panel);
             AddAccessibilityColumn(panel);
             AddReplayTutorialRow(panel);
+            AddDismembermentRow(panel);
             HideSubtitlesRow(panel);
             return panel;
         }
@@ -295,6 +296,32 @@ namespace Ronin7.EditorTools
                 row.anchoredPosition += new Vector2(0f, 70f);
                 EditorUtility.SetDirty(row);
             }
+            return true;
+        }
+
+        /// <summary>N4: "Dismemberment" toggle under the last visible row of the second column; the canvas grows by a row
+        /// when there is no room left. Idempotent.</summary>
+        internal static bool AddDismembermentRow(SettingsPanel panel)
+        {
+            var so = new SerializedObject(panel);
+            if (so.FindProperty("dismembermentToggle").objectReferenceValue != null) return false;
+            var rt = panel.GetComponent<RectTransform>();
+            float y = float.MaxValue;
+            foreach (RectTransform row in rt)
+                if (row.gameObject.activeSelf && Mathf.Abs(row.anchoredPosition.x - 300f) < 1f) y = Mathf.Min(y, row.anchoredPosition.y);
+            if (y == float.MaxValue) return false; // P6-03 column not built yet
+            y -= 70f;
+            if (y - 35f < -rt.sizeDelta.y * 0.5f + 20f)
+            {
+                rt.sizeDelta += new Vector2(0f, 70f);
+                foreach (RectTransform child in rt) child.anchoredPosition += new Vector2(0f, 35f);
+                y += 35f;
+            }
+            float rowY = y;
+            var toggle = MakeToggle(rt, "Dismemberment", ref y);
+            ((RectTransform)toggle.transform.parent).anchoredPosition = new Vector2(300f, rowY);
+            SetRef(so, "dismembermentToggle", toggle);
+            so.ApplyModifiedPropertiesWithoutUndo();
             return true;
         }
 

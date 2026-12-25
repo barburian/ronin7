@@ -32,6 +32,7 @@ namespace Ronin7.Core
         public float EyeHeightOffset; // metres added to the rig's Camera Offset Y (eye-height calibration)
 
         public GraphicsQuality Quality; // Low (Quest) / High (PCVR) — gates bloom + particles + blade lights
+        public bool Dismemberment;      // N4: true = a killing swing cuts the enemy apart; false = it burns away whole
         public bool CombatBlood;        // true = red splatter on organic hits; false = neon sparks only
 
         // P2-09 comfort options (appended; zero values ARE the defaults, so older saves load unchanged).
@@ -80,6 +81,7 @@ namespace Ronin7.Core
             EyeHeightOffset = 0f,
             Quality = GraphicsQuality.High, // platform default resolved in SettingsService.Load()
             CombatBlood = true,
+            Dismemberment = true,
             Seated = false,
             LeftHanded = false,
             Locomotion = LocomotionMode.Smooth,

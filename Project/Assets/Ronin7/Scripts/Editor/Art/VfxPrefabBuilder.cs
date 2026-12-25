@@ -88,6 +88,10 @@ namespace Ronin7.Editor.Art
             if (AssetDatabase.LoadAssetAtPath<Material>(dissolve) == null)
                 AssetDatabase.CreateAsset(new Material(Shader.Find("Ronin7/EnemyDissolve")), dissolve);
 
+            string cut = VfxResourceFolder + "/EnemyCut.mat";
+            if (AssetDatabase.LoadAssetAtPath<Material>(cut) == null)
+                AssetDatabase.CreateAsset(new Material(Shader.Find("Ronin7/EnemyCut")), cut);
+
             string ghost = VfxResourceFolder + "/MirrorGhost.mat";
             if (AssetDatabase.LoadAssetAtPath<Material>(ghost) == null)
             {

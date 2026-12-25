@@ -287,6 +287,23 @@ namespace Ronin7.EditorTools
             }
         }
 
+        /// <summary>N4: the Dismemberment switch on every settings panel. Additive and idempotent.</summary>
+        [MenuItem("Tools/Space Samurai/Roguelike/Patch Settings Dismemberment", priority = 519)]
+        public static void RoguePatchDismemberment()
+        {
+            foreach (var path in new[] { RogueBootScenePath, RogueRunArenaScenePath, SceneFolder + "/Training.unity" })
+            {
+                PatchScene(path, () =>
+                {
+                    bool changed = false;
+                    foreach (var panel in Object.FindObjectsByType<Ronin7.Audio.SettingsPanel>(FindObjectsInactive.Include))
+                        changed |= SettingsPanelBuilder.AddDismembermentRow(panel);
+                    Debug.Log("[RogueEntry] Dismemberment row " + (changed ? "added to " : "already in ") + path);
+                    return changed;
+                });
+            }
+        }
+
         private const string RogueRunArenaScenePath = SceneFolder + "/RunArena.unity";
         private const string RogueWristHudName = Ronin7.Player.HandednessRig.WristHudName;
 

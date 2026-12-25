@@ -1,0 +1,60 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using Ronin7.Audio.Vfx;
+using UnityEditor;
+using UnityEngine;
+
+namespace Ronin7.Tests.EditMode
+{
+    /// <summary>N4: the killing swing cuts the body along the plane of the blade.</summary>
+    public class BodyCutTests
+    {
+        [Test]
+        public void Plane_FollowsTheSwing_AndAThrustIsNoCut()
+        {
+            Assert.IsTrue(BodyCut.TryPlane(Vector3.forward, Vector3.left * 0.1f, out var n));
+            Assert.Greater(n.y, 0.99f, "a level swing cuts level");
+            Assert.IsTrue(BodyCut.TryPlane(Vector3.forward, Vector3.down * 0.1f, out n));
+            Assert.Greater(Mathf.Abs(n.x), 0.99f, "a downward swing splits left from right");
+            Assert.IsFalse(BodyCut.TryPlane(Vector3.forward, Vector3.forward * 0.1f, out _), "a thrust");
+            Assert.IsFalse(BodyCut.TryPlane(Vector3.forward, Vector3.zero, out _), "a blade at rest");
+        }
+
+        [TestCase(1.1f, 2)]  // waist
+        [TestCase(0.45f, 3)] // both legs, one by one
+        [TestCase(5f, 0)]    // over its head
+        public void Trooper_FallsInPieces(float height, int pieces)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Ronin7/Prefabs/Roguelike/Enemies/Dominion_Trooper.prefab");
+            var body = Object.Instantiate(prefab);
+            BodyCut cut = null;
+            try
+            {
+                cut = BodyCut.Begin(body, Resources.Load<Material>("Vfx/EnemyCut"), body.transform.position + Vector3.up * height, Vector3.up, Vector3.right);
+                Assert.AreEqual(pieces, cut == null ? 0 : cut.transform.childCount);
+                if (cut != null) Assert.IsEmpty(cut.GetComponentsInChildren<Collider>(), "nothing to trip over");
+            }
+            finally
+            {
+                if (cut != null) Object.DestroyImmediate(cut.gameObject);
+                Object.DestroyImmediate(body);
+            }
+        }
+
+        [Test]
+        public void Piece_FallsOntoTheFloor_AndStaysThere()
+        {
+            var box = new List<Vector3>();
+            for (int i = 0; i < 8; i++) box.Add(new Vector3((i & 1) - 0.5f, (i >> 1 & 1) - 0.5f, (i >> 2) - 0.5f) * 0.4f);
+            var piece = new CutPiece(Vector3.up * 1.4f, box);
+            piece.Launch(Vector3.up, Vector3.right);
+            for (int i = 0; i < 270; i++)
+            {
+                piece.Step(CutPiece.MaxStep);
+                Assert.Greater(piece.Clearance, -0.02f, "sank into the floor at step " + i);
+            }
+            Assert.Less(piece.Clearance, 0.02f, "still in the air");
+            Assert.Less(piece.velocity.magnitude, 0.3f, "still sliding");
+        }
+    }
+}

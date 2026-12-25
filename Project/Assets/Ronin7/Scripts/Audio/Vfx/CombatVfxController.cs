@@ -53,7 +53,7 @@ namespace Ronin7.Audio.Vfx
         private const float SparkSpeedHi = 12f;
 
         private VfxPool pool;
-        private Material dissolveMat;
+        private Material dissolveMat, cutMat;
         private ParticleSystem spark, blood, deflect, hitFlash, death, bolt;
         private ParticleSystem streak, wisp, ring, groundRing, shard, embers, glyph; // P5-03
         private Afterimage afterimage;
@@ -91,6 +91,7 @@ namespace Ronin7.Audio.Vfx
             death = Load("DeathBurst");
             bolt = Load("BoltImpact");
             dissolveMat = Resources.Load<Material>("Vfx/EnemyPBR_Dissolve");
+            cutMat = Resources.Load<Material>("Vfx/EnemyCut");
             streak = Load("SparkStreakFx");
             wisp = Load("SpectralWisp");
             ring = Load("ParryRing");
@@ -230,8 +231,22 @@ namespace Ronin7.Audio.Vfx
             Emit(death, Center(e.Entity), DeathBurst);
             // P5-03: only dying enemies swap to the dissolve material.
             if (pool != null && e.Entity != null && e.Entity.GetComponentInParent<Enemy>() != null)
+            {
+                BodyCut cut = TryCut(e.Entity); // before the dissolve swaps the materials
                 DeathDissolve.Begin(e.Entity, dissolveMat, false, lastHitBody == e.Entity ? lastHitPoint : (Vector3?)null);
+                if (cut != null) DeathDissolve.HideBehind(e.Entity, cut);
+            }
         }
+
+        /// <summary>N4: a blade in the middle of a swing cuts what it kills. Trial: Dominion Troopers only.</summary>
+        private BodyCut TryCut(GameObject body)
+        {
+            BladeDamager blade = BladeDamager.Striking;
+            if (blade == null || !GameSettings.Active.Dismemberment || lastHitBody != body || !body.name.StartsWith("Dominion_Trooper")) return null;
+            blade.WorldEndpoints(out Vector3 from, out Vector3 to);
+            return BodyCut.TryPlane(to - from, blade.Swing, out Vector3 normal) ? BodyCut.Begin(body, cutMat, lastHitPoint, normal, blade.Swing) : null;
+        }
+
         // P2-02: Treasure TAKE — a rarity-coloured burst from the same pooled death-burst system.
         private void OnTreasureOpened(TreasureOpened e) { HandledCount++; Emit(death, e.Point, TreasureBurst, e.Color); }
 

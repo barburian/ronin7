@@ -42,12 +42,22 @@ namespace Ronin7.Tests.EditMode
                     }
                 }
 
-                foreach (Transform row in panel.transform)
+                var box = ((RectTransform)panel.transform).rect;
+                var spots = new System.Collections.Generic.HashSet<Vector2Int>();
+                bool cutSwitch = false;
+                foreach (RectTransform row in panel.transform)
                 {
+                    if (row.gameObject.activeSelf && row.GetComponentInChildren<Toggle>(true) != null)
+                    {
+                        Assert.IsTrue(spots.Add(Vector2Int.RoundToInt(row.anchoredPosition)), row.anchoredPosition + ": two switches in one place");
+                        Assert.GreaterOrEqual(row.anchoredPosition.y - 35f, box.yMin, "a switch hangs below the panel");
+                    }
                     var label = row.GetComponentInChildren<Text>(true);
                     if (label != null && label.text == "Subtitles") Assert.IsFalse(row.gameObject.activeSelf, "nothing shows subtitles, so no switch for them");
+                    if (label != null && label.text == "Dismemberment") cutSwitch = row.gameObject.activeSelf;
                     if (label != null && label.text == "Replay Tutorial") Assert.IsTrue(row.gameObject.activeSelf);
                 }
+                Assert.IsTrue(cutSwitch, "no Dismemberment switch (N4)");
                 foreach (var toggle in panel.GetComponentsInChildren<Toggle>(true))
                     Assert.Greater(toggle.targetGraphic.color.grayscale, 0.4f, toggle.transform.parent.name + " OFF box is too dark.");
             }
