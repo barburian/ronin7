@@ -126,6 +126,49 @@ namespace Ronin7.Tests.EditMode
             Assert.AreSame(katana, main.Definition);
         }
 
+        // User 2026-12-25: what a hand holds when leaving a room is in that hand in the next one. Two rigs, as in the game.
+        [TestCase(true, false)]
+        [TestCase(false, true)]
+        [TestCase(true, true)]
+        [TestCase(false, false)]
+        public void HeldGear_IsInTheSameHandInTheNextRoom_AndOnlyOnce(bool rightHoldsMain, bool leftHoldsOff)
+        {
+            Grabber Hand(GameObject on, bool isLeft)
+            {
+                var hand = new GameObject("Hand", typeof(HandVelocityTracker)).AddComponent<Grabber>();
+                hand.transform.SetParent(on.transform, false);
+                var so = new SerializedObject(hand);
+                so.FindProperty("leftHand").boolValue = isLeft;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                return hand;
+            }
+            (Grabber left, Grabber right, Grabbable main, Grabbable off) Room()
+            {
+                Object.DestroyImmediate(rig);
+                rig = new GameObject("Rig");
+                MakeHolsteredSword(rig, out var main);
+                MakeOffhand(out var off);
+                foreach (var s in new[] { main, off })
+                    typeof(Grabbable).GetMethod("Awake", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(s.GetComponent<Grabbable>(), null);
+                RunDirector.ApplyLoadout(rig.transform, All, WeaponId.TwinWakizashi);
+                return (Hand(rig, true), Hand(rig, false), main.GetComponent<Grabbable>(), off.GetComponent<Grabbable>());
+            }
+
+            var a = Room();
+            if (rightHoldsMain) a.right.GrabDirect(a.main);
+            if (leftHoldsOff) a.left.GrabDirect(a.off);
+            HeldGearCarry.Note(rig.transform);
+
+            var b = Room();
+            HeldGearCarry.Restore(rig.transform);
+            Assert.AreSame(rightHoldsMain ? b.main : null, b.right.Held);
+            Assert.AreSame(leftHoldsOff ? b.off : null, b.left.Held);
+
+            var c = Room(); // a new run or the menu: nobody noted anything
+            HeldGearCarry.Restore(rig.transform);
+            Assert.IsFalse(HeldGearCarry.Holding(rig.transform));
+        }
+
         private PolearmShieldGear MakeGear(out BladeDamager polearmBlade, out BladeDamager shieldBlade, WeaponDefinition shieldDef)
         {
             var gear = rig.AddComponent<PolearmShieldGear>();

@@ -1061,6 +1061,7 @@ namespace Ronin7.Flow
                 Debug.LogError($"[RunDirector] Node {nodeId} is not reachable from {RunState.NodeIndex}; ignoring the pick.");
                 return;
             }
+            HeldGearCarry.Note(VRRig.Instance != null ? VRRig.Instance.transform : null);
             WriteRunSnapshot();
             StartSceneLoad(runArenaScene);
         }

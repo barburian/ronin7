@@ -23,6 +23,8 @@ namespace Ronin7.Player
         private BladeDamager heldBlade;
         private bool wasPressed;
         private int trackedFrames;
+        private float carryUntil = -1f; // >= 0: the held gear came in from the last room
+        private const float CarryGraceSeconds = 0.5f;
 
         /// <summary>Consecutive tracked frames needed before a held blade may deal damage again.</summary>
         internal const int ArmAfterTrackedFrames = 3;
@@ -53,12 +55,34 @@ namespace Ronin7.Player
         private void Update()
         {
             bool pressed = gripAction != null && gripAction.action != null && gripAction.action.IsPressed();
+            if (carryUntil >= 0f) pressed = CarriedGrip();
 
             if (pressed && !wasPressed && held == null) TryGrab();
             else if (!pressed && wasPressed && held != null) ReleaseHeld();
 
             wasPressed = pressed;
             GuardHeldBlade();
+        }
+
+        /// <summary>Puts gear from the last room into this hand (<see cref="HeldGearCarry"/>). It stays while the grip is squeezed;
+        /// let go during the load and it goes back to the hip.</summary>
+        internal void CarryIn(Grabbable g)
+        {
+            GrabDirect(g);
+            if (held != g) return;
+            wasPressed = true;
+            carryUntil = Time.unscaledTime + CarryGraceSeconds;
+        }
+
+        // The action was switched off and on again with the old rig, so it misses a grip that was squeezed all along: ask the
+        // controls themselves. The short grace covers a controller that reports late after a load.
+        private bool CarriedGrip()
+        {
+            bool squeezed = false;
+            if (gripAction != null && gripAction.action != null)
+                foreach (var control in gripAction.action.controls) squeezed |= control.IsPressed();
+            if (squeezed) carryUntil = 0f;
+            return squeezed || Time.unscaledTime < carryUntil;
         }
 
         /// <summary>
@@ -119,6 +143,7 @@ namespace Ronin7.Player
             held.Release(lin, ang);
             heldBlade = null;
             held = null;
+            carryUntil = -1f;
         }
     }
 }

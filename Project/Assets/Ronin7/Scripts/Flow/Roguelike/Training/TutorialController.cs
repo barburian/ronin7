@@ -159,7 +159,8 @@ namespace Ronin7.Flow
                 if (dodged) Report(TutorialAct.DodgeRed);
             }
             if (steps.Done) return;
-            if (steps.Current == TutorialAct.PickBoon) { if (boonPanel == null) OfferBoons(cam); }
+            if (steps.Current == TutorialAct.Draw && HeldGearCarry.Holding(rig)) Report(TutorialAct.Draw); // came in with it drawn
+            else if (steps.Current == TutorialAct.PickBoon) { if (boonPanel == null) OfferBoons(cam); }
             else if (room == TutorialRoom.Fight) KeepFighting();
             else if (FoeFor(steps.Current) is var foe && foe != TutorialFoe.None && !spawners[0].IsAlive) Spawn(spawners[0], foe);
         }
@@ -233,7 +234,11 @@ namespace Ronin7.Flow
             if (ArenaGeometryBuilder.GateIndexAt(at, 1, HalfExtent, gateWall) < 0) return;
             leaving = true;
             if (room == TutorialRoom.Fight) GameFlowManager.Instance.ReturnToMainMenu();
-            else GameFlowManager.Instance.LoadTutorial(room + 1);
+            else
+            {
+                HeldGearCarry.Note(VRRig.Instance.transform);
+                GameFlowManager.Instance.LoadTutorial(room + 1);
+            }
         }
 
         private void SetSigns(string text)

@@ -23,6 +23,7 @@ namespace Ronin7.Flow
             if (!rig.TryGetComponent<SpiritBladeController>(out _)) rig.AddComponent<SpiritBladeController>(); // P10-04a
             if (!rig.TryGetComponent<ShieldBashWaveController>(out _)) rig.AddComponent<ShieldBashWaveController>(); // P10-04b
             if (!rig.TryGetComponent<RapidLashController>(out _)) rig.AddComponent<RapidLashController>(); // P10-04c
+            HeldGearCarry.Restore(rig.transform);
         }
     }
 }
