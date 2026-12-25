@@ -51,8 +51,8 @@ namespace Ronin7.Core
             'B' => "<XRController>{RightHand}/secondaryButton",
             'X' => "<XRController>{LeftHand}/primaryButton",
             'Y' => "<XRController>{LeftHand}/secondaryButton",
-            'L' => "<XRController>{LeftHand}/primary2DAxisClick",
-            _ => "<XRController>{RightHand}/primary2DAxisClick",
+            'L' => "<XRController>{LeftHand}/thumbstickClicked",
+            _ => "<XRController>{RightHand}/thumbstickClicked",
         };
 
         /// <summary>Puts an action on its pair's button, cheap to call every frame. Only the button moves: the asset's Tap or Hold stays.</summary>

@@ -62,7 +62,8 @@ namespace Ronin7.Tests.EditMode
                     string press = action.bindings[last].effectiveInteractions, home = action.bindings[last].path, bound = null;
                     ControlMap.Bind(action, pair, ref bound);
                     Assert.AreEqual(home, action.bindings[last].effectivePath, name + ": the default map is the asset's own");
-                    Assert.AreEqual(home, bound, name + ": the map names the asset's own button");
+                    // Jump's own path is one no Quest controller has, so jump is off until the player moves it: switching it on is a comfort decision.
+                    if (pair != ControlPair.Jump) Assert.IsTrue(action.bindings.Any(b => b.path == bound), name + ": the map names the asset's own button");
                     var other = pair == ControlPair.SkillPanel ? ControlPair.Run : ControlPair.SkillPanel;
                     Use(ControlMap.Swap(ControlMap.Default, pair, other, false), false);
                     ControlMap.Bind(action, pair, ref bound);
@@ -74,6 +75,14 @@ namespace Ronin7.Tests.EditMode
                 }
             }
             finally { UnityEngine.Object.DestroyImmediate(input); }
+        }
+
+        /// <summary>0.19.1: an action swapped onto a stick click went dead, the path named a control the Quest controllers do not have.</summary>
+        [Test]
+        public void EveryButton_ExistsOnTheQuestControllers([ValueSource(nameof(Pairs))] ControlPair pair, [Values("OculusTouchController", "QuestTouchPlusController", "QuestProTouchController")] string layout)
+        {
+            string path = ControlMap.Path(pair, false), control = path.Substring(path.LastIndexOf('/') + 1);
+            Assert.IsTrue(InputSystem.LoadLayout(layout).controls.Any(c => c.name == control), path);
         }
 
         [Test]
