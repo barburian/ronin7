@@ -38,5 +38,36 @@ namespace Ronin7.Tests.EditMode.Roguelike.Player
             }
             finally { EditorSceneManager.ClosePreviewScene(s); }
         }
+
+        /// <summary>N14-1: the steel katana is a pair, stays inside its hitbox and has its lit edge (uv.x 0.5) on the cutting side.</summary>
+        [TestCase("RunArena")] [TestCase("Training")]
+        public void BothKatanasAreTheSameSteelBladeEdgeDown(string scene)
+        {
+            var s = EditorSceneManager.OpenPreviewScene($"Assets/Ronin7/Scenes/{scene}.unity");
+            try
+            {
+                var swords = s.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<KatanaHolster>(true)).Select(h => h.Sword.transform).ToList();
+                Assert.AreEqual(2, swords.Count);
+                foreach (var part in new[] { "Blade", "Handle", "Guard", "Kashira" })
+                {
+                    var pair = swords.Select(w => w.Find("Sword_Katana/" + part)).ToList();
+                    Assert.AreSame(pair[0].GetComponent<MeshFilter>().sharedMesh, pair[1].GetComponent<MeshFilter>().sharedMesh, part);
+                    CollectionAssert.AreEqual(pair[0].GetComponent<Renderer>().sharedMaterials, pair[1].GetComponent<Renderer>().sharedMaterials, part);
+                }
+                foreach (var w in swords)
+                {
+                    var blade = w.Find("Sword_Katana/Blade");
+                    var box = blade.GetComponent<BoxCollider>();
+                    var mesh = blade.GetComponent<MeshFilter>().sharedMesh;
+                    var room = new Bounds(box.center, box.size * 1.001f);
+                    Assert.IsTrue(room.Contains(mesh.bounds.min) && room.Contains(mesh.bounds.max), "the steel stays inside the hitbox");
+                    float Down(int i) => w.InverseTransformPoint(blade.TransformPoint(mesh.vertices[i])).y;
+                    var nearGuard = Enumerable.Range(0, mesh.vertexCount).Where(i => mesh.uv[i].y < 0.01f).ToList();
+                    float edge = nearGuard.Where(i => Mathf.Abs(mesh.uv[i].x - 0.5f) < 0.001f).Max(Down);
+                    Assert.Less(edge, nearGuard.Where(i => Mathf.Abs(mesh.uv[i].x - 0.5f) > 0.1f).Min(Down), w.name + ": the lit edge points down");
+                }
+            }
+            finally { EditorSceneManager.ClosePreviewScene(s); }
+        }
     }
 }

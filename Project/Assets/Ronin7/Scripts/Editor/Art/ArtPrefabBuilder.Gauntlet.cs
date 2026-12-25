@@ -281,6 +281,7 @@ namespace Ronin7.Editor.Art
                 EditorSceneManager.MarkSceneDirty(scene);
                 EditorSceneManager.SaveScene(scene);
             }
+            PatchKatanaLook(); // StyleKatana above put the older hilt back
         }
 
         private static bool SwapGreyboxHand(Transform greybox)

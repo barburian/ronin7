@@ -26,6 +26,8 @@ Shader "Ronin7/CyberSword"
         _EdgeFresnel("Edge Fresnel Power", Range(0.5,16)) = 5.0
         _EdgeSpeed("Energy Flow Speed", Range(0,8)) = 2.0
         _EdgePulse("Edge Pulse Amount", Range(0,1)) = 0.25
+        // N14: steel that still reads in a dark room: a fake overhead reflection times the albedo. 0 = off.
+        _Sheen("Steel Sheen", Range(0,1)) = 0
     }
 
     SubShader
@@ -47,6 +49,7 @@ Shader "Ronin7/CyberSword"
             float  _EdgeFresnel;
             float  _EdgeSpeed;
             float  _EdgePulse;
+            float  _Sheen;
         CBUFFER_END
         ENDHLSL
 
@@ -135,6 +138,7 @@ Shader "Ronin7/CyberSword"
                 half fres = pow(saturate(1.0 - saturate(dot(normalWS, V))), _EdgeFresnel);
                 half pulse = 1.0 - _EdgePulse * (0.5 - 0.5 * sin(_Time.y * 6.0));
                 half3 emission = _EmissionColor.rgb * max(band * flow, fres) * pulse;
+                emission += albedo.rgb * _Sheen * (0.3 + smoothstep(-0.2, 0.9, reflect(-V, normalWS).y));
 
                 SurfaceData surface = (SurfaceData)0;
                 surface.albedo     = albedo.rgb;
