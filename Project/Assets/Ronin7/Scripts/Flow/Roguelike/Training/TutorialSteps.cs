@@ -61,7 +61,7 @@ namespace Ronin7.Flow
             TutorialAct.DodgeRed => "RED = DODGE\nYou can not parry it. Move away",
             TutorialAct.HitOtherSide => "GOLD = HIT HERE\nCut one side, then the other",
             TutorialAct.HitAfterAttack => "GOLD = HIT NOW\nLet it attack, then cut",
-            TutorialAct.PickBoon => "PICK A BOON\nPoint and pull the TRIGGER",
+            TutorialAct.PickBoon => "PICK A BOON\nPoint and squeeze GRIP",
             TutorialAct.UseSkill => "USE A SKILL\n" + SkillText.Trigger(SkillTable.ChargedSlash, leftHanded) + ", pick one, make its move",
             TutorialAct.Win => "LAST FIGHT\nUse everything",
             _ => "TOO SLOW\nSwing faster",
