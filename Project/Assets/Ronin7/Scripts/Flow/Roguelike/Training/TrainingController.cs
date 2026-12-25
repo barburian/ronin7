@@ -57,6 +57,7 @@ namespace Ronin7.Flow
 
         private void Start()
         {
+            FindAnyObjectByType<TrainingLectern>()?.Place(halfExtent);
             if (RunState.InRun)
             {
                 Debug.LogError("[TrainingController] Started during a run; Training is not reachable from a run.", this);

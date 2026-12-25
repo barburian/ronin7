@@ -42,20 +42,10 @@ namespace Ronin7.EditorTools
             Debug.Log("[Training] Built " + TrainingScenePath);
         }
 
-        /// <summary>A17.6: centred lectern 1.8 m behind the start (rig at z=2 facing +Z), canvas turned to face the player. One primitive box.</summary>
+        /// <summary>A17.6: the screen with SPAWN, WEAPON and EXIT.</summary>
         private static void BuildLectern(TrainingController controller, Ronin7.World.TrainingSpawner spawner)
         {
             var root = new GameObject("Lectern");
-            root.transform.position = new Vector3(0f, 0f, 0.2f);
-            root.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
-            var stand = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            stand.name = "Stand";
-            Object.DestroyImmediate(stand.GetComponent<Collider>());
-            stand.transform.SetParent(root.transform, false);
-            stand.transform.localPosition = new Vector3(0f, 0.5f, 0.1f);
-            stand.transform.localScale = new Vector3(0.9f, 1f, 0.3f);
-            stand.GetComponent<Renderer>().sharedMaterial = LecternMaterial();
-
             var canvasGo = new GameObject("Lectern Canvas");
             canvasGo.transform.SetParent(root.transform, false);
             var canvas = canvasGo.AddComponent<Canvas>();
@@ -65,9 +55,7 @@ namespace Ronin7.EditorTools
             canvasGo.AddComponent<UnityEngine.XR.Interaction.Toolkit.UI.TrackedDeviceGraphicRaycaster>();
             var rt = canvas.GetComponent<RectTransform>();
             rt.sizeDelta = new Vector2(900f, 500f);
-            rt.localScale = Vector3.one * 0.001f;
-            rt.localPosition = new Vector3(0f, 1.2f, -0.06f); // just in front of the stand, tilted back like a lectern top
-            rt.localRotation = Quaternion.Euler(20f, 0f, 0f);
+            Flat(rt);
             canvasGo.AddComponent<Ronin7.Core.UiScaleFollower>();
             UiKit.Frame(canvasGo.AddComponent<Image>(), UiKit.Cyan);
 
@@ -89,14 +77,26 @@ namespace Ronin7.EditorTools
             UnityEventTools.AddPersistentListener(aliveEvent, new UnityEngine.Events.UnityAction<bool>(lectern.SetEnemyAlive));
         }
 
-        private static Material LecternMaterial()
+        /// <summary>User, 0.19.1: only a screen, no stand. <see cref="TrainingLectern.Place"/> hangs it in the corner of the room.</summary>
+        private static void Flat(Transform canvas)
         {
-            const string path = "Assets/Ronin7/Art/TrainingLectern.mat";
-            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (m != null) return m;
-            m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = new Color(0.08f, 0.1f, 0.14f) };
-            AssetDatabase.CreateAsset(m, path);
-            return m;
+            canvas.localScale = Vector3.one * 0.0025f;
+            canvas.localPosition = new Vector3(0f, 1.9f, 0f);
+            canvas.localRotation = Quaternion.identity;
+        }
+
+        /// <summary>Takes the stand out of the shipped Training scene and leaves the screen. Additive and idempotent.</summary>
+        [MenuItem("Tools/Space Samurai/Roguelike/Patch Training Screen Without Stand", priority = 521)]
+        public static void PatchTrainingScreen()
+        {
+            var scene = EditorSceneManager.OpenScene(TrainingScenePath, OpenSceneMode.Single);
+            Transform root = Object.FindAnyObjectByType<TrainingLectern>().transform, stand = root.Find("Stand");
+            if (stand == null) return;
+            Object.DestroyImmediate(stand.gameObject);
+            Flat(root.Find("Lectern Canvas"));
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            Debug.Log("[Training] Stand removed, screen kept");
         }
 
         private static TMPro.TMP_Text LecternText(RectTransform parent, string s, Vector2 pos, Vector2 size, float fontSize)
