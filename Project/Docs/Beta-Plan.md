@@ -248,9 +248,9 @@ What is there already (checked 2026-12-25): `DamageInfo` carries point, directio
 **N14 Player weapon polish (user, 2026-12-25: "they look very bad").** Proposed place: right after N8, before the talks. Looks only: reach, hitboxes, damage and grip stay as they are.
 - [x] N14-1 Katana first, as a trial: a real blade (curve, edge, ridge, pointed tip) instead of today's stretched box, better guard and wrapped handle. Pictures in the hand and on the hip at Quest settings; the user judges them before the other weapons are made. **Look chosen by the user 2026-12-25: real steel, cyan light only along the cutting edge.**
 - [x] N14-1b Trial liked (user, 2026-12-25), with two changes: slightly wider blade with a brighter edge, darker aged gold guard
-- [x] N14-2 Double Katana: a matching pair, still told apart at a glance (one cyan, one red). Built (`5d7931fe`): cyan right, red left. Open: a stronger red with a red light on the left blade
-- [x] N14-3 Polearm: a clear blade and a cleaner shaft. Built (`4266efd4`). Open: a longer blade and a chunkier collar, looks only
-- [x] N14-4 Shield: still see-through, less busy, so enemies behind it stay readable. Built (`e22b8423`): 9818 to 1520 triangles, one draw more. The user has not judged it yet; from the front it looks a bit like an empty hoop
+- [x] N14-2 Double Katana: a matching pair, still told apart at a glance (one cyan, one red). Built (`5d7931fe`): cyan right, red left. User: "i like them" (2026-12-26). Optional idea, not asked for: a stronger red with a red light on the left blade
+- [x] N14-3 Polearm: a clear blade and a cleaner shaft. Built (`4266efd4`). User: "i like them" (2026-12-26), so it stays slim
+- [x] N14-4 Shield: still see-through, less busy, so enemies behind it stay readable. Built (`e22b8423`): 9818 to 1520 triangles, one draw more. User: "i like them" (2026-12-26). Being added on the user's yes: a faint pattern near the rim and a small steel centre, so it does not look like an empty hoop
 - [ ] N14-8 Small bug found on the way: `ResistHint.cs:97` logs "Destroying components immediately is not permitted" when a blade hit shows the hint; its collider may stay and meet blades. Fix with the boon work
 - [ ] N14-5 Whip: only its handle, while the weapon is COMING SOON
 - [ ] N14-6 The weapon select cards and the encyclopedia pictures show the new models
