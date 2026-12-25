@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 5850269414680439853}
   - component: {fileID: 5914741615577251461}
   - component: {fileID: 3888919056492419217}
-  - component: {fileID: 7471125167678107477}
+  - component: {fileID: 8999026034739673891}
   m_Layer: 0
   m_Name: Rust_Wall_Valves
   m_TagString: Untagged
@@ -118,7 +118,7 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.5, y: 3.4, z: 0.71000004}
   m_Center: {x: 0, y: 1.7, z: -0.075}
---- !u!114 &7471125167678107477
+--- !u!114 &8999026034739673891
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

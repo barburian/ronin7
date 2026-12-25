@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 518143727560230828}
   - component: {fileID: 6658066708210421229}
   - component: {fileID: 2921190445468597217}
-  - component: {fileID: 974920117244238069}
+  - component: {fileID: 7941315064094717456}
   m_Layer: 0
   m_Name: Rust_Wall_Barrels
   m_TagString: Untagged
@@ -114,9 +114,9 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.2373084, y: 1.72, z: 0.9199945}
-  m_Center: {x: -0.061694264, y: 0.86, z: -0.016962692}
---- !u!114 &974920117244238069
+  m_Size: {x: 1.1764855, y: 1.72, z: 0.88393354}
+  m_Center: {x: -0.061745584, y: 0.86, z: -0.0073468834}
+--- !u!114 &7941315064094717456
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

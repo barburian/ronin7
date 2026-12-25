@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 6194740503595044033}
   - component: {fileID: 9149239725343725078}
   - component: {fileID: 2805960887760970068}
-  - component: {fileID: 6274209458811838522}
+  - component: {fileID: 4414756383181682931}
   m_Layer: 0
   m_Name: Rust_Wall_Crates
   m_TagString: Untagged
@@ -116,7 +116,7 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.4, y: 2.35, z: 0.8}
   m_Center: {x: 0, y: 1.175, z: -0.030000001}
---- !u!114 &6274209458811838522
+--- !u!114 &4414756383181682931
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

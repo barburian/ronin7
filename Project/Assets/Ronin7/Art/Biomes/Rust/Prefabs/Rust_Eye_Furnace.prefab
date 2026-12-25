@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 6575297915857154397}
   - component: {fileID: 7136301229137778717}
   - component: {fileID: 2764767961648079519}
-  - component: {fileID: 3560596942817930120}
+  - component: {fileID: 1155944751586093790}
   m_Layer: 0
   m_Name: Rust_Eye_Furnace
   m_TagString: Untagged
@@ -116,7 +116,7 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.9, y: 3, z: 0.95}
   m_Center: {x: 0, y: 1.5, z: 0.025000006}
---- !u!114 &3560596942817930120
+--- !u!114 &1155944751586093790
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

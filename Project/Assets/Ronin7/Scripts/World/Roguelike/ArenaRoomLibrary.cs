@@ -23,7 +23,7 @@ namespace Ronin7.World
             public GameObject[] propPrefabs;
 
             /// <summary>N0-12, all optional: what <see cref="RoomDressing"/> places anew in every room.</summary>
-            public GameObject[] wallProps, eyeCatchers, hangingProps, coverProps;
+            public GameObject[] wallProps, eyeCatchers, hangingProps, coverProps, smallProps;
 
             /// <summary>P5-05 baked room-shell scene names (must be in Build Settings). Empty falls back to
             /// the <see cref="ArenaGeometryBuilder"/> greybox. Footprint is encoded in the name: a shell

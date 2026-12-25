@@ -29,7 +29,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.World
                 bool lowInShell = Cover.Active.Any(c => c.name.Contains("_Cover_"));
                 bool[] shellGates = Gates(arena, half);
                 var looks = new HashSet<string>();
-                int total = 0, eyes = 0, low = 0;
+                int total = 0, eyes = 0, low = 0, small = 0;
                 for (uint seed = 1; seed <= 30; seed++)
                 {
                     RunRng a = RunRng.ForNode(seed, 1), b = RunRng.ForNode(seed, 1);
@@ -42,13 +42,20 @@ namespace Ronin7.Tests.EditMode.Roguelike.World
                     {
                         if (p.name.Contains("_Hang_")) { Assert.Greater(p.position.y, 4f, p.name); Assert.IsNull(p.GetComponentInChildren<Collider>()); continue; }
                         Vector3 at = p.position;
+                        bool slanted = Mathf.Abs(at.x) + Mathf.Abs(at.z) > 1.35f * half && Mathf.Abs(p.eulerAngles.y % 90f - 45f) < 12f;
                         if (p.name.Contains("_Cover_")) { low++; Assert.IsFalse(lowInShell); Assert.AreEqual(8f, half); Assert.That(new Vector2(at.x, at.z).magnitude, Is.InRange(3.8f, 4.1f)); continue; }
+                        if (p.name.Contains("_Small_"))
+                        {
+                            small++;
+                            Assert.IsNull(p.GetComponentInChildren<Collider>(), p.name + ": nothing to trip over");
+                            Assert.IsTrue(slanted || Mathf.Max(Mathf.Abs(at.x), Mathf.Abs(at.z)) >= half - 0.5f, $"{p.name} at {at}: small props lie at the foot of a wall");
+                            continue;
+                        }
                         total++;
                         eye |= p.name.Contains("_Eye_");
                         Assert.IsNotNull(p.GetComponent<Cover>(), p.name + ": enemies would walk through it");
                         // At a wall: past the line enemies' centres are clamped to, so the way round is always the open side.
-                        bool slanted = Mathf.Abs(at.x) + Mathf.Abs(at.z) > 1.35f * half && Mathf.Abs(p.eulerAngles.y % 90f - 45f) < 12f;
-                        Assert.IsTrue(slanted || Mathf.Max(Mathf.Abs(at.x), Mathf.Abs(at.z)) >= half - 0.5f, $"{p.name} at {at}");
+                        Assert.IsTrue(slanted || Mathf.Max(Mathf.Abs(at.x), Mathf.Abs(at.z)) >= half - 0.5f, $"{p.name} at {at} yaw {p.eulerAngles.y:0}");
                     }
                     // Nobody is fenced in: from every corner a body gets out to the middle of the room.
                     var solid = root.GetComponentsInChildren<Cover>();
@@ -62,16 +69,18 @@ namespace Ronin7.Tests.EditMode.Roguelike.World
                     if (eye) eyes++;
                     Physics.SyncTransforms();
                     bool[] gates = Gates(arena, half);
-                    Assert.LessOrEqual(Enumerable.Range(0, 4).Count(w => shellGates[w] && !gates[w]), 1, "seed " + seed + ": gates blocked");
-                    Assert.AreEqual(shellGates[0], gates[0], "north is the fallback");
+                    Assert.LessOrEqual(Enumerable.Range(0, 4).Count(w => shellGates[w] && !gates[w]), 1, "seed " + seed + ": gates blocked " + Look(root));
+                    Assert.AreEqual(shellGates[0], gates[0], $"seed {seed}: north is the fallback {Look(root)}");
                     Object.DestroyImmediate(root.gameObject);
                     var again = RoomDressing.Place(arena, biome, half, true, ref b);
                     Assert.AreEqual(look, Look(again), "same seed, same room");
                     Object.DestroyImmediate(again.gameObject);
                 }
-                Debug.Log($"[RoomDressing] {room}: {total / 30f:0.0} props a room, {eyes} of 30 with a big one, {low} with low cover");
+                Debug.Log($"[RoomDressing] {room}: {total / 30f:0.0} props a room, {small / 30f:0.0} small, {eyes} of 30 with a big one, {low} with low cover");
                 Assert.AreEqual(30, looks.Count, "no two alike");
                 Assert.Greater(total, 30 * 3, "bare");
+                Assert.Greater(small, 30, "no small props");
+                Assert.GreaterOrEqual(eyes, 25, "a big piece in practically every room");
             }
             finally
             {

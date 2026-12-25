@@ -81,6 +81,7 @@ namespace Ronin7.Editor.Art
         public static readonly BiomeKit Program = new BiomeKit
         {
             Name = "Program",
+            Extra = new[] { new Color(0.12f, 0.5f, 0.62f), new Color(0.5f, 0.55f, 0.62f), new Color(0.12f, 0.15f, 0.2f), new Color(0.4f, 2.6f, 3.4f) },
             Root = ProgramRoot,
             SlotMaterials = new[]
             {
@@ -178,6 +179,7 @@ namespace Ronin7.Editor.Art
         public static readonly BiomeKit Garden = new BiomeKit
         {
             Name = "Garden",
+            Extra = new[] { new Color(0.55f, 0.57f, 0.52f), new Color(0.2f, 0.5f, 0.2f), new Color(0.3f, 0.2f, 0.13f), new Color(0.7f, 3f, 1.3f) },
             Root = GardenRoot,
             SlotMaterials = new[]
             {
@@ -230,6 +232,7 @@ namespace Ronin7.Editor.Art
         public static readonly BiomeKit IronDojo = new BiomeKit
         {
             Name = "IronDojo",
+            Extra = new[] { new Color(0.68f, 0.09f, 0.08f), new Color(0.86f, 0.8f, 0.68f), new Color(0.16f, 0.1f, 0.08f), new Color(4f, 1.5f, 0.5f) },
             Root = IronDojoRoot,
             SlotMaterials = new[]
             {
@@ -297,6 +300,7 @@ namespace Ronin7.Editor.Art
         public static readonly BiomeKit BoneCanyon = new BiomeKit
         {
             Name = "BoneCanyon",
+            Extra = new[] { new Color(0.88f, 0.82f, 0.68f), new Color(0.68f, 0.4f, 0.24f), new Color(0.36f, 0.25f, 0.17f), new Color(3f, 1.7f, 0.6f) },
             TrimPng = BoneCanyonTrimPng,
             Root = BoneCanyonRoot,
             SlotMaterials = new[]
@@ -363,6 +367,7 @@ namespace Ronin7.Editor.Art
         public static readonly BiomeKit NinefoldMines = new BiomeKit
         {
             Name = "NinefoldMines",
+            Extra = new[] { new Color(0.52f, 0.28f, 0.85f), new Color(0.42f, 0.36f, 0.44f), new Color(0.24f, 0.17f, 0.15f), new Color(2.3f, 0.9f, 4f) },
             TrimPng = NinefoldTrimPng,
             Root = NinefoldRoot,
             SlotMaterials = new[]
@@ -461,6 +466,7 @@ namespace Ronin7.Editor.Art
         public static readonly BiomeKit Velorum = new BiomeKit
         {
             Name = "Velorum",
+            Extra = new[] { new Color(0.9f, 0.65f, 0.22f), new Color(0.42f, 0.08f, 0.3f), new Color(0.15f, 0.08f, 0.14f), new Color(4f, 1.1f, 2.6f) },
             Root = VelorumRoot,
             SlotMaterials = new[]
             {
@@ -503,6 +509,7 @@ namespace Ronin7.Editor.Art
         public static readonly BiomeKit Tide = new BiomeKit
         {
             Name = "Tide",
+            Extra = new[] { new Color(0.85f, 0.42f, 0.2f), new Color(0.72f, 0.55f, 0.25f), new Color(0.13f, 0.22f, 0.32f), new Color(0.4f, 1.7f, 3.8f) },
             Root = TideRoot,
             SlotMaterials = new[]
             {
@@ -546,6 +553,7 @@ namespace Ronin7.Editor.Art
         public static readonly BiomeKit ObsidianThrone = new BiomeKit
         {
             Name = "ObsidianThrone",
+            Extra = new[] { new Color(0.62f, 0.07f, 0.08f), new Color(0.2f, 0.18f, 0.23f), new Color(0.09f, 0.08f, 0.1f), new Color(4.2f, 0.6f, 0.35f) },
             TrimPng = ObsidianTrimPng,
             Root = ThroneRoot,
             SlotMaterials = new[]
@@ -2240,8 +2248,13 @@ namespace Ronin7.Editor.Art
             return _v.Count - 1;
         }
 
+        /// <summary>Set: every slot drawn goes through it (a Rust piece in another sector's colours).</summary>
+        public Func<KitSlot, KitSlot> Swap;
+        public Bounds Bounds { get { var b = new Bounds(_v[0], Vector3.zero); foreach (var p in _v) b.Encapsulate(p); return b; } }
+
         private void Tri(int a, int b, int c, KitSlot s)
         {
+            if (Swap != null) s = Swap(s);
             if (!_tris.TryGetValue(s, out var list)) _tris[s] = list = new List<int>();
             var want = _n[a] + _n[b] + _n[c];
             if (Vector3.Dot(Vector3.Cross(_v[b] - _v[a], _v[c] - _v[a]), want) < 0) (b, c) = (c, b);
@@ -2254,10 +2267,72 @@ namespace Ronin7.Editor.Art
             Tri(a, b, c, s); Tri(a, c, d, s);
         }
 
+        /// <summary>For props seen from close by: boxes get bevelled edges, the kit's 8-sided rounds become smooth ones.</summary>
+        public bool Fine;
+
+        private void FineBox(Vector3 c, Vector3 h, float b, KitSlot s, Vector2 tile, Vector2 off)
+        {
+            for (int axis = 0; axis < 3; axis++)
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    int u = (axis + 1) % 3, w = (axis + 2) % 3;
+                    int across = axis == 0 ? 2 : 0, up = axis == 1 ? 2 : 1; // the same planar mapping as Box
+                    Vector2 Uv(Vector3 p) => new Vector2(p[across] / tile.x + off.x, p[up] / tile.y + off.y);
+                    Vector3 P(float a, float e, float f, int free = -1) { var p = c; p[axis] += side * a; p[u] += e; p[w] += f; return p; }
+                    var n = Vector3.zero; n[axis] = side;
+                    float hu = h[u] - b, hw = h[w] - b;
+                    Quad(P(h[axis], -hu, -hw), P(h[axis], -hu, hw), P(h[axis], hu, hw), P(h[axis], hu, -hw), n, s, Uv);
+                    foreach (float e in new[] { -1f, 1f }) // the four edges along w, shared with the next axis
+                    {
+                        var m = n; m[u] = e;
+                        Quad(P(h[axis], e * hu, -hw), P(h[axis], e * hu, hw), P(h[axis] - b, e * h[u], hw), P(h[axis] - b, e * h[u], -hw), m.normalized, s, Uv);
+                        if (axis != 0) continue;
+                        foreach (float f in new[] { -1f, 1f })
+                        {
+                            var k = new Vector3(side, e, f).normalized;
+                            Vector3 p0 = P(h.x, e * hu, f * hw), p1 = P(h.x - b, e * h.y, f * hw), p2 = P(h.x - b, e * hu, f * h.z);
+                            Tri(Vert(p0, k, Uv(p0)), Vert(p1, k, Uv(p1)), Vert(p2, k, Uv(p2)), s);
+                        }
+                    }
+                }
+        }
+
+        private static bool IsRound(Vector2[] o) => o.Length == 8 && o[1].x - o[0].x > 0.5f * o[1].x;
+
+        /// <summary>Smooth lathe: (radius, height) rings from the bottom up, both ends closed.</summary>
+        public void Lathe(KitSlot s, float tile, params (float r, float y)[] rings)
+        {
+            float widest = 0; foreach (var g in rings) widest = Mathf.Max(widest, g.r);
+            int sides = widest < 0.04f ? 6 : widest < 0.09f ? 8 : widest < 0.3f ? 14 : 20;
+            for (int k = 0; k + 1 < rings.Length; k++)
+            {
+                var (r0, y0) = rings[k]; var (r1, y1) = rings[k + 1];
+                Vector2 Slope(int q) => new Vector2(rings[q + 1].y - rings[q].y, rings[q].r - rings[q + 1].r).normalized; // out, up
+                Vector2 Bend(int q) => q < 0 || q + 2 > rings.Length || Vector2.Angle(Slope(q), Slope(k)) > 40 ? Slope(k) : (Slope(q) + Slope(k)).normalized; // gentle bends are round, sharp ones stay edges
+                Vector2 low = Bend(k - 1), high = Bend(k + 1);
+                int first = _v.Count;
+                for (int i = 0; i <= sides; i++)
+                {
+                    float a = i * 2 * Mathf.PI / sides, x = Mathf.Cos(a), z = Mathf.Sin(a), run = i * 2 * Mathf.PI / sides * widest / tile;
+                    Vert(new Vector3(x * r0, y0, z * r0), new Vector3(x * low.x, low.y, z * low.x), new Vector2(run, y0 / tile)); Vert(new Vector3(x * r1, y1, z * r1), new Vector3(x * high.x, high.y, z * high.x), new Vector2(run, y1 / tile));
+                }
+                for (int i = 0; i < sides; i++) { int a = first + 2 * i; Tri(a, a + 1, a + 3, s); Tri(a, a + 3, a + 2, s); }
+            }
+            foreach (var (g, n) in new[] { (rings[0], Vector3.down), (rings[rings.Length - 1], Vector3.up) })
+            {
+                if (g.r < 0.004f) continue;
+                int first = _v.Count;
+                for (int i = 0; i < sides; i++) { float a = i * 2 * Mathf.PI / sides; Vert(new Vector3(g.r * Mathf.Cos(a), g.y, g.r * Mathf.Sin(a)), n, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (g.r / tile)); }
+                for (int i = 1; i + 1 < sides; i++) Tri(first, first + i, first + i + 1, s);
+            }
+        }
+
         /// <summary>Axis-aligned box (12 tris). UV = local planar projection / tile metres + offset.</summary>
         public void Box(Vector3 min, Vector3 max, KitSlot s, Vector2 tile, Vector2 off = default)
         {
             Vector3 c = (min + max) / 2, h = (max - min) / 2;
+            float thin = Mathf.Min(h.x, Mathf.Min(h.y, h.z));
+            if (Fine && thin > 0.018f) { FineBox(c, h, Mathf.Min(0.016f, thin * 0.3f), s, tile, off); return; }
             foreach (var n in new[] { Vector3.right, Vector3.left, Vector3.up, Vector3.down, Vector3.forward, Vector3.back })
             {
                 Vector3 u = n.y != 0 ? Vector3.right : n.x != 0 ? Vector3.forward : Vector3.right;
@@ -2271,6 +2346,12 @@ namespace Ronin7.Editor.Art
         /// <summary>Vertical prism from a convex XZ outline, flat-shaded, with capped ends.</summary>
         public void Prism(Vector2[] o, float y0, float y1, KitSlot s, float tile)
         {
+            if (Fine && IsRound(o))
+            {
+                float r = o[1].x, b = Mathf.Min(0.014f, 0.2f * r);
+                if (y1 - y0 > 0.08f && r > 0.06f) Lathe(s, tile, (r - b, y0), (r, y0 + b), (r, y1 - b), (r - b, y1)); else Lathe(s, tile, (r, y0), (r, y1));
+                return;
+            }
             float run = 0;
             for (int i = 0; i < o.Length; i++)
             {
@@ -2288,6 +2369,29 @@ namespace Ronin7.Editor.Art
             {
                 int first = _v.Count;
                 foreach (var p in o) Vert(new Vector3(p.x, y, p.y), n, p / tile);
+                for (int i = 1; i + 1 < o.Length; i++) Tri(first, first + i, first + i + 1, s);
+            }
+        }
+
+        /// <summary>A <see cref="Prism"/> whose top outline is <paramref name="top"/> times the bottom one.</summary>
+        public void Taper(Vector2[] o, float y0, float y1, float top, KitSlot s, float tile)
+        {
+            if (Fine && IsRound(o)) { Lathe(s, tile, (o[1].x, y0), (o[1].x * top, y1)); return; }
+            float run = 0;
+            for (int i = 0; i < o.Length; i++)
+            {
+                Vector2 a = o[i], b = o[(i + 1) % o.Length];
+                Vector3 a0 = new Vector3(a.x, y0, a.y), b0 = new Vector3(b.x, y0, b.y), a1 = new Vector3(a.x * top, y1, a.y * top), b1 = new Vector3(b.x * top, y1, b.y * top);
+                var n = Vector3.Cross(b0 - a0, a1 - a0).normalized;
+                if (n.x * (a.x + b.x) + n.z * (a.y + b.y) < 0) n = -n;
+                float r0 = run, r1 = run += (b - a).magnitude;
+                int p0 = Vert(a0, n, new Vector2(r0 / tile, y0 / tile)), p1 = Vert(a1, n, new Vector2(r0 / tile, y1 / tile)), p2 = Vert(b1, n, new Vector2(r1 / tile, y1 / tile)), p3 = Vert(b0, n, new Vector2(r1 / tile, y0 / tile));
+                Tri(p0, p1, p2, s); Tri(p0, p2, p3, s);
+            }
+            foreach (var (y, k, n) in new[] { (y1, top, Vector3.up), (y0, 1f, Vector3.down) })
+            {
+                int first = _v.Count;
+                foreach (var p in o) Vert(new Vector3(p.x * k, y, p.y * k), n, p / tile);
                 for (int i = 1; i + 1 < o.Length; i++) Tri(first, first + i, first + i + 1, s);
             }
         }

@@ -188,6 +188,102 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Ronin7/Scenes/Rooms/Rust/Room_Rust_05_11m.unity
     guid: fc288de16c0d4ec409258205fbd2d8b0
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/IronDojo/Room_IronDojo_04_8m.unity
+    guid: 2da81552f68ccc348acd9ad368db703e
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/IronDojo/Room_IronDojo_04_11m.unity
+    guid: f037c9fedb3b5bc45a0fdcc64365ea02
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/IronDojo/Room_IronDojo_05_8m.unity
+    guid: 472b25c528610d1498519b7c2535032f
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/IronDojo/Room_IronDojo_05_11m.unity
+    guid: 4ee9520226a84324b8c8eba99a926380
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/Program/Room_Program_04_8m.unity
+    guid: 23d9752ca7b8d76499a2b265d0c7f64f
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/Program/Room_Program_04_11m.unity
+    guid: e643a9d9da002c4408b3bdf840dcf712
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/Program/Room_Program_05_8m.unity
+    guid: 796d51e8cb82b34418fca7103658069d
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/Program/Room_Program_05_11m.unity
+    guid: 807d3264d2ab30d4a8b58ee6e48cba41
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/Garden/Room_Garden_04_8m.unity
+    guid: e25522bc072980b4a881e6324a9cb9cd
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/Garden/Room_Garden_04_11m.unity
+    guid: 6c1dd4e4e0169a047b9fd3cd1699b28c
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/Garden/Room_Garden_05_8m.unity
+    guid: a1dc48241495eea4d9ee581769e64a56
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/Garden/Room_Garden_05_11m.unity
+    guid: 4941afcb82825314b8a96d758909b562
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/BoneCanyon/Room_BoneCanyon_04_8m.unity
+    guid: 9ce5b91accc968c4a80f8f95f5df8e82
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/BoneCanyon/Room_BoneCanyon_04_11m.unity
+    guid: bc91ecb3ce1207841a3f134817fc1bb0
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/BoneCanyon/Room_BoneCanyon_05_8m.unity
+    guid: 3f7dc02440b68e2439aef4e5f4c9eeaf
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/BoneCanyon/Room_BoneCanyon_05_11m.unity
+    guid: da756041b33715d44b4e45b9971fa3b6
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/NinefoldMines/Room_NinefoldMines_04_8m.unity
+    guid: 8ba0a687e1cb8274fbeea06a2199e363
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/NinefoldMines/Room_NinefoldMines_04_11m.unity
+    guid: 23c1ae9d891a15545960900cf3f51956
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/NinefoldMines/Room_NinefoldMines_05_8m.unity
+    guid: 26f6f906f1c5025458a952fecabd4a58
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/NinefoldMines/Room_NinefoldMines_05_11m.unity
+    guid: 87f2b17bedd293e4cba6b590714c96f2
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/Velorum/Room_Velorum_04_8m.unity
+    guid: b247c3872db82d9409c537b3395e7156
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/Velorum/Room_Velorum_04_11m.unity
+    guid: 639d175d3ac9fa549ac7b358757f4fc9
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/Velorum/Room_Velorum_05_8m.unity
+    guid: ed834730d8833c54f811a1a531dd5b67
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/Velorum/Room_Velorum_05_11m.unity
+    guid: 48bf21a3080623b4e8c30365b80df152
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/Tide/Room_Tide_04_8m.unity
+    guid: 4bbabed134a967e438b473132b35b49d
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/Tide/Room_Tide_04_11m.unity
+    guid: 03ba8ca9f4ee0504481446e42db91cbf
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/Tide/Room_Tide_05_8m.unity
+    guid: d0c1a35ae315033489e78b0564f5065a
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/Tide/Room_Tide_05_11m.unity
+    guid: a5318d8d7894b054f9b077b7bebc6439
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/ObsidianThrone/Room_ObsidianThrone_04_8m.unity
+    guid: 1829f69e64c1d7840be8c7792470c558
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/ObsidianThrone/Room_ObsidianThrone_04_11m.unity
+    guid: 934fd075ab9cf1d4b8590401f3e27763
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/ObsidianThrone/Room_ObsidianThrone_05_8m.unity
+    guid: 88302abf45b1555488385edfe6f92843
+  - enabled: 1
+    path: Assets/Ronin7/Scenes/Rooms/ObsidianThrone/Room_ObsidianThrone_05_11m.unity
+    guid: 59a6d319d6cfbb849b01a401eeecb672
   m_configObjects:
     Unity.XR.Oculus.Settings: {fileID: 11400000, guid: 9b706728c01987b43bdf3acac015b69a, type: 2}
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}

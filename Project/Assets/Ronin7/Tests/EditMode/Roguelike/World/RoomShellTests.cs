@@ -56,9 +56,15 @@ namespace Ronin7.Tests.EditMode.Roguelike.World
             Assert.AreEqual(designs, seen.Count, "every design turns up");
         }
 
-        [TestCase("program", "Program", 6)]
+        [TestCase("program", "Program", 10)]
         [TestCase("rust", "Rust", 10)]
-        [TestCase("garden", "Garden", 6)]
+        [TestCase("garden", "Garden", 10)]
+        [TestCase("irondojo", "IronDojo", 10)]
+        [TestCase("bonecanyon", "BoneCanyon", 10)]
+        [TestCase("ninefold", "NinefoldMines", 10)]
+        [TestCase("velorum", "Velorum", 10)]
+        [TestCase("tide", "Tide", 10)]
+        [TestCase("obsidianthrone", "ObsidianThrone", 10)]
         public void BiomeShells_NamesEncodeShellFootprints(string id, string folder, int count)
         {
             var library = AssetDatabase.LoadAssetAtPath<ArenaRoomLibrary>("Assets/Ronin7/Data/Roguelike/ArenaRoomLibrary.asset");

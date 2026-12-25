@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 5292720302949510895}
   - component: {fileID: 2903446457499843512}
   - component: {fileID: 6244986126406112039}
-  - component: {fileID: 1773185861140268291}
+  - component: {fileID: 4032108270976781967}
   m_Layer: 0
   m_Name: Rust_Wall_Locker
   m_TagString: Untagged
@@ -116,9 +116,9 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.235318, y: 2.05, z: 0.7630273}
-  m_Center: {x: -0.017658949, y: 1.025, z: -0.06848633}
---- !u!114 &1773185861140268291
+  m_Size: {x: 1.2325011, y: 2.05, z: 0.7602105}
+  m_Center: {x: -0.01625055, y: 1.025, z: -0.069894746}
+--- !u!114 &4032108270976781967
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

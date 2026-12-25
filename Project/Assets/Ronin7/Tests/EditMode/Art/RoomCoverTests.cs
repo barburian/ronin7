@@ -13,7 +13,8 @@ namespace Ronin7.Tests.EditMode.Art
     /// <summary>The low cover standing in the shipped rooms: never against a wall, a gate, a hazard or the player's arrival spot.</summary>
     public class RoomCoverTests
     {
-        private static IEnumerable<string> Patched => RoomShellBuilder.CoverSpots.Select(s => RoomShellBuilder.ScenePath(s.kit, s.layout, 8)).Distinct();
+        private static IEnumerable<string> Patched => RoomShellBuilder.CoverSpots.Select(s => s.kit).Distinct()
+            .SelectMany(k => Enumerable.Range(1, RoomShellBuilder.Layouts(k)).Where(l => RoomShellBuilder.CoverFor(k, l).Length > 0).Select(l => RoomShellBuilder.ScenePath(k, l, 8)));
 
         [Test] public void OnlyThePlannedRoomsHaveCover()
         {
@@ -33,7 +34,7 @@ namespace Ronin7.Tests.EditMode.Art
                 var all = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Collider>(true)).ToArray();
                 Assert.IsEmpty(all.OfType<MeshCollider>());
                 var covers = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Cover>(true)).Where(c => c.name.Contains("_Cover_")).ToArray(); // not the silo's corner keep-outs
-                Assert.AreEqual(RoomShellBuilder.CoverSpots.Count(s => RoomShellBuilder.ScenePath(s.kit, s.layout, 8) == path), covers.Length);
+                Assert.AreEqual(RoomShellBuilder.CoverSpots.Select(s => s.kit).Distinct().Sum(k => Enumerable.Range(1, RoomShellBuilder.Layouts(k)).Where(l => RoomShellBuilder.ScenePath(k, l, 8) == path).Sum(l => RoomShellBuilder.CoverFor(k, l).Length)), covers.Length);
                 var mine = all.Where(c => c.GetComponentInParent<Cover>() != null).ToArray();
                 Physics.SyncTransforms();
 

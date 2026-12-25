@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 7789723215822162955}
   - component: {fileID: 3028914500925556573}
   - component: {fileID: 7723373893780170520}
-  - component: {fileID: 5681888124266761510}
+  - component: {fileID: 1328777675941958901}
   m_Layer: 0
   m_Name: Rust_Wall_Scrap
   m_TagString: Untagged
@@ -115,9 +115,9 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.5, y: 1.1857207, z: 0.80215347}
-  m_Center: {x: 0, y: 0.5094358, z: -0.10107672}
---- !u!114 &5681888124266761510
+  m_Size: {x: 1.5, y: 1.165639, z: 0.7918631}
+  m_Center: {x: 0, y: 0.51182395, z: -0.09593153}
+--- !u!114 &1328777675941958901
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

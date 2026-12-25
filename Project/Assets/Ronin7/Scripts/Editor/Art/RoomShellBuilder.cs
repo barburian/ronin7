@@ -22,7 +22,7 @@ namespace Ronin7.Editor.Art
         public static readonly int[] Footprints = { 8, 11 };
         public const int LayoutCount = 3;
         /// <summary>N0-14: layouts 4 (bridge between two open pits) and 5 (tall eight-sided silo) exist for these kits so far.</summary>
-        public static int Layouts(BiomeKit kit) => kit == BiomeKitBuilder.Rust ? 5 : LayoutCount;
+        public static int Layouts(BiomeKit kit) => kit.Extra != null ? 5 : LayoutCount;
         private const float WallH = 4.5f, WallT = 0.5f, KitWallW = 4f, BarY = 3.6f;
         private const float LightmapScale = 0.6f, FarLightmapScale = 0.3f; // far: pit and upper storey, never close to the eye
         private static readonly Color Sodium = new Color(1f, 0.6f, 0.22f);
@@ -46,6 +46,18 @@ namespace Ronin7.Editor.Art
 
         [MenuItem("Tools/Space Samurai/Art/Build Room Shells/Rust New Rooms 04 + 05", priority = 21)]
         public static void BuildRustNewMenu() => BuildNewLayouts(BiomeKitBuilder.Rust, "rust");
+
+        [MenuItem("Tools/Space Samurai/Art/Build Room Shells/Other Sectors New Rooms 04 + 05", priority = 21)]
+        public static void BuildOtherNewMenu()
+        {
+            foreach (var (kit, id) in NewSectors) BuildNewLayouts(kit, id);
+        }
+
+        public static readonly (BiomeKit kit, string id)[] NewSectors =
+        {
+            (BiomeKitBuilder.Program, "program"), (BiomeKitBuilder.Garden, "garden"), (BiomeKitBuilder.IronDojo, "irondojo"), (BiomeKitBuilder.BoneCanyon, "bonecanyon"),
+            (BiomeKitBuilder.NinefoldMines, "ninefold"), (BiomeKitBuilder.Velorum, "velorum"), (BiomeKitBuilder.Tide, "tide"), (BiomeKitBuilder.ObsidianThrone, "obsidianthrone"),
+        };
 
         [MenuItem("Tools/Space Samurai/Art/Build Room Shells/Rust", priority = 21)]
         public static void BuildRustMenu() => BuildAll(BiomeKitBuilder.Rust, "rust");
@@ -342,7 +354,7 @@ namespace Ronin7.Editor.Art
                     b.roomScenes = names.ToArray();
                     GameObject[] Set(string prefix) => System.Array.ConvertAll(System.Array.FindAll(BiomeKitBuilder.DressingPieces(kit), p => p.Name.StartsWith(prefix)),
                         p => AssetDatabase.LoadAssetAtPath<GameObject>(kit.PrefabPath(p)));
-                    b.wallProps = Set("Wall_"); b.eyeCatchers = Set("Eye_"); b.hangingProps = Set("Hang_");
+                    b.wallProps = Set("Wall_"); b.eyeCatchers = Set("Eye_"); b.hangingProps = Set("Hang_"); b.smallProps = Set("Small_");
                     if (b.wallProps.Length > 0) b.coverProps = System.Array.ConvertAll(BiomeKitBuilder.CoverPieces(kit), p => AssetDatabase.LoadAssetAtPath<GameObject>(kit.PrefabPath(p)));
                 }
             EditorUtility.SetDirty(lib);
@@ -497,6 +509,7 @@ namespace Ronin7.Editor.Art
             (BiomeKitBuilder.Rust, 4, "Cover_Wall", new Vector3(0.8f, 0, -3.9f), 8),
             (BiomeKitBuilder.Rust, 5, "Cover_Pillar", new Vector3(-3.8f, 0, 0.5f), 0),
             (BiomeKitBuilder.Garden, 2, "Cover_Wall", new Vector3(-3.8f, 0, 0.7f), 100),
+            (BiomeKitBuilder.Garden, 4, "Cover_Wall", new Vector3(-3.8f, 0, 0.7f), 100), // Rust's spot is a pollen cloud here
             (BiomeKitBuilder.IronDojo, 1, "Cover_Pillar", new Vector3(3.8f, 0, 0.4f), 0),
             (BiomeKitBuilder.IronDojo, 1, "Cover_Pillar", new Vector3(-3.8f, 0, -0.4f), 0),
             (BiomeKitBuilder.BoneCanyon, 1, "Cover_Pillar", new Vector3(0.7f, 0, 3.9f), 25),
@@ -508,6 +521,13 @@ namespace Ronin7.Editor.Art
             (BiomeKitBuilder.ObsidianThrone, 1, "Cover_Wall", new Vector3(-0.9f, 0, 3.9f), 170),
         };
 
+        /// <summary>Rust's 4 and 5 count for every sector without its own: the same rooms.</summary>
+        internal static (BiomeKit kit, int layout, string piece, Vector3 pos, float yaw)[] CoverFor(BiomeKit kit, int layout)
+        {
+            var own = System.Array.FindAll(CoverSpots, c => c.layout == layout && c.kit == kit);
+            return own.Length > 0 || layout <= LayoutCount ? own : System.Array.FindAll(CoverSpots, c => c.layout == layout && c.kit == BiomeKitBuilder.Rust);
+        }
+
         /// <summary>Stands the room's cover from <see cref="CoverSpots"/>. Probe-lit, so no re-bake. Returns the pieces added (0 when the
         /// room has none planned or already has them).</summary>
         public static int ApplyCover(BiomeKit kit, int layout, int half, Transform shell)
@@ -515,8 +535,7 @@ namespace Ronin7.Editor.Art
             if (half != 8 || shell.GetComponentsInChildren<Ronin7.Core.Cover>(true).Length > (layout == 5 ? 4 : 0)) return 0; // layout 5: the corner keep-outs
             kitPrefabs = kit;
             int n = 0;
-            foreach (var c in CoverSpots)
-                if (c.kit == kit && c.layout == layout) { Place(c.piece, shell, c.pos, c.yaw); n++; }
+            foreach (var c in CoverFor(kit, layout)) { Place(c.piece, shell, c.pos, c.yaw); n++; }
             return n;
         }
 

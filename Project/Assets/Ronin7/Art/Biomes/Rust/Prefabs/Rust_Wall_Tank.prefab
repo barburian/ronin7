@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 8827829468242722053}
   - component: {fileID: 8373253598522485034}
   - component: {fileID: 4494302731487565662}
-  - component: {fileID: 4528401868052487915}
+  - component: {fileID: 6806232392200506968}
   m_Layer: 0
   m_Name: Rust_Wall_Tank
   m_TagString: Untagged
@@ -117,7 +117,7 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.3, y: 3.3, z: 0.9}
   m_Center: {x: 0, y: 1.65, z: 0}
---- !u!114 &4528401868052487915
+--- !u!114 &6806232392200506968
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

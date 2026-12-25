@@ -7,7 +7,11 @@ namespace Ronin7.Editor.Art
     /// <summary>N0-14 pieces only the room layouts 4 and 5 use, and the N0-12 dressing that is placed anew in every room.</summary>
     public static partial class BiomeKitBuilder
     {
-        public static KitPiece[] RoomPieces(BiomeKit kit) => new[]
+        /// <summary>Layouts 4 and 5. The silo's girders are Rust's gantry, which only Rust's own kit has.</summary>
+        public static KitPiece[] RoomPieces(BiomeKit kit) => kit == Rust ? NewPieces(kit) : System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Append(NewPieces(kit),
+            new KitPiece { Name = "Gantry_Beam", Size = V(4, 0.6f, 0.4f), MaxTris = 200, Build = GantryBeam }));
+
+        private static KitPiece[] NewPieces(BiomeKit kit) => new[]
         {
             new KitPiece { Name = "Rail", Size = V(4, 1.95f, 0.25f), MaxTris = 300, Build = m =>
             {
@@ -56,7 +60,7 @@ namespace Ronin7.Editor.Art
                 m.Box(V(-0.62f, 0, 0.9f), V(0.62f, 6.62f, 1.02f), KitSlot.Flow, tile);
                 m.Box(V(-0.3f, 0, 1.02f), V(0.22f, 6.6f, 1.05f), KitSlot.Flow, tile, new Vector2(0.4f, 0.3f));
             } },
-            new KitPiece { Name = "Centre", Size = V(2.6f, 3.9f, 2.6f), MaxTris = 700, Build = Ladle },
+            new KitPiece { Name = "Centre", Size = kit == Rust ? V(2.6f, 3.9f, 2.6f) : Measure(Sharp(m => KitCentre(kit, m))), MaxTris = 4000, Build = m => { m.Fine = kit != Rust; if (kit == Rust) Ladle(m); else KitCentre(kit, m); } },
         };
 
         /// <summary>Rust: a foundry ladle on two hangers, molten metal at the rim and glowing seams low on its sides. Pivot = bottom centre.</summary>
@@ -82,9 +86,9 @@ namespace Ronin7.Editor.Art
         }
 
         /// <summary>N0-12. Wall = stands on the floor against a wall (0.9 m deep, front +Z). Eye = the rare big one. Hang = from the roof frame down.</summary>
-        public static KitPiece[] DressingPieces(BiomeKit kit) => kit == Rust ? RustDressing : new KitPiece[0];
+        public static KitPiece[] DressingPieces(BiomeKit kit) => KitDressing(kit);
 
-        private static KitPiece Dress(string name, Vector3 size, Action<KitMesh> build) => new KitPiece { Name = name, Size = size, MaxTris = 900, Build = build };
+        private static KitPiece Dress(string name, Vector3 size, Action<KitMesh> build) => new KitPiece { Name = name, Size = size, MaxTris = 2600, Build = m => { m.Fine = true; build(m); } };
 
         private static void Drum(KitMesh m, float x, float y, float z, float r, float h, KitSlot s, float tilt = 0)
         {
@@ -224,12 +228,13 @@ namespace Ronin7.Editor.Art
                 {
                     System.IO.File.WriteAllBytes(png, flow ? FlowPng(kit.Extra[i]) : PaintPng());
                     AssetDatabase.ImportAsset(png);
+                    if (!flow && AssetImporter.GetAtPath(png) is TextureImporter ti && ti.wrapMode != TextureWrapMode.Mirror) { ti.wrapMode = TextureWrapMode.Mirror; ti.anisoLevel = 4; ti.SaveAndReimport(); }
                 }
                 var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(png);
                 var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
                 if (mat == null) AssetDatabase.CreateAsset(mat = new Material(Shader.Find("Universal Render Pipeline/Lit")), path);
                 mat.SetTexture("_BaseMap", tex);
-                mat.SetColor("_BaseColor", flow ? new Color(0.25f, 0.12f, 0.08f) : kit.Extra[i]);
+                mat.SetColor("_BaseColor", flow ? (kit == Rust ? new Color(0.25f, 0.12f, 0.08f) : kit.Extra[i] * (0.25f / kit.Extra[i].maxColorComponent)) : kit.Extra[i]);
                 mat.SetFloat("_Metallic", 0);
                 mat.SetFloat("_Smoothness", 0.3f);
                 if (flow)
@@ -245,24 +250,43 @@ namespace Ronin7.Editor.Art
 
         private static float Fbm(float x, float y) => (Mathf.PerlinNoise(x, y) + 0.5f * Mathf.PerlinNoise(x * 2.1f + 7, y * 2.1f + 3) + 0.25f * Mathf.PerlinNoise(x * 4.3f + 1, y * 4.3f + 9)) / 1.75f;
 
-        private static byte[] Png(Func<float, float, Color> at)
+        private static byte[] Png(int size, Func<float, float, Color> at)
         {
-            var t = new Texture2D(256, 256, TextureFormat.RGB24, false);
-            for (int y = 0; y < 256; y++) for (int x = 0; x < 256; x++) t.SetPixel(x, y, at(x / 256f, y / 256f));
+            var t = new Texture2D(size, size, TextureFormat.RGB24, false);
+            for (int y = 0; y < size; y++) for (int x = 0; x < size; x++) t.SetPixel(x, y, at(x / (float)size, y / (float)size));
             var png = t.EncodeToPNG();
             UnityEngine.Object.DestroyImmediate(t);
             return png;
         }
 
-        /// <summary>Worn paint, near white so the material colour shows: soft dirt, dark chips.</summary>
-        private static byte[] PaintPng() => Png((u, v) =>
+        /// <summary>Worn paint, near white so the material colour shows: grain, streaks, scratches, and chips with a hard bright rim. Mirrored, so it has no seams.</summary>
+        private static byte[] PaintPng()
         {
-            float dirt = Mathf.Lerp(0.72f, 1f, Mathf.InverseLerp(0.3f, 0.6f, Fbm(u * 5, v * 5))), chip = Mathf.InverseLerp(0.68f, 0.72f, Fbm(u * 14 + 20, v * 14 + 5));
-            return Color.Lerp(Color.white * dirt, new Color(0.24f, 0.19f, 0.17f), chip);
-        });
+            const int N = 1024;
+            var rng = new System.Random(3);
+            float Rnd(float a, float b) => a + (b - a) * (float)rng.NextDouble();
+            var scratch = new float[N * N];
+            for (int i = 0; i < 260; i++)
+            {
+                float x = Rnd(0, N), y = Rnd(0, N), a = Rnd(0, 6.283f), len = Rnd(12, i % 9 == 0 ? 220 : 70), k = rng.Next(3) == 0 ? -0.3f : Rnd(0.1f, 0.28f);
+                for (float t = 0; t < len; t += 0.5f)
+                {
+                    int px = (int)(x + Mathf.Cos(a) * t), py = (int)(y + Mathf.Sin(a) * t);
+                    if (px >= 0 && py >= 0 && px < N && py < N) scratch[py * N + px] = k * Mathf.Sin(Mathf.PI * t / len);
+                }
+            }
+            return Png(N, (u, v) =>
+            {
+                float chip = Fbm(u * 26 + 20, v * 26 + 5) + 0.05f * Mathf.PerlinNoise(u * 210, v * 210);
+                float tone = Mathf.Lerp(0.78f, 0.95f, Mathf.InverseLerp(0.3f, 0.65f, Fbm(u * 5, v * 5))) - 0.1f * Mathf.InverseLerp(0.6f, 0.8f, Mathf.PerlinNoise(u * 70, v * 3));
+                tone += 0.07f * (Mathf.PerlinNoise(u * 330, v * 330) - 0.5f) + 0.05f * Rnd(-0.5f, 0.5f) + scratch[(int)(v * N) * N + (int)(u * N)];
+                if (chip > 0.735f) return new Color(0.3f, 0.27f, 0.26f) * (0.85f + 0.5f * Mathf.PerlinNoise(u * 150, v * 150));
+                return Color.white * Mathf.Clamp01(chip > 0.722f ? tone + 0.22f : tone);
+            });
+        }
 
         /// <summary>A slow flow from top to bottom: bright veins between darker crust, drawn out along V.</summary>
-        private static byte[] FlowPng(Color glow) => Png((u, v) =>
+        private static byte[] FlowPng(Color glow) => Png(512, (u, v) =>
         {
             float n = Fbm(u * 7, v * 5), heat = Mathf.Pow(1 - Mathf.Abs(n * 2 - 1), 3);
             Color hot = glow / Mathf.Max(glow.r, glow.g, glow.b);
@@ -293,7 +317,7 @@ namespace Ronin7.Editor.Art
             var mr = go.GetComponent<MeshRenderer>();
             mr.receiveGI = ReceiveGI.LightProbes;
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            if (piece.Name.StartsWith("Hang_")) UnityEngine.Object.DestroyImmediate(go.GetComponent<BoxCollider>());
+            if (piece.Name.StartsWith("Hang_") || piece.Name.StartsWith("Small_")) UnityEngine.Object.DestroyImmediate(go.GetComponent<BoxCollider>());
             else go.AddComponent<Ronin7.Core.Cover>().Radius = new Vector2(piece.Size.x, piece.Size.z).magnitude / 2;
             PrefabUtility.SaveAsPrefabAsset(go, path);
             PrefabUtility.UnloadPrefabContents(go);

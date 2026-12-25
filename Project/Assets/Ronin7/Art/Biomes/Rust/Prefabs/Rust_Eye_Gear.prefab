@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 3119112931600759099}
   - component: {fileID: 5800156343538547331}
   - component: {fileID: 2556362671682324795}
-  - component: {fileID: 4395229358846832791}
+  - component: {fileID: 2874174707245960532}
   m_Layer: 0
   m_Name: Rust_Eye_Gear
   m_TagString: Untagged
@@ -113,9 +113,9 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2.2554617, y: 2.2489798, z: 0.54922616}
-  m_Center: {x: 0, y: 1.12, z: -0.10000001}
---- !u!114 &4395229358846832791
+  m_Size: {x: 2.2471795, y: 2.2352667, z: 0.54242057}
+  m_Center: {x: 0, y: 1.1200001, z: -0.10000002}
+--- !u!114 &2874174707245960532
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

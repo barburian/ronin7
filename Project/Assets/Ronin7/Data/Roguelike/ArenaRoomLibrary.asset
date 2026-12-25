@@ -36,6 +36,10 @@ MonoBehaviour:
     coverProps:
     - {fileID: 404339948424044606, guid: ea629e72f133f3d4ca3f215d75978932, type: 3}
     - {fileID: 3075243937745694109, guid: ea7e5365e4f75054d928d3df33648b4a, type: 3}
+    smallProps:
+    - {fileID: 5955089107576734663, guid: e628f96aaf88c1947a3a4604c2736857, type: 3}
+    - {fileID: 7828320677374116749, guid: e9f9e5289085b694a9da9b86d46ccd83, type: 3}
+    - {fileID: 4241442740555068355, guid: bafab4951c8e128459b13fcb016b1867, type: 3}
     roomScenes:
     - Room_Rust_01_8m
     - Room_Rust_01_11m
@@ -54,10 +58,26 @@ MonoBehaviour:
     ceilColor: {r: 0.04, g: 0.05, b: 0.09, a: 1}
     accentColor: {r: 0.25, g: 0.75, b: 0.95, a: 1}
     propPrefabs: []
-    wallProps: []
-    eyeCatchers: []
-    hangingProps: []
-    coverProps: []
+    wallProps:
+    - {fileID: 1062842694003613058, guid: 0c71f68c758a8624e8fd02191552ab5d, type: 3}
+    - {fileID: 4012347860528170561, guid: 2b9ad553abf67ae4bb990f07f5262c16, type: 3}
+    - {fileID: 4374706298772372686, guid: 6a15a407870aec4448df22a536cf6a89, type: 3}
+    - {fileID: 5539593756347612767, guid: 8ab6e11a7ba1d504f8f2a58aa0d2779f, type: 3}
+    - {fileID: 5259498197392050957, guid: 07974ca2c78a42740bf238f1b0bdc395, type: 3}
+    - {fileID: 5318062796017427470, guid: 2f333bd567b9d454ba36d95ffbc623ce, type: 3}
+    eyeCatchers:
+    - {fileID: 2537317146734518695, guid: c2c45824e0c612b458fc308a683e864a, type: 3}
+    - {fileID: 6022674842038709087, guid: fa847e213c0860142acc98f7eb4a8671, type: 3}
+    hangingProps:
+    - {fileID: 8338854256982919946, guid: abb92f90aa4055f4aafca590eeb07a4b, type: 3}
+    - {fileID: 7407857402937067533, guid: 8c286e855dad43944ae60af5a355fb7d, type: 3}
+    coverProps:
+    - {fileID: 9074937879633975111, guid: d475ebe45f824074fab3b2384cf61745, type: 3}
+    - {fileID: 339531876174287657, guid: 5c7b6ff4e5db79048aaf5b3acf6964ae, type: 3}
+    smallProps:
+    - {fileID: 5287450333941687764, guid: 57761c19d759bb348bfad7257817302c, type: 3}
+    - {fileID: 1883673770051120144, guid: 891d35cbe93c1ee43be65823cd63a2eb, type: 3}
+    - {fileID: 7217154336954354570, guid: a4095930ef87b624080380da755e07f2, type: 3}
     roomScenes:
     - Room_Program_01_8m
     - Room_Program_01_11m
@@ -65,6 +85,10 @@ MonoBehaviour:
     - Room_Program_02_11m
     - Room_Program_03_8m
     - Room_Program_03_11m
+    - Room_Program_04_8m
+    - Room_Program_04_11m
+    - Room_Program_05_8m
+    - Room_Program_05_11m
     skybox: {fileID: 2100000, guid: e9262abf5f0c77d408ef79096de3dcc8, type: 2}
     vista: {fileID: 1927254662523630462, guid: bd06fd437473c5c4385b4d01ed60cb53, type: 3}
   - id: garden
@@ -72,10 +96,25 @@ MonoBehaviour:
     ceilColor: {r: 0.05, g: 0.1, b: 0.07, a: 1}
     accentColor: {r: 0.55, g: 0.9, b: 0.55, a: 1}
     propPrefabs: []
-    wallProps: []
-    eyeCatchers: []
-    hangingProps: []
-    coverProps: []
+    wallProps:
+    - {fileID: 6486039990256638142, guid: 659a019f97323e0419179b0091a0a9f2, type: 3}
+    - {fileID: 7832373547626572241, guid: ac5d5a5588231c8449dc21c83caef236, type: 3}
+    - {fileID: 3461600512595126485, guid: c801ffb35ec23bd458bba1d71e2a8ef0, type: 3}
+    - {fileID: 845820258991315250, guid: b380c667111961c4f9ed5421fc7999bf, type: 3}
+    - {fileID: 6504285289862645149, guid: 360f52d7f1ca7e14c88ebef5583cb2f3, type: 3}
+    eyeCatchers:
+    - {fileID: 3100991005741437237, guid: 7f3ef7119bcfb3846bc771cdb045b512, type: 3}
+    - {fileID: 5069942779803752730, guid: 825493c52de81f848abc157121ab3cad, type: 3}
+    hangingProps:
+    - {fileID: 7328244713281829764, guid: 2d55977ac98618c4e8cd570aa57b90d9, type: 3}
+    - {fileID: 1469228398351939175, guid: 26427a7cf2ff5414eba93084b2d1bf0f, type: 3}
+    coverProps:
+    - {fileID: 4406955908014656062, guid: 3ded9192b0e030d49a7a87f32ec5cf9a, type: 3}
+    - {fileID: 4085018776634202268, guid: f598f0ee89558e048b093e18016862f6, type: 3}
+    smallProps:
+    - {fileID: 4413907107559425560, guid: 3dff7e84e2c4a9e4dbe25094a17e9442, type: 3}
+    - {fileID: 8624809547162142873, guid: ecf50eb23d52b184094086b8bcbc79d9, type: 3}
+    - {fileID: 8005426384998936045, guid: b5ffc19f947b1a940a88d40268a74ed2, type: 3}
     roomScenes:
     - Room_Garden_01_8m
     - Room_Garden_01_11m
@@ -83,6 +122,10 @@ MonoBehaviour:
     - Room_Garden_02_11m
     - Room_Garden_03_8m
     - Room_Garden_03_11m
+    - Room_Garden_04_8m
+    - Room_Garden_04_11m
+    - Room_Garden_05_8m
+    - Room_Garden_05_11m
     skybox: {fileID: 2100000, guid: a73df8228e3b15b45810c331e12bea26, type: 2}
     vista: {fileID: 1927254662523630462, guid: bd06fd437473c5c4385b4d01ed60cb53, type: 3}
   - id: irondojo
@@ -90,10 +133,26 @@ MonoBehaviour:
     ceilColor: {r: 0.08, g: 0.05, b: 0.05, a: 1}
     accentColor: {r: 0.9, g: 0.2, b: 0.2, a: 1}
     propPrefabs: []
-    wallProps: []
-    eyeCatchers: []
-    hangingProps: []
-    coverProps: []
+    wallProps:
+    - {fileID: 9038059840211124113, guid: 1ea536ccc7aa5a5439e03498b0d076c3, type: 3}
+    - {fileID: 8454731241846543, guid: 1bd3a1324ca1b69418964790066274f7, type: 3}
+    - {fileID: 7581241096621733483, guid: 5480510ec650ca74987d9a1575c92012, type: 3}
+    - {fileID: 6581881439013326209, guid: 95dd20b51a14f444e9b9946d74fa48aa, type: 3}
+    - {fileID: 3719918893225643026, guid: 5cb5023f1625c974681b3f7626d954cd, type: 3}
+    - {fileID: 5669982830108300697, guid: c99dd022ca3a019418caa8755b74e388, type: 3}
+    eyeCatchers:
+    - {fileID: 3360980659219313851, guid: 81697bb97c7921342b095a9f8d32e204, type: 3}
+    - {fileID: 310935755750768090, guid: bc56db72fb72aff4897194aa9a410644, type: 3}
+    hangingProps:
+    - {fileID: 3369164307133423546, guid: 046726a811552454dbe3c456b27a435f, type: 3}
+    - {fileID: 4005116408298279163, guid: 8661b5b07403cf04c8c128b08c069c75, type: 3}
+    coverProps:
+    - {fileID: 5872845515556485825, guid: 140b0962730195a419bb30ebc12fde90, type: 3}
+    - {fileID: 8591284477926960682, guid: 740766fcedb1b7b44acac1193f9eeb8f, type: 3}
+    smallProps:
+    - {fileID: 4931300061093092824, guid: 597307673eb305e42a4778401d07a534, type: 3}
+    - {fileID: 7385083758784347147, guid: d3bd4416689d31c49bf1da44d23e4934, type: 3}
+    - {fileID: 1786262077906265292, guid: f23011594ef8f7e41a97447a2179b896, type: 3}
     roomScenes:
     - Room_IronDojo_01_8m
     - Room_IronDojo_01_11m
@@ -101,6 +160,10 @@ MonoBehaviour:
     - Room_IronDojo_02_11m
     - Room_IronDojo_03_8m
     - Room_IronDojo_03_11m
+    - Room_IronDojo_04_8m
+    - Room_IronDojo_04_11m
+    - Room_IronDojo_05_8m
+    - Room_IronDojo_05_11m
     skybox: {fileID: 2100000, guid: 8f02ed466af162047886cb1233324312, type: 2}
     vista: {fileID: 1927254662523630462, guid: bd06fd437473c5c4385b4d01ed60cb53, type: 3}
   - id: bonecanyon
@@ -108,10 +171,26 @@ MonoBehaviour:
     ceilColor: {r: 0.12, g: 0.11, b: 0.09, a: 1}
     accentColor: {r: 0.92, g: 0.86, b: 0.7, a: 1}
     propPrefabs: []
-    wallProps: []
-    eyeCatchers: []
-    hangingProps: []
-    coverProps: []
+    wallProps:
+    - {fileID: 8402854975284951470, guid: 032222137b9d2e94ab6466069bc912a6, type: 3}
+    - {fileID: 7583472159974194274, guid: 00712638827f02d44a682ce710a8f3f0, type: 3}
+    - {fileID: 2933296940222491821, guid: 64b983d01936ac24bb8c016efe178744, type: 3}
+    - {fileID: 9108797583041129910, guid: 7334e8000fbb1e54995e23d14aed7efc, type: 3}
+    - {fileID: 8037948133250610292, guid: 83c09f0074ccdc24f9b2ffd1b39b161b, type: 3}
+    - {fileID: 1393989271009743288, guid: 9f6d1cc879c0afe4fbcddfb39c9b2c6b, type: 3}
+    eyeCatchers:
+    - {fileID: 7000365227146165696, guid: b2588befc00fefa409ba81bd444b462f, type: 3}
+    - {fileID: 988157687192604, guid: 79fe763d5f017644e864c6a4235285fc, type: 3}
+    hangingProps:
+    - {fileID: 5299973874355954710, guid: d711e39da1fcadd4e889386145a44393, type: 3}
+    - {fileID: 8067402357981587185, guid: 10a57c770b401554691933d0b3c01795, type: 3}
+    coverProps:
+    - {fileID: 540870870601324520, guid: 270259732bb87034dbb9da247b70b455, type: 3}
+    - {fileID: 1182535265601989317, guid: f330cb46ac96fff43b2d5250a92d15ad, type: 3}
+    smallProps:
+    - {fileID: 2436729605773546711, guid: 38ac9c9876a1b8342a4b117f34012dc6, type: 3}
+    - {fileID: 1200430891557946962, guid: 034d51a36006fa04a9dbea4d82d0e002, type: 3}
+    - {fileID: 4471461848725684351, guid: c03dcec8ae0d80a4da72371060744cb9, type: 3}
     roomScenes:
     - Room_BoneCanyon_01_8m
     - Room_BoneCanyon_01_11m
@@ -119,6 +198,10 @@ MonoBehaviour:
     - Room_BoneCanyon_02_11m
     - Room_BoneCanyon_03_8m
     - Room_BoneCanyon_03_11m
+    - Room_BoneCanyon_04_8m
+    - Room_BoneCanyon_04_11m
+    - Room_BoneCanyon_05_8m
+    - Room_BoneCanyon_05_11m
     skybox: {fileID: 2100000, guid: 2f7232c539fb79c4783faef1fb1d0398, type: 2}
     vista: {fileID: 1927254662523630462, guid: bd06fd437473c5c4385b4d01ed60cb53, type: 3}
   - id: ninefold
@@ -126,10 +209,25 @@ MonoBehaviour:
     ceilColor: {r: 0.06, g: 0.04, b: 0.09, a: 1}
     accentColor: {r: 0.65, g: 0.35, b: 0.95, a: 1}
     propPrefabs: []
-    wallProps: []
-    eyeCatchers: []
-    hangingProps: []
-    coverProps: []
+    wallProps:
+    - {fileID: 2489484606937762283, guid: 9fd4a242d9785d04294a2e36d58a0fce, type: 3}
+    - {fileID: 5821708699173243632, guid: 2968079c349fad54dac47f68ae4d8576, type: 3}
+    - {fileID: 2611218076190748116, guid: d9f24bcd8b9dd764784462271f5939ac, type: 3}
+    - {fileID: 8355374224681787303, guid: 690a3277073bdba41bdd8e7f502ccf8f, type: 3}
+    - {fileID: 2188700481167593082, guid: 781e29bf03a915f42b1c0c776d195381, type: 3}
+    eyeCatchers:
+    - {fileID: 227568819132465562, guid: c183a17321874fb45bc515a0d17b9477, type: 3}
+    - {fileID: 1122040625235128797, guid: b7b4eb08b7cef3c4bb2acaf894f8fd3f, type: 3}
+    hangingProps:
+    - {fileID: 4598102528166790678, guid: c4d25512fe4558747afa1bfbbe92050d, type: 3}
+    - {fileID: 8832319403308139645, guid: 0dc4b90b5449f5c42b0bc643d101853f, type: 3}
+    coverProps:
+    - {fileID: 4493634479877838930, guid: 8cc848f1686c0fb4b8bf56c41c3a40fd, type: 3}
+    - {fileID: 6383628812465369302, guid: b674785841a270541a92ea5c27981124, type: 3}
+    smallProps:
+    - {fileID: 6969338817859172759, guid: 662c1502c7fc4f4419ee853c051f6152, type: 3}
+    - {fileID: 5518176536129869518, guid: 4bce1cec314c5c248be4ae975ad3d6a8, type: 3}
+    - {fileID: 8121497620394064094, guid: 7b34b1fb71636c349a5fa37717f5f82e, type: 3}
     roomScenes:
     - Room_NinefoldMines_01_8m
     - Room_NinefoldMines_01_11m
@@ -137,6 +235,10 @@ MonoBehaviour:
     - Room_NinefoldMines_02_11m
     - Room_NinefoldMines_03_8m
     - Room_NinefoldMines_03_11m
+    - Room_NinefoldMines_04_8m
+    - Room_NinefoldMines_04_11m
+    - Room_NinefoldMines_05_8m
+    - Room_NinefoldMines_05_11m
     skybox: {fileID: 2100000, guid: 1ba90b84d613d5d49a5c194ef44a6cd0, type: 2}
     vista: {fileID: 1927254662523630462, guid: bd06fd437473c5c4385b4d01ed60cb53, type: 3}
   - id: velorum
@@ -144,10 +246,26 @@ MonoBehaviour:
     ceilColor: {r: 0.09, g: 0.05, b: 0.08, a: 1}
     accentColor: {r: 1, g: 0.78, b: 0.25, a: 1}
     propPrefabs: []
-    wallProps: []
-    eyeCatchers: []
-    hangingProps: []
-    coverProps: []
+    wallProps:
+    - {fileID: 7087819903247826727, guid: befd408e6d6a3f84db4deb6a41d9845c, type: 3}
+    - {fileID: 8007793739703842425, guid: 41fd8f043b3a45d4dbd78a808fdb71ff, type: 3}
+    - {fileID: 5619767886444624290, guid: 80a5552429c5dfd45b2943b2844f06bb, type: 3}
+    - {fileID: 7752891303907290609, guid: 656a21a90b2c9874abf5e576142d7067, type: 3}
+    - {fileID: 7833332611177178659, guid: a4b4027f0dfeb084280168ce64304763, type: 3}
+    - {fileID: 7845633958198536208, guid: 6dc51c92a24a0c24a84683c482f28166, type: 3}
+    eyeCatchers:
+    - {fileID: 1519202726088795998, guid: d09ed080756871340bb2d9afc634cfeb, type: 3}
+    - {fileID: 7242420122397936244, guid: df67b07394f6b614d93d2153c15e190a, type: 3}
+    hangingProps:
+    - {fileID: 2814668957781085070, guid: a821e230659f62b419c3b173923d2d20, type: 3}
+    - {fileID: 7206642402560206814, guid: cae87138b9e666e4ea0505c79022e300, type: 3}
+    coverProps:
+    - {fileID: 3523083982388678657, guid: d1b4c9c6861cc3347ad219f83805a2c8, type: 3}
+    - {fileID: 4778152475281582781, guid: 6e5993fbf1d524346ba41b0e9fd4130c, type: 3}
+    smallProps:
+    - {fileID: 3109028993236610475, guid: 6f5ffd06aa9b26e419993dd7df0cb1b2, type: 3}
+    - {fileID: 9112493403145848572, guid: 7685ea47244502e488b3a5aa75cf4498, type: 3}
+    - {fileID: 7059417248938176750, guid: 45eb44c345ca46944a573b2b6a0c9659, type: 3}
     roomScenes:
     - Room_Velorum_01_8m
     - Room_Velorum_01_11m
@@ -155,6 +273,10 @@ MonoBehaviour:
     - Room_Velorum_02_11m
     - Room_Velorum_03_8m
     - Room_Velorum_03_11m
+    - Room_Velorum_04_8m
+    - Room_Velorum_04_11m
+    - Room_Velorum_05_8m
+    - Room_Velorum_05_11m
     skybox: {fileID: 2100000, guid: 98a6e0d584e958c4c89bce523bd7bb69, type: 2}
     vista: {fileID: 1927254662523630462, guid: bd06fd437473c5c4385b4d01ed60cb53, type: 3}
   - id: tide
@@ -162,10 +284,26 @@ MonoBehaviour:
     ceilColor: {r: 0.03, g: 0.06, b: 0.1, a: 1}
     accentColor: {r: 0.2, g: 0.4, b: 1, a: 1}
     propPrefabs: []
-    wallProps: []
-    eyeCatchers: []
-    hangingProps: []
-    coverProps: []
+    wallProps:
+    - {fileID: 481688703540761434, guid: b0960d7f540b8954dbeaa9a98a9a6e37, type: 3}
+    - {fileID: 3390208637735608375, guid: 4eac141b17abb6b42b7950dd4606e3c9, type: 3}
+    - {fileID: 6499126197228542095, guid: 824d8724efe2d8e418d9410216548dfe, type: 3}
+    - {fileID: 8355330367457372850, guid: 4fb3cce141562de428362caa29f5090d, type: 3}
+    - {fileID: 7337684112071562828, guid: 9e2604a8e7c0f1848b69b2fa8b5ecadd, type: 3}
+    - {fileID: 2394612490269035774, guid: 3497ea919b6ae6c46ae57211998b8696, type: 3}
+    eyeCatchers:
+    - {fileID: 807349406748347154, guid: c325b51d53404ab42862f194467e8657, type: 3}
+    - {fileID: 2697339120241347051, guid: 1632f469b65e04a4fa654980dec884c6, type: 3}
+    hangingProps:
+    - {fileID: 2910415046156530572, guid: 689ed85366bf27c429536a89b1b4fe39, type: 3}
+    - {fileID: 443506271957881016, guid: 9495ef6256bc0ed43bc4d4419757ce12, type: 3}
+    coverProps:
+    - {fileID: 1586791844991764218, guid: 8487442df9c200644acb115741b61721, type: 3}
+    - {fileID: 6156904320195171046, guid: 7f9ba11a530df9240802fb24bc7354f2, type: 3}
+    smallProps:
+    - {fileID: 7838947484575072378, guid: 07c3c5c28b830344c8c3c873f6539ad9, type: 3}
+    - {fileID: 3435919140751787561, guid: b665fae6db94f3946aa0b844c52ecfe8, type: 3}
+    - {fileID: 3930196503291618778, guid: b94f01e4df64c8d4ea903d5df4033973, type: 3}
     roomScenes:
     - Room_Tide_01_8m
     - Room_Tide_01_11m
@@ -173,6 +311,10 @@ MonoBehaviour:
     - Room_Tide_02_11m
     - Room_Tide_03_8m
     - Room_Tide_03_11m
+    - Room_Tide_04_8m
+    - Room_Tide_04_11m
+    - Room_Tide_05_8m
+    - Room_Tide_05_11m
     skybox: {fileID: 2100000, guid: 0e4de47239413084baf43151539e5393, type: 2}
     vista: {fileID: 1927254662523630462, guid: bd06fd437473c5c4385b4d01ed60cb53, type: 3}
   - id: obsidianthrone
@@ -180,10 +322,27 @@ MonoBehaviour:
     ceilColor: {r: 0.06, g: 0.03, b: 0.04, a: 1}
     accentColor: {r: 0.75, g: 0.05, b: 0.18, a: 1}
     propPrefabs: []
-    wallProps: []
-    eyeCatchers: []
-    hangingProps: []
-    coverProps: []
+    wallProps:
+    - {fileID: 161865118280450145, guid: 3ccdd8aa934b0d440acec610302ced7b, type: 3}
+    - {fileID: 3031152037068469968, guid: e001b7b9acdce994390e3a0426af5171, type: 3}
+    - {fileID: 8476013239354648567, guid: 570cde316b735f7438f8003e54abd299, type: 3}
+    - {fileID: 1280193371248576406, guid: a0f17ea85997a1347bdfcccef5548eb5, type: 3}
+    - {fileID: 4271763560602913787, guid: 7c26cc4465985ca4fa38ae0164388e94, type: 3}
+    - {fileID: 7567675230700624484, guid: a9baaf2f28aede041be3b230f49063a1, type: 3}
+    eyeCatchers:
+    - {fileID: 7026706732312821521, guid: 38c14030d7c10d0449e438882c83ec99, type: 3}
+    - {fileID: 1566758367634921101, guid: c5c74f7c2d43a2045a5b3f000ccd45a8, type: 3}
+    hangingProps:
+    - {fileID: 1974422815800187138, guid: 5f5cd1dfea3e5b34db7ed7220c4b4095, type: 3}
+    - {fileID: 6245002413714200546, guid: 872aff44a54b267449aa32b574206590, type: 3}
+    - {fileID: 6325863822261114113, guid: 95c815659df173b4fbebfa9c121391df, type: 3}
+    coverProps:
+    - {fileID: 7764358160891449912, guid: 5cf9807543831394c8cb9bf4e5283e70, type: 3}
+    - {fileID: 1157370855715999653, guid: 1441ceffd4d8cd644a5be2d74f0aec24, type: 3}
+    smallProps:
+    - {fileID: 5460490017631621394, guid: d9ae5423711fe244183486f24d8adc70, type: 3}
+    - {fileID: 5646978197766044690, guid: a2b14126751eb5d44862009d55a7c897, type: 3}
+    - {fileID: 966817557887846185, guid: c40ac10e1b31eaa4ea164860e1c3c0d7, type: 3}
     roomScenes:
     - Room_ObsidianThrone_01_8m
     - Room_ObsidianThrone_01_11m
@@ -191,5 +350,9 @@ MonoBehaviour:
     - Room_ObsidianThrone_02_11m
     - Room_ObsidianThrone_03_8m
     - Room_ObsidianThrone_03_11m
+    - Room_ObsidianThrone_04_8m
+    - Room_ObsidianThrone_04_11m
+    - Room_ObsidianThrone_05_8m
+    - Room_ObsidianThrone_05_11m
     skybox: {fileID: 2100000, guid: 95a41013c82657c4ebc535ca46c7f4f1, type: 2}
     vista: {fileID: 1927254662523630462, guid: bd06fd437473c5c4385b4d01ed60cb53, type: 3}

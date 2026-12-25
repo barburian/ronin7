@@ -40,7 +40,7 @@ namespace Ronin7.Tests.EditMode.Art
         [TestCaseSource(nameof(Kits))]
         public void BiomeKit_PrefabsWithinTriBudget(string kit)
         {
-            foreach (var (piece, go) in Prefabs(Kit(kit)))
+            foreach (var (piece, go) in Prefabs(Kit(kit)).Concat(BiomeKitBuilder.DressingPieces(Kit(kit)).Select(p => (p, AssetDatabase.LoadAssetAtPath<GameObject>(Kit(kit).PrefabPath(p))))))
             {
                 int tris = 0;
                 foreach (var mf in go.GetComponentsInChildren<MeshFilter>()) tris += mf.sharedMesh.triangles.Length / 3;
@@ -97,7 +97,7 @@ namespace Ronin7.Tests.EditMode.Art
                         mats.Add(m);
                     }
             }
-            Assert.LessOrEqual(mats.Count, Kit(kit).Extra != null ? 5 : 4); // N0-14: plus the flow of the bridge room
+            Assert.LessOrEqual(mats.Count, Kit(kit).Extra != null ? 8 : 4); // N0-12/14: plus three paints and the flow; what one view costs is measured in play (limit 50)
         }
 
         /// <summary>P5-05 spawn fix: WaveComposer spawns anywhere inside (halfExtent - WallMargin), so no hero collider in
