@@ -213,6 +213,9 @@ What is there already (checked 2026-12-25): `DamageInfo` carries point, directio
 - [x] N2-8 Starts by itself for a new player, can be skipped, starts again at any time with the TUTORIAL button in the main menu (a saved run stays), works left-handed, saves nothing from its fights. It replaces the first-run prompts (P2-08) and the Replay Tutorial switch in the settings **Done 2026-12-25: all seven rooms in one go, right-handed; saves unchanged; frame rate on the Quest not measured.**
 - [x] N2-9 First headset verdict on the tutorial (user, 0.19.1): lame, no button shown for moving and looking, more buttons wanted, some enemies not cut, the stand is in the way. **Done 2026-12-25 for 0.19.2: floating controllers with the button lit, run and crouch taught, lesson enemies die from the cut, thrusts on giants and flying slashes cut too, the stand is a screen in the corner (Training too). All seven rooms completed by the bench, right-handed; left-handed only the skills room. Not yet on the headset.**
 - [ ] N2-10 Jump: its button (left stick click) names a control the Quest controllers do not have, so it has most likely never worked there. Left off: user decision (comfort).
+- [x] N2-11 0.19.2 headset verdict (user, 2026-12-25): tutorial much better, drones never fire. **Done 2026-12-25: the claws from the spawn table had replaced the Hunter Drone's gun since 0.19.0; it charges and fires again in the running game on the PC. Not yet on the headset.**
+
+**Version names (user, 2026-12-25):** 0.2.x while in beta, starting with 0.2.3 (the build after 0.19.2); 1.0.0 with the demo. The Android build number only ever counts up (0.19.2 = 32, 0.2.3 = 33).
 
 **N3 Demo (user, 2026-12-25).** A separate, smaller build: the tutorial plus the first three sectors we made (Rust, The Program, Silent Garden) with their bosses.
 - [ ] N3-1 One demo switch in the code that decides everything below, so the full game and the demo stay one project
