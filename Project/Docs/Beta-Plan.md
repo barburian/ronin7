@@ -167,7 +167,7 @@ First list (24):
 ### B7. Release 0.19.0
 - [x] Both test gates, Quest render check, 12-pair video. Done 2026-12-25: gates green on `65eabe8c` (EditMode 3081/0/0, PlayMode 26/26), Quest render check of all nine sectors done, video in `Backups/beta-b7/attacks.mp4` (12 pairs, Mantis, Jelly; not in it: the Broker's later phases, the Jelly's zap, the Bone Caller raising the dead, Troopers taking turns). Known look flaw: the Bone Caller's bone is one flat yellow shape
 - [x] Update the design doc (Amendment 22), the playtest checklist (`Beta-Playtest-Checklist.md`) and the test baseline
-- [ ] One signed Quest build, installed only on the user's word. Waits for the user (2026-12-25: no build for now). The version number (0.19.0, Android code 30) is raised at build time
+- [x] One signed Quest build, installed only on the user's word. Built 2026-12-25 on the user's word: `Builds/Quest/Ronin7_0.19.0.apk` (Android code 30, 0 errors, same signature as 0.18.6). Not installed yet
 
 ### After 0.19.0
 - [ ] N1 Controls page (user, 2026-12-24): swap actions between buttons, with a reset to default. A swap never leaves an action without a button, tap and hold pairs keep working, and every tip shows the new button. Works left-handed too
