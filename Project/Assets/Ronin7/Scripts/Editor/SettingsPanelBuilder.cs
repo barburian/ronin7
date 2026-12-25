@@ -316,6 +316,25 @@ namespace Ronin7.EditorTools
             return true;
         }
 
+        private static RectTransform MainButton(RectTransform panel, string label)
+        {
+            foreach (RectTransform row in panel)
+                if (row.GetComponent<Button>() != null && row.GetComponentInChildren<Text>(true)?.text == label) return row;
+            return null;
+        }
+
+        /// <summary>The shipped main menu panel had CONTROLS on top of BACK: moves it one row below. Idempotent.</summary>
+        internal static bool MoveControlsBelowBack(SettingsPanel panel)
+        {
+            var rt = panel.GetComponent<RectTransform>();
+            RectTransform back = MainButton(rt, "BACK"), controls = MainButton(rt, "CONTROLS");
+            if (back == null || controls == null) return false;
+            Vector2 spot = back.anchoredPosition + Vector2.down * 80f;
+            if (controls.anchoredPosition == spot) return false;
+            controls.anchoredPosition = spot;
+            return true;
+        }
+
         /// <summary>N1: a CONTROLS button at the end of the first column and the page it opens over the whole panel. Idempotent.</summary>
         internal static bool AddControlsPage(SettingsPanel panel)
         {
@@ -325,6 +344,7 @@ namespace Ronin7.EditorTools
             var menu = fields.FindProperty("returnToMenuButton").objectReferenceValue as Button; // not in the main menu itself
             var above = menu != null ? (RectTransform)menu.transform
                 : (RectTransform)((Slider)fields.FindProperty("ambienceSlider").objectReferenceValue).transform.parent;
+            above = MainButton(rt, "BACK") ?? above; // the main menu's panel has BACK there
             Vector2 spot = above.anchoredPosition + Vector2.down * 80f;
             float y = spot.y;
             var tint = new Color(0.12f, 0.35f, 0.5f, 1f);

@@ -321,6 +321,17 @@ namespace Ronin7.EditorTools
             }
         }
 
+        /// <summary>N1 fix: CONTROLS covered BACK in the main menu's settings. Idempotent.</summary>
+        [MenuItem("Tools/Space Samurai/Roguelike/Patch Settings Controls Below Back", priority = 522)]
+        public static void RoguePatchControlsBelowBack() => PatchScene(RogueBootScenePath, () =>
+        {
+            bool changed = false;
+            foreach (var panel in Object.FindObjectsByType<Ronin7.Audio.SettingsPanel>(FindObjectsInactive.Include))
+                changed |= SettingsPanelBuilder.MoveControlsBelowBack(panel);
+            Debug.Log("[RogueEntry] CONTROLS " + (changed ? "moved below BACK" : "already below BACK"));
+            return changed;
+        });
+
         /// <summary>N2-8: takes the Replay Tutorial switch off every settings panel. Idempotent.</summary>
         [MenuItem("Tools/Space Samurai/Roguelike/Patch Settings Remove Replay Tutorial", priority = 521)]
         public static void RoguePatchRemoveReplayTutorial()

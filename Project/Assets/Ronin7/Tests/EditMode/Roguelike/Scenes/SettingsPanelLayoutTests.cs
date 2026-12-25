@@ -58,6 +58,16 @@ namespace Ronin7.Tests.EditMode
                     Assert.AreNotEqual("Replay Tutorial", label != null ? label.text : "", "the menu's TUTORIAL button replaced it");
                 }
                 Assert.IsNotNull(panel.GetComponent<ControlsPage>(), "no controls page (N1)");
+                var buttons = new System.Collections.Generic.List<RectTransform>();
+                foreach (RectTransform row in panel.transform)
+                    if (row.gameObject.activeSelf && row.GetComponent<Button>() != null)
+                    {
+                        foreach (var other in buttons)
+                            Assert.GreaterOrEqual(Mathf.Abs(other.anchoredPosition.y - row.anchoredPosition.y) + 1000f * (Mathf.Abs(other.anchoredPosition.x - row.anchoredPosition.x) > 100f ? 1 : 0),
+                                (other.rect.height + row.rect.height) * 0.5f, "two buttons on top of each other");
+                        Assert.GreaterOrEqual(row.anchoredPosition.y - row.rect.height * 0.5f, box.yMin, "a button hangs below the panel");
+                        buttons.Add(row);
+                    }
                 Assert.IsTrue(cutSwitch, "no Dismemberment switch (N4)");
                 foreach (var toggle in panel.GetComponentsInChildren<Toggle>(true))
                     Assert.Greater(toggle.targetGraphic.color.grayscale, 0.4f, toggle.transform.parent.name + " OFF box is too dark.");
