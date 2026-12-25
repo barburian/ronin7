@@ -185,7 +185,7 @@ namespace Ronin7.Core
         internal static bool ResolveTutorialDone(MetaSaveData data) =>
             data != null && (data.tutorialDone || data.metaRunsCompleted > 0);
 
-        /// <summary>P6-06: show the prompts on a first run, or on any run while the Replay Tutorial toggle is on.
+        /// <summary>N2-8: NEW RUN opens the tutorial for a new player, or for anyone while the Replay Tutorial toggle is on.
         /// Never when no save was loaded. Does not touch runsCompleted.</summary>
         public static bool ShouldShowTutorial(bool loaded, bool tutorialDone, bool replay) => loaded && (!tutorialDone || replay);
 

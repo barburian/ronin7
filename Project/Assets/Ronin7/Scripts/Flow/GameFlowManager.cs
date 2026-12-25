@@ -183,6 +183,7 @@ namespace Ronin7.Flow
         {
             if (transitioning || RunState.InRun) return;
             TutorialController.Room = room;
+            if (GameSettings.Active.ReplayTutorial) EventBus.Publish(new TutorialReplayShown());
             StartCoroutine(LoadTrainingRoutine());
         }
 

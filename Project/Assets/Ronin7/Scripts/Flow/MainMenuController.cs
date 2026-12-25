@@ -279,10 +279,17 @@ namespace Ronin7.Flow
 
         /// <summary>Menu "NEW RUN": always a new run through WEAPON SELECT (A15.13), whose START begins it
         /// (random seed). With a saved run the first click only warns ABANDON SAVED RUN?; the second
-        /// (after <see cref="RunEntryOptions.ConfirmDelay"/>) opens the select screen; START banks and deletes the save, BACK keeps it.</summary>
+        /// (after <see cref="RunEntryOptions.ConfirmDelay"/>) opens the select screen; START banks and deletes the save, BACK keeps it.
+        /// N2-8: a new player, or anyone with Replay Tutorial on, gets the tutorial instead.</summary>
         public void OnStartRunClicked()
         {
             if (weaponSelect != null || shop != null || board != null || (settings != null && settings.IsOpen)) return;
+            MetaProgression.EnsureLoaded();
+            if (MetaProgression.ShouldShowTutorial(MetaProgression.IsLoaded, MetaProgression.TutorialDone, GameSettings.Active.ReplayTutorial))
+            {
+                GameFlowManager.Instance?.LoadTutorial(); // before the abandon warning: a saved run stays untouched
+                return;
+            }
             switch (RunEntryOptions.NewRunClick(RunEntryOptions.HasSavedRun(), newRunArmed, Time.unscaledTime - armedAt))
             {
                 case RunEntryOptions.NewRunStep.ArmWarning:
@@ -293,7 +300,6 @@ namespace Ronin7.Flow
                     return;
             }
             bool abandonOnStart = RunEntryOptions.HasSavedRun();
-            MetaProgression.EnsureLoaded();
             weaponSelect = WeaponSelectPanelFactory.Build(Camera.main);
             if (weaponSelect == null) return;
             ShowMenu(false);
