@@ -24,7 +24,7 @@ namespace Ronin7.Enemies
             switch (kind)
             {
                 case WeaknessKind.Backstab: return "STRIKE ITS BACK\n<size=160%>V</size>";
-                case WeaknessKind.HeavyBreak: return "SWING HARDER\nOR HIT THE GOLD";
+                case WeaknessKind.HeavyBreak: return "SWING HARDER\nTHEN HIT AGAIN";
                 case WeaknessKind.Recovery: return "WAIT FOR THE\nGOLD GLOW";
                 case WeaknessKind.Alternating: return "HIT THE\nOTHER SIDE";
                 case WeaknessKind.ParryGate: return "PARRY FIRST\nTHEN STRIKE";

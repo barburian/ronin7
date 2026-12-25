@@ -81,9 +81,7 @@ namespace Ronin7.EditorTools
             ("Dagger", new Vector3(0f, 0f, 0.34f), 1f, false, new Part[0]),
             ("Baton", new Vector3(0f, 0f, 0.52f), 1f, false, new Part[0]),
             ("Shield", Vector3.zero, 1f, false, new[] { // stand-in: user image-to-3D mesh later. Socket_Shield faces it out-forward, sized to a 0.25 m forearm.
-                new Part("Shield", PrimitiveType.Cube, M.Steel, new Vector3(0f, 0f, 0.015f), new Vector3(0.32f, 0.42f, 0.03f)),
-                // P8-05 weak spot: a bright seam on the outer (-X, rear-left) flank of the face. Enemy.Equip lights it.
-                new Part(Enemy.WeakSpotName, PrimitiveType.Cube, M.Brass, new Vector3(-0.145f, 0f, 0.034f), new Vector3(0.03f, 0.38f, 0.012f)) }),
+                new Part("Shield", PrimitiveType.Cube, M.Steel, new Vector3(0f, 0f, 0.015f), new Vector3(0.32f, 0.42f, 0.03f)) }),
             ("Staff", new Vector3(0f, 0f, 1.2f), 1f, true, new[] { // stand-in: user image-to-3D mesh later
                 new Part("Shaft", PrimitiveType.Cylinder, M.Grip, new Vector3(0f, 0f, 0.35f), new Vector3(0.03f, 0.75f, 0.03f), Roll),
                 new Part("Blade", PrimitiveType.Sphere, M.Brass, new Vector3(0f, 0f, 1.15f), new Vector3(0.1f, 0.1f, 0.1f)) }),
@@ -384,7 +382,7 @@ namespace Ronin7.EditorTools
                     var root = new GameObject("EW_" + spec.name);
                     if (spec.name == "Sword") EnemySwordModel.Build(root.transform);
                     else if (EnemyWeaponModels.Build(spec.name, root.transform)) { }
-                    else if (gen != null) MakeMesh(root.transform, gen, fit, mats[(int)M.Brass]);
+                    else if (gen != null) MakeMesh(root.transform, gen, fit);
                     else foreach (var p in spec.parts) MakePart(root.transform, p, mats[(int)p.mat]);
                     if (gen != null && spec.name == "Bow") SplitString(root.transform, gen);
                     if (gen != null && spec.name == "HeavyAxe") SlimGrip(root.transform, gen);
@@ -413,8 +411,8 @@ namespace Ronin7.EditorTools
         internal static Material MarkMaterial => AssetDatabase.LoadAssetAtPath<Material>(MatFolder + "/EnemyWeapon_" + M.Brass + ".mat");
 
         /// <summary>The Tripo prefab as a nested instance, posed by <paramref name="f"/>; its renderer takes the hook name
-        /// (Blade/Shield). The shield also gets its P8-05 WeakSpot strip laid over the mesh's brass band.</summary>
-        private static void MakeMesh(Transform parent, GameObject gen, MeshFit f, Material strip)
+        /// (Blade/Shield). The shield also gets its white edge (N0-1).</summary>
+        private static void MakeMesh(Transform parent, GameObject gen, MeshFit f)
         {
             var inst = (GameObject)PrefabUtility.InstantiatePrefab(gen, parent);
             inst.name = "Mesh";
@@ -428,8 +426,108 @@ namespace Ronin7.EditorTools
             r.receiveShadows = false;
             r.lightProbeUsage = LightProbeUsage.Off;
             r.reflectionProbeUsage = ReflectionProbeUsage.Off;
-            // Band: full width, ~0.1 of the height at mid-face, face top at z 0.144 (mesh units).
-            if (f.node == "Shield") MakePart(parent, new Part(Enemy.WeakSpotName, PrimitiveType.Cube, M.Brass, new Vector3(0f, 0f, 0.144f * f.scale + f.at.z + 0.004f), new Vector3(0.34f, 0.05f, 0.01f)), strip);
+            if (f.node == "Shield") AddShieldEdge(parent, r);
+        }
+
+        /// <summary>N0-1: a closed white frame, 14 mm wide, that follows the shield's outline as seen from the front.</summary>
+        private static void AddShieldEdge(Transform root, MeshRenderer shield)
+        {
+            const int points = 64;
+            const float half = 0.007f;
+            Matrix4x4 toRoot = root.worldToLocalMatrix * shield.transform.localToWorldMatrix;
+            Vector3[] at = System.Array.ConvertAll(shield.GetComponent<MeshFilter>().sharedMesh.vertices, v => toRoot.MultiplyPoint3x4(v));
+            Vector3 mid = (System.Linq.Enumerable.Aggregate(at, Vector3.Min) + System.Linq.Enumerable.Aggregate(at, Vector3.Max)) * 0.5f;
+            var verts = new Vector3[points * 4];
+            var tris = new System.Collections.Generic.List<int>(points * 24);
+            var line = new Vector3[points];
+            for (int i = 0; i < points; i++)
+            {
+                float a = i * 2f * Mathf.PI / points;
+                Vector2 dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                // Where the ray from the middle leaves the outline's convex hull.
+                float reach = float.MaxValue;
+                for (int k = 0; k < 180; k++)
+                {
+                    Vector2 n = new Vector2(Mathf.Cos(k * Mathf.PI / 90f), Mathf.Sin(k * Mathf.PI / 90f));
+                    float along = Vector2.Dot(n, dir);
+                    if (along < 0.1f) continue;
+                    float far = float.MinValue;
+                    foreach (var v in at) far = Mathf.Max(far, n.x * (v.x - mid.x) + n.y * (v.y - mid.y));
+                    reach = Mathf.Min(reach, far / along);
+                }
+                Vector3 p = new Vector3(mid.x + dir.x * reach, mid.y + dir.y * reach, 0f);
+                float near = float.MaxValue;
+                foreach (var v in at)
+                {
+                    float d = (new Vector2(v.x, v.y) - new Vector2(p.x, p.y)).sqrMagnitude;
+                    if (d < near) { near = d; p.z = v.z; }
+                }
+                line[i] = p;
+            }
+            // Depth: the best curve z = z0 + bend * x^2 through the rim; its own dents would show as a wobble.
+            float sq = 0f, sq2 = 0f, z = 0f, zsq = 0f;
+            foreach (var p in line)
+            {
+                float x2 = (p.x - mid.x) * (p.x - mid.x);
+                sq += x2; sq2 += x2 * x2; z += p.z; zsq += p.z * x2;
+            }
+            float bend = (points * zsq - sq * z) / (points * sq2 - sq * sq), z0 = (z - bend * sq) / points;
+            for (int i = 0; i < points; i++) line[i].z = z0 + bend * (line[i].x - mid.x) * (line[i].x - mid.x);
+            for (int i = 0; i < points; i++)
+            {
+                Vector3 p = line[i];
+                Vector3 side = line[(i + 1) % points] - line[(i + points - 1) % points];
+                Vector3 outward = new Vector3(side.y, -side.x, 0f).normalized * half;
+                verts[i * 4] = p + outward + Vector3.forward * half;
+                verts[i * 4 + 1] = p + outward - Vector3.forward * half;
+                verts[i * 4 + 2] = p - outward - Vector3.forward * half;
+                verts[i * 4 + 3] = p - outward + Vector3.forward * half;
+                int n = (i + 1) % points * 4;
+                for (int k = 0; k < 4; k++)
+                {
+                    int b = (k + 1) % 4;
+                    tris.AddRange(new[] { i * 4 + k, i * 4 + b, n + k, n + k, i * 4 + b, n + b });
+                }
+            }
+            string path = PrefabFolder + "/EW_ShieldEdge.asset";
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (mesh == null) { mesh = new Mesh(); AssetDatabase.CreateAsset(mesh, path); }
+            mesh.Clear();
+            mesh.vertices = verts;
+            mesh.triangles = tris.ToArray();
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            EditorUtility.SetDirty(mesh);
+            AssetDatabase.SaveAssetIfDirty(mesh);
+
+            var old = root.Find(Enemy.ShieldEdgeName);
+            if (old != null) Object.DestroyImmediate(old.gameObject);
+            var edge = new GameObject(Enemy.ShieldEdgeName, typeof(MeshFilter), typeof(MeshRenderer));
+            edge.transform.SetParent(root, false);
+            edge.GetComponent<MeshFilter>().sharedMesh = mesh;
+            var r = edge.GetComponent<MeshRenderer>();
+            r.sharedMaterial = MarkMaterial;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            r.lightProbeUsage = LightProbeUsage.Off;
+            r.reflectionProbeUsage = ReflectionProbeUsage.Off;
+        }
+
+        /// <summary>Only the shield prefab: the old weak-spot strip off, the white edge on.</summary>
+        [MenuItem("Tools/Space Samurai/Roguelike/Shield White Edge (additive)")]
+        public static void ShieldWhiteEdge()
+        {
+            string path = PrefabFolder + "/EW_Shield.prefab";
+            var root = PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                var strip = root.transform.Find("WeakSpot");
+                if (strip != null) Object.DestroyImmediate(strip.gameObject);
+                foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true))
+                    if (r.name == "Shield") { r.sharedMaterials = new[] { r.sharedMaterials[0] }; AddShieldEdge(root.transform, r); break; }
+                PrefabUtility.SaveAsPrefabAsset(root, path);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
         }
 
         /// <summary>B6-8: the modelled string becomes its own renderer with one blend shape that pulls its middle back 1 m, so a drawn bow shows one string.</summary>

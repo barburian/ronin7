@@ -8,8 +8,8 @@ using UnityEngine;
 
 namespace Ronin7.Tests.EditMode.Roguelike.Editor
 {
-    /// <summary>P8-05: HeavyBreak follows the shield, the shield wears the body's armour material, and its weak spot
-    /// (a bright flank strip) is where a light hit still breaks the guard. Plus the no-magenta prefab audit.</summary>
+    /// <summary>P8-05: HeavyBreak follows the shield, the shield wears the body's armour material with a white edge, and a swing
+    /// that hits it only opens the enemy, it never kills (N0-2). Plus the no-magenta prefab audit.</summary>
     public class ShieldTests
     {
         private const string SpawnTablePath = "Assets/Ronin7/Data/Roguelike/EnemySpawnTable.asset";
@@ -69,13 +69,6 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             return null;
         }
 
-        private static Color BaseColor(Renderer r)
-        {
-            var mpb = new MaterialPropertyBlock();
-            r.GetPropertyBlock(mpb);
-            return mpb.GetColor("_BaseColor");
-        }
-
         [Test]
         public void HeavyBreak_FollowsShield()
         {
@@ -105,49 +98,87 @@ namespace Ronin7.Tests.EditMode.Roguelike.Editor
             Assert.IsFalse(shield.HasPropertyBlock(), "no MPB tint on the shield (keeps it SRP-batched with the body)");
         }
 
-        [Test]
-        public void Shield_HasWeakSpot_HookedToWeakness()
+        private static Color BaseColor(Renderer r)
         {
-            var enemy = Spawn("Dominion_Trooper", "Baton", "Shield");
-            var spot = Find("WeakSpot");
-            Assert.IsNotNull(spot, "shield needs a WeakSpot renderer");
-            Assert.IsTrue(spot.enabled);
-            var health = go.GetComponent<Health>();
-            float before = health.Current;
-            health.ApplyDamage(new DamageInfo(10f, spot.bounds.center, Vector3.back, null, DamageType.Melee, 0.5f));
-            Assert.AreEqual(10f * WeaknessRules.ShieldExploit, before - health.Current, 1e-3f, "a light hit on the weak spot is exploited");
-            TearDown();
+            var mpb = new MaterialPropertyBlock();
+            r.GetPropertyBlock(mpb);
+            return mpb.GetColor("_BaseColor");
+        }
 
-            enemy = Spawn("Dominion_Trooper", "Baton", "Shield");
-            spot = Find("WeakSpot");
-            health = go.GetComponent<Health>();
-            Vector3 centre = go.transform.position + go.transform.forward * 0.3f + Vector3.up * 1.3f;
-            Assume.That(WeaknessRules.OnWeakSpot(spot.bounds, centre), Is.False);
-            before = health.Current;
-            health.ApplyDamage(new DamageInfo(10f, centre, Vector3.back, null, DamageType.Melee, 0.5f));
-            Assert.AreEqual(10f * WeaknessRules.ShieldResist, before - health.Current, 1e-3f, "a light centre hit is guarded");
+        private static DamageInfo Swing(GameObject on, float damage, float speed) =>
+            new DamageInfo(damage, on.transform.position + on.transform.forward * 0.3f + Vector3.up * 1.3f, Vector3.back, null, DamageType.Melee, speed);
+
+        private static void EndSwing(Enemy enemy) => typeof(Enemy).GetField("shieldHitUntil",
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(enemy, float.NegativeInfinity);
+
+        [Test]
+        public void Shield_HasAWhiteEdge_AndNoStrip()
+        {
+            Spawn("Dominion_Trooper", "Baton", "Shield");
+            Assert.IsNull(Find("WeakSpot"));
+            var edge = Find(Enemy.ShieldEdgeName);
+            Assert.IsNotNull(edge);
+            Bounds shield = Find("Shield").bounds;
+            shield.Expand(0.05f);
+            Assert.IsTrue(shield.Contains(edge.bounds.min) && shield.Contains(edge.bounds.max), "it sits on the shield's own rim");
+            Color c = BaseColor(edge);
+            Assert.AreEqual(c.r, c.g, 1e-4f);
+            Assert.AreEqual(c.r, c.b, 1e-4f);
+            Assert.Greater(c.r, 1f);
         }
 
         [Test]
-        public void WeakSpot_ReduceFlashes_NoPulse()
+        public void HardSwingOnTheShield_OpensIt_NeverKills_TheNextOneDoes()
         {
-            var s = GameSettings.Active; s.ReduceFlashes = true; GameSettings.Active = s;
             var enemy = Spawn("Dominion_Trooper", "Baton", "Shield");
-            var spot = Find("WeakSpot");
-            Color rest = BaseColor(spot);
-            Vector3 scale = spot.transform.localScale;
-            Assert.Greater(rest.maxColorComponent, 1f, "the weak spot is a bright HDR strip (reads without colour)");
-            var tick = typeof(Enemy).GetMethod("TickWeakMarks", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-            enemy.PulseWeakPoint(1f);
             var health = go.GetComponent<Health>();
-            health.ApplyDamage(new DamageInfo(1f, go.transform.position + go.transform.forward * 0.3f + Vector3.up * 1.3f,
-                Vector3.back, null, DamageType.Melee, 0.5f)); // resisted: would flicker the guard
-            for (int i = 0; i < 5; i++)
-            {
-                tick.Invoke(enemy, null);
-                Assert.AreEqual(rest, BaseColor(spot), "weak spot brightness must stay steady with Reduce Flashes");
-                Assert.AreEqual(scale, spot.transform.localScale);
-            }
+            health.ApplyDamage(Swing(go, 9999f, 9f));
+            Assert.AreEqual(1f, health.Current, 1e-3f, "a swing on the shield never kills");
+            Assert.IsTrue(enemy.IsStaggered, "it knocks the shield aside");
+            health.ApplyDamage(Swing(go, 9999f, 9f));
+            Assert.IsTrue(health.IsAlive, "the same swing touching twice still does not kill");
+            health.ApplyDamage(new DamageInfo(9999f, go.transform.position, Vector3.back, null, DamageType.Status));
+            Assert.IsTrue(health.IsAlive, "nor what that swing sets off");
+            EndSwing(enemy);
+            health.ApplyDamage(Swing(go, 1f, 2f));
+            Assert.IsFalse(health.IsAlive, "the second swing cuts, also a light one");
+        }
+
+        [Test]
+        public void LightSwingOnTheShield_IsCut_ButWearsItDown()
+        {
+            var enemy = Spawn("Dominion_Trooper", "Baton", "Shield");
+            var health = go.GetComponent<Health>();
+            float before = health.Current;
+            health.ApplyDamage(Swing(go, 10f, 0.5f));
+            Assert.AreEqual(10f * WeaknessRules.ShieldResist, before - health.Current, 1e-3f);
+            Assert.IsFalse(enemy.IsStaggered);
+            int swings = 1;
+            while (!enemy.IsStaggered && swings < 30) { EndSwing(enemy); health.ApplyDamage(Swing(go, 10f, 0.5f)); swings++; }
+            Assert.That(swings, Is.InRange(3, 15), "light swings open the shield too, just later");
+            Assert.IsTrue(health.IsAlive);
+        }
+
+        [Test]
+        public void ShieldAside_ASwingIsExploited()
+        {
+            var enemy = Spawn("Dominion_Trooper", "Baton", "Shield");
+            var health = go.GetComponent<Health>();
+            health.ApplyDamage(Swing(go, 10f, 9f));
+            EndSwing(enemy);
+            float before = health.Current;
+            health.ApplyDamage(Swing(go, 10f, 2f));
+            Assert.AreEqual(10f * WeaknessRules.ShieldExploit, before - health.Current, 1e-3f);
+        }
+
+        [Test]
+        public void ShieldEdge_ReduceFlashes_StaysSteady([Values(false, true)] bool reduce)
+        {
+            var s = GameSettings.Active; s.ReduceFlashes = reduce; GameSettings.Active = s;
+            Spawn("Dominion_Trooper", "Baton", "Shield");
+            Color rest = BaseColor(Find(Enemy.ShieldEdgeName));
+            go.GetComponent<Health>().ApplyDamage(Swing(go, 1f, 0.5f)); // resisted: "too slow" flickers the edge
+            Assert.AreEqual(reduce, rest == BaseColor(Find(Enemy.ShieldEdgeName)));
         }
 
         [Test]

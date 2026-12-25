@@ -1526,6 +1526,10 @@ Binding as of Phase 3. The Phase 3 brief called this "Amendment 9"; 9 (Phase 1) 
     the body's own armour material (`bodyRenderer.sharedMaterial`, no MPB, no new material). Its outer-flank seam
     (`WeakSpot` renderer on EW_Shield, SharedUnlit + steady HDR gold) is the weak spot: a light hit within
     `WeaknessRules.WeakSpotRadius` of it is Exploited like a heavy swing; a light centre hit is Resisted.
+    **Replaced in 0.19.1 (N0-1, N0-2):** no weak spot. The shield has a white frame (`ShieldEdge`), which flickers
+    blue-grey on a too-slow hit. A hit on a raised shield does x0.15 and never kills, nor does anything else in the
+    0.3 s after it (`ShieldSwingSeconds`). A hard swing (5.5 m/s) knocks the shield aside: the enemy staggers, glows
+    gold, and every hit until it recovers does x1.5. Light swings wear the posture down until the shield opens too.
   - **First-encounter teach is per `WeaknessKind`, not per archetype** (`WeaknessTeach`): on first aggro of a kind the
     marker pulses 1.5 s and the wrist HUD shows one short hint (<= 5 words, 4 s); the first `WeaknessExploited` of
     that kind plays a **0.5x slow-mo for 0.4 s real time** on the appended `TimeScaleChannel.WeaknessTeach`, restored

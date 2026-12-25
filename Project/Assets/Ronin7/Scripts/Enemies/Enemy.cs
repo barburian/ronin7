@@ -121,9 +121,9 @@ namespace Ronin7.Enemies
         protected override float MaxTurnDegreesPerSecond => definition.turnRateDegrees;
 
         // BUG-39 tells: gold rim while the state-based weakness is open, blue-grey rest rim for guarded kinds.
-        protected override bool WeakOpen => definition != null && !BossGuarded && WeaknessRules.IsOpen(definition.weakness,
-            state == State.Stagger && !IsFlinching, AttackOpen,
-            state == State.Recover, Time.time - lastBlinkTime < WeaknessRules.BlinkWindow, WeaponId.ParryAvailable(RunState.LoadoutId));
+        protected override bool WeakOpen => definition != null && !BossGuarded && (shieldGuard && state == State.Stagger && !IsFlinching
+            || WeaknessRules.IsOpen(definition.weakness, state == State.Stagger && !IsFlinching, AttackOpen,
+            state == State.Recover, Time.time - lastBlinkTime < WeaknessRules.BlinkWindow, WeaponId.ParryAvailable(RunState.LoadoutId)));
         protected override bool WeakGuarded => definition != null && (BossGuarded || WeaknessRules.RestsGuarded(definition.weakness, WeaponId.ParryAvailable(RunState.LoadoutId)));
 
         /// <summary>BUG-39: this enemy's current weakness rule (first-encounter teach key).</summary>
@@ -252,11 +252,11 @@ namespace Ronin7.Enemies
             if (kind == WeaknessKind.HeavyBreak && slab != null)
             {
                 if (slab.enabled == broken) slab.enabled = !broken;
-                if (weakSpot != null && weakSpot.enabled == broken) weakSpot.enabled = !broken;
+                if (shieldEdge != null && shieldEdge.enabled == broken) shieldEdge.enabled = !broken;
                 if (slabFlickerUntil > 0f && Time.unscaledTime >= slabFlickerUntil)
                 {
                     slabFlickerUntil = -1f;
-                    if (weakSpot != null) RendererTint.Apply(weakSpot, OpenMarkColor);
+                    if (shieldEdge != null) RendererTint.Apply(shieldEdge, ShieldEdgeColor);
                     else RendererTint.Apply(slab, ArchetypeColor);
                 }
             }
@@ -1160,8 +1160,8 @@ namespace Ronin7.Enemies
         /// <summary>P3-02: Health.DamageFilter. Applies the definition's weakness rule to one hit.</summary>
         protected virtual float FilterDamage(DamageInfo info)
         {
-            if (posture != null && posture.ApplyingBonus) return info.Amount; // posture-break bonus: not a new hit
-            if (info.Type == DamageType.Status) return info.Amount; // P4-05 procs ignore facing (no resist/exploit events)
+            if (posture != null && posture.ApplyingBonus) return SpareBehindShield(info.Amount); // posture-break bonus: not a new hit
+            if (info.Type == DamageType.Status) return SpareBehindShield(info.Amount); // P4-05 procs ignore facing (no resist/exploit events)
             if (info.Type == DamageType.Collision) return info.Amount; // A15.9 lasso collisions are a flat 30: no resist, no exploit
 
             Transform t = transform;
@@ -1182,16 +1182,18 @@ namespace Ronin7.Enemies
                 recovering: state == State.Recover,
                 recentlyBlinked: now - lastBlinkTime < WeaknessRules.BlinkWindow,
                 side, lastHitSide, now - lastHitTime,
-                onWeakSpot: weakSpot != null && weakSpot.enabled && WeaknessRules.OnWeakSpot(weakSpot.bounds, info.Point),
                 parryAvailable: WeaponId.ParryAvailable(RunState.LoadoutId));
             lastHitSide = side;
             lastHitTime = now;
 
             var kind = definition.weakness;
-            var result = WeaknessRules.Evaluate(kind, ctx, definition.heavySwingSpeed);
+            var result = shieldGuard && staggered ? WeaknessResult.Exploited // the shield is knocked aside
+                : WeaknessRules.Evaluate(kind, ctx, definition.heavySwingSpeed);
+            bool onShield = shieldGuard && !staggered && result != WeaknessResult.Neutral;
             resistedThisHit = result == WeaknessResult.Resisted;
             if (posture != null)
                 posture.NextHitGainScale = kind == WeaknessKind.PostureOnly ? WeaknessRules.PostureOnlyPostureMultiplier
+                    : onShield ? 1f / WeaknessRules.ShieldResist // the full blow wears the shield arm down: light swings open it too
                     : resistedThisHit ? 0f : 1f;
 
             // A shot batted back (the only Projectile hit a player causes) is never cut for missing the weakness. It still builds no posture then.
@@ -1201,28 +1203,37 @@ namespace Ronin7.Enemies
                 return info.Amount;
             }
 
+            if (onShield) shieldHitUntil = TimeScaleArbiter.PlayerTime + ShieldSwingSeconds;
             if (result == WeaknessResult.Resisted)
             {
                 EventBus.Publish(new HitResisted(info.Point, gameObject, (int)kind));
                 ResistHint.TryShow(kind, result, info.Point);
                 if (kind == WeaknessKind.HeavyBreak && ArchetypeMark != null
-                    && !(weakSpot != null && GameSettings.Active.ReduceFlashes)) // P8-05: weak spot stays steady
+                    && !(shieldEdge != null && GameSettings.Active.ReduceFlashes)) // the shield's edge stays steady
                 {
-                    // slab flicker: "too slow". A shield keeps its armour material, so its weak spot flickers instead.
-                    RendererTint.Apply(weakSpot != null ? weakSpot : ArchetypeMark, GuardMarkColor);
+                    // slab flicker: "too slow". A shield keeps its armour material, so its white edge flickers instead.
+                    RendererTint.Apply(shieldEdge != null ? shieldEdge : ArchetypeMark, GuardMarkColor);
                     slabFlickerUntil = Time.unscaledTime + SlabFlickerSeconds;
                 }
                 float resist = kind == WeaknessKind.PostureOnly ? WeaknessRules.PostureOnlyHpMultiplier : definition.resistMultiplier;
-                return info.Amount * resist;
+                return SpareBehindShield(info.Amount * resist);
             }
-            if (result == WeaknessResult.Neutral) return info.Amount;
+            if (result == WeaknessResult.Neutral) return SpareBehindShield(info.Amount);
 
             EventBus.Publish(new WeaknessExploited(info.Point, gameObject, (int)kind));
             FlareWeakPoint();
             if (!staggered && (kind == WeaknessKind.HeavyBreak || kind == WeaknessKind.ParryGate)) ForceStagger(); // not while staggered: prevents stunlock
+            if (onShield) return SpareBehindShield(info.Amount * definition.resistMultiplier); // the hard swing only opens it: the next one cuts
             return kind == WeaknessKind.Reflect ? health.Max * definition.exploitMultiplier
-                : info.Amount * definition.exploitMultiplier;
+                : SpareBehindShield(info.Amount * definition.exploitMultiplier);
         }
+
+        /// <summary>N0-2: a swing that hit the shield never kills in that same swing, also not through the posture-break bonus or a proc.</summary>
+        private float SpareBehindShield(float amount) => TimeScaleArbiter.PlayerTime < shieldHitUntil
+            ? Mathf.Min(amount, (health.Current - 1f) / Mathf.Max(1f, health.IncomingDamageMultiplier)) : amount;
+
+        private const float ShieldSwingSeconds = 0.3f; // the longest hit cooldown of a weapon: until then the same swing may touch twice
+        private float shieldHitUntil = float.NegativeInfinity;
 
         protected override void Log(string msg)
         {
@@ -1244,7 +1255,7 @@ namespace Ronin7.Enemies
         /// renderer named "Shield" becomes the HeavyBreak guard mark; a <c>forearm</c> off-hand straps to Socket_Shield
         /// (P8-02c). <c>weapon</c> stays the arm bone the chop
         /// swings. Null main = keep the prefab's own kit (bosses). P8-05: a shield grants HeavyBreak (on the per-spawn
-        /// definition), wears the body's own armour material, and lights its "WeakSpot" strip.</summary>
+        /// definition) and wears the body's own armour material; its white edge is the prefab's "ShieldEdge" frame (N0-1).</summary>
         public void Equip(EnemyWeaponDefinition main, EnemyWeaponDefinition off = null)
         {
             if (main == null) return;
@@ -1258,7 +1269,7 @@ namespace Ronin7.Enemies
                                                ?? FindChild(EnemyWeaponDefinition.OffSocket) ?? transform);
                 foreach (var r in offRoot.GetComponentsInChildren<Renderer>(true))
                     if (r.name == "Shield") shield = r;
-                    else if (r.name == WeakSpotName) weakSpot = r;
+                    else if (r.name == ShieldEdgeName) shieldEdge = r;
                 if (TryGetComponent<TwinArms>(out _))
                 {
                     offTip = offRoot.Find(EnemyWeaponDefinition.TipName);
@@ -1269,12 +1280,12 @@ namespace Ronin7.Enemies
             SetWeaponKit(main, off, shield, definition != null ? definition.PatternsFor(main) : main.patterns);
             if (definition != null && definition.groundSlamRadius > 0f) Strikes.Patterns.Add(GroundSlamPattern(definition.groundSlamRadius)); // P8-06: per-enemy list
             BuildOrbs();
-            if (shield == null) { weakSpot = null; return; }
+            if (shield == null) { shieldEdge = null; return; }
             if (bodyRenderer != null) shield.sharedMaterial = bodyRenderer.sharedMaterial; // shared: no new material/SetPass
-            if (weakSpot != null)
+            if (shieldEdge != null)
             {
-                weakSpot.sharedMaterial = VrUiMaterials.SharedUnlit;
-                RendererTint.Apply(weakSpot, OpenMarkColor); // steady bright strip: reads in greyscale, never pulses
+                shieldEdge.sharedMaterial = VrUiMaterials.SharedUnlit;
+                RendererTint.Apply(shieldEdge, ShieldEdgeColor);
             }
             shieldGuard = true;
             GrantShieldGuard();
@@ -1301,9 +1312,10 @@ namespace Ronin7.Enemies
             SetWeaponKit(kit, null, null, definition != null ? definition.PatternsFor(kit) : kit.patterns);
         }
 
-        /// <summary>P8-05: the shield's weak-spot renderer name (EW_Shield prefab).</summary>
-        public const string WeakSpotName = "WeakSpot";
-        private Renderer weakSpot;
+        /// <summary>N0-1: the white frame round the shield (EW_Shield prefab).</summary>
+        public const string ShieldEdgeName = "ShieldEdge";
+        internal static readonly Color ShieldEdgeColor = new Color(1.5f, 1.5f, 1.5f, 1f);
+        private Renderer shieldEdge;
         private bool shieldGuard;
 
         /// <summary>P8-05: HeavyBreak follows the shield. <c>definition</c> is the spawner's per-spawn copy (A3.1
