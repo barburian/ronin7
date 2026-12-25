@@ -307,7 +307,7 @@ namespace Ronin7.Enemies
         /// <summary>P13-18: seconds the shorter hold takes off this strike.</summary>
         protected float StrikeCut => StrikeActive - StrikeEnd;
         /// <summary>Windup or Active, plus the part of Recover that was Active before P13-18: the CounterHit window keeps its length.</summary>
-        protected bool AttackOpen => state == State.Windup || state == State.Active || (state == State.Recover && timer < StrikeCut);
+        public bool AttackOpen => state == State.Windup || state == State.Active || (state == State.Recover && timer < StrikeCut);
         protected float StrikeRecover => RecoverTime * strike.recovery + ReloadTime;
         /// <summary>Beta B3: extra seconds of Recover after this strike.</summary>
         protected virtual float ReloadTime => 0f;

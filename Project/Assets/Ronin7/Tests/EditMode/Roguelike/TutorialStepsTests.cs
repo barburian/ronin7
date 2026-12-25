@@ -23,6 +23,10 @@ namespace Ronin7.Tests.EditMode
         }
 
         [Test]
+        public void EveryRoom_HasItsShellInTheBuild([Values] TutorialRoom room)
+            => Assert.IsTrue(System.Array.Exists(UnityEditor.EditorBuildSettings.scenes, s => s.enabled && s.path.EndsWith("/" + TutorialController.Shell(room) + ".unity")));
+
+        [Test]
         public void WeakSwings_NeverCount()
         {
             var s = new TutorialSteps(TutorialRoom.Cut);

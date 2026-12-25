@@ -137,7 +137,7 @@ namespace Ronin7.Player
         private static readonly RaycastHit[] WallProbeHits = new RaycastHit[4];
 
         private bool IsSliding => TimeScaleArbiter.PlayerTime < slideEndTime;
-        private bool IsDashing => TimeScaleArbiter.PlayerTime < dashEndTime;
+        public bool IsDashing => TimeScaleArbiter.PlayerTime < dashEndTime;
         /// <summary>True while a dash or slide burst is in progress. Posture toggles are ignored
         /// during this window so the burst is uninterruptible and sub-state transitions stay
         /// well-defined (no crouching mid-dash; slide takes precedence until it ends).</summary>

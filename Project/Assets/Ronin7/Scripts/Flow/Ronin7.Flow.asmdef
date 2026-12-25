@@ -6,6 +6,7 @@
         "Ronin7.Player",
         "Ronin7.Combat",
         "Ronin7.Enemies",
+        "Ronin7.World",
         "Unity.XR.Interaction.Toolkit",
         "Unity.InputSystem",
         "Unity.XR.Management",

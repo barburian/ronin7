@@ -3,10 +3,10 @@ using Ronin7.Core;
 namespace Ronin7.Flow
 {
     /// <summary>N2: the tutorial's rooms in order. Each one's gate opens once its steps are done.</summary>
-    public enum TutorialRoom { Move, Cut, Parry, Bullets, WeakSpots, Skills, Doors, Fight }
+    public enum TutorialRoom { Move, Cut, Parry, Bullets, WeakSpots, Skills, Fight }
 
     /// <summary>One thing to do. WeakSwing is reported by the room but is no step: it never counts.</summary>
-    public enum TutorialAct { Walk, Turn, Dash, Draw, Cut, Parry, Punish, ReturnBullet, DodgeRed, HitOtherSide, HitAfterAttack, PickBoon, UseSkill, PickPath, Win, WeakSwing }
+    public enum TutorialAct { Walk, Turn, Dash, Draw, Cut, Parry, Punish, ReturnBullet, DodgeRed, HitOtherSide, HitAfterAttack, PickBoon, UseSkill, Win, WeakSwing }
 
     /// <summary>N2: the pure step logic of one tutorial room. Only the act asked for right now counts, so no
     /// order of events can skip a lesson or block one: every act can be done again.</summary>
@@ -44,7 +44,6 @@ namespace Ronin7.Flow
             TutorialRoom.Bullets => new[] { TutorialAct.ReturnBullet, TutorialAct.DodgeRed },
             TutorialRoom.WeakSpots => new[] { TutorialAct.HitOtherSide, TutorialAct.HitAfterAttack },
             TutorialRoom.Skills => new[] { TutorialAct.PickBoon, TutorialAct.UseSkill },
-            TutorialRoom.Doors => new[] { TutorialAct.PickPath },
             _ => new[] { TutorialAct.Win },
         };
 
@@ -64,7 +63,6 @@ namespace Ronin7.Flow
             TutorialAct.HitAfterAttack => "GOLD = HIT NOW\nLet it attack, then cut",
             TutorialAct.PickBoon => "PICK A BOON\nPoint and pull the TRIGGER",
             TutorialAct.UseSkill => "USE A SKILL\n" + SkillText.Trigger(SkillTable.ChargedSlash, leftHanded) + ", pick one, make its move",
-            TutorialAct.PickPath => "CHOOSE A PATH\nWalk through a door",
             TutorialAct.Win => "LAST FIGHT\nUse everything",
             _ => "TOO SLOW\nSwing faster",
         };

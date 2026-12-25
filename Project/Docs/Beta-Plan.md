@@ -209,7 +209,7 @@ What is there already (checked 2026-12-25): `DamageInfo` carries point, directio
 - [ ] N2-4 Bullets: bat one back, dodge what is red
 - [ ] N2-5 Weak spots: gold means "hit here or now", one enemy to hit from side to side and one with a weak moment after its attack
 - [ ] N2-6 Boons and skills: pick a boon, use one skill by its gesture
-- [ ] N2-7 Doors: choose a path, then a small final fight that uses everything
+- [ ] N2-7 A small final fight that uses everything. No path choice: the tutorial is a straight path, one gate per room (user, 2026-12-25)
 - [ ] N2-8 Starts by itself for a new player, can be skipped and replayed from the menu, works left-handed, saves nothing from its fights. It replaces the first-run prompts (P2-08) and the "Replay tutorial" switch then starts it
 
 **N3 Demo (user, 2026-12-25).** A separate, smaller build: the tutorial plus the first three sectors we made (Rust, The Program, Silent Garden) with their bosses.

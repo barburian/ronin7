@@ -29,8 +29,31 @@ namespace Ronin7.Flow
         // extract to Core if a third caller appears. Teleport layer mask = ArenaGeometryBuilder.TeleportLayerMask.
         private const int TeleportLayerMask = 1 << 31;
 
-        private void Awake() => TrainingMode.Active = true;
-        private void OnDestroy() => TrainingMode.Active = false;
+        private static TrainingController live; // one tutorial room loads over the last: only the newest may switch the mode off
+        private TutorialRoom? tutorial;
+
+        private void Awake()
+        {
+            live = this;
+            TrainingMode.Active = true;
+            tutorial = TutorialController.Room;
+            if (tutorial == null) return;
+            shellScene = TutorialController.Shell(tutorial.Value);
+            halfExtent = TutorialController.HalfExtent;
+        }
+
+        private void OnApplicationQuit() => TutorialController.Room = null; // quitting is no skip
+
+        private void OnDestroy()
+        {
+            if (live == this) TrainingMode.Active = false;
+            // N2-8: finished or skipped, by the gate, the lectern or the settings panel: Room still names this room.
+            if (tutorial == null || TutorialController.Room != tutorial) return;
+            TutorialController.Room = null;
+            RunState.Reset();
+            MetaProgression.Load(); // only the flag is saved, nothing the tutorial's fights touched
+            MetaProgression.CompleteTutorial();
+        }
 
         private void Start()
         {
@@ -49,12 +72,13 @@ namespace Ronin7.Flow
             rigGo = rig.gameObject;
             var go = rigGo;
             if (!go.TryGetComponent<PlayerCombatModifiers>(out _)) go.AddComponent<PlayerCombatModifiers>();
-            ArmLoadout(MetaProgression.SelectedLoadout); // default; BACK on the first panel keeps it
+            ArmLoadout(tutorial != null ? WeaponId.Katana : MetaProgression.SelectedLoadout); // default; BACK on the first panel keeps it
             HandednessRig.Apply(GameSettings.Active.LeftHanded);
 
             // A17.7: the player can't die; hit flash and haptics still play (damage still applies down to 1 HP).
             if (go.TryGetComponent<Health>(out var health)) health.DeathInterceptor = () => true;
-            OpenWeaponSelect();
+            if (tutorial != null) new GameObject("Tutorial").AddComponent<TutorialController>();
+            else OpenWeaponSelect();
         }
 
         private GameObject rigGo;

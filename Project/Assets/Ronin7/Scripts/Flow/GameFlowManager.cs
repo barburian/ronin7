@@ -172,6 +172,17 @@ namespace Ronin7.Flow
         public void LoadTraining()
         {
             if (transitioning || RunState.InRun) return;
+            TutorialController.Room = null;
+            StartCoroutine(LoadTrainingRoutine());
+        }
+
+        internal bool Transitioning => transitioning;
+
+        /// <summary>N2: fade-loads one tutorial room (the Training scene in tutorial mode). Never autosaves.</summary>
+        public void LoadTutorial(TutorialRoom room = TutorialRoom.Move)
+        {
+            if (transitioning || RunState.InRun) return;
+            TutorialController.Room = room;
             StartCoroutine(LoadTrainingRoutine());
         }
 

@@ -35,6 +35,14 @@ namespace Ronin7.Flow
             return away.magnitude >= TooClose;
         }
 
+        /// <summary>N2: in the tutorial the lectern only offers the way out.</summary>
+        public void ShowOnlySkip()
+        {
+            spawn.gameObject.SetActive(false);
+            weapon.gameObject.SetActive(false);
+            foreach (var b in GetComponentsInChildren<Button>()) b.GetComponentInChildren<TMPro.TMP_Text>().text = "SKIP";
+        }
+
         public void SetEnemyAlive(bool alive)
         {
             if (spawn != null) spawn.interactable = !alive;

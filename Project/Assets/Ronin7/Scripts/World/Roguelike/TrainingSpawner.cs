@@ -49,17 +49,53 @@ namespace Ronin7.World
             EnemySpawnTable.Entry[] pool = Pool(spawnTable);
             int index = TrainingSpawnLogic.Next(pool.Length, ref rng, last, IsAlive);
             if (index < 0) return false;
-            EnemySpawnTable.Entry entry = pool[index];
             last = index;
+            return Place(pool[index], spawnTable.RollKit(pool[index], ref rng), null);
+        }
 
+        public float HalfExtent { set => halfExtent = value; }
+
+        /// <summary>N2: another spawner with the same table, for a second enemy at once.</summary>
+        public TrainingSpawner Second()
+        {
+            var s = new GameObject("TrainingSpawner2").AddComponent<TrainingSpawner>();
+            s.spawnTable = spawnTable;
+            return s;
+        }
+
+        /// <summary>N2: takes the enemy away, dead or alive: its lesson is over.</summary>
+        public void Clear()
+        {
+            Health h = pendingEnemy != null ? pendingEnemy : liveEnemy;
+            pendingEnemy = liveEnemy = null;
+            if (disc != null) disc.gameObject.SetActive(false);
+            if (h == null) return;
+            h.Died -= OnDied;
+            Destroy(h.gameObject);
+            Destroy(clone);
+            clone = null;
+        }
+
+        /// <summary>N2: one given enemy with one given weapon; <paramref name="tweak"/> changes this spawn's own copy of the definition.</summary>
+        public bool TrySpawn(string definition, string weapon, Action<EnemyDefinition, EnemyWeaponDefinition> tweak)
+        {
+            if (IsAlive) return false;
+            EnemySpawnTable.Entry entry = Array.Find(spawnTable.trash, e => e.definition != null && e.definition.name == definition);
+            EnemyWeaponDefinition main = Array.Find(spawnTable.kits, k => k.main != null && k.main.name == weapon).main;
+            if (entry == null || main == null) { Debug.LogError($"[TrainingSpawner] No {definition} with {weapon} in the spawn table.", this); return false; }
+            return Place(entry, new EnemySpawnTable.Kit { main = main }, tweak);
+        }
+
+        private bool Place(EnemySpawnTable.Entry entry, EnemySpawnTable.Kit kit, Action<EnemyDefinition, EnemyWeaponDefinition> tweak)
+        {
             GameObject go = Instantiate(entry.prefab); // baked inactive: Awake waits for the SetActive after the telegraph
             go.transform.SetParent(transform, false);
             Enemy enemy = go.GetComponent<Enemy>();
             clone = entry.definition != null ? Instantiate(entry.definition) : null;
+            if (clone != null) tweak?.Invoke(clone, kit.main);
             if (clone != null && enemy != null) enemy.Configure(clone, halfExtent);
             if (enemy != null)
             {
-                EnemySpawnTable.Kit kit = spawnTable.RollKit(entry, ref rng);
                 if (kit.main != null)
                 {
                     if (clone != null) kit.main.ApplyTo(clone);
