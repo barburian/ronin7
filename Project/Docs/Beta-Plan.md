@@ -203,14 +203,14 @@ What is there already (checked 2026-12-25): `DamageInfo` carries point, directio
 - [x] N1 Controls page (user, 2026-12-24): swap actions between buttons, with a reset to default. A swap never leaves an action without a button, tap and hold pairs keep working, and every tip shows the new button. Works left-handed too **Done 2026-12-25: CONTROLS button on the settings panel; a tap and hold pair moves as one, so nothing loses its button; tips and left-handed follow. Not yet tried on real controllers.**
 
 **N2 Tutorial: a sequence of gates (user, 2026-12-25).** A special set of rooms, each one teaches one important thing and its gate opens once the player has done it. Gates confirmed by the user 2026-12-25:
-- [ ] N2-1 Move: walk, turn, dash
-- [ ] N2-2 Cut: draw the katana, real swings count, weak ones do not
-- [ ] N2-3 Parry: a slow enemy, parry it and punish the stagger
-- [ ] N2-4 Bullets: bat one back, dodge what is red
-- [ ] N2-5 Weak spots: gold means "hit here or now", one enemy to hit from side to side and one with a weak moment after its attack
-- [ ] N2-6 Boons and skills: pick a boon, use one skill by its gesture
-- [ ] N2-7 A small final fight that uses everything. No path choice: the tutorial is a straight path, one gate per room (user, 2026-12-25)
-- [ ] N2-8 Starts by itself for a new player, can be skipped, starts again at any time with the TUTORIAL button in the main menu (a saved run stays), works left-handed, saves nothing from its fights. It replaces the first-run prompts (P2-08) and the Replay Tutorial switch in the settings
+- [x] N2-1 Move: walk, turn, dash **Done 2026-12-25: every step completed in the running game by the bench, right- and left-handed; not yet tried on the headset. Teleport and swapped buttons too.**
+- [x] N2-2 Cut: draw the katana, real swings count, weak ones do not **Done 2026-12-25: every step completed in the running game by the bench, right- and left-handed; not yet tried on the headset. Coming in with the katana drawn counts as drawn.**
+- [x] N2-3 Parry: a slow enemy, parry it and punish the stagger **Done 2026-12-25: every step completed in the running game by the bench, right- and left-handed; not yet tried on the headset.**
+- [x] N2-4 Bullets: bat one back, dodge what is red **Done 2026-12-25: every step completed in the running game by the bench, right- and left-handed; not yet tried on the headset.**
+- [x] N2-5 Weak spots: gold means "hit here or now", one enemy to hit from side to side and one with a weak moment after its attack **Done 2026-12-25: every step completed in the running game by the bench, right- and left-handed; not yet tried on the headset.**
+- [x] N2-6 Boons and skills: pick a boon, use one skill by its gesture **Done 2026-12-25: every step completed in the running game by the bench, right- and left-handed; not yet tried on the headset. Panels are clicked with GRIP, so the sword has to be let go first; the sign says so.**
+- [x] N2-7 A small final fight that uses everything. No path choice: the tutorial is a straight path, one gate per room (user, 2026-12-25) **Done 2026-12-25: every step completed in the running game by the bench, right- and left-handed; not yet tried on the headset.**
+- [x] N2-8 Starts by itself for a new player, can be skipped, starts again at any time with the TUTORIAL button in the main menu (a saved run stays), works left-handed, saves nothing from its fights. It replaces the first-run prompts (P2-08) and the Replay Tutorial switch in the settings **Done 2026-12-25: all seven rooms in one go, right-handed; saves unchanged; frame rate on the Quest not measured.**
 
 **N3 Demo (user, 2026-12-25).** A separate, smaller build: the tutorial plus the first three sectors we made (Rust, The Program, Silent Garden) with their bosses.
 - [ ] N3-1 One demo switch in the code that decides everything below, so the full game and the demo stay one project
