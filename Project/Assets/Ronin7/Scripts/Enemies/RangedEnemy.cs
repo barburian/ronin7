@@ -27,10 +27,13 @@ namespace Ronin7.Enemies
         protected override Color StrikeColor => charge != null ? ChargingHull : base.StrikeColor;
         protected override Vector3 Muzzle => charge != null ? charge.transform.position : base.Muzzle;
 
+        // The spawn table gives the Hunter Drone claws: only a kit that shoots takes the place of its own gun.
+        private bool KitShoots => WeaponKit != null && WeaponKit.ranged;
+
         protected override void Awake()
         {
             base.Awake();
-            if (WeaponKit != null) return;
+            if (KitShoots) return;
             foreach (Transform t in GetComponentsInChildren<Transform>()) if (t.name == EnemyWeaponDefinition.MainSocket) nose = t;
             if (nose == null) return;
             var go = new GameObject("Charge", typeof(MeshFilter), typeof(MeshRenderer));
@@ -60,7 +63,7 @@ namespace Ronin7.Enemies
             base.OnDied();
         }
 
-        protected internal override Strike NextStrike() => WeaponKit != null ? base.NextStrike() : Bolt;
+        protected internal override Strike NextStrike() => KitShoots ? base.NextStrike() : Bolt;
         protected override bool Shoots => true;
 
         protected override void OnChaseTick()
