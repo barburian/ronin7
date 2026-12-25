@@ -170,6 +170,14 @@ First list (24):
 - [x] One signed Quest build, installed only on the user's word. Built 2026-12-25 on the user's word: `Builds/Quest/Ronin7_0.19.0.apk` (Android code 30, 0 errors, same signature as 0.18.6). Installed on the Quest the same day, first playtest `playtests/20261225-092859`
 
 ### After 0.19.0
+
+**N0 Fixes from the first 0.19.0 headset test (user, 2026-12-25), for 0.19.1.** Recording: `playtests/20261225-092859`. Good as it is: no sickness, slow time, and seeing shots coming (except the drone's).
+- [ ] N0-1 Enemy shield, look: take the yellow strip off the shield and give the shield's edges a white highlight instead (today the strip is `weakSpot` in `Enemy.Equip`, tinted `OpenMarkColor`)
+- [ ] N0-2 Enemy shield, rule: a swing that hits the shield never kills the enemy in that same swing. Cause: a hard swing on the shield, or a hit on the strip, counts as a weak-spot hit with bonus damage (`GrantShieldGuard`, HeavyBreak), and nothing stops it from killing. The player must need a second swing. To settle when we build it: what the first swing does (proposal: it knocks the shield aside and opens the enemy), and that tips, Training and the weak-spot counters match the new rule
+- [ ] N0-3 Hunter Drone: the player could not see its bullet coming. Check the warning before the shot, the bullet's size, colour and speed, and where it leaves the drone; before/after pictures at Quest settings in every sector it appears in
+- [ ] N0-4 The Warden: the gold side arrows did not make the player go behind it. Find a clearer sign; do not just make the arrows bigger
+- [ ] N0-5 Small things seen in our own checks, not reported by the user: the Bone Caller's flat yellow bone, a big gold shot covering the gold hint text, plain orange blocks in the Ninefold Mines (not looked into yet)
+
 - [ ] N1 Controls page (user, 2026-12-24): swap actions between buttons, with a reset to default. A swap never leaves an action without a button, tap and hold pairs keep working, and every tip shows the new button. Works left-handed too
 
 **N2 Tutorial: a sequence of gates (user, 2026-12-25).** A special set of rooms, each one teaches one important thing and its gate opens once the player has done it. Proposed gates, to be confirmed:
@@ -190,7 +198,7 @@ First list (24):
 - [ ] N3-5 Its own app name, package id and save, so it never touches a full-game save. Never submitted under the full game's store app (see Store-Meta.md: the first submission must be Coming Soon)
 - [ ] N3-6 Tests for the switch in both positions, full gates, Quest render check, a playtest by somebody who has never played
 
-Order after 0.19.0: fixes from the headset test, then N1 and N2, then N3 (the demo needs the tutorial).
+Order after 0.19.0: N0 (fixes from the headset test, 0.19.1), then N1 and N2, then N3 (the demo needs the tutorial).
 
 ---
 
