@@ -250,7 +250,8 @@ What is there already (checked 2026-12-25): `DamageInfo` carries point, directio
 - [x] N14-1b Trial liked (user, 2026-12-25), with two changes: slightly wider blade with a brighter edge, darker aged gold guard
 - [x] N14-2 Double Katana: a matching pair, still told apart at a glance (one cyan, one red). Built (`5d7931fe`): cyan right, red left. Open: a stronger red with a red light on the left blade
 - [x] N14-3 Polearm: a clear blade and a cleaner shaft. Built (`4266efd4`). Open: a longer blade and a chunkier collar, looks only
-- [ ] N14-4 Shield: still see-through, less busy, so enemies behind it stay readable
+- [x] N14-4 Shield: still see-through, less busy, so enemies behind it stay readable. Built (`e22b8423`): 9818 to 1520 triangles, one draw more. The user has not judged it yet; from the front it looks a bit like an empty hoop
+- [ ] N14-8 Small bug found on the way: `ResistHint.cs:97` logs "Destroying components immediately is not permitted" when a blade hit shows the hint; its collider may stay and meet blades. Fix with the boon work
 - [ ] N14-5 Whip: only its handle, while the weapon is COMING SOON
 - [ ] N14-6 The weapon select cards and the encyclopedia pictures show the new models
 - [ ] N14-7 Frame cost on the Quest no worse than today, no MeshColliders, render check, headset verdict
