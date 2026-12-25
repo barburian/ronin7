@@ -196,23 +196,30 @@ namespace Ronin7.Flow
             }
         }
 
-        /// <summary>B5: ACHIEVEMENTS under TRAINING, copied from it at runtime so the shipped scene stays as it is. "2 NEW" is the
-        /// whole notice for what was unlocked in the Shrine, by past runs or in the moment you died.</summary>
+        /// <summary>B5: ACHIEVEMENTS and TUTORIAL under TRAINING, copied from it at runtime so the shipped scene stays as it is.
+        /// "2 NEW" is the whole notice for what was unlocked in the Shrine, by past runs or in the moment you died.</summary>
         private void RefreshAchievementsButton()
         {
             if (achievementsButton == null)
             {
                 var training = transform.Find("Btn_Training");
                 if (training == null) return;
-                achievementsButton = Instantiate(training.gameObject, transform).GetComponent<Button>();
-                achievementsButton.name = "Btn_Achievements";
-                ((RectTransform)achievementsButton.transform).anchoredPosition -= new Vector2(0f, ContinueSlotHeight);
-                achievementsButton.onClick = new Button.ButtonClickedEvent(); // the copy still loads Training
-                achievementsButton.onClick.AddListener(OnAchievementsClicked);
+                achievementsButton = CopyUnder(training, 1, "Btn_Achievements", OnAchievementsClicked);
+                CopyUnder(training, 2, "Btn_Tutorial", OnTutorialClicked).GetComponentInChildren<Text>(true).text = "TUTORIAL";
             }
             MetaProgression.EnsureLoaded();
             int n = Achievements.Fresh.Count;
             achievementsButton.GetComponentInChildren<Text>(true).text = n > 0 ? "ACHIEVEMENTS\n" + n + " NEW" : "ACHIEVEMENTS";
+        }
+
+        private Button CopyUnder(Transform training, int row, string name, UnityEngine.Events.UnityAction onClick)
+        {
+            var b = Instantiate(training.gameObject, transform).GetComponent<Button>();
+            b.name = name;
+            ((RectTransform)b.transform).anchoredPosition -= new Vector2(0f, ContinueSlotHeight * row);
+            b.onClick = new Button.ButtonClickedEvent(); // the copy still loads Training
+            b.onClick.AddListener(onClick);
+            return b;
         }
 
         public void OnAchievementsClicked()
@@ -234,12 +241,13 @@ namespace Ronin7.Flow
             if (close == gapClosed) return;
             gapClosed = close;
             var parent = continueRunButton.transform.parent;
-            float y = continueRunButton.GetComponent<RectTransform>().anchoredPosition.y;
+            Vector2 slot = continueRunButton.GetComponent<RectTransform>().anchoredPosition;
+            float y = slot.y;
             foreach (Transform child in parent)
             {
                 var rt = child as RectTransform;
                 if (rt == null || child == continueRunButton.transform || child.GetComponent<Button>() == null
-                    || (achievementsButton != null && child == achievementsButton.transform)) continue;
+                    || rt.anchoredPosition.x != slot.x) continue; // the TRAINING column stays
                 if (close ? rt.anchoredPosition.y < y : rt.anchoredPosition.y <= y) rt.anchoredPosition += new Vector2(0f, close ? ContinueSlotHeight : -ContinueSlotHeight);
             }
         }
@@ -322,6 +330,13 @@ namespace Ronin7.Flow
         {
             if (weaponSelect != null || shop != null || board != null || (settings != null && settings.IsOpen)) return;
             GameFlowManager.Instance?.LoadTraining();
+        }
+
+        /// <summary>Menu "TUTORIAL": at any time, for new and old players. A saved run stays. Ignored while a panel is open.</summary>
+        public void OnTutorialClicked()
+        {
+            if (weaponSelect != null || shop != null || board != null || (settings != null && settings.IsOpen)) return;
+            GameFlowManager.Instance?.LoadTutorial();
         }
 
         /// <summary>Menu "SHRINE": open the Echo shop (P2-01).</summary>

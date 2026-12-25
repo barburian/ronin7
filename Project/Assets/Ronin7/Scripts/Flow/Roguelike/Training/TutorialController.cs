@@ -208,7 +208,7 @@ namespace Ronin7.Flow
             var picks = BoonOfferPicker.Pick(RunDirector.Instance.Catalog.boons, RunState.BoonCount, RoomKind.Combat, ref rng);
             boonPanel = BoonOfferPanelFactory.Build(cam, picks, false);
             if (boonPanel == null) return;
-            boonPanel.SetTitle("PICK A BOON: point, squeeze GRIP");
+            boonPanel.SetTitle("<size=42>PICK A BOON\n<size=36>Let go of the sword, point, squeeze GRIP");
             boonPanel.ChoiceSelected += _ => { Destroy(boonPanel.gameObject); Report(TutorialAct.PickBoon); };
         }
 
