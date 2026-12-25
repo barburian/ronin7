@@ -246,9 +246,9 @@ What is there already (checked 2026-12-25): `DamageInfo` carries point, directio
 - Notes: 57 entries. Claws, mantis blades and the jelly's light have no page of their own (part of the body), the Whip has none while it is COMING SOON, free Training does not count. New models or balance: run Tools/Space Samurai/Roguelike/Build Encyclopedia (a test fails until then). No demo flag exists yet: N3 must leave out both ENCYCLOPEDIA buttons
 
 **N14 Player weapon polish (user, 2026-12-25: "they look very bad").** Proposed place: right after N8, before the talks. Looks only: reach, hitboxes, damage and grip stay as they are.
-- [ ] N14-1 Katana first, as a trial: a real blade (curve, edge, ridge, pointed tip) instead of today's stretched box, better guard and wrapped handle. Pictures in the hand and on the hip at Quest settings; the user judges them before the other weapons are made. **Look chosen by the user 2026-12-25: real steel, cyan light only along the cutting edge.**
-- [ ] N14-1b Trial liked (user, 2026-12-25), with two changes: slightly wider blade with a brighter edge, darker aged gold guard
-- [ ] N14-2 Double Katana: a matching pair, still told apart at a glance (one cyan, one red)
+- [x] N14-1 Katana first, as a trial: a real blade (curve, edge, ridge, pointed tip) instead of today's stretched box, better guard and wrapped handle. Pictures in the hand and on the hip at Quest settings; the user judges them before the other weapons are made. **Look chosen by the user 2026-12-25: real steel, cyan light only along the cutting edge.**
+- [x] N14-1b Trial liked (user, 2026-12-25), with two changes: slightly wider blade with a brighter edge, darker aged gold guard
+- [x] N14-2 Double Katana: a matching pair, still told apart at a glance (one cyan, one red). Built (`5d7931fe`): cyan right, red left. Open: a stronger red with a red light on the left blade
 - [ ] N14-3 Polearm: a clear blade and a cleaner shaft
 - [ ] N14-4 Shield: still see-through, less busy, so enemies behind it stay readable
 - [ ] N14-5 Whip: only its handle, while the weapon is COMING SOON
@@ -272,6 +272,8 @@ What is there already (checked 2026-12-25): `DamageInfo` carries point, directio
   - Q10 (user, 2026-12-25): Bloodletter, Lacquered Armor, Serrated Edge and Static Edge stay as they are. Lacquered Armor and the Paper Ward relic do the same: settle in the relic talk (N10)
   - Rares R1 to R6 (user, 2026-12-25): Coil Tithe, Exsanguinate, Hollow Oath, Reckless Flow and Sunder Beat are removed; Counterweight stays; Quick Draw's window goes from 0.6 s to 1 s; Guillotine becomes "staggered enemies take triple damage instead of double" (needs N15)
   - Lightning is out for now (user, 2026-12-25: does not fit the theme yet, "we have other things to be OP for now"): Static Edge, Conductor, Thunderclap and Thunder Riposte are no longer offered. Replaces the Q10 answer for Static Edge. Parked, not deleted. The Storm Nail relic (starts a run with Static Edge) needs a new job: relic talk (N10)
+  - R7 (user, 2026-12-25): Riposte and Whirlwind are removed; Shadow Twin, Glass Edge and Overclock stay
+  - Waiting for the user's yes to the full list: Second Wind merged into Unbroken (survive at 50% health); Mirror, Overdrive and Zanshin stay; all six skill cards stay; a skill hit builds the combo, one per enemy; Long Stagger +0.5 s per pick, Heavy Hand as it is
 
 **N15 Posture bar (user, by voice, 2026-12-25; plan only, not built).** Replaces how enemies stagger today. Changes the balance of every fight: numbers open, trial on one enemy and one boss first.
 - [ ] N15-1 Every enemy, bosses too, has two bars: health and posture. A hit lowers both at once, posture faster, so it runs out before the health does
