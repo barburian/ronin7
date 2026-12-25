@@ -155,7 +155,6 @@ namespace Ronin7.EditorTools
             AddComfortRows(panel);
             AddComfortOptionRows(panel);
             AddAccessibilityColumn(panel);
-            AddReplayTutorialRow(panel);
             AddDismembermentRow(panel);
             AddControlsPage(panel);
             HideSubtitlesRow(panel);
@@ -255,30 +254,21 @@ namespace Ronin7.EditorTools
             return true;
         }
 
-        /// <summary>P6-06: "Replay Tutorial" toggle appended under Subtitles in the second column. If the row would fall
-        /// below the panel's bottom margin the canvas grows by one row and everything shifts up half a row so the top
-        /// margin holds. Idempotent.</summary>
-        internal static bool AddReplayTutorialRow(SettingsPanel panel)
+        /// <summary>N2-8: the main menu's TUTORIAL button replaced the "Replay Tutorial" switch. Deletes its row and moves
+        /// the rows below up one. Idempotent.</summary>
+        internal static bool RemoveReplayTutorialRow(SettingsPanel panel)
         {
-            var so = new SerializedObject(panel);
-            if (so.FindProperty("replayTutorialToggle").objectReferenceValue != null) return false;
-            var subs = so.FindProperty("subtitlesToggle").objectReferenceValue as Component;
-            if (subs == null) return false; // P6-03 column not built yet
-
-            var rt = panel.GetComponent<RectTransform>();
-            var subsRow = (RectTransform)subs.transform.parent;
-            float y = subsRow.anchoredPosition.y - 70f;
-            if (y - 35f < -rt.sizeDelta.y * 0.5f + 20f)
+            RectTransform gone = null;
+            foreach (RectTransform row in panel.transform)
             {
-                rt.sizeDelta += new Vector2(0f, 70f);
-                foreach (RectTransform child in rt) child.anchoredPosition += new Vector2(0f, 35f);
-                y += 35f;
+                var label = row.GetComponentInChildren<Text>(true);
+                if (label != null && label.text == "Replay Tutorial") gone = row;
             }
-            float rowY = y;
-            var toggle = MakeToggle(rt, "Replay Tutorial", ref y);
-            ((RectTransform)toggle.transform.parent).anchoredPosition = new Vector2(300f, rowY);
-            SetRef(so, "replayTutorialToggle", toggle);
-            so.ApplyModifiedPropertiesWithoutUndo();
+            if (gone == null) return false;
+            Vector2 at = gone.anchoredPosition;
+            Object.DestroyImmediate(gone.gameObject);
+            foreach (RectTransform row in panel.transform)
+                if (Mathf.Abs(row.anchoredPosition.x - at.x) <= 1f && row.anchoredPosition.y < at.y) row.anchoredPosition += new Vector2(0f, 70f);
             return true;
         }
 

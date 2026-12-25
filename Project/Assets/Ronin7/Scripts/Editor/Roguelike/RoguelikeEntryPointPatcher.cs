@@ -321,6 +321,23 @@ namespace Ronin7.EditorTools
             }
         }
 
+        /// <summary>N2-8: takes the Replay Tutorial switch off every settings panel. Idempotent.</summary>
+        [MenuItem("Tools/Space Samurai/Roguelike/Patch Settings Remove Replay Tutorial", priority = 521)]
+        public static void RoguePatchRemoveReplayTutorial()
+        {
+            foreach (var path in new[] { RogueBootScenePath, RogueRunArenaScenePath, SceneFolder + "/Training.unity" })
+            {
+                PatchScene(path, () =>
+                {
+                    bool changed = false;
+                    foreach (var panel in Object.FindObjectsByType<Ronin7.Audio.SettingsPanel>(FindObjectsInactive.Include))
+                        changed |= SettingsPanelBuilder.RemoveReplayTutorialRow(panel);
+                    Debug.Log("[RogueEntry] Replay Tutorial row " + (changed ? "removed from " : "not in ") + path);
+                    return changed;
+                });
+            }
+        }
+
         private const string RogueRunArenaScenePath = SceneFolder + "/RunArena.unity";
         private const string RogueWristHudName = Ronin7.Player.HandednessRig.WristHudName;
 

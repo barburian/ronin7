@@ -53,7 +53,6 @@ namespace Ronin7.Core
         public float EnemyCooldownScale; // 1..1.5 multiplier on enemy attack cooldowns (assist)
         public bool Subtitles;           // VO subtitles band (default on)
         public bool GestureTips;         // P10-02: cast-gesture pop-up tips (default on)
-        public bool ReplayTutorial;      // P6-06: one-shot, the next NEW RUN opens the tutorial (cleared when it starts)
 
         /// <summary>Seated-play eye lift (metres) added on top of the calibrated <see cref="EyeHeightOffset"/>.</summary>
         public const float SeatedEyeOffset = 0.45f;

@@ -55,7 +55,7 @@ namespace Ronin7.Tests.EditMode
                     var label = row.GetComponentInChildren<Text>(true);
                     if (label != null && label.text == "Subtitles") Assert.IsFalse(row.gameObject.activeSelf, "nothing shows subtitles, so no switch for them");
                     if (label != null && label.text == "Dismemberment") cutSwitch = row.gameObject.activeSelf;
-                    if (label != null && label.text == "Replay Tutorial") Assert.IsTrue(row.gameObject.activeSelf);
+                    Assert.AreNotEqual("Replay Tutorial", label != null ? label.text : "", "the menu's TUTORIAL button replaced it");
                 }
                 Assert.IsNotNull(panel.GetComponent<ControlsPage>(), "no controls page (N1)");
                 Assert.IsTrue(cutSwitch, "no Dismemberment switch (N4)");
