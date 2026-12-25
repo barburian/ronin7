@@ -38,6 +38,27 @@ namespace Ronin7.EditorTools
             ("Lava", new Color(1.5f, 0.38f, 0.02f)),
         };
 
+        /// <summary>N0-5: brightness by face (U) and height (V), so the unlit crystal shows its facets.</summary>
+        [MenuItem("Tools/Space Samurai/Roguelike/N0-5 Make Crystal Shade")]
+        public static void MakeCrystalShade()
+        {
+            const string png = Folder + "/CrystalShade.png";
+            var t = new Texture2D(32, 32, TextureFormat.RGB24, false);
+            for (int y = 0; y < 32; y++)
+                for (int x = 0; x < 32; x++)
+                    t.SetPixel(x, y, Color.white * (Mathf.Lerp(0.3f, 1f, x / 31f) * Mathf.Lerp(0.45f, 1f, y / 31f)));
+            System.IO.File.WriteAllBytes(png, t.EncodeToPNG());
+            Object.DestroyImmediate(t);
+            AssetDatabase.ImportAsset(png);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(png);
+            importer.wrapMode = TextureWrapMode.Clamp;
+            importer.SaveAndReimport();
+            var m = AssetDatabase.LoadAssetAtPath<Material>(Folder + "/Crystal.mat");
+            m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(png));
+            EditorUtility.SetDirty(m);
+            AssetDatabase.SaveAssetIfDirty(m);
+        }
+
         [MenuItem("Tools/Space Samurai/Roguelike/P13-09 Make Sector Hazard Materials")]
         public static void Make()
         {
@@ -53,6 +74,7 @@ namespace Ronin7.EditorTools
                 m.SetColor("_Color", colour);
                 EditorUtility.SetDirty(m);
             }
+            MakeCrystalShade();
             AssetDatabase.SaveAssets();
             Debug.Log($"[SectorHazardMaterials] {Specs.Length} materials in {Folder}");
         }

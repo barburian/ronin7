@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Ronin7.Combat;
 using Ronin7.Core;
 using Ronin7.Enemies;
@@ -219,12 +220,52 @@ namespace Ronin7.World
                 centres[i] = new Vector3((i & 1) == 0 ? -d : d, 0f, i < 2 ? d : -d) + new Vector3(rng.NextFloat() - 0.5f, 0f, rng.NextFloat() - 0.5f);
                 Renderer body = Part(PrimitiveType.Cube, transform, centres[i] + Vector3.up * 0.55f, new Vector3(0.35f, 1.1f, 0.35f), Res("Crystal"));
                 body.transform.localRotation = Quaternion.Euler(8f, 45f + i * 30f, 0f);
+                body.GetComponent<MeshFilter>().sharedMesh = CrystalMesh(body.transform.localScale);
                 body.gameObject.AddComponent<BoxCollider>(); // solid, no Health: the blade's world hit (SwordWorldHit) is the strike
                 crystalBody[i] = body.gameObject;
                 blastRing[i] = Part(PrimitiveType.Cylinder, transform, centres[i] + Vector3.up * (0.014f + i * 0.001f),
                     new Vector3(Rules.CrystalBlastRadius * 2f, 0.008f, Rules.CrystalBlastRadius * 2f), Res("BlastRing")).gameObject;
                 blastRing[i].SetActive(false);
             }
+        }
+
+        private static Mesh crystalMesh;
+
+        /// <summary>N0-5: five leaning six-sided spikes instead of a plain block, inside a part of <paramref name="scale"/> whose
+        /// middle is <c>scale.y / 2</c> above the floor. The material is unlit: U picks how bright a face is, V rises from foot to tip.</summary>
+        internal static Mesh CrystalMesh(Vector3 scale)
+        {
+            if (crystalMesh != null) return crystalMesh;
+            var pos = new List<Vector3>();
+            var uv = new List<Vector2>();
+            foreach (var (foot, lean, turn, r, h) in new[] { (0f, 0f, 0f, 0.15f, 1.2f), (0.1f, 16f, 40f, 0.1f, 0.85f), (0.1f, 20f, 160f, 0.09f, 0.7f), (0.12f, 24f, 250f, 0.08f, 0.55f), (0.13f, 30f, 320f, 0.06f, 0.4f) })
+            {
+                Quaternion way = Quaternion.Euler(0f, turn, 0f), tilt = way * Quaternion.Euler(lean, 0f, 0f);
+                Vector3 At(int side, float y, float radius) => way * Vector3.forward * foot + tilt * (Quaternion.Euler(0f, side * 60f, 0f) * Vector3.forward * radius + Vector3.up * y);
+                void Tri(Vector3 a, Vector3 b, Vector3 c, float va, float vb, float vc)
+                {
+                    float light = 0.5f + 0.5f * Vector3.Dot(Vector3.Cross(b - a, c - a).normalized, new Vector3(0.5f, 0.6f, -0.62f));
+                    foreach (var (p, v) in new[] { (a, va), (b, vb), (c, vc) })
+                    {
+                        pos.Add(new Vector3(p.x / scale.x, p.y / scale.y - 0.5f, p.z / scale.z));
+                        uv.Add(new Vector2(Mathf.Lerp(0.05f, 0.95f, light), v));
+                    }
+                }
+                for (int s = 0; s < 6; s++)
+                {
+                    Vector3 a = At(s, 0f, r * 0.8f), b = At(s + 1, 0f, r * 0.8f), c = At(s, h * 0.72f, r), d = At(s + 1, h * 0.72f, r);
+                    Tri(a, c, b, 0.02f, 0.72f, 0.02f);
+                    Tri(b, c, d, 0.02f, 0.72f, 0.72f);
+                    Tri(c, At(0, h, 0f), d, 0.72f, 0.98f, 0.72f);
+                }
+            }
+            crystalMesh = new Mesh { name = "Ronin7_Crystal", hideFlags = HideFlags.DontSave };
+            crystalMesh.SetVertices(pos);
+            crystalMesh.SetUVs(0, uv);
+            crystalMesh.SetTriangles(Enumerable.Range(0, pos.Count).ToArray(), 0);
+            crystalMesh.RecalculateNormals();
+            crystalMesh.RecalculateBounds();
+            return crystalMesh;
         }
 
         /// <summary>The blade struck world geometry at <paramref name="world"/>: lights the fuse of an intact crystal there.</summary>

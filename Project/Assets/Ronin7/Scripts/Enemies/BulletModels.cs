@@ -122,10 +122,10 @@ namespace Ronin7.Enemies
                     break;
                 case BulletShape.Bone: // a tumbling bone inside the glow
                     b.Spin(0.3f, 0.8f, 0f);
-                    b.Paint(new Color(1.3f, 1.3f, 1.3f), Glow);
-                    b.Ellipsoid(0.12f, 0.42f, 0f);
-                    b.Ellipsoid(0.24f, 0.17f, 0.4f);
-                    b.Ellipsoid(0.24f, 0.17f, -0.4f);
+                    b.Paint(new Color(0.78f, 0.7f, 0.52f), Solid); // N0-5: shaded ivory with two knuckles per end; flat gold read as a blob
+                    b.Ellipsoid(0.1f, 0.5f, 0f);
+                    foreach (float end in new[] { -0.4f, 0.4f })
+                        foreach (float side in new[] { -0.12f, 0.12f }) b.Ellipsoid(0.15f, 0.15f, end, 14, side);
                     b.Spin(0f, 0f, 0f);
                     b.Paint(Color.white, Halo);
                     b.Quad(0.6f);
@@ -201,7 +201,7 @@ namespace Ronin7.Enemies
                     }
             }
 
-            public void Ellipsoid(float r, float halfLength, float z, int sides = 14)
+            public void Ellipsoid(float r, float halfLength, float z, int sides = 14, float x = 0f)
             {
                 const int Rings = 10;
                 int start = pos.Count;
@@ -210,7 +210,7 @@ namespace Ronin7.Enemies
                     {
                         float v = Mathf.PI * k / Rings;
                         Vector3 u = Polar(s * 360f / sides, Mathf.Sin(v), Mathf.Cos(v));
-                        Add(new Vector3(u.x * r, u.y * r, z + u.z * halfLength), new Vector3(u.x / r, u.y / r, u.z / halfLength).normalized);
+                        Add(new Vector3(x + u.x * r, u.y * r, z + u.z * halfLength), new Vector3(u.x / r, u.y / r, u.z / halfLength).normalized);
                     }
                 for (int k = 0; k < Rings; k++)
                     for (int s = 0; s < sides; s++)

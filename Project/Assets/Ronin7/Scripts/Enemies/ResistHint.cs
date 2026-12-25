@@ -74,7 +74,31 @@ namespace Ronin7.Enemies
             Color c = MeleeAttacker.OpenColor; // the colour of the mark or glow it talks about
             t.color = GameSettings.Active.ReduceFlashes ? c : c * 1.5f; // HDR blooms
             t.text = Text(kind);
+            AddPlate(t);
             Object.Destroy(go, Seconds);
+        }
+
+        private static Material plateMaterial;
+
+        /// <summary>N0-5: a dark plate behind the words; gold on a gold shot was unreadable.</summary>
+        private static void AddPlate(TextMeshPro t)
+        {
+            t.ForceMeshUpdate();
+            if (plateMaterial == null)
+            {
+                plateMaterial = VrUiMaterials.CreateTransparentUnlit();
+                plateMaterial.renderQueue--; // under the text
+                plateMaterial.SetColor("_BaseColor", new Color(0.02f, 0.02f, 0.03f, 0.55f));
+            }
+            var plate = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            plate.name = "Plate";
+            Object.DestroyImmediate(plate.GetComponent<Collider>()); // at once: a blade must never meet it
+            plate.transform.SetParent(t.transform, false);
+            plate.transform.localPosition = t.textBounds.center;
+            plate.transform.localScale = t.textBounds.size + new Vector3(0.12f, 0.08f, 1f);
+            var r = plate.GetComponent<Renderer>();
+            r.sharedMaterial = plateMaterial;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
     }
 }

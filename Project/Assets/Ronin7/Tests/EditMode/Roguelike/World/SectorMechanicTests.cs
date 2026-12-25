@@ -511,5 +511,17 @@ namespace Ronin7.Tests.EditMode
             Assert.AreEqual(50f + Rules.PollenHeal, hurt.Current);
             Assert.AreEqual(100f, full.Current);
         }
+
+        /// <summary>N0-5: a crystal cluster, not a block, and it stays about where the solid part and the blast mark say it is.</summary>
+        [Test]
+        public void Crystal_StandsOnTheFloorAroundItsSolidPart()
+        {
+            var scale = new Vector3(0.35f, 1.1f, 0.35f);
+            Bounds b = SectorHazards.CrystalMesh(scale).bounds;
+            Vector3 min = Vector3.Scale(b.min, scale), max = Vector3.Scale(b.max, scale);
+            Assert.AreEqual(-0.55f, min.y, 0.06f, "foot on the floor");
+            Assert.That(max.y, Is.InRange(0.55f, 0.7f));
+            Assert.Less(Mathf.Max(-min.x, -min.z, max.x, max.z), 0.4f, "sticks out past what the blade can hit");
+        }
     }
 }
