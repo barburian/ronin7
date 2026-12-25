@@ -30,7 +30,7 @@ namespace Ronin7.Tests.EditMode
                 var orb = bolt.GetComponent<MeshRenderer>();
                 Assert.AreEqual("Ronin7/BoltOrb", orb.sharedMaterial.shader.name);
                 Assert.IsNotNull(bolt.GetComponent<TrailRenderer>().sharedMaterial, "no material = magenta on the player");
-                Assert.AreEqual(0.24f, orb.bounds.size.x, 1e-3f, "drawn at the size you must hit");
+                Assert.AreEqual(0.24f, bolt.transform.lossyScale.x, 1e-3f, "drawn at the size you must hit (the ball is 1 mesh unit wide, only its glow goes past)");
                 Assert.AreEqual(0.12f, bolt.GetComponent<SphereCollider>().radius * bolt.transform.lossyScale.x, 1e-5f);
             }
             finally { UnityEngine.Object.DestroyImmediate(poolGo); }

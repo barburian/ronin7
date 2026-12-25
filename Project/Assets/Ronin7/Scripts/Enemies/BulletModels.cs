@@ -35,7 +35,7 @@ namespace Ronin7.Enemies
             _ => new Look(1.7f, 0.2f),
         };
 
-        // Shading modes, read by BoltOrb.shader from the vertex alpha. A mesh without colours (the drones' sphere) reads as 1 = Orb.
+        // Shading modes, read by BoltOrb.shader from the vertex alpha. A mesh without colours reads as 1 = Orb.
         private const float Orb = 1f, Halo = 0.75f, Solid = 0.5f, Glow = 0.25f;
 
         /// <summary>From the arrow's middle (the hit point) back to its tail, in mesh units.</summary>
@@ -43,10 +43,9 @@ namespace Ronin7.Enemies
 
         private static readonly Dictionary<BulletShape, Mesh> cache = new Dictionary<BulletShape, Mesh>();
 
-        /// <summary>The shared mesh; null for <see cref="BulletShape.Orb"/>, which keeps the pool's sphere.</summary>
+        /// <summary>The shared mesh.</summary>
         public static Mesh MeshFor(BulletShape shape)
         {
-            if (shape == BulletShape.Orb) return null;
             if (!cache.TryGetValue(shape, out Mesh m) || m == null) cache[shape] = m = Build(shape);
             return m;
         }
@@ -71,6 +70,12 @@ namespace Ronin7.Enemies
             Color steel = new Color(0.3f, 0.34f, 0.4f), dark = new Color(0.03f, 0.03f, 0.04f), wood = new Color(0.62f, 0.42f, 0.22f), feather = new Color(0.95f, 0.92f, 0.85f);
             switch (shape)
             {
+                case BulletShape.Orb: // N0-3: the glow makes the drone's shot twice as big to the eye, not to the body
+                    b.Paint(Color.white, Orb);
+                    b.Ellipsoid(0.5f, 0.5f, 0f, 28);
+                    b.Paint(Color.white, Halo);
+                    b.Quad(1.1f);
+                    break;
                 case BulletShape.Arrow:
                     b.Paint(feather, Solid);
                     for (int i = 0; i < 3; i++) b.Vane(90f + i * 120f, -3.3f, -2.4f, 0.42f);
@@ -196,21 +201,21 @@ namespace Ronin7.Enemies
                     }
             }
 
-            public void Ellipsoid(float r, float halfLength, float z)
+            public void Ellipsoid(float r, float halfLength, float z, int sides = 14)
             {
-                const int Rings = 10, Sides = 14;
+                const int Rings = 10;
                 int start = pos.Count;
                 for (int k = 0; k <= Rings; k++)
-                    for (int s = 0; s <= Sides; s++)
+                    for (int s = 0; s <= sides; s++)
                     {
                         float v = Mathf.PI * k / Rings;
-                        Vector3 u = Polar(s * 360f / Sides, Mathf.Sin(v), Mathf.Cos(v));
+                        Vector3 u = Polar(s * 360f / sides, Mathf.Sin(v), Mathf.Cos(v));
                         Add(new Vector3(u.x * r, u.y * r, z + u.z * halfLength), new Vector3(u.x / r, u.y / r, u.z / halfLength).normalized);
                     }
                 for (int k = 0; k < Rings; k++)
-                    for (int s = 0; s < Sides; s++)
+                    for (int s = 0; s < sides; s++)
                     {
-                        int i = start + k * (Sides + 1) + s, j = i + Sides + 1;
+                        int i = start + k * (sides + 1) + s, j = i + sides + 1;
                         Tri(i, j, i + 1); Tri(i + 1, j, j + 1);
                     }
             }

@@ -694,7 +694,7 @@ namespace Ronin7.Enemies
 
         // R12: red blinking eyes for strikes that must be dodged. Created lazily on the first one; afterwards only toggled.
         private DodgeEyes eyes;
-        private Color StrikeColor => DodgeEyes.TintFor(DodgeEyes.IsDodge(strike), TelegraphColor);
+        protected virtual Color StrikeColor => DodgeEyes.TintFor(DodgeEyes.IsDodge(strike), TelegraphColor);
 
         protected virtual bool HasEyes => true;
         private void TickEyes()

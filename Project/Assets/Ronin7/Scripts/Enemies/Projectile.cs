@@ -34,7 +34,6 @@ namespace Ronin7.Enemies
         private SphereCollider sphere;
         private TrailRenderer trail;
         private MeshFilter filter;
-        private Mesh orbMesh;              // the pool's sphere: drones and anything without a weapon
 
         private GameObject owner;          // the firer, so a bolt can't damage its own shooter
         private GameObject shooter;        // the firer of a reflected bolt
@@ -118,7 +117,6 @@ namespace Ronin7.Enemies
             sphere.isTrigger = true;            // overlap detection; we resolve damage ourselves
             trail = GetComponent<TrailRenderer>();
             filter = GetComponent<MeshFilter>();
-            if (filter != null) orbMesh = filter.sharedMesh;
         }
 
         /// <summary>
@@ -145,7 +143,7 @@ namespace Ronin7.Enemies
             var cam = look.TurnRate > 0f ? Camera.main : null;
             homing = cam != null ? cam.transform : null;
             floorY = firer != null ? Mathf.Min(0f, firer.transform.position.y) : float.NegativeInfinity;
-            if (filter != null) filter.sharedMesh = shape == BulletShape.Orb ? orbMesh : BulletModels.MeshFor(shape);
+            if (filter != null) filter.sharedMesh = BulletModels.MeshFor(shape);
 
             transform.SetParent(parent, worldPositionStays: true);
             transform.SetPositionAndRotation(worldPosition, worldRotation);

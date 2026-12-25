@@ -1033,11 +1033,13 @@ namespace Ronin7.Enemies
             while (shotsFired < s.Shots - 1 && s.shotGap > 0f && timer >= ShotRules.FireAt(shotsFired, s.Shots, s.shotGap, ActiveTime * s.active)) FireStrike(s);
         }
 
+        protected virtual Vector3 Muzzle => bladeTip != null ? bladeTip.position : weapon != null ? weapon.position : transform.position + Vector3.up;
+
         /// <summary>Fires <paramref name="s"/> as a bolt at the player's upper chest from the weapon tip; no-op for melee or without a pool.</summary>
         internal void FireStrike(Strike s)
         {
             if (!s.Ranged || FireProjectile == null) return;
-            Vector3 muzzle = bladeTip != null ? bladeTip.position : weapon != null ? weapon.position : transform.position + Vector3.up;
+            Vector3 muzzle = Muzzle;
             if (s.risen) muzzle = OrbSpot(shotsFired);
             Vector3 dir = AimDirection(s, muzzle, aimLocked ? lockedAim : AimPoint(muzzle));
             float speed = s.airTime > 0f ? dir.magnitude : s.boltSpeed;

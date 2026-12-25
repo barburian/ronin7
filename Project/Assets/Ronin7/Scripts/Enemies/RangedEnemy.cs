@@ -1,3 +1,5 @@
+using Ronin7.Combat;
+using Ronin7.Core;
 using UnityEngine;
 
 namespace Ronin7.Enemies
@@ -13,8 +15,50 @@ namespace Ronin7.Enemies
         public new const float KiteMin = Enemy.KiteMin, KiteMax = Enemy.KiteMax;
         private static readonly Strike Bolt = new Strike
         {
-            direction = StrikeDirection.Overhead, windup = 1f, active = 1f, recovery = 1f, boltSpeed = 4f, boltRadius = 0.12f,
+            direction = StrikeDirection.Overhead, windup = 1f, active = 1f, recovery = 1f, boltSpeed = 4f, boltRadius = 0.15f,
         };
+
+        // N0-3: the shot grows at the nose during the warning and leaves from there. The hull goes dark meanwhile: orange like the
+        // other warnings, it hid the gold shot in front of it.
+        private const float NoseLength = 0.16f;
+        private static readonly Color ChargingHull = new Color(0.25f, 0.26f, 0.3f);
+        private Transform nose;
+        private Renderer charge;
+        protected override Color StrikeColor => charge != null ? ChargingHull : base.StrikeColor;
+        protected override Vector3 Muzzle => charge != null ? charge.transform.position : base.Muzzle;
+
+        protected override void Awake()
+        {
+            base.Awake();
+            if (WeaponKit != null) return;
+            foreach (Transform t in GetComponentsInChildren<Transform>()) if (t.name == EnemyWeaponDefinition.MainSocket) nose = t;
+            if (nose == null) return;
+            var go = new GameObject("Charge", typeof(MeshFilter), typeof(MeshRenderer));
+            go.transform.SetParent(nose, false);
+            go.transform.position = nose.position + transform.forward * NoseLength;
+            go.GetComponent<MeshFilter>().sharedMesh = BulletModels.MeshFor(BulletShape.Orb);
+            charge = go.GetComponent<Renderer>();
+            charge.sharedMaterial = Resources.Load<Material>("Vfx/BoltOrb");
+            charge.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            charge.enabled = false;
+            RendererTint.Apply(charge, OpenColor);
+        }
+
+        protected override void TickMarkers()
+        {
+            base.TickMarkers();
+            if (charge == null) return;
+            charge.enabled = state == State.Windup || state == State.Active;
+            if (!charge.enabled) return;
+            float grown = Mathf.Lerp(0.25f, 1f, state == State.Active ? 1f : timer / CurrentTelegraph);
+            charge.transform.localScale = Vector3.one * (Bolt.boltRadius * 2f * grown / nose.lossyScale.x);
+        }
+
+        protected override void OnDied()
+        {
+            if (charge != null) charge.enabled = false;
+            base.OnDied();
+        }
 
         protected internal override Strike NextStrike() => WeaponKit != null ? base.NextStrike() : Bolt;
         protected override bool Shoots => true;
