@@ -217,6 +217,43 @@ What is there already (checked 2026-12-25): `DamageInfo` carries point, directio
 
 **Version names (user, 2026-12-25):** 0.2.x while in beta, starting with 0.2.3 (the build after 0.19.2); 1.0.0 with the demo. The Android build number only ever counts up (0.19.2 = 32, 0.2.3 = 33).
 
+**Next phases (user, 2026-12-25, after the 0.2.3 headset test).** Built in this order: N5, N6, N7, N8. Then four talks with the user, one at a time, in this order: N9 boons, N10 relics, N11 achievements, N12 Daily Fracture. A talk ends with a list the user confirms; nothing from it is built before that. Recording: `playtests/20261225-212512`.
+
+**N5 Blade angle.** The blade lies flat in the hand, so it looks like the player cuts with the wide side.
+- [ ] N5-1 Find the cause. First suspect, from reading the code only: the grip point on the weapon (`Grabbable.AttachPoint`) is turned about 90 degrees
+- [ ] N5-2 Katana and Double Katana: the edge points forward, in line with the knuckles. Both hands, and left-handed
+- [ ] N5-3 Look at every other player weapon with an edge for the same fault
+- [ ] N5-4 Recheck what may lean on the old angle: parries, thrusts, skills, blade throw and return, holsters, the cut direction
+- [ ] N5-5 Before and after pictures in the hand and in the holster; the user judges the feel in the headset
+
+**N6 Remove the Redaction Construct.** The white enemy with the bar on his chest that turns gold: the user does not like him. The bar is his guard (`PostureOnly`), and he is the only regular enemy with that rule.
+- [ ] N6-1 Send the user his picture and get a yes first: he was matched from the code and the run log (two of them in that run), not from the video
+- [ ] N6-2 Out of every fight, files stay (as the Program Grunt, B6-9). He is in The Program and Obsidian Throne
+- [ ] N6-3 He is the only elite-only enemy in both sectors, and A18.8 wants at least one elite per sector: each needs a replacement. Default: one that already exists, no new art
+- [ ] N6-4 His hint and lesson no longer show up anywhere; roster tests and `Roguelike-Design.md` follow. Must be done before the demo (N3 has The Program)
+
+**N7 TIPS.** A button on the pause menu that shows the tutorial's texts again.
+- [ ] N7-1 Same source as the tutorial (`TutorialSteps`), so the two never differ. Grouped: move, fight, colours (red = dodge, gold = hit), skills. No "well done" lines
+- [ ] N7-2 Shows the player's own buttons: swapped controls, left-handed, teleport or walk
+- [ ] N7-3 Also in the demo
+
+**N8 Encyclopedia.** Opens from the main menu and from the pause menu. Not in the demo.
+- [ ] N8-1 Pages: enemies, bosses, sectors (one page each, not every room), player weapons, enemy weapons
+- [ ] N8-2 Pointing at an entry shows a short description; enemies and bosses also show their stats and weakness. Stats as bars, read from the game's own data, not typed in by hand
+- [ ] N8-3 An entry is a dark shape and "???" until the player meets it. Met = faced in a fight, sector entered, weapon held, enemy weapon used against the player. The tutorial counts. Kept across runs; old saves must load
+- [ ] N8-4 Big entries, a few per page, pictures and no live 3D models at first
+- [ ] N8-5 Write the texts and show them to the user before they go in
+
+**N9 Talk: boons.** Already on the table:
+- [ ] N9-1 "OWNED 5/8" on a boon the player never picked in that run. Cause: Ironskin and Keen Edge bought in the Shrine are given at the start of every run (five of each in this one) and count as owned. The card must say where they come from
+- [ ] N9-2 Weakpoint Sight: the red balls on the heads go (user). Red means dodge everywhere else. Open: always-on "head hits deal +60%" without a button (proposal), or delete the whole skill. Drovis Bounty pairs with it, see also D5
+
+**N10 Talk: relics.**
+
+**N11 Talk: achievements.** Idea: one for a full encyclopedia.
+
+**N12 Talk: Daily Fracture modifications.**
+
 **N3 Demo (user, 2026-12-25).** A separate, smaller build: the tutorial plus the first three sectors we made (Rust, The Program, Silent Garden) with their bosses.
 - [ ] N3-1 One demo switch in the code that decides everything below, so the full game and the demo stay one project
 - [ ] N3-2 Only the Katana. No other weapon is offered, and no boon, skill, relic or tip that needs one
@@ -225,7 +262,7 @@ What is there already (checked 2026-12-25): `DamageInfo` carries point, directio
 - [ ] N3-5 Its own app name, package id and save, so it never touches a full-game save. Never submitted under the full game's store app (see Store-Meta.md: the first submission must be Coming Soon)
 - [ ] N3-6 Tests for the switch in both positions, full gates, Quest render check, a playtest by somebody who has never played
 
-Order after 0.19.0: N0 (fixes from the headset test, 0.19.1), then N4 (the killing blow cuts the enemy apart, trial first), then N1 and N2, then N3 (the demo needs the tutorial).
+Order after 0.19.0: N0 (fixes from the headset test, 0.19.1), then N4 (the killing blow cuts the enemy apart, trial first), then N1 and N2, then N5 to N12 in that order, then N3 (the demo needs the tutorial). Whether the demo waits for all of N5 to N12 is the user's call.
 
 ---
 

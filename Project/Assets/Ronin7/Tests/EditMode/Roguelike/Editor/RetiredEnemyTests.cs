@@ -11,7 +11,7 @@ namespace Ronin7.Tests.EditMode
     /// <summary>2026-12-22 playtest: enemies leave the game (assets kept), and the two rules that made them a problem.</summary>
     public class RetiredEnemyTests
     {
-        internal static readonly string[] Retired = { "RL_Juggernaut", "RL_HumanoidAutomaton", "RL_CoilGanger", "RL_ProgramGrunt" /* user, 2026-12-24 */ };
+        internal static readonly string[] Retired = { "RL_Juggernaut", "RL_HumanoidAutomaton", "RL_CoilGanger", "RL_ProgramGrunt" /* user, 2026-12-24 */, "RL_RedactionConstruct" /* user, 2026-12-25 */ };
 
         private static EnemySpawnTable Table() => AssetDatabase.LoadAssetAtPath<EnemySpawnTable>("Assets/Ronin7/Data/Roguelike/EnemySpawnTable.asset");
 

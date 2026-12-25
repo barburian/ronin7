@@ -2007,16 +2007,16 @@ Read from the code and the assets. Sapper lobs, Iron Warden, the Broker's phase 
 
   Fixed: Warden-Cadre staff (rising orbs), Bone Caller staff (bone orbs), Sapper bomb (two lobs), Broker blaster (base style in phase 1, five-shot volley in phase 2). The Program Grunt's four pairs are still in his definition but he is in no room (A18.8).
 - A22.5. **One call-out at a time.** The big gold lesson ("STRIKE ITS BACK") shows the first time per run each weakness kind resists a hit, 1.5 s. All float in the same spot, so while one is up no other starts; that kind shows on its next resisted hit (`Enemies/ResistHint.cs`).
-- A22.6. **Rosters today** (`Data/Roguelike/Sectors/*.asset`, the same as `SectorDefinitionBuilder`). (E) = elite-only. Rust Jackal, Slag Hauler and Chain Marshal replaced Coil Ganger, Juggernaut and Humanoid Automaton (2026-12-22); those three and the Program Grunt have weight 0.
+- A22.6. **Rosters today** (`Data/Roguelike/Sectors/*.asset`, the same as `SectorDefinitionBuilder`). (E) = elite-only. Rust Jackal, Slag Hauler and Chain Marshal replaced Coil Ganger, Juggernaut and Humanoid Automaton (2026-12-22); those three, the Program Grunt and the Redaction Construct (out since 2026-12-25) have weight 0.
 
   | Sector | Roster |
   |---|---|
   | Rust | Ash Scavenger, Rust Jackal, Slag Hauler, Chain Marshal (E), Dominion Trooper, Scrap Mantis |
-  | Program | Dominion Trooper, Hunter Drone, Scan Drone, Redaction Construct (E), Ash Scavenger, Void Jelly |
+  | Program | Dominion Trooper, Hunter Drone, Scan Drone, Iron Warden (E), Ash Scavenger, Void Jelly |
   | Silent Garden | Ash Scavenger, Leaper, Duelist, Grave Guardian (E), Dream Ghost (E), Dominion Trooper, Void Jelly |
   | Iron Dojo | Stance Monk, Duelist, Banner Commander, Warden-Cadre (E), Dominion Trooper, Ash Scavenger, Scrap Mantis |
   | Bone Canyon | Bone Caller, Ash Scavenger, Leaper, Grave Guardian (E), Dream Ghost (E), Rust Jackal |
   | Ninefold Mines | Sapper, Ash Scavenger, Dominion Trooper, Slag Hauler, Chain Marshal (E) |
   | Velorum | Collector, Rust Jackal, Dominion Trooper, Banner Commander, Chain Marshal (E) |
   | The Tide | Diver, Rust Jackal, Leaper, Hunter Drone, Grave Guardian (E), Dominion Trooper |
-  | Obsidian Throne | Glass Knight, Leaper, Dominion Trooper, Duelist, Banner Commander, Redaction Construct (E), Ash Scavenger, Void Jelly |
+  | Obsidian Throne | Glass Knight, Leaper, Dominion Trooper, Duelist, Banner Commander, Grave Guardian (E), Ash Scavenger, Void Jelly |

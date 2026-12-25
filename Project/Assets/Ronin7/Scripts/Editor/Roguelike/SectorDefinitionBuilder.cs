@@ -17,7 +17,7 @@ namespace Ronin7.EditorTools
         private static readonly (SectorId id, string boss, string[] roster)[] Specs =
         {
             (SectorId.Rust, "RL_Kerrax", new[] { "AshScavenger", "RustJackal", "SlagHauler", "ChainMarshal:0", "DominionTrooper", "ScrapMantis:1" }), // not in a new player's very first room
-            (SectorId.Program, "RL_Edition", new[] { "DominionTrooper", "HunterDrone:0", "ScanDrone", "RedactionConstruct:0", "AshScavenger", "VoidJelly" }),
+            (SectorId.Program, "RL_Edition", new[] { "DominionTrooper", "HunterDrone:0", "ScanDrone", "IronWarden:0", "AshScavenger", "VoidJelly" }),
             (SectorId.SilentGarden, "RL_Warden", new[] { "AshScavenger", "Leaper:0", "Duelist", "GraveGuardian:0", "DreamGhost", "DominionTrooper", "VoidJelly" }),
             // P13-09: 13B rosters.
             (SectorId.IronDojo, "RL_Kaelen", new[] { "StanceMonk:0", "Duelist", "BannerCommander", "IronWarden:0", "DominionTrooper", "AshScavenger", "ScrapMantis" }),
@@ -26,7 +26,7 @@ namespace Ronin7.EditorTools
             // P13-13: 13C rosters, added with their regular; a boss slot stays empty until that boss is built.
             (SectorId.Velorum, "RL_Broker", new[] { "Collector:0", "RustJackal", "DominionTrooper", "BannerCommander", "ChainMarshal:0" }),
             (SectorId.Tide, "RL_VaneWraith", new[] { "Diver:0", "RustJackal", "Leaper", "HunterDrone", "GraveGuardian:0", "DominionTrooper" }),
-            (SectorId.ObsidianThrone, "RL_Maelgorn", new[] { "GlassKnight:0", "Leaper:0", "DominionTrooper", "Duelist", "BannerCommander", "RedactionConstruct:0", "AshScavenger", "VoidJelly" }),
+            (SectorId.ObsidianThrone, "RL_Maelgorn", new[] { "GlassKnight:0", "Leaper:0", "DominionTrooper", "Duelist", "BannerCommander", "GraveGuardian:0", "AshScavenger", "VoidJelly" }),
         };
 
         [MenuItem("Tools/Space Samurai/Roguelike/Build Sector Definitions (additive)")]

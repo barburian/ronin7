@@ -67,7 +67,7 @@ namespace Ronin7.EditorTools
             new TrashSpec { PrefabName = "Humanoid_Automaton",        DefinitionName = "Ch10MineAutomaton", RlName = "HumanoidAutomaton",     Weight = 0,  MinDepth = 2, EliteOnly = true },
             new TrashSpec { PrefabName = "Iron_Dojo_Warden-Cadre",    DefinitionName = "Ch6Caradoc", RlName = "IronWarden",            Weight = 8,  MinDepth = 2, EliteOnly = true },
             new TrashSpec { PrefabName = "Spectral_Grave-Guardian",   DefinitionName = "Ch8Buried", RlName = "GraveGuardian", Weight = 6,  MinDepth = 6, EliteOnly = true },
-            new TrashSpec { PrefabName = "Redaction_Construct",       DefinitionName = "Ch13Redactor", RlName = "RedactionConstruct",          Weight = 6,  MinDepth = 7, EliteOnly = true },
+            new TrashSpec { PrefabName = "Redaction_Construct",       DefinitionName = "Ch13Redactor", RlName = "RedactionConstruct",          Weight = 0,  MinDepth = 7, EliteOnly = true },
             new TrashSpec { PrefabName = "Dream_Ghost_Manifestation", DefinitionName = "Ch11GhostManifestation", RlName = "DreamGhost", Weight = 6,  MinDepth = 8, EliteOnly = true },
         };
 
