@@ -82,7 +82,7 @@ namespace Ronin7.Tests.EditMode
                         foreach (RoomKind kind in new[] { RoomKind.Combat, RoomKind.Elite, RoomKind.DoubleElite })
                         {
                             var rng = new RunRng(seed);
-                            foreach (var req in WaveComposer.Compose(table, new RunNode(depth, depth / 5, 0, kind), 11f, Vector3.zero, ref rng, tutorial: seed == 1, swarmRanks: 2, sector: sheet))
+                            foreach (var req in WaveComposer.Compose(table, new RunNode(depth, depth / 5, 0, kind), 11f, Vector3.zero, ref rng, firstRun: seed == 1, swarmRanks: 2, sector: sheet))
                             {
                                 Assert.IsNotNull(sheet.RosterMinDepth(table.trash[req.EntryIndex].definition, 0), id + " spawned " + table.trash[req.EntryIndex].definition.name + " off its roster");
                                 spawned++;

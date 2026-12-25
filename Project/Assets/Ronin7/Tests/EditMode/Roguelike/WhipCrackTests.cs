@@ -478,22 +478,5 @@ namespace Ronin7.Tests.EditMode
             Assert.Greater(offers.Count, 0);
             foreach (var b in offers) Assert.AreEqual(BoonTag.None, b.tags & BoonTag.Parry, b.id);
         }
-
-        // --- tutorial ---
-
-        [Test]
-        public void Tutorial_OnWhip_NeverShowsParry_AndCannotSoftLock()
-        {
-            var s = TutorialPrompt.Advance(TutorialPrompt.Step.Draw, TutorialPrompt.Trigger.Grabbed, false);
-            Assert.AreEqual(TutorialPrompt.Step.Swing, s);
-            s = TutorialPrompt.Advance(s, TutorialPrompt.Trigger.Impact, false);
-            Assert.AreEqual(TutorialPrompt.Step.Swing, s, "a hit does not move a Whip run to the parry prompt");
-            Assert.AreEqual(TutorialPrompt.Step.Swing, TutorialPrompt.Advance(TutorialPrompt.Step.Draw, TutorialPrompt.Trigger.Impact, false));
-            s = TutorialPrompt.Advance(s, TutorialPrompt.Trigger.Cleared, false);
-            Assert.AreEqual(TutorialPrompt.Step.Choose, s, "clearing the room still moves on");
-            s = TutorialPrompt.Advance(s, TutorialPrompt.Trigger.BoonChosen, false);
-            Assert.AreEqual(TutorialPrompt.Step.Done, s);
-            Assert.AreEqual(TutorialPrompt.Step.Parry, TutorialPrompt.Advance(TutorialPrompt.Step.Swing, TutorialPrompt.Trigger.Impact), "Katana unchanged");
-        }
     }
 }

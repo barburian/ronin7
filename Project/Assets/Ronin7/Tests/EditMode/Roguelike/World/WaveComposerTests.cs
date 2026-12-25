@@ -773,7 +773,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.World
             var node = new RunNode(0, 0, 0, RoomKind.Combat);
             var rng = new RunRng(9);
 
-            var result = WaveComposer.Compose(table, node, 12f, Vector3.zero, ref rng, tutorial: true);
+            var result = WaveComposer.Compose(table, node, 12f, Vector3.zero, ref rng, firstRun: true);
 
             Assert.AreEqual(2, result.Count);
             foreach (var r in result) Assert.AreEqual(1, r.EntryIndex);

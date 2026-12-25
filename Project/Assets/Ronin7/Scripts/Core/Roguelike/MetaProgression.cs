@@ -198,7 +198,7 @@ namespace Ronin7.Core
         }
 
         /// <summary>BUG-32 dev reset (only called from DevRunTools): in-memory only, never saved, so the
-        /// P2-08 prompts show again; the next Save would persist it, which is fine for a dev build.</summary>
+        /// tutorial opens again; the next Save would persist it, which is fine for a dev build.</summary>
         public static void ResetTutorialInMemory()
         {
             runsCompleted = 0;

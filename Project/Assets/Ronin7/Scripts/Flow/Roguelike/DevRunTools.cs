@@ -71,7 +71,7 @@ namespace Ronin7.Flow
             if (Held(both, ref tutHeld, ref tutFired))
             {
                 MetaProgression.ResetTutorialInMemory();
-                Debug.Log("[DevRunTools] Tutorial reset in memory: start a run to see the prompts.");
+                Debug.Log("[DevRunTools] Tutorial reset in memory: the next NEW RUN opens it.");
             }
         }
 

@@ -266,16 +266,9 @@ namespace Ronin7.World
             // RunArena scene root) guarantees.
             Vector3 exclusionCentreLocal = transform.InverseTransformPoint(ResolveExclusionCentre());
 
-            // P2-08: first run only (IsLoaded guard: never touches a save that was not loaded this session).
-            bool replay = GameSettings.Active.ReplayTutorial; // P6-06
-            bool tutorial = MetaProgression.ShouldShowTutorial(MetaProgression.IsLoaded, MetaProgression.TutorialDone, replay) && node.Depth == 0 && node.Kind == RoomKind.Combat;
-            if (tutorial)
-            {
-                TutorialPrompt.Create(transform, halfExtent);
-                if (replay) EventBus.Publish(new TutorialReplayShown());
-            }
+            bool firstRun = MetaProgression.IsLoaded && MetaProgression.RunsCompleted == 0; // P2-08: an easier first room until one run has ended
             // A18.10: resumed at the checkpoint of a beaten boss: an empty room, only the sector choice left.
-            List<SpawnRequest> requests = RunState.AtCheckpoint ? new List<SpawnRequest>() : WaveComposer.Compose(spawnTable, node, halfExtent, exclusionCentreLocal, ref rng, tutorial,
+            List<SpawnRequest> requests = RunState.AtCheckpoint ? new List<SpawnRequest>() : WaveComposer.Compose(spawnTable, node, halfExtent, exclusionCentreLocal, ref rng, firstRun,
                 RunState.HeatRankOf(HeatRank.SwarmProtocol), Difficulty.EnemyDelta(RunState.Difficulty), spawnTable.SectorFor(RunState.CurrentSector)); // P4-09 Swarm Protocol: more total, same concurrent cap; R13 mode: -1/+1 per Combat room
 
             rangedThisRoom = 0;

@@ -174,7 +174,7 @@ namespace Ronin7.World
         /// <see cref="SpawnRequest"/> (<c>IsBoss = true</c>) picked from <c>bosses[]</c> matching
         /// <paramref name="sector"/>'s boss (or <c>node.Sector</c> when there is no sheet), falling back to the last boss entry if none match.</summary>
         public static List<SpawnRequest> Compose(
-            EnemySpawnTable table, RunNode node, float arenaHalfExtent, Vector3 playerSpawn, ref RunRng rng, bool tutorial = false,
+            EnemySpawnTable table, RunNode node, float arenaHalfExtent, Vector3 playerSpawn, ref RunRng rng, bool firstRun = false,
             int swarmRanks = 0, int countDelta = 0, SectorDefinition sector = null)
         {
             var result = new List<SpawnRequest>();
@@ -196,7 +196,7 @@ namespace Ronin7.World
                 return ComposeElite(table, node, arenaHalfExtent, playerSpawn, ref rng, node.Kind == RoomKind.DoubleElite ? 2 : 1, sector);
 
             // P2-08: first run, start node = exactly 2 Scavengers (falls back to any eligible trash if the table has none).
-            bool firstRoom = tutorial && node.Kind == RoomKind.Combat && node.Depth == 0;
+            bool firstRoom = firstRun && node.Kind == RoomKind.Combat && node.Depth == 0;
             // P4-09 Swarm Protocol: +1 TOTAL per rank on Combat rooms. Only the room total grows; the arena's
             // drip release still never has more than RunScaling.MaxConcurrentEnemies live at once.
             int count = firstRoom ? 2 : Mathf.Max(1, RunScaling.EnemyCount(node.Depth, node.Kind, ref rng) + Mathf.Max(0, swarmRanks) + countDelta); // R13: Easy -1 / Hard +1, never an empty Combat room
