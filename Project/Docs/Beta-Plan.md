@@ -270,6 +270,8 @@ What is there already (checked 2026-12-25): `DamageInfo` carries point, directio
   - Q6 to Q8 (user, 2026-12-25): Flow Initiate fires on every 2nd perfect parry in a row (back to 3 if too strong); Iron Dojo Wall parries one strike every 10 s without needing the blade close; Quickened is only offered when the player owns something with a cooldown (today it always is)
   - Q9 (user, 2026-12-25): Salvager's Whetstone is removed
   - Q10 (user, 2026-12-25): Bloodletter, Lacquered Armor, Serrated Edge and Static Edge stay as they are. Lacquered Armor and the Paper Ward relic do the same: settle in the relic talk (N10)
+  - Rares R1 to R6 (user, 2026-12-25): Coil Tithe, Exsanguinate, Hollow Oath, Reckless Flow and Sunder Beat are removed; Counterweight stays; Quick Draw's window goes from 0.6 s to 1 s; Guillotine becomes "staggered enemies take triple damage instead of double" (needs N15)
+  - Lightning is out for now (user, 2026-12-25: does not fit the theme yet, "we have other things to be OP for now"): Static Edge, Conductor, Thunderclap and Thunder Riposte are no longer offered. Replaces the Q10 answer for Static Edge. Parked, not deleted. The Storm Nail relic (starts a run with Static Edge) needs a new job: relic talk (N10)
 
 **N15 Posture bar (user, by voice, 2026-12-25; plan only, not built).** Replaces how enemies stagger today. Changes the balance of every fight: numbers open, trial on one enemy and one boss first.
 - [ ] N15-1 Every enemy, bosses too, has two bars: health and posture. A hit lowers both at once, posture faster, so it runs out before the health does
