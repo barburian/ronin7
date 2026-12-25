@@ -116,7 +116,7 @@ namespace Ronin7.Tests.EditMode.Roguelike
             // Captured from the generator before P8-03b, rolled Shops turned into Events since (D-12) (seeds 1 and 2026 are RunMapGraphTests' goldens).
             var before = new Dictionary<uint, string>
             {
-                [7u] = "CBT | ELT CBT ELT | ELT ELT TRS | FRG SHP | BOS | CBT | CBT ELT CBT | ELT CBT | FRG SHP | BOS | CBT | CBT CBT EVT | CBT CBT CBT | FRG SHP | BOS :: " +
+                [7u] = "CBT | ELT CBT ELT | ELT ELT TRS | FRG SHP | BOS | CBT | CBT ELT CBT | ELT CBT | FRG SHP | BOS | CBT | CBT CBT EVT | ELT CBT CBT | FRG SHP | BOS :: " + // N0-15: was CBT CBT CBT
                     "0>1,2,3 1>4,5 2>4,5,6 3>5,6 4>7,8 5>7,8 6>8 7>9 8>9 9>10 10>11,12,13 11>14,15 12>14,15 13>15 14>16,17 15>16,17 16>18 17>18 18>19 19>20,21,22 20>23,24 21>23,24,25 22>24,25 23>26,27 24>26,27 25>27 26>28 27>28 28>",
                 [42u] = "CBT | ELT ELT | ELT CBT | FRG SHP | BOS | CBT | CBT EVT | ELT CBT TRS | FRG SHP | BOS | CBT | ELT CBT | ELT ELT | FRG SHP | BOS :: " +
                     "0>1,2 1>3,4 2>3,4 3>5,6 4>5,6 5>7 6>7 7>8 8>9,10 9>11,12 10>11,12,13 11>14,15 12>14,15 13>15 14>16 15>16 16>17 17>18,19 18>20,21 19>20,21 20>22,23 21>22,23 22>24 23>24 24>",

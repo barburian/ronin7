@@ -16,6 +16,8 @@ namespace Ronin7.Core
     /// 2. It is drawn from the RNG after the main grid and appended as the LAST node, so existing seeds keep every
     /// main id, kind and edge. One row r-1 node gains it as an extra exit (never its only one) and it exits to the
     /// same row r+1 nodes as that parent's first child, so it rejoins the grid and every path stays 15 rows.
+    ///
+    /// N0-15: a row of three equal kinds (all three always hang on one choice) gets one lane rolled again, from its own stream.
     /// </summary>
     public static class RunMapGenerator
     {
@@ -59,6 +61,8 @@ namespace Ronin7.Core
                 }
             }
 
+            for (int r = 0; r < rows.Count; r++) BreakTriple(seed, rows[r], nodes);
+
             // P8-03b: double-elite side lane (RNG drawn last, node appended last; wired after the main edges).
             const int lastSector = SectorCount - 1;
             int branchRow = 1 + rng.NextInt(2);
@@ -96,6 +100,20 @@ namespace Ronin7.Core
                 nextArr[i] = next[i].ToArray();
             }
             return new RunMap(nodes.ToArray(), nextArr, 0);
+        }
+
+        /// <summary>N0-15: never three doors of the same kind. After the main grid, so the treasure limit sees the whole sector.</summary>
+        private static void BreakTriple(uint seed, int[] row, List<RunNode> nodes)
+        {
+            if (row.Length < 3) return;
+            RoomKind same = nodes[row[0]].Kind;
+            foreach (int id in row) if (nodes[id].Kind != same) return;
+            var rng = RunRng.ForNode(seed ^ 0x3D005u, row[0]);
+            RunNode old = nodes[row[rng.NextInt(row.Length)]];
+            bool treasureUsed = nodes.Exists(n => n.Sector == old.Sector && n.Kind == RoomKind.Treasure);
+            RoomKind kind;
+            do kind = RollMidKind(ref rng, treasureUsed, true); while (kind == same);
+            nodes[old.Index] = new RunNode(old.Index, old.Sector, old.IndexInSector, kind, old.Lane, old.Depth);
         }
 
         /// <summary>Weighted rows-1-2 roll; Treasure/Shop weights drop to 0 once the sector has one.</summary>

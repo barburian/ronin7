@@ -33,9 +33,10 @@ namespace Ronin7.Tests.EditMode.Roguelike.Core
             return sb.ToString();
         }
 
-        // if these change, bump RunSnapshot.CurrentVersion (banking migration in Read handles old runs)
+        // if these change, bump RunSnapshot.CurrentVersion (banking migration in Read handles old runs). Not for N0-15:
+        // one door changed its kind, every id and edge stayed, so a run in progress still loads.
         private const string GoldenSeed1 = 
-            "CBT | TRS ELT CBT | CBT EVT ELT | FRG SHP | BOS | CBT | CBT EVT ELT | EVT ELT | FRG SHP | BOS | CBT | CBT CBT CBT | CBT TRS CBT | FRG SHP | BOS :: " +
+            "CBT | TRS ELT CBT | CBT EVT ELT | FRG SHP | BOS | CBT | CBT EVT ELT | EVT ELT | FRG SHP | BOS | CBT | ELT CBT CBT | CBT TRS CBT | FRG SHP | BOS :: " +
             "0>1,2,3 1>4,5 2>4,5,6 3>5,6 4>7,8 5>7,8 6>8 7>9 8>9 9>10 10>11,12,13 11>14,15 12>14,15 13>15 14>16,17 15>16,17 16>18 17>18 18>19 19>20,21,22 20>23,24 21>23,24,25 22>24,25 23>26,27 24>26,27 25>27 26>28 27>28 28>";
         private const string GoldenSeed2026 = 
             "CBT | ELT EVT | CBT TRS ELT | FRG SHP | BOS | CBT | ELT ELT | EVT CBT CBT | FRG SHP | BOS | CBT | CBT EVT CBT | ELT TRS | FRG SHP | BOS :: " +
@@ -52,6 +53,24 @@ namespace Ronin7.Tests.EditMode.Roguelike.Core
             for (uint s = 1; s <= 300; s++) yield return s;
             yield return 0u;
             yield return uint.MaxValue;
+        }
+
+        /// <summary>N0-15: no choice shows the same kind of room three times; still at most one Treasure per sector.</summary>
+        [Test]
+        public void NoChoice_HasThreeDoorsOfOneKind_Over5000Seeds()
+        {
+            for (uint seed = 0; seed < 5000; seed++)
+            {
+                var map = RunMapGenerator.GenerateGraph(seed);
+                var treasures = new int[RunMapGenerator.SectorCount];
+                foreach (var n in map.Nodes)
+                {
+                    if (n.Kind == RoomKind.Treasure) treasures[n.Sector]++;
+                    foreach (int to in map.Next[n.Index])
+                        Assert.Less(System.Array.FindAll(map.Next[n.Index], t => map.Nodes[t].Kind == map.Nodes[to].Kind).Length, 3, $"seed {seed}: node {n.Index}");
+                }
+                foreach (int t in treasures) Assert.LessOrEqual(t, 1, $"seed {seed}");
+            }
         }
 
         [Test]
