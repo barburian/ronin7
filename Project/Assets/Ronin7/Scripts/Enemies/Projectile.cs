@@ -24,6 +24,7 @@ namespace Ronin7.Enemies
     /// </list>
     /// Movement uses a per-frame SphereCast sweep so fast bolts don't tunnel through thin targets.
     /// </summary>
+    [DefaultExecutionOrder(50)] // after the hands took this frame's pose
     [RequireComponent(typeof(Rigidbody))]
     [RequireComponent(typeof(SphereCollider))]
     public class Projectile : MonoBehaviour
@@ -201,6 +202,10 @@ namespace Ronin7.Enemies
             }
 
             float worldRadius = sphere.radius * MaxAbsScale();
+            Vector3 ahead = transform.position + transform.forward * (speed * dt);
+            for (int i = 0; i < BladeDamager.Active.Count; i++)
+                if (MeetBlade(BladeDamager.Active[i], transform.position, ahead, worldRadius)) return;
+
             if (blastRadius > 0f) { FlyBomb(transform.forward * (speed * dt), worldRadius); return; }
 
             // Physics.SphereCast does NOT report colliders the sphere already overlaps at its origin,
@@ -229,6 +234,18 @@ namespace Ronin7.Enemies
                 transform.position += Vector3.up * (floorY - transform.position.y);
                 Land(transform.position);
             }
+        }
+
+        /// <summary>N0-7: bats, eats or sets off this bolt when the blade crossed its path this frame. True = nothing more to do.</summary>
+        internal bool MeetBlade(BladeDamager blade, Vector3 from, Vector3 to, float radius)
+        {
+            if (reflected || IsHolsteredBlade(blade) || !blade.Meets(from, to, radius, out Vector3 point)) return false;
+            if (blastRadius > 0f)
+            {
+                transform.position = point;
+                return TouchBomb(blade.GetComponent<Collider>(), point);
+            }
+            return TryHit(blade.GetComponent<Collider>(), point, transform.forward) || reflected;
         }
 
         private const int RingPoints = 80; // two laps: the trail texture fades out at both ends, one lap left a piece of the ring invisible

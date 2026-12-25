@@ -115,6 +115,26 @@ namespace Ronin7.Combat
         /// <summary>Current blade speed in m/s (world), exponentially smoothed.</summary>
         public float Speed => speed;
 
+        /// <summary>Every blade that can hit or bat right now.</summary>
+        public static readonly List<BladeDamager> Active = new();
+        private Matrix4x4 lastWorldToLocal = Matrix4x4.identity; // the blade's pose at the end of the last frame
+
+        private void OnDisable() => Active.Remove(this);
+
+        /// <summary>N0-7: did a ball flying <paramref name="from"/> to <paramref name="to"/> this frame meet the blade, which moved too?
+        /// The trigger alone only looks 50 times a second: a 16 m/s bolt jumps over a 5 cm blade between two looks.</summary>
+        public bool Meets(Vector3 from, Vector3 to, float radius, out Vector3 point)
+        {
+            point = to;
+            if (box == null || !box.enabled) return false;
+            Vector3 a = lastWorldToLocal.MultiplyPoint3x4(from), b = transform.InverseTransformPoint(to), s = transform.lossyScale;
+            var grown = new Bounds(box.center, box.size + 2f * radius * new Vector3(1f / Mathf.Abs(s.x), 1f / Mathf.Abs(s.y), 1f / Mathf.Abs(s.z)));
+            float length = (b - a).magnitude, at = 0f;
+            if (!grown.Contains(a) && (length < 1e-5f || !grown.IntersectRay(new Ray(a, b - a), out at) || at > length)) return false;
+            point = Vector3.Lerp(from, to, length < 1e-5f ? 1f : at / length);
+            return true;
+        }
+
         /// <summary>P4-04: raw world blade velocity (real time).</summary>
         public Vector3 Velocity => bladeVel;
 
@@ -193,6 +213,8 @@ namespace Ronin7.Combat
         // jumped while disabled, and a stale lastPos would read that jump as a max-speed flick.
         private void OnEnable()
         {
+            if (!Active.Contains(this)) Active.Add(this);
+            lastWorldToLocal = transform.worldToLocalMatrix;
             havePrevSamples = false;
             lastPos = transform.position;
             lastSpeedPos = SpeedPoint();
@@ -205,6 +227,7 @@ namespace Ronin7.Combat
         // per-frame pose means hits line up with the blade the player actually sees.
         private void LateUpdate()
         {
+            lastWorldToLocal = transform.worldToLocalMatrix;
             if (box == null || definition == null || definition.maxDamage <= 0f) return; // A15.7: a shield casts nothing
 
             int n = Mathf.Clamp(sweepSamples, 2, MaxSamples);
