@@ -232,19 +232,21 @@ namespace Ronin7.Audio.Vfx
             // P5-03: only dying enemies swap to the dissolve material.
             if (pool != null && e.Entity != null && e.Entity.GetComponentInParent<Enemy>() != null)
             {
-                BodyCut cut = TryCut(e.Entity); // before the dissolve swaps the materials
+                GameObject instead = TryCut(e.Entity); // before the dissolve swaps the materials
                 DeathDissolve.Begin(e.Entity, dissolveMat, false, lastHitBody == e.Entity ? lastHitPoint : (Vector3?)null);
-                if (cut != null) DeathDissolve.HideBehind(e.Entity, cut);
+                if (instead != null) DeathDissolve.HideBehind(e.Entity, instead);
             }
         }
 
-        /// <summary>N4: a blade in the middle of a swing cuts what it kills. Trial: Dominion Troopers only.</summary>
-        private BodyCut TryCut(GameObject body)
+        /// <summary>N4: a blade in the middle of a swing cuts what it kills, a polearm thrust runs it through. Trial: Dominion Troopers only.</summary>
+        private GameObject TryCut(GameObject body)
         {
             BladeDamager blade = BladeDamager.Striking;
             if (blade == null || !GameSettings.Active.Dismemberment || lastHitBody != body || !body.name.StartsWith("Dominion_Trooper")) return null;
+            if (blade.Thrusting) return BodySkewer.TryStick(body, blade, dissolveMat, lastHitPoint);
             blade.WorldEndpoints(out Vector3 from, out Vector3 to);
-            return BodyCut.TryPlane(to - from, blade.Swing, out Vector3 normal) ? BodyCut.Begin(body, cutMat, lastHitPoint, normal, blade.Swing) : null;
+            BodyCut cut = BodyCut.TryPlane(to - from, blade.Swing, out Vector3 normal) ? BodyCut.Begin(body, cutMat, lastHitPoint, normal, blade.Swing) : null;
+            return cut != null ? cut.gameObject : null;
         }
 
         // P2-02: Treasure TAKE — a rarity-coloured burst from the same pooled death-burst system.

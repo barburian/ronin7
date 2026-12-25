@@ -56,5 +56,26 @@ namespace Ronin7.Tests.EditMode
             Assert.Less(piece.Clearance, 0.02f, "still in the air");
             Assert.Less(piece.velocity.magnitude, 0.3f, "still sliding");
         }
+
+        // One hand moved side to side: strokes of the given length (s) and speed (m/s).
+        private static int ShakenOff(int strokes, float seconds, float speed)
+        {
+            var d = new ShakeDetector();
+            int off = 0;
+            float now = 0f;
+            for (int i = 0; i < strokes; i++)
+                for (float t = 0f; t < seconds; t += 1f / 72f, now += 1f / 72f)
+                    if (d.Step(Vector3.right * ((i % 2 == 0 ? 1f : -1f) * speed), now)) off++;
+            return off;
+        }
+
+        [Test]
+        public void Wiggle_ShakesOff_ButASwingAParryOrASlowSwayDoesNot()
+        {
+            Assert.AreEqual(3, ShakenOff(6, 0.12f, 2f), "a wiggle: one body per turn after the first turns");
+            Assert.AreEqual(0, ShakenOff(3, 0.15f, 5f), "a swing, back, and another");
+            Assert.AreEqual(0, ShakenOff(8, 0.5f, 3f), "slow full swings");
+            Assert.AreEqual(0, ShakenOff(8, 0.12f, 0.8f), "a trembling hand");
+        }
     }
 }

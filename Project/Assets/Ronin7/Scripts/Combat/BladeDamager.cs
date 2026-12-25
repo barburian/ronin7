@@ -142,6 +142,17 @@ namespace Ronin7.Combat
         /// <summary>P4-04: raw world blade velocity (real time).</summary>
         public Vector3 Velocity => bladeVel;
 
+        /// <summary>N4: a polearm pushed forward more than sideways runs its enemy through instead of cutting it.</summary>
+        public bool Thrusting
+        {
+            get
+            {
+                WorldEndpoints(out Vector3 a, out Vector3 b);
+                float along = Vector3.Dot(bladeVel, (b - a).normalized);
+                return definition != null && IsThrust(definition.thrustDamage, along) && along > 0.7f * bladeVel.magnitude;
+            }
+        }
+
         /// <summary>N4: where the tip went in the last frame (world metres).</summary>
         public Vector3 Swing { get; private set; }
 
