@@ -524,6 +524,8 @@ namespace Ronin7.EditorTools
                 ArtPrefabRegistry.TryInstantiateOrFallback(SwordPrefabPath, swordGreybox, root.transform);
             }
 
+            TurnEdgeDown(root.transform);
+
             // Dedicated grab volume over the handle + guard. The Blade trigger starts ~0.19 m past the hilt
             // end, so a natural draw (hand closes on the handle) was >0.12 m from any collider and only a
             // left cross-draw reaching the blade could grab. Trigger only, NO BladeDamager: damage stays
@@ -545,6 +547,17 @@ namespace Ronin7.EditorTools
             sword.Definition = weapon;
 
             EnsureKatanaHolster(grab);
+        }
+
+        /// <summary>N5: the blade is modelled wide along x, so it lay flat in the hand. Turns visual and hitbox together until the edge
+        /// faces down (-y), the way a straight cut moves. Idempotent; true if it changed anything.</summary>
+        internal static bool TurnEdgeDown(Transform sword)
+        {
+            Transform visual = sword.GetComponentInChildren<BladeDamager>(true).transform.parent;
+            Quaternion turned = Quaternion.Euler(0f, 0f, 90f);
+            if (Quaternion.Angle(visual.localRotation, turned) < 1f) return false;
+            visual.localRotation = turned;
+            return true;
         }
 
         /// <summary>

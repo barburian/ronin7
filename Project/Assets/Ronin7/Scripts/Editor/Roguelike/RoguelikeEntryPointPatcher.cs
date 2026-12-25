@@ -173,6 +173,23 @@ namespace Ronin7.EditorTools
                 });
         }
 
+        /// <summary>N5: both katanas and the polearm are held with the edge down instead of flat. Additive and idempotent.</summary>
+        [MenuItem("Tools/Space Samurai/Roguelike/Blade Edge Down In RunArena And Training (additive)")]
+        public static void RoguePatchBladeEdge()
+        {
+            foreach (var path in new[] { RogueRunArenaScenePath, SceneFolder + "/Training.unity" })
+                PatchScene(path, () =>
+                {
+                    bool changed = false;
+                    foreach (var holster in Object.FindObjectsByType<KatanaHolster>(FindObjectsInactive.Include))
+                        changed |= XRRigBuilder.TurnEdgeDown(holster.Sword.transform);
+                    var pole = Object.FindAnyObjectByType<PolearmShieldGear>(FindObjectsInactive.Include).polearm.transform.Find("PolearmVisual");
+                    if (Quaternion.Angle(pole.localRotation, WeaponMeshFit.EdgeDown) < 1f) return changed;
+                    pole.localRotation = WeaponMeshFit.EdgeDown;
+                    return true;
+                });
+        }
+
         /// <summary>P2-09: add the Left-Handed / Teleport rows to RunArena's shipped settings
         /// panel(s). Additive and idempotent (see <see cref="SettingsPanelBuilder.AddComfortRows"/>).</summary>
         private static void RoguePatchRunArenaComfortRows()

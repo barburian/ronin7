@@ -513,6 +513,7 @@ namespace Ronin7.EditorTools
                 "Polearm", new Vector3(0.1f, 0.1f, 0.2f), out var polearmAnchor);
             var pv = new GameObject("PolearmVisual").transform;
             pv.SetParent(polearm.transform, false);
+            pv.localRotation = WeaponMeshFit.EdgeDown;
             RoguePrimitive(pv, "Shaft", PrimitiveType.Cylinder, new Vector3(0f, 0f, 0.425f), new Vector3(90f, 0f, 0f), new Vector3(0.03f, 0.775f, 0.03f), dark);
             RoguePrimitive(pv, "Butt", PrimitiveType.Sphere, new Vector3(0f, 0f, -0.35f), Vector3.zero, new Vector3(0.05f, 0.05f, 0.05f), grey);
             RoguePrimitive(pv, "Head", PrimitiveType.Cube, new Vector3(0f, 0f, 1.29f), Vector3.zero, new Vector3(0.07f, 0.012f, 0.22f), glow);

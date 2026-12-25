@@ -17,6 +17,9 @@ namespace Ronin7.EditorTools
         // handle 0.33 m with the ring at the existing ChainRing (0, 0, 0.22).
         public const float PolearmTip = 1.4f, PolearmRear = 0.35f, ShieldSize = 0.6f, ShieldFaceZ = 0.13f, HandleLength = 0.33f, RingZ = 0.22f;
 
+        /// <summary>N5: the polearm's cutting edge comes out of the fit along +x; this points it down (-y), like the katanas.</summary>
+        public static readonly Quaternion EdgeDown = Quaternion.Euler(0f, 0f, -90f);
+
         public struct Fit { public Vector3 pos; public Quaternion rot; public float scale; }
 
         public static GameObject Prefab(string kind) => AssetDatabase.LoadAssetAtPath<GameObject>(Dir + "Mesh_" + kind + ".prefab");
