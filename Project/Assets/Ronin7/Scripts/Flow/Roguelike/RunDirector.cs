@@ -826,7 +826,7 @@ namespace Ronin7.Flow
         {
             if (!RunState.InRun || EndingRun) return; // died or suspended during the title
             // BUG-52: raise the exit gates now, as after any other room's reward, so walking through the arch
-            // works without CONTINUE (AdvanceTo dismisses this panel). CONTINUE re-offers the same path.
+            // works without CONTINUE (AdvanceTo dismisses this panel). CONTINUE only closes the panel (N0-16).
             AdvanceNode();
             if (pathChoices == null) return; // no out-edge: AdvanceNode ended the run
             DismissChoicePanel(); // seated: the CHECKPOINT panel comes first; CONTINUE brings the path panel back
@@ -979,9 +979,14 @@ namespace Ronin7.Flow
             pathSectors = RunState.CurrentNode.Kind == RoomKind.Boss ? RunState.SectorOffers : null;
             pathChoices = new int[pathSectors != null ? pathSectors.Length : next.Count];
             for (int i = 0; i < pathChoices.Length; i++) pathChoices[i] = next[pathSectors != null ? 0 : i];
+            EventBus.Publish(new PathChoiceOffered(pathChoices, pathSectors));
+            StartPathPanelTimer();
+        }
+
+        private void StartPathPanelTimer()
+        {
             stillSeconds = 0f;
             stillAnchor = Camera.main != null ? Camera.main.transform.position : Vector3.zero;
-            EventBus.Publish(new PathChoiceOffered(pathChoices, pathSectors));
             if (ShouldShowPathPanel(GameSettings.Active.Seated, 0f)) ShowPathPanel();
         }
 
@@ -1096,7 +1101,11 @@ namespace Ronin7.Flow
             else if (panelMode == PanelMode.Temper) { temperOptions = null; DismissChoicePanel(); OpenForge(); }
             else if (panelMode == PanelMode.Sector)
             {
-                if (index == 0) LeaveRoom();
+                if (index == 0) // the gates are up already: offering them again would move them to another wall
+                {
+                    DismissChoicePanel();
+                    StartPathPanelTimer();
+                }
                 else
                 {
                     SaveCheckpoint(); // resume at the sector choice, not the boss

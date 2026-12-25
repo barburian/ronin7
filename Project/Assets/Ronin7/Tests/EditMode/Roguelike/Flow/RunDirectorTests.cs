@@ -430,7 +430,8 @@ namespace Ronin7.Tests.EditMode
             var es = esGo.AddComponent<UnityEngine.EventSystems.EventSystem>();
             registry.Insert(0, es);
             int[] offered = null;
-            Action<PathChoiceOffered> onOffer = o => offered = o.Choices;
+            int offers = 0;
+            Action<PathChoiceOffered> onOffer = o => { offered = o.Choices; offers++; };
             EventBus.Subscribe(onOffer);
             var director = go.AddComponent<RunDirector>();
             var panelField = typeof(RunDirector).GetField("choicePanel", BindingFlags.NonPublic | BindingFlags.Instance);
@@ -446,6 +447,16 @@ namespace Ronin7.Tests.EditMode
                 Assert.IsNotNull(offered, "gates raised with the CHECKPOINT panel");
                 CollectionAssert.AreEqual(new[] { entry, entry }, offered, "one arch per sector on offer");
                 Assert.AreEqual(1, RunState.Map[entry].Sector);
+
+                // N0-16: CONTINUE closes the panel and leaves the gates on their wall.
+                var checkpoint = (BoonOfferPanel)panelField.GetValue(director);
+                UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true; // Destroy in edit mode
+                typeof(RunDirector).GetMethod("OnChoicePanelFooter", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(director, new object[] { 0 });
+                UnityEngine.TestTools.LogAssert.ignoreFailingMessages = false;
+                if (checkpoint != null) UnityEngine.Object.DestroyImmediate(checkpoint.gameObject);
+                Assert.IsNull(panelField.GetValue(director), "CONTINUE closes the CHECKPOINT panel");
+                Assert.AreEqual(1, offers, "gates are offered once per boss");
+                Assert.IsNotNull(typeof(RunDirector).GetField("pathChoices", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(director), "the path is still open");
             }
             finally
             {
