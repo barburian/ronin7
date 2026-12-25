@@ -52,33 +52,8 @@ namespace Ronin7.EditorTools
             return new Fit { rot = Quaternion.identity, scale = s, pos = new Vector3(-b.center.x * s, -b.center.y * s, ShieldFaceZ - b.max.z * s) };
         }
 
-        /// <summary>Head to +z (broad face up), principal axis found by PCA, so a diagonal mesh lands straight on the blade box axis.</summary>
-        public static Fit Polearm()
-        {
-            var pts = Verts("Polearm");
-            var c = Vector3.zero; foreach (var p in pts) c += p; c /= pts.Count;
-            var m = new float[3, 3];
-            foreach (var p in pts) { var d = p - c; for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) m[i, j] += d[i] * d[j]; }
-            var ax = new Vector3(1f, 0.3f, 0.2f).normalized;
-            for (int it = 0; it < 100; it++)
-                ax = new Vector3(m[0, 0] * ax.x + m[0, 1] * ax.y + m[0, 2] * ax.z, m[1, 0] * ax.x + m[1, 1] * ax.y + m[1, 2] * ax.z, m[2, 0] * ax.x + m[2, 1] * ax.y + m[2, 2] * ax.z).normalized;
-            float mn = float.MaxValue, mx = float.MinValue;
-            foreach (var p in pts) { float t = Vector3.Dot(p - c, ax); mn = Mathf.Min(mn, t); mx = Mathf.Max(mx, t); }
-            float span = mx - mn, rLo = 0f, rHi = 0f;
-            foreach (var p in pts)
-            {
-                var d = p - c; float t = Vector3.Dot(d, ax), r = (d - ax * t).magnitude;
-                if (t < mn + 0.15f * span) rLo = Mathf.Max(rLo, r);
-                else if (t > mx - 0.15f * span) rHi = Mathf.Max(rHi, r);
-            }
-            if (rLo > rHi) ax = -ax; // the broad end is the head
-            var rot = Quaternion.Inverse(Quaternion.LookRotation(ax, Vector3.forward));
-            float s = (PolearmTip + PolearmRear) / span;
-            float zMax = float.MinValue;
-            foreach (var p in pts) zMax = Mathf.Max(zMax, (rot * (p * s)).z);
-            var o = rot * (c * s);
-            return new Fit { rot = rot, scale = s, pos = new Vector3(-o.x, -o.y, PolearmTip - zMax) };
-        }
+        /// <summary>N14-3: the polearm is modelled in real metres in this frame (head +z, edge +x), so there is nothing to fit.</summary>
+        public static Fit Polearm() => new Fit { rot = Quaternion.identity, scale = 1f };
 
         /// <summary>Ring end (+y in the mesh) forward; the ring's centre lands on the ChainRing.</summary>
         public static Fit WhipHandle(out Vector3 ringCentreMesh)

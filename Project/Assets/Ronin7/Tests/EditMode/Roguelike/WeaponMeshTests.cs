@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Ronin7.Tests.EditMode
 {
-    /// <summary>P9-04 (A15.16): the Tripo Polearm, Shield, Whip handle and coiled Whip sit at real scale on the rig gear and the
+    /// <summary>P9-04 (A15.16): the Polearm (N14-3: modelled in code), the Tripo Shield, Whip handle and coiled Whip sit at real scale on the rig gear and the
     /// select cards, add no colliders, use URP-lit materials and dim when locked. Gameplay transforms stay as P9-02 built them.</summary>
     public class WeaponMeshTests
     {
@@ -49,7 +49,7 @@ namespace Ronin7.Tests.EditMode
                     foreach (var m in r.sharedMaterials)
                     {
                         Assert.IsNotNull(m, kind);
-                        Assert.AreEqual("Universal Render Pipeline/Lit", m.shader.name, kind);
+                        Assert.AreEqual(kind == "Polearm" ? "Ronin7/CyberSword" : "Universal Render Pipeline/Lit", m.shader.name, kind);
                     }
             }
         }
@@ -66,6 +66,7 @@ namespace Ronin7.Tests.EditMode
             Assert.AreEqual(-0.35f, b.min.z, 0.03f, "rear visual behind the grip");
             Assert.Less(b.size.x, 0.35f, "shaft aligned to the blade axis (not diagonal)");
             Assert.Less(b.size.y, 0.35f, "shaft aligned to the blade axis (not diagonal)");
+            Assert.LessOrEqual(Mathf.Max(b.max.x, b.max.y, -b.min.x, -b.min.y), 0.0301f, "the steel stays inside the 6 cm hitbox");
             Assert.AreEqual(1, g.polearm.GetComponentsInChildren<MeshFilter>(true).Length, "placeholders gone");
             Assert.AreEqual(2, g.polearm.GetComponentsInChildren<Collider>(true).Length, "grip + blade only");
             Assert.AreEqual(0, g.polearm.GetComponentsInChildren<MeshCollider>(true).Length);
@@ -141,7 +142,7 @@ namespace Ronin7.Tests.EditMode
                     var prefab = models.Get(i);
                     Assert.AreEqual(0, prefab.GetComponentsInChildren<Collider>(true).Length, "card " + i);
                     foreach (var mf in prefab.GetComponentsInChildren<MeshFilter>(true))
-                        Assert.Greater(mf.sharedMesh.triangles.Length / 3, 5000, "card " + i + " shows a Tripo mesh, not a primitive");
+                        Assert.Greater(mf.sharedMesh.triangles.Length / 3, 1000, "card " + i + " shows the modelled weapon, not a primitive");
                     var copy = WeaponSelectPanelFactory.AttachModel(prefab, card.transform, Vector3.zero, false);
                     Assert.AreEqual(0, copy.GetComponentsInChildren<Collider>(true).Length);
                     Assert.AreEqual(0, copy.GetComponentsInChildren<MonoBehaviour>(true).Length, "scripts stripped from the display copy");

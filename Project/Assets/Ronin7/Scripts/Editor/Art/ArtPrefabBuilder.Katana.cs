@@ -55,20 +55,22 @@ namespace Ronin7.Editor.Art
 
         // ---------------- materials ----------------
 
+        // u = 0.5 on the cutting edge, 0 and 1 at the spine; v runs from the guard to the point
+        private static Color SteelPixel(float u, float v)
+        {
+            float d = Mathf.Abs(u - 0.5f) * 2f; // 0 edge, 1 spine
+            float temper = 0.30f + 0.035f * Mathf.Sin(v * 75f) + 0.02f * Mathf.Sin(v * 173f + 1f);
+            float grain = 0.93f + 0.07f * Mathf.PerlinNoise(d * 34f, v * 9f);
+            float grey = Mathf.Lerp(0.95f, 0.50f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(temper - 0.03f, temper + 0.04f, d)));
+            if (d > Ridge) grey = 0.27f;
+            if (Mathf.Abs(d - Ridge) < 0.018f) grey = 0.85f; // the ridge line catches the light
+            if (d < 0.21f) grey *= 0.35f; // under the light, so it stays cyan instead of white
+            return new Color(grey * 0.95f, grey * 0.98f, grey * 1.04f) * grain;
+        }
+
         private static Material KatanaSteel()
         {
-            // u = 0.5 on the cutting edge, 0 and 1 at the spine; v runs from the guard to the point
-            var map = EnemySwordModel.Tex("PlayerKatana_Steel", 128, 512, (u, v) =>
-            {
-                float d = Mathf.Abs(u - 0.5f) * 2f; // 0 edge, 1 spine
-                float temper = 0.30f + 0.035f * Mathf.Sin(v * 75f) + 0.02f * Mathf.Sin(v * 173f + 1f);
-                float grain = 0.93f + 0.07f * Mathf.PerlinNoise(d * 34f, v * 9f);
-                float grey = Mathf.Lerp(0.95f, 0.50f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(temper - 0.03f, temper + 0.04f, d)));
-                if (d > Ridge) grey = 0.27f;
-                if (Mathf.Abs(d - Ridge) < 0.018f) grey = 0.85f; // the ridge line catches the light
-                if (d < 0.21f) grey *= 0.35f; // under the light, so it stays cyan instead of white
-                return new Color(grey * 0.95f, grey * 0.98f, grey * 1.04f) * grain;
-            });
+            var map = EnemySwordModel.Tex("PlayerKatana_Steel", 128, 512, SteelPixel);
             var m = EnemySwordModel.Mat("PlayerKatana_Blade", "Ronin7/CyberSword", map);
             m.SetColor("_BaseColor", Color.white);
             m.SetFloat("_Metallic", 0.6f); m.SetFloat("_Smoothness", 0.72f);
@@ -98,17 +100,20 @@ namespace Ronin7.Editor.Art
             return m;
         }
 
+        /// <summary>One diamond of the wrap per unit.</summary>
+        private static Color CordPixel(float a, float b)
+        {
+            float x = Mathf.Abs(Mathf.Repeat(a, 1f) - 0.5f), y = Mathf.Abs(Mathf.Repeat(b, 1f) - 0.5f), d = x + y;
+            if (d < 0.2f) return new Color(0.62f, 0.58f, 0.48f) * (0.85f + 0.3f * Mathf.PerlinNoise(a * 21.43f, b * 20f)); // ray skin
+            if (d < 0.26f) return new Color(0.02f, 0.02f, 0.03f);
+            float round = Mathf.Sin(Mathf.InverseLerp(0.26f, 0.74f, d) * Mathf.PI); // each cord crossing is rounded
+            float thread = 0.9f + 0.1f * Mathf.Sin((a - b) * 60f);
+            return new Color(0.10f, 0.13f, 0.21f) * (0.45f + 0.9f * round) * thread;
+        }
+
         private static Material KatanaCord()
         {
-            var map = EnemySwordModel.Tex("PlayerKatana_Cord", 512, 128, (u, v) =>
-            {
-                float x = Mathf.Abs(Mathf.Repeat(u * 7f, 1f) - 0.5f), y = Mathf.Abs(Mathf.Repeat(v * 2f, 1f) - 0.5f), d = x + y;
-                if (d < 0.2f) return new Color(0.62f, 0.58f, 0.48f) * (0.85f + 0.3f * Mathf.PerlinNoise(u * 150f, v * 40f)); // ray skin
-                if (d < 0.26f) return new Color(0.02f, 0.02f, 0.03f);
-                float round = Mathf.Sin(Mathf.InverseLerp(0.26f, 0.74f, d) * Mathf.PI); // each cord crossing is rounded
-                float thread = 0.9f + 0.1f * Mathf.Sin((u * 7f - v * 2f) * 60f);
-                return new Color(0.10f, 0.13f, 0.21f) * (0.45f + 0.9f * round) * thread;
-            });
+            var map = EnemySwordModel.Tex("PlayerKatana_Cord", 512, 128, (u, v) => CordPixel(u * 7f, v * 2f));
             var m = EnemySwordModel.Mat("PlayerKatana_Cord", "Ronin7/GrittyCyber", map);
             m.SetFloat("_Metallic", 0f); m.SetFloat("_Smoothness", 0.35f);
             m.SetTexture("_EmissionMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Ronin7/Art/Textures/Black4.png")); // fresnel edge only, as GearLeather
