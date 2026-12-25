@@ -41,6 +41,7 @@ namespace Ronin7.Flow
             spawn.gameObject.SetActive(false);
             weapon.gameObject.SetActive(false);
             foreach (var b in GetComponentsInChildren<Button>()) b.GetComponentInChildren<TMPro.TMP_Text>().text = "SKIP";
+            foreach (var t in GetComponentsInChildren<TMPro.TMP_Text>()) if (t.text.StartsWith("TRAINING")) t.text = "TUTORIAL";
         }
 
         public void SetEnemyAlive(bool alive)
