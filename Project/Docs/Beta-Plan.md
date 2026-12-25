@@ -275,7 +275,7 @@ What is there already (checked 2026-12-25): `DamageInfo` carries point, directio
   - R7 (user, 2026-12-25): Riposte and Whirlwind are removed; Shadow Twin, Glass Edge and Overclock stay
   - Epics and skills (user, 2026-12-26: "yes to all"): Second Wind is merged into Unbroken (Epic, once per run, survive at 50% health); Mirror, Overdrive and Zanshin stay; all six skill cards stay; a skill hit builds the combo, one per enemy hit
   - Posture boons (user, 2026-12-26): Heavy Hand stays (+25% posture damage, max 3), Long Stagger is removed. THE BOON REVIEW IS FINISHED: 26 boons (11 Commons, 9 Rares, 5 Epics, 1 Duo) and 6 skill cards
-  - **Build order (user, 2026-12-26: only after all the talks N10 to N13 are done):** 1. posture bar trial on a Trooper and one boss (N15), the user judges it; 2. combo rules, counter, no damage caps; 3. all boon changes in one go, old saves must load
+  - **Build order (user, 2026-12-26: only after all the talks N10 to N13 are done):** 1. posture bar trial on a Trooper and one boss (N15), the user judges it; 2. combo rules, counter, no damage caps; 3. all boon changes in one go, old saves must load; 4. multiple cuts (N16)
 
 **N15 Posture bar (user, by voice, 2026-12-25; plan only, not built).** Replaces how enemies stagger today. Changes the balance of every fight: numbers open, trial on one enemy and one boss first.
 - [ ] N15-1 Every enemy, bosses too, has two bars: health and posture. A hit lowers both at once, posture faster, so it runs out before the health does
@@ -287,6 +287,12 @@ What is there already (checked 2026-12-25): `DamageInfo` carries point, directio
 - [ ] N15-3 An enemy that takes no damage for a while gets its posture back. Today it starts after 1 s, 40 a second (`PostureMeter`)
 - [ ] N15-4 Enemies take more hits before they stagger. Proposal, not confirmed: light hits no longer cancel an attack (today almost any hit makes a normal enemy flinch and does), parries and hard swings still do
 - [ ] N15-5 To settle with it: hits that miss an enemy's weakness lower no posture today; shields; tips, tutorial, encyclopedia and the posture boons (Heavy Hand, Long Stagger, Guillotine, Thunderclap, Keen Edge)
+
+**N16 Multiple cuts (user, 2026-12-26: "if one enemy is cut he can continue to be cut multiple times afterwards. it looks cooler").** For the next building phase. Today (N4) only the killing blow cuts, into two halves, and the halves cannot be hit again.
+- [ ] N16-1 A cut enemy can be cut again and again while its pieces are there: each swing splits the piece it hits, along the swing, with the same glowing inside. Trial on the Trooper, video first, the user judges
+- [ ] N16-2 Proposals, not confirmed: pieces stay a little longer so there is time for it; a limit on pieces per enemy and in the whole room, and tiny pieces are not cut further; cutting pieces is only for the looks (no damage, combo, healing, kills or skill charge)
+- [ ] N16-3 Pieces still never block the player, blades or shots, the room clears on the kill as today, the Bone Caller's revived bodies come back whole, and the Dismemberment switch turns this off too
+- [ ] N16-4 Cost on the Quest, together with N4-5: one cut is about 1.5 ms on the PC and is still not measured on the headset
 
 **N10 Talk: relics. OPEN.** The user first chose to remove them all, then took that back (2026-12-26: "hold on on relics. i have a different idea"). Nothing is decided until that idea is written here.
 
