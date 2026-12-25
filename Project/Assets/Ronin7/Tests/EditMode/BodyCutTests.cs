@@ -49,6 +49,25 @@ namespace Ronin7.Tests.EditMode
                     if (skin.sharedMesh != null) Assert.IsTrue(skin.sharedMesh.isReadable, AssetDatabase.GUIDToAssetPath(guid) + ": Read/Write is off, a killing swing would not cut it");
         }
 
+        /// <summary>0.19.1 crashed on the Quest: the bow's string is a skin without bones, and it came before the archer's own.</summary>
+        [Test]
+        public void Archer_IsReadByItsBody_NotByItsBowstring()
+        {
+            GameObject Load(string p) => Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Ronin7/Prefabs/Roguelike/" + p));
+            var body = Load("Enemies/Dominion_Trooper.prefab");
+            var bow = Load("Weapons/EW_Bow.prefab");
+            try
+            {
+                bow.transform.SetParent(body.transform, false);
+                bow.transform.SetAsFirstSibling();
+                Assert.AreEqual("String", body.GetComponentInChildren<SkinnedMeshRenderer>().name, "the string is the first skin found");
+                Assert.DoesNotThrow(() => BodyCut.Prepare(body));
+                Assert.AreNotEqual("String", BodyCut.SkinOn(body).name);
+                Assert.DoesNotThrow(() => BodyCut.Prepare(bow), "a skin without bones, on its own");
+            }
+            finally { Object.DestroyImmediate(body); }
+        }
+
         [Test]
         public void Piece_FallsOntoTheFloor_AndStaysThere()
         {

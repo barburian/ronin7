@@ -71,9 +71,7 @@ namespace Ronin7.Audio.Vfx
         public static BodyCut Begin(GameObject enemy, Material material, Vector3 point, Vector3 normal, Vector3 swing, bool again = false)
         {
             if (alive >= Limit) return null;
-            SkinnedMeshRenderer smr = null;
-            foreach (var s in enemy.GetComponentsInChildren<SkinnedMeshRenderer>())
-                if (s.enabled && s.sharedMesh != null && (smr == null || s.sharedMesh.vertexCount > smr.sharedMesh.vertexCount)) smr = s;
+            var smr = SkinOn(enemy);
             if (smr == null || material == null || !smr.sharedMesh.isReadable) return null;
             Skin skin = SkinOf(smr);
 
@@ -135,8 +133,17 @@ namespace Ronin7.Audio.Vfx
         /// <summary>Reads the mesh ahead of the kill, on the first hit: the slow part, once per kind of body.</summary>
         public static void Prepare(GameObject enemy)
         {
-            var smr = enemy.GetComponentInChildren<SkinnedMeshRenderer>();
-            if (smr != null && smr.sharedMesh != null && smr.sharedMesh.isReadable) SkinOf(smr);
+            var smr = SkinOn(enemy);
+            if (smr != null && smr.sharedMesh.isReadable) SkinOf(smr);
+        }
+
+        /// <summary>The body's own skin: the biggest one. An archer's bowstring is a skin too, and it can come first.</summary>
+        internal static SkinnedMeshRenderer SkinOn(GameObject enemy)
+        {
+            SkinnedMeshRenderer smr = null;
+            foreach (var s in enemy.GetComponentsInChildren<SkinnedMeshRenderer>())
+                if (s.enabled && s.sharedMesh != null && (smr == null || s.sharedMesh.vertexCount > smr.sharedMesh.vertexCount)) smr = s;
+            return smr;
         }
 
         private static float Side(SkinnedMeshRenderer smr, string bone, Vector3 point, Vector3 normal)
@@ -162,7 +169,8 @@ namespace Ronin7.Audio.Vfx
             skin = new Skin { limb = new byte[mesh.vertexCount], tris = mesh.triangles };
             NativeArray<byte> per = mesh.GetBonesPerVertex();
             NativeArray<BoneWeight1> all = mesh.GetAllBoneWeights(); // heaviest first
-            for (int i = 0, at = 0; i < skin.limb.Length; at += per[i], i++) if (per[i] > 0) skin.limb[i] = limbOf[all[at].boneIndex];
+            // per is empty for a skin without bones, and a player build reads past the end without an error: it crashes.
+            for (int i = 0, at = 0; i < per.Length; at += per[i], i++) if (per[i] > 0) skin.limb[i] = limbOf[all[at].boneIndex];
             return skins[mesh] = skin;
         }
 

@@ -95,7 +95,7 @@ namespace Ronin7.Audio.Vfx
 
         private GameObject Stick(GameObject enemy, Vector3 point)
         {
-            var skin = enemy.GetComponentInChildren<SkinnedMeshRenderer>();
+            var skin = BodyCut.SkinOn(enemy);
             if (skin == null || skin.bounds.size.y > TooTall) return null;
             var twin = new Dictionary<Transform, Transform>();
             var go = Copy(enemy.transform, null, twin);
@@ -167,7 +167,7 @@ namespace Ronin7.Audio.Vfx
             foreach (var t in twin.Values)
             {
                 if (t.name != "Socket_MainHand" && t.name != "Socket_OffHand") continue;
-                var renderers = t.GetComponentsInChildren<MeshRenderer>();
+                var renderers = t.GetComponentsInChildren<Renderer>(); // a bow's string is a skin
                 if (renderers.Length == 0) continue;
                 var bounds = renderers[0].bounds;
                 foreach (var r in renderers) bounds.Encapsulate(r.bounds);
