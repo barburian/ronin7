@@ -54,7 +54,7 @@ namespace Ronin7.Tests.EditMode
                 float planted = leg * Mathf.Sin(-32f * Mathf.Deg2Rad) + stride / 2f;
                 worst = Mathf.Max(worst, Mathf.Abs(body - foot - planted));
             }
-            Assert.Less(worst, 0.1f, rl);
+            Assert.Less(worst, 0.11f, rl); // was 0.1: N0-9 raised the hip joints, the same swing on a longer leg
         }
 
         [Test]

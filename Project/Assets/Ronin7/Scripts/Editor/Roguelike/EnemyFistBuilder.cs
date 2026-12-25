@@ -74,6 +74,17 @@ namespace Ronin7.EditorTools
         }
 
         /// <summary>Closes the fists of a loaded prefab into a new mesh; nothing is saved.</summary>
+        /// <summary>Puts a closed body's sockets back where the open hand had them: only from there may it be closed again.</summary>
+        internal static void Open(GameObject root, string body)
+        {
+            var smr = root.GetComponentsInChildren<SkinnedMeshRenderer>(true).FirstOrDefault(r => r.name == "Visual_Skinned");
+            string path = Folder + "/" + body + "_Fist.asset";
+            if (smr == null || AssetDatabase.GetAssetPath(smr.sharedMesh) != path) return;
+            var src = JsonUtility.FromJson<Source>(AssetImporter.GetAtPath(path).userData);
+            SettingsPanelBuilder.FindChildByName(root.transform, EnemyWeaponDefinition.MainSocket).SetLocalPositionAndRotation(src.mainPos, src.mainRot);
+            SettingsPanelBuilder.FindChildByName(root.transform, EnemyWeaponDefinition.OffSocket).SetLocalPositionAndRotation(src.offPos, src.offRot);
+        }
+
         internal static (Mesh mesh, Source src, SkinnedMeshRenderer smr) Build(GameObject root, string body)
         {
             string path = Folder + "/" + body + "_Fist.asset";

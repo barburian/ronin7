@@ -96,7 +96,7 @@ namespace Ronin7.Editor.Art
         internal static readonly Dictionary<string, Body> Bodies = new Dictionary<string, Body>
         {
             ["Stance_Monk"] = new Body { mesh = "Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Stance_Monk_Skinned.asset",
-                armCut = 0.12f, elbow = 0.43f, knee = 0.27f, ankle = 0.07f, legFull = 0.38f, legNone = 0.5f, waist = 0.57f, neck = 0.832f, neckBand = 0.025f, head = 0.865f, headBand = 0.03f, chinTilt = 35f, mouth = 0.8805f,
+                armCut = 0.12f, elbow = 0.43f, knee = 0.27f, ankle = 0.07f, hip = new Vector3(0.1f, -0.045f, 0f), legFull = 0.38f, legNone = 0.51f, waist = 0.57f, neck = 0.832f, neckBand = 0.025f, head = 0.865f, headBand = 0.03f, chinTilt = 35f, mouth = 0.8805f,
                 bumps = new[]
                 {
                     new Bump("BrowDown", new Vector3(0.014f, 0.431f, 0.078f), 0.022f, new Vector3(-0.002f, -0.006f, 0.001f), true),
@@ -114,16 +114,16 @@ namespace Ronin7.Editor.Art
             },
             // P13-17 batch 1. Gas mask or closed helmets and armoured arms: no face or flex shapes. The neck cut lies flat and reaches wide, so hoses and neck guards turn with the head.
             ["Sapper"] = new Body { mesh = "Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Sapper_Skinned.asset",
-                armCut = 0.172f, armSmooth = 30, elbow = 0.54f, knee = 0.25f, kneeBand = 0.07f, ankle = 0.08f, ankleBand = 0.08f, legFull = 0.38f, legNone = 0.47f, crotchBand = 0.04f, waist = 0.55f, neck = 0.823f, neckBand = 0.017f, head = 0.847f, headBand = 0.06f, chinTilt = 22f, neckHalfWidth = 0.1f, neckYield = 0.5f },
+                armCut = 0.172f, armSmooth = 30, elbow = 0.54f, knee = 0.25f, kneeBand = 0.07f, ankle = 0.08f, ankleBand = 0.08f, hip = new Vector3(0.1f, -0.045f, 0f), legFull = 0.38f, legNone = 0.5f, crotchBand = 0.04f, waist = 0.55f, neck = 0.823f, neckBand = 0.017f, head = 0.847f, headBand = 0.06f, chinTilt = 22f, neckHalfWidth = 0.1f, neckYield = 0.5f },
             ["Diver"] = new Body { mesh = "Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Diver_Skinned.asset",
-                armCut = 0.12f, elbow = 0.45f, knee = 0.285f, ankle = 0.065f, legFull = 0.34f, legNone = 0.47f, crotchBand = 0.03f, waist = 0.57f, neck = 0.825f, neckBand = 0.03f, head = 0.843f, headBand = 0.045f, chinTilt = 8f, neckHalfWidth = 0.074f },
+                armCut = 0.12f, elbow = 0.45f, knee = 0.285f, ankle = 0.065f, hip = new Vector3(0.08f, -0.03f, 0f), legFull = 0.395f, legNone = 0.52f, crotchBand = 0.03f, waist = 0.57f, neck = 0.825f, neckBand = 0.03f, head = 0.843f, headBand = 0.045f, chinTilt = 8f, neckHalfWidth = 0.074f },
             ["Collector"] = new Body { mesh = "Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Collector_Skinned.asset",
-                armCut = 0.11f, elbow = 0.42f, knee = 0.283f, ankle = 0.063f, legFull = 0.38f, legNone = 0.5f, waist = 0.57f, neck = 0.815f, neckBand = 0.025f, head = 0.84f, headBand = 0.025f, chinTilt = 15f, neckHalfWidth = 0.058f },
+                armCut = 0.11f, elbow = 0.42f, knee = 0.283f, ankle = 0.063f, hip = new Vector3(0.07f, -0.033f, 0f), legFull = 0.39f, legNone = 0.52f, waist = 0.57f, neck = 0.815f, neckBand = 0.025f, head = 0.84f, headBand = 0.025f, chinTilt = 15f, neckHalfWidth = 0.058f },
             ["Glass_Knight"] = new Body { mesh = "Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Glass_Knight_Skinned.asset",
-                armCut = 0.11f, elbow = 0.43f, knee = 0.283f, ankle = 0.06f, legFull = 0.38f, legNone = 0.5f, waist = 0.59f, neck = 0.825f, neckBand = 0.03f, head = 0.84f, headBand = 0.045f, chinTilt = 15f, neckHalfWidth = 0.1f },
+                armCut = 0.11f, elbow = 0.43f, knee = 0.283f, ankle = 0.06f, hip = new Vector3(0.07f, -0.015f, 0f), legFull = 0.41f, legNone = 0.535f, waist = 0.59f, neck = 0.825f, neckBand = 0.03f, head = 0.84f, headBand = 0.045f, chinTilt = 15f, neckHalfWidth = 0.1f },
             // P13-17 batch 3. Sculpted jackal mask: no face shapes. Bare arms: biceps and triceps.
             ["Rust_Jackal"] = new Body { mesh = "Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Rust_Jackal_B_Skinned.asset",
-                armCut = 0.12f, elbow = 0.45f, knee = 0.27f, ankle = 0.075f, ankleBand = 0.06f, legFull = 0.32f, legNone = 0.435f, crotchBand = 0.014f, waist = 0.55f, neck = 0.79f, neckBand = 0.03f, head = 0.815f, chinTilt = 20f, neckHalfWidth = 0.06f,
+                armCut = 0.12f, elbow = 0.45f, knee = 0.27f, ankle = 0.075f, ankleBand = 0.06f, hip = new Vector3(0.075f, -0.045f, 0f), legFull = 0.38f, legNone = 0.5f, crotchBand = 0.014f, waist = 0.55f, neck = 0.79f, neckBand = 0.03f, head = 0.815f, chinTilt = 20f, neckHalfWidth = 0.06f,
                 bumps = new[]
                 {
                     new Bump("FlexR", new Vector3(0.153f, 0.152f, -0.017f), 0.034f, new Vector3(0f, 0f, 0.007f)),
@@ -133,7 +133,7 @@ namespace Ronin7.Editor.Art
                 } },
             // Closed helmet, bare upper arms.
             ["Slag_Hauler"] = new Body { mesh = "Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Slag_Hauler_Skinned.asset",
-                armCut = 0.12f, elbow = 0.45f, knee = 0.275f, ankle = 0.075f, ankleBand = 0.06f, legFull = 0.3f, legNone = 0.44f, waist = 0.57f, neck = 0.84f, neckBand = 0.03f, head = 0.88f, headBand = 0.045f, chinTilt = 20f, neckHalfWidth = 0.07f,
+                armCut = 0.12f, elbow = 0.45f, knee = 0.275f, ankle = 0.075f, ankleBand = 0.06f, hip = new Vector3(0.095f, -0.045f, 0f), legFull = 0.35f, legNone = 0.51f, waist = 0.57f, neck = 0.84f, neckBand = 0.03f, head = 0.88f, headBand = 0.045f, chinTilt = 20f, neckHalfWidth = 0.07f,
                 bumps = new[]
                 {
                     new Bump("FlexR", new Vector3(0.200f, 0.180f, 0.042f), 0.045f, new Vector3(0f, 0f, 0.008f)),
@@ -143,10 +143,10 @@ namespace Ronin7.Editor.Art
                 } },
             // Closed helmet, armoured arms: no face or flex shapes.
             ["Chain_Marshal"] = new Body { mesh = "Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Chain_Marshal_Skinned.asset",
-                armCut = 0.12f, elbow = 0.45f, knee = 0.29f, ankle = 0.065f, ankleBand = 0.06f, legFull = 0.34f, legNone = 0.5f, waist = 0.57f, neck = 0.82f, neckBand = 0.03f, head = 0.845f, headBand = 0.045f, chinTilt = 12f, neckHalfWidth = 0.06f },
+                armCut = 0.12f, elbow = 0.45f, knee = 0.29f, ankle = 0.065f, ankleBand = 0.06f, hip = new Vector3(0.075f, -0.028f, 0f), legFull = 0.395f, legNone = 0.525f, waist = 0.57f, neck = 0.82f, neckBand = 0.03f, head = 0.845f, headBand = 0.045f, chinTilt = 12f, neckHalfWidth = 0.06f },
             // Skull with a real jaw line, bare arms.
             ["Bone_Caller"] = new Body { mesh = "Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Bone_Caller_Skinned.asset",
-                armCut = 0.09f, elbow = 0.45f, knee = 0.27f, ankle = 0.075f, ankleBand = 0.06f, legFull = 0.3f, legNone = 0.44f, crotchBand = 0.04f, waist = 0.6f, neck = 0.825f, neckBand = 0.03f, head = 0.852f, headBand = 0.035f, chinTilt = 25f, mouth = 0.87f, neckHalfWidth = 0.08f,
+                armCut = 0.09f, elbow = 0.45f, knee = 0.27f, ankle = 0.075f, ankleBand = 0.06f, hip = new Vector3(0.09f, -0.045f, 0f), legFull = 0.38f, legNone = 0.51f, crotchBand = 0.04f, waist = 0.6f, neck = 0.825f, neckBand = 0.03f, head = 0.852f, headBand = 0.035f, chinTilt = 25f, mouth = 0.87f, neckHalfWidth = 0.08f,
                 bumps = new[]
                 {
                     new Bump("FlexR", new Vector3(0.150f, 0.176f, 0.007f), 0.034f, new Vector3(0f, 0f, 0.007f)),
@@ -156,7 +156,7 @@ namespace Ronin7.Editor.Art
                 } },
             // P13-17 batch 4, the older bodies. Mask and hood: no face shapes. The loincloth hangs from the hips; the satchel is welded to the left thigh and swings with it.
             ["Ash-World_Scavenger"] = new Body { mesh = "Assets/Ronin7/Art/Generated/Characters3D/Enemies/Rigged/Ash-World_Scavenger_Skinned.asset",
-                armCut = 0.08f, elbow = 0.35f, knee = 0.27f, legFull = 0.28f, legNone = 0.48f, crotchBand = 0.01f, waist = 0.62f, neck = 0.82f, head = 0.85f, headBand = 0.06f, chinTilt = 15f, neckHalfWidth = 0.1f, neckYield = 0.5f, kneeBand = 0.1f, ankle = 0.07f, ankleBand = 0.06f, dropJaw = true, stiffHangers = true,
+                armCut = 0.08f, elbow = 0.35f, knee = 0.27f, hip = new Vector3(0.0827f, -0.02f, 0f), legFull = 0.35f, legNone = 0.53f, crotchBand = 0.01f, waist = 0.62f, neck = 0.82f, head = 0.85f, headBand = 0.06f, chinTilt = 15f, neckHalfWidth = 0.1f, neckYield = 0.5f, kneeBand = 0.1f, ankle = 0.07f, ankleBand = 0.06f, dropJaw = true, stiffHangers = true,
                 hangs = new[]
                 {
                     new Hang(new Vector3(-0.04f, -0.2f, 0.066f), new Vector3(0.04f, -0.04f, 0.2f), 0.3f, 0.04f),
@@ -172,11 +172,11 @@ namespace Ronin7.Editor.Art
             },
             // Closed helmet, armoured arms.
             ["Dominion_Trooper"] = new Body { mesh = "Assets/Ronin7/Art/Generated/Characters3D/Enemies/Rigged/Dominion_Trooper_Skinned.asset",
-                armCut = 0.08f, elbow = 0.35f, knee = 0.29f, legFull = 0.3f, legNone = 0.51f, crotchBand = 0.015f, waist = 0.58f, neck = 0.84f, head = 0.865f, headShell = true, kneeBand = 0.1f, ankle = 0.07f, ankleBand = 0.06f, dropJaw = true, stiffHangers = true,
+                armCut = 0.08f, elbow = 0.35f, knee = 0.29f, hip = new Vector3(0.083f, -0.015f, 0f), legFull = 0.41f, legNone = 0.525f, crotchBand = 0.02f, waist = 0.58f, neck = 0.84f, head = 0.865f, headShell = true, kneeBand = 0.1f, ankle = 0.07f, ankleBand = 0.06f, dropJaw = true, stiffHangers = true,
             },
             // Visible face, armoured arms, modelled in a T-pose.
             ["Program_Operative_Grunt"] = new Body { mesh = "Assets/Ronin7/Art/Generated/Characters3D/Enemies/Rigged/Program_Operative_Grunt_Skinned.asset",
-                shoulder = new Vector3(0.155f, 0.275f, 0f), armCut = 0.1f, armSmooth = 8, elbow = 0.45f, knee = 0.28f, legFull = 0.32f, legNone = 0.48f, crotchBand = 0.003f, waist = 0.58f, neck = 0.88f, neckBand = 0.03f, head = 0.895f, headBand = 0.03f, chinTilt = 35f, mouth = 0.896f, neckHalfWidth = 0.065f, kneeBand = 0.1f, ankle = 0.07f, ankleBand = 0.06f, dropJaw = true, stiffHangers = true,
+                shoulder = new Vector3(0.155f, 0.275f, 0f), armCut = 0.1f, armSmooth = 8, elbow = 0.45f, knee = 0.28f, hip = new Vector3(0.104f, -0.02f, 0f), legFull = 0.405f, legNone = 0.53f, crotchBand = 0.012f, waist = 0.58f, neck = 0.88f, neckBand = 0.03f, head = 0.895f, headBand = 0.03f, chinTilt = 35f, mouth = 0.896f, neckHalfWidth = 0.065f, kneeBand = 0.1f, ankle = 0.07f, ankleBand = 0.06f, dropJaw = true, stiffHangers = true,
                 bumps = new[]
                 {
                     new Bump("BrowDown", new Vector3(0.015f, 0.45f, 0.061f), 0.021f, new Vector3(-0.002f, -0.006f, 0.001f), true),
@@ -189,7 +189,7 @@ namespace Ronin7.Editor.Art
             },
             // Visible face, sleeves. The front and back panels hang from the hips.
             ["Iron_Dojo_Warden-Cadre"] = new Body { mesh = "Assets/Ronin7/Art/Generated/Characters3D/Enemies/Rigged/Iron_Dojo_Warden-Cadre_Skinned.asset",
-                armCut = 0.1f, elbow = 0.35f, knee = 0.28f, legFull = 0.3f, legNone = 0.48f, crotchBand = 0.01f, waist = 0.62f, neck = 0.85f, head = 0.872f, chinTilt = 35f, headShell = true, mouth = 0.871f, kneeBand = 0.1f, ankle = 0.07f, ankleBand = 0.06f, dropJaw = true, stiffHangers = true,
+                armCut = 0.1f, elbow = 0.35f, knee = 0.28f, hip = new Vector3(0.0827f, -0.02f, 0f), legFull = 0.36f, legNone = 0.53f, crotchBand = 0.01f, waist = 0.62f, neck = 0.85f, head = 0.872f, chinTilt = 35f, headShell = true, mouth = 0.871f, kneeBand = 0.1f, ankle = 0.07f, ankleBand = 0.06f, dropJaw = true, stiffHangers = true,
                 hangs = new[]
                 {
                     new Hang(new Vector3(-0.055f, -0.3f, 0.066f), new Vector3(0.055f, -0.04f, 0.2f), 0.3f, 0.04f),
@@ -207,7 +207,7 @@ namespace Ronin7.Editor.Art
             },
             // Visible face, armoured suit, arms close to the body.
             ["Samurai-4"] = new Body { mesh = "Assets/Ronin7/Art/Generated/Characters3D/Named/Rigged/Samurai-4_Skinned.asset",
-                armCut = 0.12f, elbow = 0.5f, knee = 0.3f, legFull = 0.3f, legNone = 0.52f, crotchBand = 0.02f, waist = 0.6f, neck = 0.86f, neckBand = 0.03f, head = 0.88f, headBand = 0.03f, chinTilt = 35f, mouth = 0.887f, kneeBand = 0.07f, ankle = 0.07f, ankleBand = 0.06f, dropJaw = true, stiffHangers = true,
+                armCut = 0.12f, elbow = 0.5f, knee = 0.3f, hip = new Vector3(0.038f, -0.01f, 0f), legFull = 0.41f, legNone = 0.545f, crotchBand = 0.02f, waist = 0.6f, neck = 0.86f, neckBand = 0.03f, head = 0.88f, headBand = 0.03f, chinTilt = 35f, mouth = 0.887f, kneeBand = 0.07f, ankle = 0.07f, ankleBand = 0.06f, dropJaw = true, stiffHangers = true,
                 bumps = new[]
                 {
                     new Bump("BrowDown", new Vector3(0.014f, 0.434f, 0.044f), 0.021f, new Vector3(-0.002f, -0.006f, 0.001f), true),
@@ -221,12 +221,12 @@ namespace Ronin7.Editor.Art
             // P13-17 batch 5. Clawed ember body with a sculpted mask of a face: no face shapes. The tail spikes between the legs hang from the hips.
             // Source arm weights are kept: they hold the hand repair.
             ["Obsidian-Synod_variant_03"] = new Body { mesh = "Assets/Ronin7/Art/Generated/Characters3D/Diversity/Obsidian-Synod/Rigged/Obsidian-Synod_variant_03_Skinned.asset",
-                elbow = 0.38f, knee = 0.28f, legFull = 0.3f, legNone = 0.48f, crotchBand = 0.03f, waist = 0.6f, neck = 0.83f, neckBand = 0.03f, head = 0.88f, headBand = 0.06f, chinTilt = 35f, neckHalfWidth = 0.1f, ankle = 0.08f, ankleBand = 0.08f, dropJaw = true,
+                elbow = 0.38f, knee = 0.28f, hip = new Vector3(0.0707f, -0.02f, 0f), legFull = 0.39f, legNone = 0.53f, crotchBand = 0.03f, waist = 0.6f, neck = 0.83f, neckBand = 0.03f, head = 0.88f, headBand = 0.06f, chinTilt = 35f, neckHalfWidth = 0.1f, ankle = 0.08f, ankleBand = 0.08f, dropJaw = true,
                 hangs = new[] { new Hang(new Vector3(-0.035f, -0.3f, -0.2f), new Vector3(0.035f, -0.05f, -0.05f), 0.3f, 0.03f) },
             },
             // Smooth ghost in a T-pose with a plain human face: small shapes.
             ["Dream_Ghost_Manifestation"] = new Body { mesh = "Assets/Ronin7/Art/Generated/Characters3D/Enemies/Rigged/Dream_Ghost_Manifestation_Skinned.asset",
-                shoulder = new Vector3(0.14f, 0.25f, 0f), armCut = 0.1f, armSmooth = 8, elbow = 0.35f, knee = 0.28f, legFull = 0.32f, legNone = 0.48f, crotchBand = 0.003f, waist = 0.6f, neck = 0.84f, neckBand = 0.03f, head = 0.865f, headBand = 0.03f, chinTilt = 30f, mouth = 0.891f, neckHalfWidth = 0.065f, ankle = 0.07f, ankleBand = 0.06f, dropJaw = true,
+                shoulder = new Vector3(0.14f, 0.25f, 0f), armCut = 0.1f, armSmooth = 8, elbow = 0.35f, knee = 0.28f, hip = new Vector3(0.102f, -0.02f, 0f), legFull = 0.4f, legNone = 0.53f, crotchBand = 0.012f, waist = 0.6f, neck = 0.84f, neckBand = 0.03f, head = 0.865f, headBand = 0.03f, chinTilt = 30f, mouth = 0.891f, neckHalfWidth = 0.065f, ankle = 0.07f, ankleBand = 0.06f, dropJaw = true,
                 bumps = new[]
                 {
                     new Bump("BrowDown", new Vector3(0.015f, 0.443f, 0.061f), 0.021f, new Vector3(-0.002f, -0.005f, 0.001f), true),
@@ -254,7 +254,7 @@ namespace Ronin7.Editor.Art
             },
             // Glitching block body: no face, loose blocks at the hips move whole.
             ["Redaction_Construct"] = new Body { mesh = "Assets/Ronin7/Art/Generated/Characters3D/Enemies/Rigged/Redaction_Construct_Skinned.asset",
-                shoulder = new Vector3(0.16f, 0.225f, 0f), armCut = 0.1f, armSmooth = 8, elbow = 0.35f, elbowBand = 0.16f, knee = 0.28f, legFull = 0.32f, legNone = 0.45f, crotchBand = 0.003f, waist = 0.6f, neck = 0.81f, neckBand = 0.03f, head = 0.845f, headBand = 0.03f, chinTilt = 20f, neckHalfWidth = 0.065f, ankle = 0.08f, ankleBand = 0.06f, dropJaw = true, stiffHangers = true,
+                shoulder = new Vector3(0.16f, 0.225f, 0f), armCut = 0.1f, armSmooth = 8, elbow = 0.35f, elbowBand = 0.16f, knee = 0.28f, hip = new Vector3(0.11f, -0.015f, 0f), legFull = 0.41f, legNone = 0.54f, crotchBand = 0.012f, waist = 0.6f, neck = 0.81f, neckBand = 0.03f, head = 0.845f, headBand = 0.03f, chinTilt = 20f, neckHalfWidth = 0.065f, ankle = 0.08f, ankleBand = 0.06f, dropJaw = true, stiffHangers = true,
             },
             // Beta B6-10. Armoured insect machine: narrow bands everywhere, metal does not bend. Shoulder and hip plates go with the limb.
             ["Scrap_Mantis"] = new Body { mesh = "Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Scrap_Mantis_Rigged_Skinned.asset",
@@ -265,7 +265,7 @@ namespace Ronin7.Editor.Art
                 plates = true, stubColour = new Vector2(0.317f, 0.542f), kneeDrum = new Vector3(-0.183f, 0.024f, 0.0245f), stepLength = 0.36f, bodyMotion = 0.7f, skitter = 1f },
             // P13-17 bosses. Visible face, leather jacket.
             ["Kaelen"] = new Body { mesh = "Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Kaelen_Skinned.asset",
-                armCut = 0.12f, armSmooth = 8, elbow = 0.45f, knee = 0.27f, ankle = 0.065f, ankleBand = 0.06f, legFull = 0.32f, legNone = 0.45f, crotchBand = 0.025f, waist = 0.57f, neck = 0.828f, neckBand = 0.03f, head = 0.86f, headBand = 0.03f, chinTilt = 35f, mouth = 0.875f,
+                armCut = 0.12f, armSmooth = 8, elbow = 0.45f, knee = 0.27f, ankle = 0.065f, ankleBand = 0.06f, hip = new Vector3(0.085f, -0.04f, 0f), legFull = 0.385f, legNone = 0.515f, crotchBand = 0.025f, waist = 0.57f, neck = 0.828f, neckBand = 0.03f, head = 0.86f, headBand = 0.03f, chinTilt = 35f, mouth = 0.875f,
                 bumps = new[]
                 {
                     new Bump("BrowDown", new Vector3(0.014f, 0.43f, 0.058f), 0.021f, new Vector3(-0.002f, -0.006f, 0.001f), true),
@@ -278,7 +278,7 @@ namespace Ronin7.Editor.Art
             },
             // Visible face; the beard goes with the jaw and the head, the long hair with the head.
             ["Aldric"] = new Body { mesh = "Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Aldric_Skinned.asset",
-                armCut = 0.13f, armSmooth = 8, elbow = 0.45f, knee = 0.29f, ankle = 0.065f, ankleBand = 0.06f, legFull = 0.32f, legNone = 0.44f, crotchBand = 0.015f, waist = 0.57f, neck = 0.828f, neckBand = 0.045f, head = 0.86f, headBand = 0.06f, chinTilt = 30f, neckHalfWidth = 0.09f, neckYield = 0.3f, mouth = 0.873f,
+                armCut = 0.13f, armSmooth = 8, elbow = 0.45f, knee = 0.29f, ankle = 0.065f, ankleBand = 0.06f, hip = new Vector3(0.09f, -0.045f, 0f), legFull = 0.38f, legNone = 0.51f, crotchBand = 0.015f, waist = 0.57f, neck = 0.828f, neckBand = 0.045f, head = 0.86f, headBand = 0.06f, chinTilt = 30f, neckHalfWidth = 0.09f, neckYield = 0.3f, mouth = 0.873f,
                 bumps = new[]
                 {
                     new Bump("BrowDown", new Vector3(0.014f, 0.43f, 0.068f), 0.021f, new Vector3(-0.002f, -0.006f, 0.001f), true),
@@ -291,7 +291,7 @@ namespace Ronin7.Editor.Art
             },
             // Mask over the lower face: brows and eyes only, the jaw stays shut.
             ["Sever"] = new Body { mesh = "Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Sever2_Skinned.asset",
-                armCut = 0.12f, elbow = 0.45f, knee = 0.26f, ankle = 0.065f, ankleBand = 0.06f, legFull = 0.3f, legNone = 0.45f, crotchBand = 0.015f, waist = 0.57f, neck = 0.8f, neckBand = 0.03f, head = 0.832f, headBand = 0.03f, chinTilt = 30f,
+                armCut = 0.12f, elbow = 0.45f, knee = 0.26f, ankle = 0.065f, ankleBand = 0.06f, hip = new Vector3(0.08f, -0.045f, 0f), legFull = 0.38f, legNone = 0.51f, crotchBand = 0.015f, waist = 0.57f, neck = 0.8f, neckBand = 0.03f, head = 0.832f, headBand = 0.03f, chinTilt = 30f,
                 bumps = new[]
                 {
                     new Bump("BrowDown", new Vector3(0.014f, 0.396f, 0.07f), 0.021f, new Vector3(-0.002f, -0.006f, 0.001f), true),
@@ -302,7 +302,7 @@ namespace Ronin7.Editor.Art
             },
             // Visible face; every push stops short of the round glasses, so there is no squint.
             ["Broker"] = new Body { mesh = "Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Broker_Skinned.asset",
-                armCut = 0.12f, elbow = 0.45f, knee = 0.285f, ankle = 0.065f, ankleBand = 0.06f, legFull = 0.34f, legNone = 0.47f, crotchBand = 0.03f, waist = 0.57f, neck = 0.812f, neckBand = 0.03f, head = 0.843f, headBand = 0.03f, chinTilt = 35f, neckHalfWidth = 0.08f, mouth = 0.858f,
+                armCut = 0.12f, elbow = 0.45f, knee = 0.285f, ankle = 0.065f, ankleBand = 0.06f, hip = new Vector3(0.06f, -0.043f, 0f), legFull = 0.38f, legNone = 0.51f, crotchBand = 0.03f, waist = 0.57f, neck = 0.812f, neckBand = 0.03f, head = 0.843f, headBand = 0.03f, chinTilt = 35f, neckHalfWidth = 0.08f, mouth = 0.858f,
                 bumps = new[]
                 {
                     new Bump("BrowDown", new Vector3(0.016f, 0.442f, 0.071f), 0.016f, new Vector3(-0.001f, -0.005f, 0.001f), true),
@@ -313,7 +313,7 @@ namespace Ronin7.Editor.Art
             },
             // Visible face, vest and sleeves.
             ["Ronin-7_Edition_Clone"] = new Body { mesh = "Assets/Ronin7/Art/Generated/Characters3D/Named/Rigged/Ronin-7_Edition_Clone_Skinned.asset",
-                armCut = 0.1f, armSmooth = 8, elbow = 0.45f, knee = 0.28f, ankle = 0.08f, ankleBand = 0.06f, legFull = 0.32f, legNone = 0.47f, crotchBand = 0.003f, waist = 0.6f, neck = 0.85f, neckBand = 0.03f, head = 0.875f, headBand = 0.03f, chinTilt = 35f, mouth = 0.883f, dropJaw = true,
+                armCut = 0.1f, armSmooth = 8, elbow = 0.45f, knee = 0.28f, ankle = 0.08f, ankleBand = 0.06f, hip = new Vector3(0.0714f, -0.02f, 0f), legFull = 0.365f, legNone = 0.53f, crotchBand = 0.012f, waist = 0.6f, neck = 0.85f, neckBand = 0.03f, head = 0.875f, headBand = 0.03f, chinTilt = 35f, mouth = 0.883f, dropJaw = true,
                 bumps = new[]
                 {
                     new Bump("BrowDown", new Vector3(0.014f, 0.434f, 0.061f), 0.021f, new Vector3(-0.002f, -0.006f, 0.001f), true),
@@ -340,10 +340,10 @@ namespace Ronin7.Editor.Art
             },
             // Sculpted fox mask, armoured body: no face or flex shapes.
             ["Vane"] = new Body { mesh = "Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Vane_Skinned.asset",
-                armCut = 0.12f, armSmooth = 8, elbow = 0.45f, knee = 0.29f, ankle = 0.065f, ankleBand = 0.06f, legFull = 0.32f, legNone = 0.45f, crotchBand = 0.02f, waist = 0.6f, neck = 0.835f, neckBand = 0.03f, head = 0.865f, headBand = 0.03f, chinTilt = 30f },
+                armCut = 0.12f, armSmooth = 8, elbow = 0.45f, knee = 0.29f, ankle = 0.065f, ankleBand = 0.06f, hip = new Vector3(0.06f, -0.037f, 0f), legFull = 0.385f, legNone = 0.52f, crotchBand = 0.02f, waist = 0.6f, neck = 0.835f, neckBand = 0.03f, head = 0.865f, headBand = 0.03f, chinTilt = 30f },
             // Smooth ember head without a mouth, bare thin limbs of glass: no face or flex shapes.
             ["Maelgorn_Boss"] = new Body { mesh = "Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Maelgorn_Skinned.asset",
-                armCut = 0.12f, armSmooth = 8, elbow = 0.45f, knee = 0.275f, ankle = 0.065f, ankleBand = 0.06f, legFull = 0.34f, legNone = 0.47f, crotchBand = 0.02f, waist = 0.62f, neck = 0.84f, neckBand = 0.03f, head = 0.87f, headBand = 0.03f, chinTilt = 30f },
+                armCut = 0.12f, armSmooth = 8, elbow = 0.45f, knee = 0.275f, ankle = 0.065f, ankleBand = 0.06f, hip = new Vector3(0.055f, 0.01f, 0f), legFull = 0.43f, legNone = 0.56f, crotchBand = 0.02f, waist = 0.62f, neck = 0.84f, neckBand = 0.03f, head = 0.87f, headBand = 0.03f, chinTilt = 30f },
             // A rock with crowns of spikes that stands on its long arms, no legs, head or face: the whole trunk turns as one stiff piece (hardly anything on the hips, nothing on legs, neck and head).
             ["The-Warden"] = new Body { mesh = "Assets/Ronin7/Art/Generated/Characters3D/Named/Rigged/The-Warden_Skinned.asset",
                 armCut = 0.17f, armTrust = 0.2f, armSmooth = 5, stiffShells = true, elbow = 0.5f, waist = 0.41f, waistBand = 0.02f, oldLegs = true, rooted = true, armStands = true, legFull = 0.001f, legNone = 0.002f, neck = 0.77f, head = 0.85f, neckHalfWidth = 0.000001f, dropJaw = true },
@@ -356,10 +356,17 @@ namespace Ronin7.Editor.Art
             GameObject root = PrefabUtility.LoadPrefabContents(path);
             try
             {
+                // What later steps did to the arms stays: the elbows hung by eye, and the fists, which are closed again from the open hand.
+                var elbows = new[] { ForearmL, ForearmR }.Select(n => SettingsPanelBuilder.FindChildByName(root.transform, n)).Select(t => t != null ? t.localRotation : Quaternion.identity).ToArray();
+                EnemyFistBuilder.Open(root, name);
                 Split(root, name);
+                SettingsPanelBuilder.FindChildByName(root.transform, ForearmL).localRotation = elbows[0];
+                SettingsPanelBuilder.FindChildByName(root.transform, ForearmR).localRotation = elbows[1];
+                if (EnemyPrefabBaker.FitsStride(name)) EnemyPrefabBaker.FitStride(root); // the hip joints may have moved
                 PrefabUtility.SaveAsPrefabAsset(root, path);
             }
             finally { PrefabUtility.UnloadPrefabContents(root); }
+            if (System.Array.IndexOf(EnemyFistBuilder.Bodies, name) >= 0) EnemyFistBuilder.Apply(name);
         }
 
         internal static void Split(GameObject root, string name)

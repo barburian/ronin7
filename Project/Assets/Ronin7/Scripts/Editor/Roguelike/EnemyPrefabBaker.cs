@@ -589,8 +589,10 @@ namespace Ronin7.EditorTools
             AssetDatabase.SaveAssets();
         }
 
+        internal static bool FitsStride(string name) => name == JackalBody || name == HaulerBody || name == MarshalBody;
+
         /// <summary>Steps as long as the straight legs really sweep, so planted feet stay put (the 0.65 m default slides them).</summary>
-        private static void FitStride(GameObject root)
+        internal static void FitStride(GameObject root)
         {
             var so = new SerializedObject(root.GetComponent<NpcWalkAnimator>());
             float leg = SettingsPanelBuilder.FindChildByName(root.transform, NpcWalkAnimator.LegLBoneName).position.y - root.transform.position.y;
@@ -1025,7 +1027,7 @@ namespace Ronin7.EditorTools
                 if (name == DiverBody || name == GlassKnightBody || name == "Vane" || name == MaelgornBody || name == "Broker"
                     || name == JackalBody || name == HaulerBody || name == MarshalBody) SettingsPanelBuilder.FindChildByName(root.transform, EnemyWeaponDefinition.MainSocket).localPosition += SpreadHandGrip;
                 if (name == JackalBody) SettingsPanelBuilder.FindChildByName(root.transform, EnemyWeaponDefinition.OffSocket).localPosition += Vector3.Scale(SpreadHandGrip, new Vector3(-1f, 1f, 1f)); // his second blade
-                if (name == JackalBody || name == HaulerBody || name == MarshalBody) FitStride(root);
+                if (FitsStride(name)) FitStride(root);
                 if (name == MarshalBody || name == MantisBody) WireWeakMarks(root, eso, ArtBounds(root), name); // BakeOne just rebuilt the prefab: no old marks
                 if (name == MantisBody) FoldMantisArms(root); // last: sockets and arms-down roll are measured on the open arms
                 eso.ApplyModifiedPropertiesWithoutUndo();

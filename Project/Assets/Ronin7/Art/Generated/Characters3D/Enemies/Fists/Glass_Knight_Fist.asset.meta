@@ -3,6 +3,6 @@ guid: cccfa22ebe7c95c49ac7e0bd95eefbc0
 NativeFormatImporter:
   externalObjects: {}
   mainObjectFileID: 4300000
-  userData: '{"mesh":"Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Glass_Knight_Split.asset","mainPos":{"x":0.09832385927438736,"y":-0.1267169713973999,"z":0.053374189883470538},"offPos":{"x":-0.12901541590690614,"y":-0.1444789171218872,"z":0.05406186357140541},"mainRot":{"x":0.0,"y":0.0,"z":0.23344539105892182,"w":0.972369909286499},"offRot":{"x":0.0,"y":0.0,"z":-0.23344539105892182,"w":0.972369909286499}}'
+  userData: '{"mesh":"Assets/Ronin7/Art/Generated/AI/ArmsOut/Rigged/Glass_Knight_Split.asset","mainPos":{"x":0.09832385927438736,"y":-0.1267169713973999,"z":0.053374189883470538},"offPos":{"x":-0.12901541590690614,"y":-0.14447885751724244,"z":0.05406186357140541},"mainRot":{"x":0.0,"y":0.0,"z":0.23344539105892182,"w":0.972369909286499},"offRot":{"x":0.0,"y":0.0,"z":-0.23344539105892182,"w":0.972369909286499}}'
   assetBundleName: 
   assetBundleVariant: 

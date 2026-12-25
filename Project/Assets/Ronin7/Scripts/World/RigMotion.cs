@@ -97,11 +97,19 @@ namespace Ronin7.World
         private Transform offHand;
         private Pose bowAt; // the bow and the string hand at the last drawn frame, body space
         private Vector3 handAt;
-        private readonly Vector3[] armRest = new Vector3[2];
+        private readonly Vector3[] armRest = new Vector3[2], hipRest = new Vector3[2];
         private const float BowAside = 0.06f; // m the body and feet move to the bow's side; farther and blades miss the body the player sees, its capsule stays put
         private const float ArrowLead = 0.15f; // m the drawn arrow lies ahead of the muzzle: about where the real one is a frame after the shot
         private const float NockAside = 0.04f; // m beside the feet; a drawn arrow farther out turns to stay in reach
         private const float Shrug = 0.09f; // m a shoulder follows its hand when the arm is too short
+
+        // N0-9: the human walk (HumanWalk) while it moves forwards; the calculated steps do the rest.
+        private const float StrideMin = 0.75f, StrideMax = 1.28f; // share of the table's stride, slow to fast
+        private bool human;
+        private float strideAt, strideShare = 1f, humanShare, humanNow; // humanNow: how much of it shows, attacks taken off
+        private readonly Vector3[] ankleKeep = new Vector3[2], ankleLast = new Vector3[2]; // the last ankle, let go of slowly when the kind of step changes
+        private readonly Vector3[] footOff = new Vector3[2]; // where the foot is, off the table's spot
+        private readonly float[] rollKeep = new float[2], rollLast = new float[2];
 
         internal Vector3 FootPosition(int i) => feet[i].pos;
         internal bool FootPlanted(int i) => !feet[i].Stepping;
@@ -124,7 +132,7 @@ namespace Ronin7.World
             foreach (var s in GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (skin == null || s.name == "Visual_Skinned") skin = s;
             for (int i = 0; i < ShapeNames.Length; i++) shapeIndex[i] = skin != null ? skin.sharedMesh.GetBlendShapeIndex(ShapeNames[i]) : -1;
             for (int i = 0; i < 2; i++) footRest[i] = Quaternion.Inverse(transform.rotation) * (bones[(int)B.FootL + i].position - transform.position) / bones[0].lossyScale.y;
-            for (int i = 0; i < 2; i++) armRest[i] = bones[(int)B.ArmL + i].localPosition;
+            for (int i = 0; i < 2; i++) { armRest[i] = bones[(int)B.ArmL + i].localPosition; hipRest[i] = bones[(int)B.LegL + i].localPosition; }
             for (int i = 0; i < 2; i++) elbowAxis[i] = ElbowAxis(bones[(int)B.ForeL + i]);
             clock = UnityEngine.Random.value * 10f; // a group must not breathe in step
             stride = UnityEngine.Random.Range(0.92f, 1.08f);
@@ -152,6 +160,8 @@ namespace Ronin7.World
             hit = hitSpeed = hitHead = Vector2.zero;
             elbowL = elbowR = jaw = aim = hold = gait = gaitLate = lean = moving = stagger = pain = drop = bowHand = stringHand = draw = 0f;
             alive = 1f;
+            human = false;
+            humanShare = 0f;
             phase = MeleeAttacker.PosePhase.None;
             Array.Clear(shape, 0, shape.Length);
         }
@@ -179,7 +189,7 @@ namespace Ronin7.World
             applied = false;
             bones[0].localPosition = gameRootPos;
             for (int i = 1; i < bones.Length; i++) bones[i].localRotation = gameRot[i];
-            for (int i = 0; i < 2; i++) bones[(int)B.ArmL + i].localPosition = armRest[i];
+            for (int i = 0; i < 2; i++) { bones[(int)B.ArmL + i].localPosition = armRest[i]; bones[(int)B.LegL + i].localPosition = hipRest[i]; }
             if (grip != null) grip.localRotation = gripRot;
         }
 
@@ -201,8 +211,11 @@ namespace Ronin7.World
             gameShoulder = bones[(int)Cutter].position;
             Track(dt);
             Drive(dt, bones[0].InverseTransformDirection(gameTip - gameShoulder).normalized);
-            StepFeet(dt, scale);
+            if (!StepHuman(dt, scale)) StepFeet(dt, scale);
+            var own = (pelvis, hips, chest, armL, armR, elbowL, elbowR);
+            BlendHuman(dt, scale);
             Write(dt, scale, gameTip);
+            (pelvis, hips, chest, armL, armR, elbowL, elbowR) = own;
             Face(dt);
             melee.DrawEdge();
         }
@@ -374,6 +387,65 @@ namespace Ronin7.World
             stanceR = Mathf.Lerp(stanceWantR, -0.35f, down) * (1f - moving);
         }
 
+        /// <summary>Feet of the human walk, driven by the ground covered. A foot that carries weight stays where it landed.</summary>
+        private bool StepHuman(float dt, float scale)
+        {
+            Quaternion facing = Quaternion.Euler(0f, lastYaw, 0f);
+            float speed = velocity.magnitude, ahead = speed > 0.05f ? Vector3.Dot(velocity / speed, facing * Vector3.forward) : 0f;
+            bool on = !oldLegs && skitter <= 0f && feetReady && alive >= 1f && speed > (human ? 0.2f : 0.35f) && ahead > (human ? 0.5f : 0.65f);
+            if (on != human)
+            {
+                human = on;
+                if (on) strideAt = lastFoot == 0 ? 0.2f : 0.7f; // from standing: one foot under the body, the one that did not step last on its way
+                for (int i = 0; i < 2; i++)
+                {
+                    if (!on) { if (feet[i].Stepping) lastFoot = i; feet[i].t = 1f; }
+                    Vector3 kept = ankleLast[i]; float keptRoll = rollLast[i];
+                    ankleKeep[i] = footOff[i] = Vector3.zero; rollKeep[i] = 0f;
+                    Vector3 now = Ankle(i, scale, out float roll);
+                    ankleKeep[i] = kept - now; rollKeep[i] = keptRoll - roll;
+                }
+            }
+            for (int i = 0; i < 2; i++) { ankleKeep[i] *= 1f - Rate(9f, dt); rollKeep[i] *= 1f - Rate(9f, dt); }
+            if (!on) return false;
+
+            float leg = LegLength(0) * scale;
+            strideShare = Mathf.Lerp(strideShare, stride * Mathf.Lerp(StrideMin, StrideMax, Mathf.InverseLerp(0.5f, 2f, speed)), Rate(6f, dt));
+            strideAt = Mathf.Repeat(strideAt + speed * dt / (HumanWalk.Stride * leg * strideShare), 1f);
+            Vector3 way = velocity / speed;
+            for (int i = 0; i < 2; i++)
+            {
+                ref Foot f = ref feet[i];
+                var step = HumanWalk.LegAt(i, strideAt);
+                Vector3 want = transform.position + facing * new Vector3(footRest[i].x * scale * stanceWidth * 0.8f, 0f, footRest[i].z * scale) + way * (step.Ahead * leg * strideShare);
+                bool down = Mathf.Repeat(strideAt + 0.5f * i, 1f) < HumanWalk.LiftOff;
+                if (!down) f.pos = want + (footOff[i] *= 1f - Rate(14f, dt));
+                else f.pos = want + Vector3.ClampMagnitude(f.pos - want, 0.3f); // a sharp turn drags it along, it never jumps
+                footOff[i] = f.pos - want;
+                f.pos.y = transform.position.y;
+                f.yaw = down ? f.yaw : Mathf.LerpAngle(f.yaw, lastYaw, Rate(12f, dt));
+                if (!down) lastFoot = i;
+                f.t = down ? 1f : 0.5f;
+            }
+            return true;
+        }
+
+        /// <summary>Hips, chest and arms of the human walk, on top of the calculated ones; an attack keeps its own.</summary>
+        private void BlendHuman(float dt, float scale)
+        {
+            humanShare = Mathf.MoveTowards(humanShare, human ? 1f : 0f, dt * 4f);
+            float w = humanNow = Mathf.SmoothStep(0f, 1f, humanShare) * calm;
+            if (w <= 0f) return;
+            var trunk = HumanWalk.TrunkAt(strideAt);
+            HumanWalk.Leg l = HumanWalk.LegAt(0, strideAt), r = HumanWalk.LegAt(1, strideAt);
+            float m = bodyMotion * swagger, leg = LegLength(0) * scale;
+            pelvis = Vector3.Lerp(pelvis, trunk.Pelvis * leg, w);
+            hips = Vector3.Lerp(hips, trunk.Hips * m, w);
+            chest = Vector3.Lerp(chest, trunk.Chest * m + new Vector3(4f + 2f * lean, 0f, 0f) * bodyMotion, w);
+            if (!melee.HasShield) { armL = Vector3.Lerp(armL, new Vector3(l.Arm * m, 35f * bodyMotion, 0f) * freeArm, w); elbowL = Mathf.Lerp(elbowL, l.Elbow * freeArm, w); }
+            if (!melee.IsPosingWeapon) { armR = Vector3.Lerp(armR, new Vector3(r.Arm * m, 0f, 0f), w); elbowR = Mathf.Lerp(elbowR, r.Elbow, w); }
+        }
+
         private void StepFeet(float dt, float scale)
         {
             Vector3 root = transform.position;
@@ -428,14 +500,27 @@ namespace Ronin7.World
         {
             Transform root = bones[0];
 
-            // Legs first: how far must the pelvis sink so both feet reach?
+            // The hip joints sit in the pelvis and turn with it; the leg bones hang off the root, so they are carried along here.
+            Vector3 middle = (hipRest[0] + hipRest[1]) * 0.5f;
+            for (int i = 0; i < 2 && !oldLegs; i++) bones[(int)B.LegL + i].localPosition = middle + Quaternion.Euler(hips * alive) * (hipRest[i] - middle);
+
             Vector3 offset = pelvis * (alive / scale);
+            if (humanNow > 0f) // lowest just after a heel lands, highest over the standing foot
+            {
+                float high = Mathf.Min(Ride(0.3f, scale), Ride(0.38f, scale) + 0.008f * LegLength(0) * scale), low = Mathf.Min(high - 0.028f * LegLength(0) * scale, Mathf.Min(Ride(0f, scale), Ride(0.5f, scale)));
+                float ride = Mathf.Lerp(low, high, 0.5f - 0.5f * Mathf.Cos(4f * Mathf.PI * (strideAt - 0.03f))) - (root.TransformPoint(hipRest[0]).y - transform.position.y);
+                offset.y = Mathf.Lerp(offset.y, Mathf.Clamp(ride, -0.14f, 0.05f) / scale, humanNow * alive);
+            }
+
+            // How far must the pelvis sink so both feet reach?
             float need = 0f;
             for (int i = 0; i < 2 && !oldLegs; i++)
             {
-                Vector3 hipRest = bones[(int)B.LegL + i].localPosition + offset;
-                Vector3 to = root.InverseTransformPoint(LegEnd(i, scale, out _, out _)) - hipRest;
+                if (human && feet[i].Stepping) continue; // a foot in the air never pulls the body down
+                Vector3 joint = bones[(int)B.LegL + i].localPosition + offset;
+                Vector3 to = root.InverseTransformPoint(LegEnd(i, scale, out _, out _)) - joint;
                 float leg = LegLength(i) * 0.995f;
+                if (humanNow > 0f) leg = Mathf.Lerp(leg, (bones[(int)B.ShinL + i].localPosition + LowerEnd(i).localPosition).magnitude, humanNow); // the knee does not open past its rest
                 need = Mathf.Max(need, -to.y - Mathf.Sqrt(Mathf.Max(0.01f, leg * leg - to.x * to.x - to.z * to.z)));
             }
             need = Mathf.Min(need, 0.14f / scale);
@@ -620,23 +705,46 @@ namespace Ronin7.World
         {
             ref Foot f = ref feet[i];
             Quaternion yaw = Quaternion.Euler(0f, f.yaw, 0f);
-            float height = footRest[i].y * scale, toe = height * 1.4f, lift = 0f;
+            float height = footRest[i].y * scale, lift = 0f;
             float trail = Vector3.Dot(transform.position - f.pos, yaw * Vector3.forward);
             float roll = Mathf.Clamp01(Mathf.InverseLerp(0.12f, 0.42f, trail)) * 38f * moving;
-            if (f.Stepping)
+            if (human)
+            {
+                var step = HumanWalk.LegAt(i, strideAt);
+                lift = step.Lift * LegLength(i) * scale;
+                roll = step.Roll;
+            }
+            else if (f.Stepping)
             {
                 float s = Mathf.Sin(Mathf.PI * f.t);
                 lift = s * Mathf.Lerp(0.05f, 0.1f + 0.05f * skitter, moving);
                 roll = Mathf.Lerp(roll, -14f * moving, Mathf.SmoothStep(0f, 1f, f.t * 1.4f)) * (f.t > 0.8f ? (1f - f.t) * 5f : 1f);
             }
-            pitch = roll;
-            Vector3 ankle = new Vector3(0f, height, 0f);
-            if (roll > 0f)
-            {
-                Vector3 pivot = new Vector3(0f, 0f, toe);
-                ankle = pivot + Quaternion.AngleAxis(roll, Vector3.right) * (ankle - pivot);
-            }
-            return f.pos + Vector3.up * lift + yaw * ankle;
+            pitch = roll + rollKeep[i];
+            rollLast[i] = pitch;
+            Vector3 ankle = RollOver(roll, height);
+            return ankleLast[i] = f.pos + Vector3.up * lift + yaw * ankle + ankleKeep[i];
+        }
+
+        /// <summary>Ankle over the sole point: the foot rolls over the toe, and as a heel lands over the heel.</summary>
+        private Vector3 RollOver(float roll, float height)
+        {
+            var ankle = new Vector3(0f, height, 0f);
+            if (roll <= 0f && !human) return ankle;
+            var pivot = new Vector3(0f, 0f, roll > 0f ? 1.4f * height : -0.45f * height);
+            return pivot + Quaternion.AngleAxis(roll, Vector3.right) * (ankle - pivot);
+        }
+
+        /// <summary>Metres from the floor to the hip joints' middle for the knee bend of the human walk, <paramref name="t"/> into the left foot's stride.</summary>
+        private float Ride(float t, float scale)
+        {
+            var step = HumanWalk.LegAt(0, t);
+            Vector3 joint = Quaternion.Euler(HumanWalk.TrunkAt(t).Hips * (bodyMotion * swagger)) * ((hipRest[0] - hipRest[1]) * (0.5f * scale));
+            Vector3 ankle = RollOver(step.Roll, footRest[0].y * scale);
+            float along = footRest[0].z * scale + step.Ahead * LegLength(0) * scale * strideShare + ankle.z - joint.z;
+            float across = footRest[0].x * scale * stanceWidth * 0.8f - joint.x - HumanWalk.TrunkAt(t).Pelvis.x * LegLength(0) * scale;
+            float leg = (bones[(int)B.ShinL].localPosition + Quaternion.AngleAxis(step.Knee, Vector3.right) * LowerEnd(0).localPosition).magnitude * scale;
+            return ankle.y - joint.y + Mathf.Sqrt(Mathf.Max(0.01f, leg * leg - along * along - across * across));
         }
 
         /// <summary>The bone the two-bone leg solve ends on.</summary>
