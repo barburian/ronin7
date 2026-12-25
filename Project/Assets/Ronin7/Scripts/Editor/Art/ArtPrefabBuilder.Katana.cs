@@ -16,13 +16,13 @@ namespace Ronin7.Editor.Art
         [MenuItem("Tools/Space Samurai/Art/Patch Katana Look", priority = 55)]
         public static void PatchKatanaLook()
         {
-            Material steel = KatanaSteel(), cord = KatanaCord();
+            Material steel = KatanaSteel(), red = KatanaRed(steel), cord = KatanaCord(), gold = KatanaGold();
             Mesh blade = SaveMesh(KatanaBladeMesh(), "PlayerKatana_Blade"), grip = SaveMesh(KatanaGripMesh(), "PlayerKatana_Grip"), guard = SaveMesh(KatanaGuardMesh(), "PlayerKatana_Guard");
-            void Look(Transform sword)
+            void Look(Transform sword, bool offhand)
             {
-                Set(sword.Find("Blade"), blade, steel);
+                Set(sword.Find("Blade"), blade, offhand ? red : steel);
                 Set(sword.Find("Handle"), grip, cord);
-                Set(sword.Find("Guard"), guard, GearPlate(), LoadMaterial(BrassMatPath));
+                Set(sword.Find("Guard"), guard, GearPlate(), gold);
             }
 
             foreach (var path in new[] { SwordPrefabPath, CardFolder + "Card_DoubleKatana.prefab" }) // the card overrides one blade's material
@@ -30,7 +30,7 @@ namespace Ronin7.Editor.Art
                 var root = PrefabUtility.LoadPrefabContents(path);
                 try
                 {
-                    foreach (var t in root.GetComponentsInChildren<Transform>(true).Where(t => t.name == "Sword_Katana" || t == root.transform && path == SwordPrefabPath)) Look(t);
+                    foreach (var t in root.GetComponentsInChildren<Transform>(true).Where(t => t.name == "Sword_Katana" || t == root.transform && path == SwordPrefabPath)) Look(t, t.parent != null && t.parent.localPosition.x < 0f);
                     PrefabUtility.SaveAsPrefabAsset(root, path);
                 }
                 finally { PrefabUtility.UnloadPrefabContents(root); }
@@ -41,7 +41,7 @@ namespace Ronin7.Editor.Art
             {
                 var scene = EditorSceneManager.OpenScene($"Assets/Ronin7/Scenes/{name}.unity");
                 foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include))
-                    if (t.name == "Sword_Katana" && !PrefabUtility.IsPartOfPrefabInstance(t)) Look(t); // the unpacked SwordLeft
+                    if (t.name == "Sword_Katana" && !PrefabUtility.IsPartOfPrefabInstance(t)) Look(t, true); // the unpacked SwordLeft
                 EditorSceneManager.MarkSceneDirty(scene);
                 EditorSceneManager.SaveScene(scene);
             }
@@ -66,15 +66,35 @@ namespace Ronin7.Editor.Art
                 float grey = Mathf.Lerp(0.95f, 0.50f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(temper - 0.03f, temper + 0.04f, d)));
                 if (d > Ridge) grey = 0.27f;
                 if (Mathf.Abs(d - Ridge) < 0.018f) grey = 0.85f; // the ridge line catches the light
-                if (d < 0.15f) grey *= 0.35f; // under the light, so it stays cyan instead of white
+                if (d < 0.21f) grey *= 0.35f; // under the light, so it stays cyan instead of white
                 return new Color(grey * 0.95f, grey * 0.98f, grey * 1.04f) * grain;
             });
             var m = EnemySwordModel.Mat("PlayerKatana_Blade", "Ronin7/CyberSword", map);
             m.SetColor("_BaseColor", Color.white);
             m.SetFloat("_Metallic", 0.6f); m.SetFloat("_Smoothness", 0.72f);
-            m.SetColor("_EmissionColor", new Color(0f, 1.9f, 2.7f, 1f)); // deeper than the old blade: a thin line washes out to white
-            m.SetFloat("_EdgeWidth", 0.055f); m.SetFloat("_EdgeFresnel", 16f); m.SetFloat("_EdgePulse", 0.12f);
+            m.SetColor("_EmissionColor", new Color(0f, 2.9f, 4.1f, 1f)); // deeper than the old blade: a thin line washes out to white
+            m.SetFloat("_EdgeWidth", 0.08f); m.SetFloat("_EdgeFresnel", 16f); m.SetFloat("_EdgePulse", 0.12f);
             m.SetFloat("_Sheen", 0.6f);
+            return m;
+        }
+
+        /// <summary>The Double Katana's left blade: the same steel with a red edge (A15.5). Keeps the old crimson asset, which the
+        /// arena and card builders already use.</summary>
+        private static Material KatanaRed(Material steel)
+        {
+            var m = LoadMaterial(MatFolder + "/HeroVariants/CyberSword_Blade_Crimson.mat");
+            m.CopyPropertiesFromMaterial(steel);
+            m.SetColor("_EmissionColor", new Color(2.7f, 0.004f, 0.02f, 1f));
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        private static Material KatanaGold()
+        {
+            var m = EnemySwordModel.Mat("PlayerKatana_Gold", "Ronin7/GrittyCyber", null);
+            m.SetColor("_BaseColor", new Color(0.48f, 0.33f, 0.13f));
+            m.SetFloat("_Metallic", 0.5f); m.SetFloat("_Smoothness", 0.4f);
+            m.SetColor("_EmissionColor", Color.black);
             return m;
         }
 
@@ -99,6 +119,7 @@ namespace Ronin7.Editor.Art
         // ---------------- meshes ----------------
 
         private const float Ridge = 0.64f; // edge 0, spine 1
+        private const float HalfGuard = 0.0158f, HalfPoint = 0.0132f; // half the blade's width, metres
 
         /// <summary>In the Blade's own scaled space (a unit box: 0.04 x 0.012 x 0.62 m in the prefab), so it stays inside the box
         /// collider. The edge is at -x: the visual is turned 90 degrees under the sword (N5).</summary>
@@ -112,7 +133,7 @@ namespace Ronin7.Editor.Art
             // x is measured from the edge side to the spine side, in metres
             (float edge, float spine, float thick) At(float s)
             {
-                float mid = -0.024f * s * (1f - s) - 0.001f * s, half = Mathf.Lerp(0.0138f, 0.0112f, s), k = Mathf.InverseLerp(Point, 1f, s);
+                float mid = 0.0015f - 0.024f * s * (1f - s) - 0.001f * s, half = Mathf.Lerp(HalfGuard, HalfPoint, s), k = Mathf.InverseLerp(Point, 1f, s);
                 return (Mathf.Lerp(mid - half, mid + half, k * k), mid + half, Mathf.Lerp(0.0100f, 0.0074f, s) * (1f - 0.92f * k * k));
             }
             float S(int i) => i <= N - 8 ? Point * i / (N - 8) : Mathf.Lerp(Point, 1f, (i - N + 8) / 8f);
@@ -139,7 +160,7 @@ namespace Ronin7.Editor.Art
                 (Vector2, float) P(float s, float t, float y)
                 {
                     var (edge, spine, thick) = At(s);
-                    float x = Mathf.Lerp(edge, spine, t), full = 2f * Mathf.Lerp(0.0138f, 0.0112f, s);
+                    float x = Mathf.Lerp(edge, spine, t), full = 2f * Mathf.Lerp(HalfGuard, HalfPoint, s);
                     return (new Vector2(x, side * y * thick * 0.5f), Mathf.Min(1f, (x - edge) / full));
                 }
                 Strip(s => P(s, 0f, 0f), s => P(s, Ridge, 1f), side);
@@ -182,7 +203,7 @@ namespace Ronin7.Editor.Art
             var mesh = Merge(iron, new List<CombineInstance>
             {
                 Put(rim, Matrix4x4.identity), Put(washer, Matrix4x4.identity),
-                Put(LowPolyMeshes.ChamferCube(), Matrix4x4.TRS(new Vector3(-0.0005f, 0f, 0.0135f), Quaternion.identity, new Vector3(0.0305f, 0.0122f, 0.021f))),
+                Put(LowPolyMeshes.ChamferCube(), Matrix4x4.TRS(new Vector3(0.001f, 0f, 0.0135f), Quaternion.identity, new Vector3(0.0345f, 0.0122f, 0.021f))),
             });
             foreach (var m in new[] { ring, hub, rim, washer }) Object.DestroyImmediate(m);
             return mesh;

@@ -39,7 +39,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Player
             finally { EditorSceneManager.ClosePreviewScene(s); }
         }
 
-        /// <summary>N14-1: the steel katana is a pair, stays inside its hitbox and has its lit edge (uv.x 0.5) on the cutting side.</summary>
+        /// <summary>N14-1: the steel katana is a pair (the left one with the red edge), stays inside its hitbox and has its lit edge (uv.x 0.5) on the cutting side.</summary>
         [TestCase("RunArena")] [TestCase("Training")]
         public void BothKatanasAreTheSameSteelBladeEdgeDown(string scene)
         {
@@ -52,6 +52,7 @@ namespace Ronin7.Tests.EditMode.Roguelike.Player
                 {
                     var pair = swords.Select(w => w.Find("Sword_Katana/" + part)).ToList();
                     Assert.AreSame(pair[0].GetComponent<MeshFilter>().sharedMesh, pair[1].GetComponent<MeshFilter>().sharedMesh, part);
+                    if (part == "Blade") continue;
                     CollectionAssert.AreEqual(pair[0].GetComponent<Renderer>().sharedMaterials, pair[1].GetComponent<Renderer>().sharedMaterials, part);
                 }
                 foreach (var w in swords)
@@ -59,6 +60,8 @@ namespace Ronin7.Tests.EditMode.Roguelike.Player
                     var blade = w.Find("Sword_Katana/Blade");
                     var box = blade.GetComponent<BoxCollider>();
                     var mesh = blade.GetComponent<MeshFilter>().sharedMesh;
+                    var glow = blade.GetComponent<Renderer>().sharedMaterial.GetColor("_EmissionColor");
+                    Assert.AreEqual(w.name == "SwordLeft", glow.r > glow.b, w.name + ": left red, right cyan");
                     var room = new Bounds(box.center, box.size * 1.001f);
                     Assert.IsTrue(room.Contains(mesh.bounds.min) && room.Contains(mesh.bounds.max), "the steel stays inside the hitbox");
                     float Down(int i) => w.InverseTransformPoint(blade.TransformPoint(mesh.vertices[i])).y;

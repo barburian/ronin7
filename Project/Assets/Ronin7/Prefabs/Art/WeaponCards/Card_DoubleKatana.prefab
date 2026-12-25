@@ -145,6 +145,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5668739369572762880, guid: 525aeefc62b09454a99a40259d3be660, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 84aa57576bea0074d8456beea75320e2, type: 2}
     - target: {fileID: 7301066471458828593, guid: 525aeefc62b09454a99a40259d3be660, type: 3}
       propertyPath: m_Name
       value: Sword_Katana

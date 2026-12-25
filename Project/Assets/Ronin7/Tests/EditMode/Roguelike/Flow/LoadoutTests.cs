@@ -404,12 +404,10 @@ namespace Ronin7.Tests.EditMode
             Assert.AreEqual(src.shader, m.shader, "same shader as the katana blade");
             // MeleeAttacker.TelegraphColor is (1, 0.4, 0.25): orange (g/r 0.4, green over blue). Crimson is red-dominant
             // with green near zero and blue over green.
-            foreach (var c in new[] { m.GetColor("_BaseColor"), m.GetColor("_EmissionColor") })
-            {
-                Assert.Greater(c.r, 3f * c.b, "red-dominant");
-                Assert.Less(c.g / c.r, 0.15f, "far below the telegraph green ratio 0.4");
-                Assert.Greater(c.b, c.g, "crimson leans blue-ward of orange");
-            }
+            var c = m.GetColor("_EmissionColor"); // N14-1b: only the edge is red, the steel is neutral
+            Assert.Greater(c.r, 3f * c.b, "red-dominant");
+            Assert.Less(c.g / c.r, 0.15f, "far below the telegraph green ratio 0.4");
+            Assert.Greater(c.b, c.g, "crimson leans blue-ward of orange");
         }
 
         private static void AssertStats(WeaponDefinition d, float minSpeed, float refSpeed, float minDmg, float maxDmg, float cooldown)

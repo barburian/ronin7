@@ -67,8 +67,8 @@ namespace Ronin7.EditorTools
         private static GameObject DoubleKatanaCard()
         {
             var root = new GameObject();
-            Katana(root.transform, new Vector3(-0.1f, 0f, 0f), 10f, false);
-            Katana(root.transform, new Vector3(0.1f, 0f, 0.02f), -10f, true); // A15.5: crimson through its own material
+            Katana(root.transform, new Vector3(-0.1f, 0f, 0f), 10f, true); // A15.5: crimson through its own material; on the left, as in the hands
+            Katana(root.transform, new Vector3(0.1f, 0f, 0.02f), -10f, false);
             return root;
         }
 

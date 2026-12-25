@@ -45,12 +45,12 @@ Material:
     - _EdgeFresnel: 16
     - _EdgePulse: 0.12
     - _EdgeSpeed: 2
-    - _EdgeWidth: 0.055
+    - _EdgeWidth: 0.08
     - _Metallic: 0.6
     - _Sheen: 0.6
     - _Smoothness: 0.72
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
-    - _EmissionColor: {r: 0, g: 1.9, b: 2.7, a: 1}
+    - _EmissionColor: {r: 0, g: 2.9, b: 4.1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
