@@ -115,7 +115,7 @@ namespace Ronin7.EditorTools
                 WeaponMeshFit.Place(pole, "Polearm", WeaponMeshFit.Polearm());
                 var shield = new GameObject("Shield").transform;
                 shield.SetParent(root.transform, false);
-                shield.SetLocalPositionAndRotation(new Vector3(0.3f, 0.15f, 0f), Quaternion.Euler(0f, 180f, 0f));
+                shield.SetLocalPositionAndRotation(new Vector3(0.3f, 0.15f, 0f), WeaponMeshFit.ShieldCardTurn);
                 WeaponMeshFit.Place(shield, "Shield", WeaponMeshFit.Shield());
                 return root;
             }

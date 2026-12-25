@@ -51,7 +51,12 @@ namespace Ronin7.Editor.Art
             }
             string card = CardFolder + "Card_Polearm.prefab";
             var root = PrefabUtility.LoadPrefabContents(card);
-            try { Swap(root.transform.Find(kind)); PrefabUtility.SaveAsPrefabAsset(root, card); }
+            try
+            {
+                Swap(root.transform.Find(kind));
+                if (kind == "Shield") root.transform.Find(kind).localRotation = WeaponMeshFit.ShieldCardTurn;
+                PrefabUtility.SaveAsPrefabAsset(root, card);
+            }
             finally { PrefabUtility.UnloadPrefabContents(root); }
             AssetDatabase.SaveAssets();
 
@@ -59,7 +64,10 @@ namespace Ronin7.Editor.Art
             {
                 var scene = EditorSceneManager.OpenScene($"Assets/Ronin7/Scenes/{name}.unity");
                 var gear = Object.FindObjectsByType<PolearmShieldGear>(FindObjectsInactive.Include).Single();
-                Swap((kind == "Shield" ? gear.shield : gear.polearm).transform.Find(visual));
+                var parent = (kind == "Shield" ? gear.shield : gear.polearm).transform.Find(visual);
+                Swap(parent);
+                var backing = parent.Find("Backing"); // the old shield's hidden back disc
+                if (backing != null) Object.DestroyImmediate(backing.gameObject);
                 EditorSceneManager.MarkSceneDirty(scene);
                 EditorSceneManager.SaveScene(scene);
             }

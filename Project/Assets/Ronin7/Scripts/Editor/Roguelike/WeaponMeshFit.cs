@@ -45,12 +45,8 @@ namespace Ronin7.EditorTools
             return b;
         }
 
-        public static Fit Shield()
-        {
-            var pts = Verts("Shield"); var b = BoundsOf(pts);
-            float s = ShieldSize / Mathf.Max(b.size.x, b.size.y);
-            return new Fit { rot = Quaternion.identity, scale = s, pos = new Vector3(-b.center.x * s, -b.center.y * s, ShieldFaceZ - b.max.z * s) };
-        }
+        /// <summary>N14-4: modelled in real metres in this frame (front +z), so there is nothing to fit.</summary>
+        public static Fit Shield() => new Fit { rot = Quaternion.identity, scale = 1f };
 
         /// <summary>N14-3: the polearm is modelled in real metres in this frame (head +z, edge +x), so there is nothing to fit.</summary>
         public static Fit Polearm() => new Fit { rot = Quaternion.identity, scale = 1f };
@@ -95,23 +91,6 @@ namespace Ronin7.EditorTools
             return true;
         }
 
-        public const string BackingName = "Backing", BackingMatPath = "Assets/Ronin7/Art/Materials/HeroVariants/Gritty_15_15_18_s.mat";
-
-        /// <summary>The Tripo shield is a one-sided open dome (single front image): from behind, where the player always looks, it was a
-        /// rim with a hole. A shallow dark disc just inside the rim closes it. Visual only: no collider, one renderer. Idempotent.</summary>
-        private static bool EnsureShieldBacking(Transform visual)
-        {
-            if (visual == null || visual.Find(BackingName) != null) return false;
-            var d = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            d.name = BackingName;
-            Object.DestroyImmediate(d.GetComponent<Collider>());
-            d.transform.SetParent(visual, false);
-            d.transform.SetLocalPositionAndRotation(new Vector3(0f, 0f, 0.03f), Quaternion.Euler(90f, 0f, 0f));
-            d.transform.localScale = new Vector3(0.58f, 0.005f, 0.58f); // 0.58 m across inside the 0.6 m rim, 1 cm thick
-            d.GetComponent<Renderer>().sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(BackingMatPath);
-            return true;
-        }
-
         public const string ChainMatPath = "Assets/Ronin7/Art/Materials/HeroVariants/CyberSword_Blade.mat";
 
         /// <summary>The chain's shared additive soft-dot material, stretched over the ~3 m line, drew a sub-pixel hairline (measured:
@@ -128,29 +107,11 @@ namespace Ronin7.EditorTools
             return true;
         }
 
-        public const string EnergyMatPath = "Assets/Ronin7/Art/Materials/Shield_Energy.mat";
+        /// <summary>The card shows the shield turned a little: its film is clear face-on, so straight on it looks like an empty hoop.</summary>
+        public static readonly Quaternion ShieldCardTurn = Quaternion.Euler(0f, 220f, 0f);
 
-        /// <summary>See-through energy shield: a raised shield used to hide a third to half of the view behind a flat black back.
-        /// Clear face-on, bright at the rim; the collider is untouched. The backing only closed the solid dome, so it is not drawn. Idempotent.</summary>
-        private static bool EnsureShieldEnergy(Transform visual)
-        {
-            var mat = AssetDatabase.LoadAssetAtPath<Material>(EnergyMatPath);
-            var dome = visual != null ? visual.Find(MeshName) : null;
-            var back = visual != null ? visual.Find(BackingName) : null;
-            if (mat == null || dome == null || back == null) return false;
-            bool changed = back.GetComponent<Renderer>().enabled;
-            back.GetComponent<Renderer>().enabled = false;
-            foreach (var r in dome.GetComponentsInChildren<Renderer>(true))
-            {
-                var slots = r.sharedMaterials;
-                if (System.Array.TrueForAll(slots, m => m == mat)) continue;
-                for (int i = 0; i < slots.Length; i++) slots[i] = mat;
-                r.sharedMaterials = slots;
-                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                changed = true;
-            }
-            return changed;
-        }
+        /// <summary>The shield's see-through film.</summary>
+        public const string EnergyMatPath = "Assets/Ronin7/Art/Materials/Shield_Energy.mat";
 
         /// <summary>Idempotent: replaces the placeholder visuals with the Tripo meshes. True if anything changed.</summary>
         public static bool ApplyTo(PolearmShieldGear gear)
@@ -165,8 +126,6 @@ namespace Ronin7.EditorTools
             {
                 var sv = gear.shield.transform.Find("ShieldVisual");
                 changed |= Swap(gear.shield.transform, new[] { "ShieldVisual/Disc", "ShieldVisual/Boss" }, sv, "Shield", Shield());
-                changed |= EnsureShieldBacking(sv);
-                changed |= EnsureShieldEnergy(sv);
             }
             if (gear.whip != null)
             {

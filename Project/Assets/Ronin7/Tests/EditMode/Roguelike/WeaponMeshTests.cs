@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Ronin7.Tests.EditMode
 {
-    /// <summary>P9-04 (A15.16): the Polearm (N14-3: modelled in code), the Tripo Shield, Whip handle and coiled Whip sit at real scale on the rig gear and the
+    /// <summary>P9-04 (A15.16): the Polearm and Shield (N14: modelled in code), the Tripo Whip handle and coiled Whip sit at real scale on the rig gear and the
     /// select cards, add no colliders, use URP-lit materials and dim when locked. Gameplay transforms stay as P9-02 built them.</summary>
     public class WeaponMeshTests
     {
@@ -49,7 +49,8 @@ namespace Ronin7.Tests.EditMode
                     foreach (var m in r.sharedMaterials)
                     {
                         Assert.IsNotNull(m, kind);
-                        Assert.AreEqual(kind == "Polearm" ? "Ronin7/CyberSword" : "Universal Render Pipeline/Lit", m.shader.name, kind);
+                        string[] want = kind == "Polearm" ? new[] { "Ronin7/CyberSword" } : kind == "Shield" ? new[] { "Ronin7/CyberSword", "Ronin7/VfxFresnelShell" } : new[] { "Universal Render Pipeline/Lit" };
+                        CollectionAssert.Contains(want, m.shader.name, kind);
                     }
             }
         }
@@ -83,17 +84,11 @@ namespace Ronin7.Tests.EditMode
             var face = g.shield.transform.Find("ShieldFace");
             Assert.AreEqual(new Vector3(0f, 0f, 0.12f), face.GetComponent<BoxCollider>().center);
             Assert.AreEqual(new Vector3(0.5f, 0.5f, 0.04f), face.GetComponent<BoxCollider>().size);
-            Assert.AreEqual(2, g.shield.GetComponentsInChildren<MeshFilter>(true).Length, "placeholders gone: Tripo dome + backing disc");
-            var back = g.shield.transform.Find("ShieldVisual/" + WeaponMeshFit.BackingName);
-            Assert.IsNotNull(back, "backing closes the open back of the dome");
-            Assert.IsNull(back.GetComponent<Collider>(), "backing is visual only");
-            Assert.IsFalse(back.GetComponent<Renderer>().enabled, "the black back is not drawn: the shield is see-through");
-            foreach (var r in g.shield.transform.Find("ShieldVisual/" + WeaponMeshFit.MeshName).GetComponentsInChildren<Renderer>(true))
-                Assert.AreEqual(WeaponMeshFit.EnergyMatPath, UnityEditor.AssetDatabase.GetAssetPath(r.sharedMaterial));
-            var bb = back.GetComponent<MeshRenderer>().bounds;
-            Assert.LessOrEqual(Mathf.Max(bb.size.x, bb.size.y, bb.size.z), 0.6f, "inside the 0.6 m rim");
-            Assert.GreaterOrEqual(Mathf.Max(bb.size.x, bb.size.y, bb.size.z), 0.5f);
-            Assert.Greater(back.localPosition.z - back.localScale.y, 0f, "the disc stays on the near side of the hand plane (z 0)");
+            var r = g.shield.GetComponentsInChildren<MeshRenderer>(true);
+            Assert.AreEqual(1, r.Length, "placeholders gone: one mesh");
+            Assert.AreEqual(2, r[0].sharedMaterials.Length, "steel frame + film");
+            Assert.AreEqual(WeaponMeshFit.EnergyMatPath, UnityEditor.AssetDatabase.GetAssetPath(r[0].sharedMaterials[1]), "the shield is see-through");
+            Assert.AreEqual(UnityEngine.Rendering.ShadowCastingMode.Off, r[0].shadowCastingMode, "no shadow from a see-through shield");
             Assert.AreEqual(0, g.shield.GetComponentsInChildren<MeshCollider>(true).Length);
         }
 
