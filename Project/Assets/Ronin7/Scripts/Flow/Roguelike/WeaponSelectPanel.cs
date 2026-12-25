@@ -28,6 +28,9 @@ namespace Ronin7.Flow
             (WeaponId.Whip, "WHIP", "Crack at range, lasso a foe, no parry."),
         };
 
+        /// <summary>The roster in card order.</summary>
+        public static readonly string[] CardIds = System.Array.ConvertAll(Cards, c => c.id);
+
         internal Card[] cards = System.Array.Empty<Card>();
         internal Button startButton, backButton;
         internal Button[] modeButtons = System.Array.Empty<Button>(); // R13: Easy / Normal / Hard, index = (int)DifficultyMode

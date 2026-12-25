@@ -30,7 +30,7 @@ namespace Ronin7.Flow
         private bool newRunArmed;
         private float armedAt;
         private MetaShopPanel shop;
-        private AchievementBoard board;
+        private TabbedBoard board; // ACHIEVEMENTS or ENCYCLOPEDIA
         private Button achievementsButton;
         private WeaponSelectPanel weaponSelect;
         private bool settingsHidMenu;
@@ -206,6 +206,7 @@ namespace Ronin7.Flow
                 if (training == null) return;
                 achievementsButton = CopyUnder(training, 1, "Btn_Achievements", OnAchievementsClicked);
                 CopyUnder(training, 2, "Btn_Tutorial", OnTutorialClicked).GetComponentInChildren<Text>(true).text = "TUTORIAL";
+                CopyUnder(training, 3, "Btn_Encyclopedia", OnEncyclopediaClicked).GetComponentInChildren<Text>(true).text = "ENCYCLOPEDIA";
             }
             MetaProgression.EnsureLoaded();
             int n = Achievements.Fresh.Count;
@@ -225,9 +226,20 @@ namespace Ronin7.Flow
         public void OnAchievementsClicked()
         {
             if (board != null || shop != null || weaponSelect != null || (settings != null && settings.IsOpen)) return;
-            board = AchievementBoard.Build(Camera.main);
+            OpenBoard(AchievementBoard.Build(Camera.main));
+            if (board != null) Achievements.ClearFresh();
+        }
+
+        public void OnEncyclopediaClicked()
+        {
+            if (board != null || shop != null || weaponSelect != null || (settings != null && settings.IsOpen)) return;
+            OpenBoard(EncyclopediaBoard.Build(Camera.main));
+        }
+
+        private void OpenBoard(TabbedBoard opened)
+        {
+            board = opened;
             if (board == null) return;
-            Achievements.ClearFresh();
             ShowMenu(false);
             board.onClosed = () => { if (this != null) { RefreshRunButtons(); ShowMenu(SettingsClosed); } };
         }

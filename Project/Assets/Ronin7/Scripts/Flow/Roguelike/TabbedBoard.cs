@@ -48,7 +48,7 @@ namespace Ronin7.Flow
             return (RectTransform)page.transform;
         }
 
-        internal void SelectTab(int t)
+        internal virtual void SelectTab(int t)
         {
             for (int i = 0; i < pages.Count; i++)
             {

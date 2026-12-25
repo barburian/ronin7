@@ -28,7 +28,7 @@ namespace Ronin7.Flow
         private InputAction menuAction;
         private RunPausePanel panel;
         private SettingsMenuToggle openSettings;
-        private TabbedBoard board; // TIPS
+        private TabbedBoard board; // TIPS or ENCYCLOPEDIA
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Bootstrap()
@@ -89,7 +89,7 @@ namespace Ronin7.Flow
         {
             if (!IsPaused) Pause();
             else if (openSettings != null) CloseSettings(); // Menu = "back" out of SETTINGS
-            else if (board != null) Destroy(board.gameObject); // and out of TIPS
+            else if (board != null) Destroy(board.gameObject); // and out of TIPS or ENCYCLOPEDIA
         }
 
         private void Update()
@@ -140,6 +140,7 @@ namespace Ronin7.Flow
             panel.ResumeRequested += Resume;
             panel.SettingsRequested += OpenSettings;
             panel.TipsRequested += OpenTips;
+            panel.EncyclopediaRequested += OpenEncyclopedia;
             panel.RecalibrateRequested += Recalibrate;
             panel.SaveAndQuitRequested += SaveAndQuit;
             panel.AbandonConfirmed += Abandon;
@@ -151,6 +152,7 @@ namespace Ronin7.Flow
             panel.ResumeRequested -= Resume;
             panel.SettingsRequested -= OpenSettings;
             panel.TipsRequested -= OpenTips;
+            panel.EncyclopediaRequested -= OpenEncyclopedia;
             panel.RecalibrateRequested -= Recalibrate;
             panel.SaveAndQuitRequested -= SaveAndQuit;
             panel.AbandonConfirmed -= Abandon;
@@ -180,6 +182,7 @@ namespace Ronin7.Flow
         }
 
         private void OpenTips() => OpenBoard(TipsBoard.Build(Camera.main));
+        private void OpenEncyclopedia() => OpenBoard(EncyclopediaBoard.Build(Camera.main));
 
         private void OpenBoard(TabbedBoard opened)
         {

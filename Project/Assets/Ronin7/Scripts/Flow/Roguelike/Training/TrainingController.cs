@@ -51,8 +51,11 @@ namespace Ronin7.Flow
             if (tutorial == null || TutorialController.Room != tutorial) return;
             TutorialController.Room = null;
             RunState.Reset();
-            MetaProgression.Load(); // only the flag is saved, nothing the tutorial's fights touched
+            var met = Achievements.MarksWith(Achievements.MetPrefix);
+            MetaProgression.Load(); // only the flag and what the encyclopedia learned are saved, nothing else the tutorial's fights touched
+            foreach (string m in met) Achievements.Mark(m);
             MetaProgression.CompleteTutorial();
+            if (Achievements.Dirty) MetaProgression.Save(); // a repeat saves no flag
         }
 
         private void Start()

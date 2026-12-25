@@ -38,7 +38,9 @@ namespace Ronin7.Flow
             var panel = canvasGo.AddComponent<RunPausePanel>();
             panel.resumeButton = AddButton(rt, "RESUME", 245f);
             panel.settingsButton = AddButton(rt, "SETTINGS", 152f);
-            panel.tipsButton = AddButton(rt, "TIPS", 59f);
+            // The column is full: these two share a row.
+            panel.tipsButton = UiKit.Button(rt, "Btn_TIPS", "TIPS", new Vector2(150f, 80f), new Vector2(ButtonX - 165f, 59f), 34);
+            panel.encyclopediaButton = UiKit.Button(rt, "Btn_ENCYCLOPEDIA", "ENCYCLOPEDIA", new Vector2(315f, 80f), new Vector2(ButtonX + 82.5f, 59f), 34);
             panel.recalibrateButton = AddButton(rt, "RECALIBRATE HEIGHT", -34f);
             panel.saveAndQuitButton = AddButton(rt, "SAVE & QUIT", -127f);
             // Destructive, so it sits apart (>= 15 cm below the rest) and needs a 1 s hold.

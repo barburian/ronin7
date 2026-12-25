@@ -60,7 +60,7 @@ namespace Ronin7.Tests.EditMode
                     foreach (var other in seen) Assert.IsFalse(box.Overlaps(other), row.name + " overlaps another button");
                     seen.Add(box);
                 }
-                Assert.AreEqual(savedRun ? 9 : 8, seen.Count);
+                Assert.AreEqual(savedRun ? 10 : 9, seen.Count);
             }
             finally
             {

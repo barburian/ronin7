@@ -38,6 +38,19 @@ namespace Ronin7.Core
         public static string SkillMark(string skillId) => "skill." + skillId;
         public static string WeaponMark(string weaponId) => "win." + weaponId;
 
+        /// <summary>N8: what the encyclopedia knows. Saved for good, so these keys never change: definition, weapon and kit names.</summary>
+        public const string MetPrefix = "met.";
+        public static string MetEnemyMark(string definition) => MetPrefix + "enemy." + definition;
+        public static string MetWeaponMark(string weaponId) => MetPrefix + "weapon." + weaponId;
+        public static string MetKitMark(string kit) => MetPrefix + "kit." + kit;
+        public static bool IsMarked(string mark) => marks.Contains(mark);
+        public static List<string> MarksWith(string prefix)
+        {
+            var found = new List<string>();
+            foreach (string m in marks) if (m.StartsWith(prefix, StringComparison.Ordinal)) found.Add(m);
+            return found;
+        }
+
         private static readonly Dictionary<string, int> counts = new();
         private static readonly HashSet<string> marks = new();
         private static readonly List<string> unlocked = new();

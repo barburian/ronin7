@@ -64,6 +64,9 @@ namespace Ronin7.Enemies
         public float ArenaHalfExtent => arenaHalfExtent;
 
         protected internal EnemyDefinition Definition => definition;
+        /// <summary>The asset's name ("RL_Kerrax"), also from a spawn's copy or a boss's later phase. Null without a definition.</summary>
+        public string DefinitionName => definition == null ? null
+            : System.Text.RegularExpressions.Regex.Replace(definition.name.Replace("(Clone)", ""), "_P\\d$", "");
 
         /// <summary>P5-03: drives the hit-spark look (EnemyDefinition.materialClass).</summary>
         public MaterialClass VfxClass => definition != null ? definition.materialClass : MaterialClass.Organic;

@@ -32,6 +32,36 @@ namespace Ronin7.Flow
             EventBus.Subscribe<ShotReflected>(OnShotReflected);
             EventBus.Subscribe<AbilityActivated>(OnAbility);
             EventBus.Subscribe<TreasureOpened>(OnTreasure);
+            EventBus.Subscribe<EnemyActivated>(OnEnemyActivated);
+            EventBus.Subscribe<AttackWindupStarted>(OnWindup);
+            EventBus.Subscribe<ObjectGrabbed>(OnGrabbed);
+        }
+
+        // ---- N8: what the encyclopedia knows ----
+
+        /// <summary>The tutorial counts too; free Training does not (A17.8).</summary>
+        private static bool Meeting => Counting || (TutorialController.Room != null && (!Application.isEditor || CountInEditor));
+
+        private static void OnEnemyActivated(EnemyActivated e) => Meet(e.Enemy);
+
+        private static Enemy Meet(GameObject go)
+        {
+            if (!Meeting || go == null || !go.TryGetComponent(out Enemy enemy) || enemy.DefinitionName == null) return null;
+            Achievements.Mark(Achievements.MetEnemyMark(enemy.DefinitionName));
+            return enemy;
+        }
+
+        private static void OnWindup(AttackWindupStarted e)
+        {
+            Enemy enemy = Meet(e.Attacker);
+            if (enemy == null || enemy.WeaponKit == null) return;
+            Achievements.Mark(Achievements.MetKitMark(enemy.WeaponKit.name));
+            if (enemy.HasShield) Achievements.Mark(Achievements.MetKitMark(EncyclopediaText.Shield));
+        }
+
+        private static void OnGrabbed(ObjectGrabbed _)
+        {
+            if (Meeting) Achievements.Mark(Achievements.MetWeaponMark(WeaponId.Effective(RunState.LoadoutId)));
         }
 
         private static void OnRunStarted(RunStarted _)
@@ -89,6 +119,7 @@ namespace Ronin7.Flow
         /// <summary>Kills by the player, their skills and their ghosts. A Volatile blast or a sector hazard has no killer: not the player's.</summary>
         private static void OnEntityDied(EntityDied e)
         {
+            Meet(e.Entity); // cut down before its first attack
             if (!Counting || e.Entity == null || e.Killer == null || e.Entity.GetComponent<Enemy>() == null) return;
             if (CampaignStatsTracker.KilledByCombatant(e)) return;
             Achievements.Add(Achievements.Kills);
