@@ -288,9 +288,7 @@ What is there already (checked 2026-12-25): `DamageInfo` carries point, directio
 - [ ] N15-4 Enemies take more hits before they stagger. Proposal, not confirmed: light hits no longer cancel an attack (today almost any hit makes a normal enemy flinch and does), parries and hard swings still do
 - [ ] N15-5 To settle with it: hits that miss an enemy's weakness lower no posture today; shields; tips, tutorial, encyclopedia and the posture boons (Heavy Hand, Long Stagger, Guillotine, Thunderclap, Keen Edge)
 
-**N10 Talk: relics. DECIDED (user, 2026-12-26: "let's fully remove relics. i think we have enough tools inside the game").**
-- [ ] N10-1 Remove relics everywhere: the Shrine's RELICS tab, weapon select, pause menu, their effects, texts and tests. Old saves with owned or equipped relics must load. Built with the boon changes, after the talks
-- [ ] N10-2 Two achievements go with them (Keepsake, Fully Laden): settle in N11. Relics cost 3850 of the 6180 Echoes there are to spend: what Echoes are for is settled in N13
+**N10 Talk: relics. OPEN.** The user first chose to remove them all, then took that back (2026-12-26: "hold on on relics. i have a different idea"). Nothing is decided until that idea is written here.
 
 **N11 Talk: achievements.** Idea: one for a full encyclopedia.
 
