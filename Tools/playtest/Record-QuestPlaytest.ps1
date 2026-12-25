@@ -25,13 +25,17 @@ if (-not $adb) { throw 'adb.exe not found (PATH, ANDROID_HOME, Unity Hub Android
 Write-Host "adb: $adb"
 
 # 2. Connect.
+$ipFile = Join-Path (Split-Path (Split-Path $PSScriptRoot)) 'playtests\last-ip.txt'   # last headset that worked; git-ignored
 function Get-Serials { (& $adb devices) | Select-Object -Skip 1 | Where-Object { $_ -match '\sdevice$' } | ForEach-Object { ($_ -split '\s+')[0] } }
 if ($Ip) {
     & $adb connect "${Ip}:$Port" | Write-Host
 } else {
     $all = @(Get-Serials)
+    $wifi = $all | Where-Object { $_ -match ':' } | Select-Object -First 1
     $usb = $all | Where-Object { $_ -notmatch ':' } | Select-Object -First 1
-    if ($usb) {
+    if ($wifi) {
+        $Ip = ($wifi -split ':')[0]
+    } elseif ($usb) {
         $addr = (& $adb -s $usb shell ip -f inet addr show wlan0) -join "`n"
         if ($addr -notmatch 'inet (\d+\.\d+\.\d+\.\d+)/') { throw 'Could not read wlan0 IP; is the headset on wifi?' }
         $Ip = $Matches[1]
@@ -39,16 +43,19 @@ if ($Ip) {
         Start-Sleep 2
         & $adb connect "${Ip}:$Port" | Write-Host
         Write-Host "Headset wifi IP: $Ip (unplug USB now if you like)"
-    } elseif ($all | Where-Object { $_ -match ':' }) {
-        $Ip = (($all | Where-Object { $_ -match ':' } | Select-Object -First 1) -split ':')[0]
+    } elseif (Test-Path $ipFile) {
+        $Ip = (Get-Content $ipFile -TotalCount 1).Trim()
+        Write-Host "No cable: trying the last headset over wifi ($Ip)"
+        & $adb connect "${Ip}:$Port" | Write-Host
     } else { throw 'No device. Attach via USB once, or pass -Ip <headset ip>.' }
 }
 $dev = "${Ip}:$Port"
-if (-not (Get-Serials | Where-Object { $_ -eq $dev })) { throw "$dev not connected (accept the debugging prompt in the headset?)." }
+if (-not (Get-Serials | Where-Object { $_ -eq $dev })) { throw "$dev not connected. Wake the headset and check it is on the same wifi. If it was restarted, plug USB in once and run this again." }
 
 $root = Split-Path (Split-Path $PSScriptRoot)
 $out = Join-Path $root ("playtests\" + (Get-Date -Format 'yyyyMMdd-HHmmss'))
 New-Item -ItemType Directory -Force $out | Out-Null
+Set-Content $ipFile $Ip
 Write-Host "Output: $out"
 
 # 4a. logcat in background.

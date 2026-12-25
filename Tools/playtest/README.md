@@ -7,9 +7,12 @@ Output goes to `playtests/<yyyyMMdd-HHmmss>/` (git-ignored).
 # First time: headset on USB, wifi on. Script switches adb to wifi and records.
 powershell -ExecutionPolicy Bypass -File Tools\playtest\Record-QuestPlaytest.ps1
 
-# Later (already paired): reconnect directly
+# Later: the same command, no cable. It reconnects to the last headset (playtests/last-ip.txt).
+# Only if the headset's address changed:
 powershell -ExecutionPolicy Bypass -File Tools\playtest\Record-QuestPlaytest.ps1 -Ip 192.168.1.50
 ```
+
+After a headset restart, wifi debugging is off again: plug USB in once and run it.
 
 Ctrl+C stops recording, pulls files, and fetches `/sdcard/Android/data/<pkg>/files/runlog.jsonl`.
 
