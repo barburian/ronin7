@@ -216,11 +216,13 @@ namespace Ronin7.Audio.Vfx
         internal static Color32? ParryRingTint(bool reduceFlashes) => reduceFlashes ? ResistedTint : (Color32?)null;
         private GameObject lastHitBody; // the killing blow's EntityDamaged lands just before its EntityDied
         private Vector3 lastHitPoint;
+        private DamageInfo lastHit;
 
         private void OnDamaged(EntityDamaged e)
         {
             lastHitBody = e.Entity;
             lastHitPoint = e.Info.Point;
+            lastHit = e.Info;
             if (GameSettings.Active.Dismemberment && e.Entity != null && e.Entity.TryGetComponent(out Enemy _)) BodyCut.Prepare(e.Entity);
             if (latch.Suppresses(e.Entity)) return;
             HandledCount++;
@@ -243,16 +245,28 @@ namespace Ronin7.Audio.Vfx
         private GameObject TryCut(GameObject body)
         {
             BladeDamager blade = BladeDamager.Striking;
-            if (blade == null || !GameSettings.Active.Dismemberment || lastHitBody != body) return null;
+            if (!GameSettings.Active.Dismemberment || lastHitBody != body) return null;
+            if (blade == null) // a flying slash cuts level, across the way it flies
+                return lastHit.Type == DamageType.Melee && lastHit.Speed > 0f ? CutAlong(body, Vector3.Cross(Vector3.up, lastHit.Direction), lastHit.Direction, 0f) : null;
             if (blade.Thrusting)
             {
                 var enemy = body.GetComponentInParent<Enemy>();
                 GameObject stuck = enemy.IsBossBody ? null : BodySkewer.TryStick(body, blade, dissolveMat, lastHitPoint);
                 enemy.Skewered = stuck != null;
-                return stuck;
+                if (stuck != null) return stuck;
+                blade.WorldEndpoints(out Vector3 grip, out Vector3 tip); // too big for the shaft, or no room left on it: split open
+                return CutAlong(body, tip - grip, Vector3.Cross(Vector3.up, tip - grip), 35f);
             }
             blade.WorldEndpoints(out Vector3 from, out Vector3 to);
             BodyCut cut = BodyCut.TryPlane(to - from, blade.Swing, out Vector3 normal) ? BodyCut.Begin(body, cutMat, lastHitPoint, normal, blade.Swing) : null;
+            return cut != null ? cut.gameObject : null;
+        }
+
+        /// <summary>A cut without a swing: the plane through <paramref name="blade"/> and <paramref name="way"/>, rolled round the blade.</summary>
+        private GameObject CutAlong(GameObject body, Vector3 blade, Vector3 way, float roll)
+        {
+            way = Quaternion.AngleAxis(roll, blade) * way;
+            BodyCut cut = BodyCut.TryPlane(blade, way, out Vector3 normal) ? BodyCut.Begin(body, cutMat, lastHitPoint, normal, way) : null;
             return cut != null ? cut.gameObject : null;
         }
 
