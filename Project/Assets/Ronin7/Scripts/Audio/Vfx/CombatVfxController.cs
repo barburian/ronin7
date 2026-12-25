@@ -221,6 +221,7 @@ namespace Ronin7.Audio.Vfx
         {
             lastHitBody = e.Entity;
             lastHitPoint = e.Info.Point;
+            if (GameSettings.Active.Dismemberment && e.Entity != null && e.Entity.TryGetComponent(out Enemy _)) BodyCut.Prepare(e.Entity);
             if (latch.Suppresses(e.Entity)) return;
             HandledCount++;
             if (!GameSettings.Active.ReduceFlashes) Emit(hitFlash, e.Info.Point, DamageBurst); // P6-02
@@ -238,12 +239,18 @@ namespace Ronin7.Audio.Vfx
             }
         }
 
-        /// <summary>N4: a blade in the middle of a swing cuts what it kills, a polearm thrust runs it through. Trial: Dominion Troopers only.</summary>
+        /// <summary>N4: a blade in the middle of a swing cuts what it kills, a polearm thrust runs it through.</summary>
         private GameObject TryCut(GameObject body)
         {
             BladeDamager blade = BladeDamager.Striking;
-            if (blade == null || !GameSettings.Active.Dismemberment || lastHitBody != body || !body.name.StartsWith("Dominion_Trooper")) return null;
-            if (blade.Thrusting) return BodySkewer.TryStick(body, blade, dissolveMat, lastHitPoint);
+            if (blade == null || !GameSettings.Active.Dismemberment || lastHitBody != body) return null;
+            if (blade.Thrusting)
+            {
+                var enemy = body.GetComponentInParent<Enemy>();
+                GameObject stuck = enemy.IsBossBody ? null : BodySkewer.TryStick(body, blade, dissolveMat, lastHitPoint);
+                enemy.Skewered = stuck != null;
+                return stuck;
+            }
             blade.WorldEndpoints(out Vector3 from, out Vector3 to);
             BodyCut cut = BodyCut.TryPlane(to - from, blade.Swing, out Vector3 normal) ? BodyCut.Begin(body, cutMat, lastHitPoint, normal, blade.Swing) : null;
             return cut != null ? cut.gameObject : null;

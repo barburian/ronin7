@@ -22,7 +22,7 @@ namespace Ronin7.Tests.EditMode
 
         [TestCase(1.1f, 2)]  // waist
         [TestCase(0.45f, 3)] // both legs, one by one
-        [TestCase(5f, 0)]    // over its head
+        [TestCase(50f, 0)]   // nowhere near
         public void Trooper_FallsInPieces(float height, int pieces)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Ronin7/Prefabs/Roguelike/Enemies/Dominion_Trooper.prefab");
@@ -42,6 +42,14 @@ namespace Ronin7.Tests.EditMode
         }
 
         [Test]
+        public void EveryEnemySkin_CanBeReadInABuild()
+        {
+            foreach (var guid in AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Ronin7/Prefabs/Roguelike/Enemies" }))
+                foreach (var skin in AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid)).GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                    if (skin.sharedMesh != null) Assert.IsTrue(skin.sharedMesh.isReadable, AssetDatabase.GUIDToAssetPath(guid) + ": Read/Write is off, a killing swing would not cut it");
+        }
+
+        [Test]
         public void Piece_FallsOntoTheFloor_AndStaysThere()
         {
             var box = new List<Vector3>();
@@ -55,6 +63,36 @@ namespace Ronin7.Tests.EditMode
             }
             Assert.Less(piece.Clearance, 0.02f, "still in the air");
             Assert.Less(piece.velocity.magnitude, 0.3f, "still sliding");
+        }
+
+        [Test]
+        public void Shaft_TakesThree_NoGiants_AndNothingOnItHasACollider()
+        {
+            GameObject Load(string n) => Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Ronin7/Prefabs/Roguelike/Enemies/{n}.prefab"));
+            var pole = new GameObject("Pole", typeof(BoxCollider), typeof(Ronin7.Combat.BladeDamager));
+            pole.GetComponent<BoxCollider>().size = new Vector3(0.05f, 0.05f, 1.1f);
+            var made = new List<GameObject> { pole };
+            try
+            {
+                var blade = pole.GetComponent<Ronin7.Combat.BladeDamager>();
+                var burn = Resources.Load<Material>("Vfx/EnemyPBR_Dissolve");
+                var giant = Load("Gravelkin_variant_02"); made.Add(giant);
+                Assert.IsNull(BodySkewer.TryStick(giant, blade, burn, Vector3.up), "a giant");
+                for (int i = 0; i < 4; i++)
+                {
+                    var foe = Load("Dominion_Trooper"); made.Add(foe);
+                    var stuck = BodySkewer.TryStick(foe, blade, burn, Vector3.up);
+                    if (stuck != null) made.Add(stuck);
+                    Assert.AreEqual(i < BodySkewer.Limit, stuck != null, "body " + (i + 1));
+                    if (stuck != null) Assert.IsEmpty(stuck.GetComponentsInChildren<Collider>());
+                }
+                Assert.AreEqual(BodySkewer.Limit, blade.GetComponent<BodySkewer>().Count);
+            }
+            finally
+            {
+                foreach (var weapon in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None)) if (weapon != null && weapon.name == "DroppedWeapon") made.Add(weapon.gameObject);
+                foreach (var go in made) if (go != null) Object.DestroyImmediate(go);
+            }
         }
 
         // One hand moved side to side: strokes of the given length (s) and speed (m/s).

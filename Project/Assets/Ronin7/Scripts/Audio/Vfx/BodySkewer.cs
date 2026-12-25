@@ -11,6 +11,7 @@ namespace Ronin7.Audio.Vfx
     {
         public const int Limit = 3;
         private const float FirstAt = 0.3f, Spacing = 0.26f; // m behind the tip
+        private const float TooTall = 2.8f; // m, of the skin's loose bounds (a Trooper has 2.5): the giants
         private const float SlideSpeed = 2.5f, SettleTime = 0.12f;
         private const float FlySpeed = 3.2f, FlyTime = 1.4f;
 
@@ -94,13 +95,15 @@ namespace Ronin7.Audio.Vfx
 
         private GameObject Stick(GameObject enemy, Vector3 point)
         {
+            var skin = enemy.GetComponentInChildren<SkinnedMeshRenderer>();
+            if (skin == null || skin.bounds.size.y > TooTall) return null;
             var twin = new Dictionary<Transform, Transform>();
             var go = Copy(enemy.transform, null, twin);
             UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(go.gameObject, enemy.scene);
             go.name = "SkeweredBody";
             Transform Bone(string n) { foreach (var t in twin.Values) if (t.name == n) return t; return null; }
             Transform torso = Bone("Rig_Body"), neck = Bone("Rig_Neck");
-            if (torso == null) { Destroy(go.gameObject); return null; }
+            if (torso == null || Bone("Rig_LegL") == null) { Destroy(go.gameObject); return null; }
 
             blade.WorldEndpoints(out Vector3 from, out Vector3 tip);
             Vector3 dir = (tip - from).normalized;
@@ -213,6 +216,7 @@ namespace Ronin7.Audio.Vfx
         private void LateUpdate()
         {
             float dt = Time.deltaTime;
+            stuck.RemoveAll(Gone); flying.RemoveAll(Gone);
             if (stuck.Count > 0 && !blade.isActiveAndEnabled) DropAll(); // let go or holstered
             if (dt <= 0f) return;
 
@@ -239,6 +243,8 @@ namespace Ronin7.Audio.Vfx
             }
         }
 
+        private static readonly System.Predicate<Body> Gone = b => b.go == null; // its scene was unloaded
+
         private void Hang(Body b, int place, Vector3 tip, Vector3 dir, float dt)
         {
             b.age += dt;
@@ -264,12 +270,29 @@ namespace Ronin7.Audio.Vfx
             }
         }
 
+        private void OnEnable()
+        {
+            Ronin7.Core.EventBus.Subscribe<Ronin7.Core.RunNodeEntered>(OnRoom);
+            Ronin7.Core.EventBus.Subscribe<Ronin7.Core.RunEnded>(OnRunEnded);
+        }
+
+        private void OnDisable()
+        {
+            Ronin7.Core.EventBus.Unsubscribe<Ronin7.Core.RunNodeEntered>(OnRoom);
+            Ronin7.Core.EventBus.Unsubscribe<Ronin7.Core.RunEnded>(OnRunEnded);
+            Clear(); // the weapon itself is gone
+        }
+
+        private void OnRoom(Ronin7.Core.RunNodeEntered _) => Clear(); // nobody comes along into the next room
+        private void OnRunEnded(Ronin7.Core.RunEnded _) => DropAll();
+
         private void DropAll() { while (stuck.Count > 0) ShakeOff(stuck[^1], Vector3.zero); }
 
-        private void OnDestroy()
+        private void Clear()
         {
             foreach (var b in stuck) if (b.go != null) Destroy(b.go);
             foreach (var b in flying) if (b.go != null) Destroy(b.go);
+            stuck.Clear(); flying.Clear();
         }
     }
 

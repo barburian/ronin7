@@ -16,12 +16,30 @@ namespace Ronin7.Audio.Vfx
         private const float MinShare = 0.02f;  // of the skin: a thinner slice is no cut
         private const float MinCross = 0.35f;  // sine between blade and swing: below it the blade was pushed along itself, a thrust
         private const float ArmDepth = 0.05f;
+        private const int Limit = 3; // cut bodies at once (Quest); the next one burns whole
 
         private static readonly int BaseMapId = Shader.PropertyToID("_BaseMap"), BaseColorId = Shader.PropertyToID("_BaseColor"),
             DissolveId = Shader.PropertyToID("_Dissolve"), HeatId = Shader.PropertyToID("_Heat"),
+            HotId = Shader.PropertyToID("_HotColor"), CrustId = Shader.PropertyToID("_CrustColor"),
             PlanePId = Shader.PropertyToID("_PlaneP"), PlaneNId = Shader.PropertyToID("_PlaneN");
         private static MaterialPropertyBlock mpb;
         private static Mesh baked;
+        // Reused: a cut must not cost a frame.
+        private static readonly List<Vector3> v = new(), nrm = new(), pv = new(), pn = new(), own = new();
+        private static readonly List<Vector2> uv = new(), pu = new(), pd = new();
+        private static readonly List<int> idx = new();
+        private static float[] d = System.Array.Empty<float>();
+        private static byte[] owner = System.Array.Empty<byte>();
+        private static int[] newOf = System.Array.Empty<int>();
+        private static int alive;
+
+        /// <summary>What a body is made of inside: molten metal unless it says otherwise.</summary>
+        public static Color Inside(string body) =>
+            body.Contains("Drone") || body.StartsWith("Humanoid_Automaton") || body.StartsWith("Redaction") ? new Color(0.35f, 1.5f, 3f) // live current
+            : body.StartsWith("Void_Jelly") ? new Color(1.6f, 0.4f, 2.8f)
+            : body.StartsWith("Dream_Ghost") || body.StartsWith("Spectral") ? new Color(0.5f, 2.2f, 1.7f)
+            : body.StartsWith("Glass_Knight") ? new Color(1.2f, 2.2f, 3f)
+            : new Color(3.2f, 0.85f, 0.12f);
 
         private sealed class Skin { public byte[] limb; public int[] tris; }
         private const byte Torso = 0, ArmL = 1, ArmR = 2, LegL = 3, LegR = 4;
@@ -50,8 +68,9 @@ namespace Ronin7.Audio.Vfx
         }
 
         /// <summary>Cuts what the enemy looks like right now. Null when the plane misses the body or only shaves it.</summary>
-        public static BodyCut Begin(GameObject enemy, Material material, Vector3 point, Vector3 normal, Vector3 swing)
+        public static BodyCut Begin(GameObject enemy, Material material, Vector3 point, Vector3 normal, Vector3 swing, bool again = false)
         {
+            if (alive >= Limit) return null;
             SkinnedMeshRenderer smr = null;
             foreach (var s in enemy.GetComponentsInChildren<SkinnedMeshRenderer>())
                 if (s.enabled && s.sharedMesh != null && (smr == null || s.sharedMesh.vertexCount > smr.sharedMesh.vertexCount)) smr = s;
@@ -60,14 +79,13 @@ namespace Ronin7.Audio.Vfx
 
             if (baked == null) baked = new Mesh { hideFlags = HideFlags.HideAndDontSave };
             smr.BakeMesh(baked, true);
-            var v = new List<Vector3>(); var nrm = new List<Vector3>(); var uv = new List<Vector2>();
             baked.GetVertices(v); baked.GetNormals(nrm); baked.GetUVs(0, uv);
             Matrix4x4 toWorld = smr.transform.localToWorldMatrix;
-            float shoulderL = Side(smr, "Rig_ArmL", point, normal), shoulderR = Side(smr, "Rig_ArmR", point, normal), hips = Side(smr, "Rig_Hips", point, normal);
+            float shoulderL = Side(smr, "Rig_ArmL", point, normal), shoulderR = Side(smr, "Rig_ArmR", point, normal), hips = Side(smr, "Rig_Root", point, normal);
             float keep = hips >= 0f ? 1f : -1f; // the side with the hips stays one piece
 
             int count = v.Count, over = 0, torsoOff = 0;
-            var d = new float[count];
+            if (d.Length < count) { d = new float[count]; owner = new byte[count]; newOf = new int[count]; }
             for (int i = 0; i < count; i++)
             {
                 v[i] = toWorld.MultiplyPoint3x4(v[i]);
@@ -79,25 +97,29 @@ namespace Ronin7.Audio.Vfx
                 if (at > 0f) over++;
                 if (limb == Torso && at * keep < 0f) torsoOff++;
             }
-            if (over < MinShare * count || over > (1f - MinShare) * count) return null;
+            if (over < MinShare * count || over > (1f - MinShare) * count) // only shaved: once more, closer to the middle
+            {
+                float off = Vector3.Dot(smr.bounds.center - point, normal);
+                return again ? null : Begin(enemy, material, point + normal * (off * 0.6f), normal, swing, true);
+            }
             bool legsApart = torsoOff < MinShare * count;
 
             var root = new GameObject("CutBody");
             UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(root, enemy.scene);
             var cut = root.AddComponent<BodyCut>();
-            Color tint = Color.white;
+            Color tint = Color.white, hot = Inside(enemy.name);
             Texture map = null;
-            var own = smr.sharedMaterial;
-            if (own != null && own.HasProperty(BaseMapId)) map = own.GetTexture(BaseMapId);
-            if (own != null && own.HasProperty(BaseColorId)) tint = own.GetColor(BaseColorId);
+            var skinned = smr.sharedMaterial;
+            if (skinned != null && skinned.HasProperty(BaseMapId)) map = skinned.GetTexture(BaseMapId);
+            if (skinned != null && skinned.HasProperty(BaseColorId)) tint = skinned.GetColor(BaseColorId);
+            for (int i = 0; i < count; i++) owner[i] = (byte)(d[i] * keep > 0f ? 0 : legsApart && skin.limb[i] == LegR ? 2 : 1);
 
             float floor = enemy.transform.position.y;
             for (int k = 0; k < 3; k++) // 0 = the hips' side, 1 = the other (or its left leg), 2 = its right leg
             {
                 if (k == 2 && !legsApart) break;
                 float side = k == 0 ? keep : -keep;
-                bool Mine(int i) => d[i] * side > 0f && (k == 0 || !legsApart || (skin.limb[i] == LegR) == (k == 2));
-                var p = cut.Make(v, nrm, uv, d, skin.tris, Mine, side, material, map, tint);
+                var p = cut.Make(count, skin.tris, (byte)k, side, material, map, tint, hot);
                 if (p == null) continue;
                 p.planeP = Vector3.ProjectOnPlane(p.motion.position - point, normal) + point - p.motion.position;
                 p.planeN = -side * normal;
@@ -108,6 +130,13 @@ namespace Ronin7.Audio.Vfx
             cut.TakeAlong(enemy, smr, point, normal, shoulderL, shoulderR, keep);
             cut.Show();
             return cut;
+        }
+
+        /// <summary>Reads the mesh ahead of the kill, on the first hit: the slow part, once per kind of body.</summary>
+        public static void Prepare(GameObject enemy)
+        {
+            var smr = enemy.GetComponentInChildren<SkinnedMeshRenderer>();
+            if (smr != null && smr.sharedMesh != null && smr.sharedMesh.isReadable) SkinOf(smr);
         }
 
         private static float Side(SkinnedMeshRenderer smr, string bone, Vector3 point, Vector3 normal)
@@ -137,45 +166,41 @@ namespace Ronin7.Audio.Vfx
             return skins[mesh] = skin;
         }
 
-        private Piece Make(List<Vector3> v, List<Vector3> nrm, List<Vector2> uv, float[] d, int[] tris, System.Func<int, bool> mine, float side,
-            Material material, Texture map, Color tint)
+        private Piece Make(int count, int[] tris, byte me, float side, Material material, Texture map, Color tint, Color hot)
         {
-            var newOf = new int[v.Count];
-            var from = new List<int>(); var idx = new List<int>();
+            pv.Clear(); pn.Clear(); pu.Clear(); pd.Clear(); own.Clear(); idx.Clear();
             Vector3 middle = Vector3.zero;
             int solid = 0;
-            for (int i = 0; i < newOf.Length; i++) { newOf[i] = -1; if (mine(i)) { middle += v[i]; solid++; } }
+            for (int i = 0; i < count; i++) { newOf[i] = -1; if (owner[i] == me) { middle += v[i]; solid++; } }
             if (solid < 12) return null;
             middle /= solid;
             for (int i = 0; i < tris.Length; i += 3)
             {
-                if (!mine(tris[i]) && !mine(tris[i + 1]) && !mine(tris[i + 2])) continue;
+                if (owner[tris[i]] != me && owner[tris[i + 1]] != me && owner[tris[i + 2]] != me) continue;
                 for (int c = 0; c < 3; c++)
                 {
                     int o = tris[i + c];
-                    if (newOf[o] < 0) { newOf[o] = from.Count; from.Add(o); }
+                    if (newOf[o] < 0)
+                    {
+                        newOf[o] = pv.Count;
+                        pv.Add(v[o] - middle); pn.Add(nrm[o]); pu.Add(o < uv.Count ? uv[o] : Vector2.zero); pd.Add(new Vector2(d[o] * side, 0f));
+                        if (owner[o] == me) own.Add(v[o] - middle);
+                    }
                     idx.Add(newOf[o]);
                 }
             }
-            var pv = new List<Vector3>(from.Count); var pn = new List<Vector3>(from.Count); var pu = new List<Vector2>(from.Count); var pd = new List<Vector2>(from.Count);
-            var own = new List<Vector3>(solid);
-            foreach (int o in from)
-            {
-                pv.Add(v[o] - middle); pn.Add(nrm[o]); pu.Add(o < uv.Count ? uv[o] : Vector2.zero); pd.Add(new Vector2(d[o] * side, 0f));
-                if (mine(o)) own.Add(v[o] - middle);
-            }
-            var mesh = new Mesh { name = "CutPiece", indexFormat = from.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
+            var mesh = new Mesh { name = "CutPiece", indexFormat = pv.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
             mesh.SetVertices(pv); mesh.SetNormals(pn); mesh.SetUVs(0, pu); mesh.SetUVs(1, pd); mesh.SetTriangles(idx, 0);
             var go = new GameObject("Piece");
             go.transform.SetParent(transform, false);
             go.transform.position = middle;
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var r = go.AddComponent<MeshRenderer>();
-            Dress(r, material, map, tint);
+            Dress(r, material, map, tint, hot);
             return new Piece { body = go.transform, renderers = new Renderer[] { r }, mesh = mesh, motion = new CutPiece(middle, own) };
         }
 
-        private static void Dress(Renderer r, Material material, Texture map, Color tint)
+        private static void Dress(Renderer r, Material material, Texture map, Color tint, Color hot)
         {
             r.sharedMaterial = material;
             r.shadowCastingMode = ShadowCastingMode.Off;
@@ -183,6 +208,8 @@ namespace Ronin7.Audio.Vfx
             mpb.Clear();
             if (map != null) mpb.SetTexture(BaseMapId, map);
             mpb.SetColor(BaseColorId, tint);
+            mpb.SetColor(HotId, hot);
+            mpb.SetColor(CrustId, hot * 0.11f);
             r.SetPropertyBlock(mpb);
         }
 
@@ -236,6 +263,9 @@ namespace Ronin7.Audio.Vfx
             }
         }
 
+        private void OnEnable() => alive++;
+        private void OnDisable() => alive--;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] private static void ResetStatics() => alive = 0;
         private void OnDestroy() { foreach (var p in pieces) if (p.mesh != null) Destroy(p.mesh); }
     }
 

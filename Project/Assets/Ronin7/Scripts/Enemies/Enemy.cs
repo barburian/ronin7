@@ -1304,8 +1304,12 @@ namespace Ronin7.Enemies
         }
 
         /// <summary>Revive and reposition for a fresh duel.</summary>
+        /// <summary>N4: the body hangs on the player's polearm: nobody raises it.</summary>
+        public bool Skewered { get; set; }
+
         public virtual void Respawn(Vector3 position)
         {
+            Skewered = false;
             if (definition != null) health.Configure(definition.maxHealth);
             transform.SetPositionAndRotation(position, Quaternion.identity);
             groundY = position.y;
