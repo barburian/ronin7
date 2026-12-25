@@ -244,9 +244,21 @@ What is there already (checked 2026-12-25): `DamageInfo` carries point, directio
 - [ ] N8-4 Big entries, a few per page, pictures and no live 3D models at first
 - [ ] N8-5 Write the texts and show them to the user before they go in
 
-**N9 Talk: boons.** Already on the table:
-- [ ] N9-1 "OWNED 5/8" on a boon the player never picked in that run. Cause: Ironskin and Keen Edge bought in the Shrine are given at the start of every run (five of each in this one) and count as owned. The card must say where they come from
-- [ ] N9-2 Weakpoint Sight: the red balls on the heads go (user). Red means dodge everywhere else. Open: always-on "head hits deal +60%" without a button (proposal), or delete the whole skill. Drovis Bounty pairs with it, see also D5
+**N14 Player weapon polish (user, 2026-12-25: "they look very bad").** Proposed place: right after N8, before the talks. Looks only: reach, hitboxes, damage and grip stay as they are.
+- [ ] N14-1 Katana first, as a trial: a real blade (curve, edge, ridge, pointed tip) instead of today's stretched box, better guard and wrapped handle. Pictures in the hand and on the hip at Quest settings; the user judges them before the other weapons are made. **Look chosen by the user 2026-12-25: real steel, cyan light only along the cutting edge.**
+- [ ] N14-2 Double Katana: a matching pair, still told apart at a glance (one cyan, one red)
+- [ ] N14-3 Polearm: a clear blade and a cleaner shaft
+- [ ] N14-4 Shield: still see-through, less busy, so enemies behind it stay readable
+- [ ] N14-5 Whip: only its handle, while the weapon is COMING SOON
+- [ ] N14-6 The weapon select cards and the encyclopedia pictures show the new models
+- [ ] N14-7 Frame cost on the Quest no worse than today, no MeshColliders, render check, headset verdict
+
+**N9 Talk: boons.** Answered by the user 2026-12-25 in `Talks/N9-Boons.md`; built only after the user confirms the new boons of N9-5.
+- [ ] N9-1 The "OWNED 5/8" count shows only the picks of this run, not the levels bought in the Shrine (Ironskin, Keen Edge). To settle when built: stacks given by relics (Storm Nail, Leech Fang) follow the same rule, and a boon that is full because of the Shrine must not look as if there were room
+- [ ] N9-2 Weakpoint Sight: no red balls, no button; an always-on boon, head hits deal +60%
+- [ ] N9-3 Phase Step, Afterimage and Ghost Step can never appear: remove them. Old saves must still load
+- [ ] N9-4 No Second Chances also stops Unbroken, and neither Second Wind nor Unbroken is offered while it is on
+- [ ] N9-5 Last Stand, Drovis Bounty and Open Veins are swapped for three new boons. Open: which ones
 
 **N10 Talk: relics.**
 

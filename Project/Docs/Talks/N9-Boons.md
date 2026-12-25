@@ -109,12 +109,12 @@ Checked 2026-12-25 against the code and the boon data files. Not run in the game
 
 ## 4. Questions for you (our suggestions, not decisions)
 1. What should the card say for Shrine boons?
-   a) "OWNED 5/8 (5 from the Shrine)" (**our pick**) · b) count only this run's picks · c) leave it
+ · b) count only this run's picks 
 2. Weakpoint Sight without the red balls?
-   a) always-on "+60% head hits", no button (**our pick**) · b) delete the skill · c) keep the button, mark heads in another colour
+   a) always-on "+60% head hits", no button (**our pick**)
 3. The three boons that never appear?
-   a) remove them (**our pick**) · b) bring Phase Step back · c) give Afterimage and Ghost Step a new effect
+   a) remove them (**our pick**)
 4. Unbroken under "No Second Chances"?
-   a) block it, like Second Wind, and stop offering both (**our pick**) · b) let Unbroken through and change the rank's text
+   a) block it, like Second Wind, and stop offering both (**our pick**) 
 5. Boons nobody picks (Last Stand, Drovis Bounty, Open Veins)?
-   a) make them stronger (**our pick**, after a few more runs) · b) swap for new ones · c) leave them
+   b) swap for new ones 
