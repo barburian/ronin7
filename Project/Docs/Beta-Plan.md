@@ -259,7 +259,24 @@ What is there already (checked 2026-12-25): `DamageInfo` carries point, directio
 - [ ] N9-2 Weakpoint Sight: no red balls, no button; an always-on boon, head hits deal +60%
 - [ ] N9-3 Phase Step, Afterimage and Ghost Step can never appear: remove them. Old saves must still load
 - [ ] N9-4 No Second Chances also stops Unbroken, and neither Second Wind nor Unbroken is offered while it is on
-- [ ] N9-5 Last Stand, Drovis Bounty and Open Veins are swapped for three new boons. Open: which ones
+- [ ] N9-5 Three swaps, confirmed by the user 2026-12-25 (numbers are first guesses, test Shockwave for being too strong): Drovis Bounty becomes **Return to Sender** (Common: shots you hit back deal double damage), Last Stand becomes **Shockwave** (Rare: a kill with a swing staggers every enemy within 3 m), Open Veins becomes **Contagion** (Rare: when a bleeding enemy dies, its bleed jumps to the nearest enemy)
+- [ ] N9-6 The user goes through all boons one by one, some may be removed. N9-1 to N9-5 are confirmed and get built together with the result, so the boon list changes once
+  - Q1: Heavy Hand and Long Stagger wait for the new posture rules (N15), which decide what they are worth
+  - Q2 (user said yes by voice, 2026-12-25): Ironskin only in the Shrine, no longer offered in runs; bought levels stay. Second Skin stays in runs. Values unchanged (+10 and +15 max health)
+  - Q3 (user, by voice, 2026-12-25): Keen Edge leaves the Shrine. In runs it gives +10% blade and posture damage per pick, up to 4 picks. Nothing is paid back for bought Shrine levels (user, 2026-12-25); old saves must load
+  - Q4 (user, 2026-12-25): Reversal is removed
+  - Q5 (user, 2026-12-25): new combo rule. The combo builds as long as an enemy's sword or projectile does not hit you; getting hit breaks it. Today (`ComboMomentumController`): only hits on different enemies within 1.2 s build it, +15% each up to +60%, a second hit on the same enemy resets it, and nothing shows it. Reversal was the only way to build it on one enemy, so its removal ships together with this rule. Open: step size, maximum, whether it carries between rooms, Momentum Keeper's new job, the counter. Touches Follow Through and Crimson Tide
+
+**N15 Posture bar (user, by voice, 2026-12-25; plan only, not built).** Replaces how enemies stagger today. Changes the balance of every fight: numbers open, trial on one enemy and one boss first.
+- [ ] N15-1 Every enemy, bosses too, has two bars: health and posture. A hit lowers both at once, posture faster, so it runs out before the health does
+- [ ] N15-2 Posture empty = staggered: the enemy takes more damage, and that is the moment it is meant to die. The same for bosses. How much: N15-2b
+- [ ] N15-2b Numbers set by the user (by voice, 2026-12-25), the same for normal enemies and bosses: health +50%, and a staggered enemy takes double damage. Watch the length of boss fights: the user had boss health cut to 75% in 0.18.5 because they were too long, and `Enemy.OpeningShare` caps the damage per opening, which would swallow the doubling. Measure before and after
+- [ ] N15-2c A boss takes about 8 staggers to kill (user, by voice, 2026-12-25; this came after "the limit should be 25%", which would mean about four, so 8 wins). That is a limit of about 12.5% of its health per stagger, today about 10%. Stagger time today: 1.2 s for most enemies and every boss, 1.4 to 2 s for a few heavies. New: 2 s for everyone, bosses too (user said yes by voice, 2026-12-25). Damage dealt between staggers also counts: tune by measured fights until it is about 8
+- [ ] N15-2d The posture bar starts full and drains, like the health bar (user, by voice, 2026-12-25; the transcript said "like hands", read as "like health"). Today's hidden meter fills up instead
+- [ ] N15-2e Every weapon gets its own posture damage, next to its normal damage (user, by voice, 2026-12-25). Today posture is 0.9 x the damage dealt for every weapon. Roles confirmed by the user, numbers are starting values for a full swing: Katana 50 (all-round), Double Katana 20 per blade (finisher), Polearm 60 (posture breaker). Weak swings do less. Shield and Whip later
+- [ ] N15-3 An enemy that takes no damage for a while gets its posture back. Today it starts after 1 s, 40 a second (`PostureMeter`)
+- [ ] N15-4 Enemies take more hits before they stagger. Proposal, not confirmed: light hits no longer cancel an attack (today almost any hit makes a normal enemy flinch and does), parries and hard swings still do
+- [ ] N15-5 To settle with it: hits that miss an enemy's weakness lower no posture today; shields; tips, tutorial, encyclopedia and the posture boons (Heavy Hand, Long Stagger, Guillotine, Thunderclap, Keen Edge)
 
 **N10 Talk: relics.**
 
