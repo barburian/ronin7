@@ -310,7 +310,12 @@ What is there already (checked 2026-12-25): `DamageInfo` carries point, directio
 - [ ] N11-4 New achievements (user: yes, 2026-12-26): full encyclopedia, 100-hit combo, 50 staggered enemies killed; 27 together. Three Scratches only counts on Normal or Hard. The achievement Return to Sender becomes Sent Back. Meta and Steam achievements come with the store release
 - [ ] N11-5 On the user's own save every achievement is set as reached, so all looks are open (user, 2026-12-26). Done together with the build that has the looks, after a backup of the save
 
-**N12 Talk: Daily Fracture modifications.**
+**N12 Talk: Daily Fracture modifications. OPEN, started 2026-12-26.** The user's answers are in `Talks/N12-Daily-Fracture.md`.
+- [ ] N12-1 Every day has its own twist, only in the Daily, picked by the date (user, 2026-12-26). Open: the list of twists, and whether the four fixed pressure ranks go
+- [ ] N12-2 Truly one try a day (user, 2026-12-26). Open: when the try counts as used, and what happens to a saved run
+- [ ] N12-3 The same set for everyone: weapon picked by the date, no relics, no Shrine upgrades (user, 2026-12-26). Open: a weapon the player does not own
+- [ ] N12-4 Your own result to chase, best time or fewest hits; an online leaderboard comes after the release (user, 2026-12-26)
+- [ ] N12-5 Still unlocked by the first win; the 8 pressure ranks stay and are judged after some runs (user, 2026-12-26)
 
 **N13 Talk: shop (user, 2026-12-25).** Both kinds are covered until the user says otherwise: the Shop rooms inside a run and what the Shrine sells.
 

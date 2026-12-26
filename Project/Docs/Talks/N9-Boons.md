@@ -93,7 +93,7 @@ Checked 2026-12-25 against the code and the boon data files. Not run in the game
 ## 2. What we already have in mind
 - **User:** "OWNED 5/8" on Ironskin and Keen Edge although never picked in that run (Beta-Plan N9-1).
 - **User:** the red balls on heads (Weakpoint Sight) go; red means dodge (Beta-Plan N9-2). Open: always-on "head hits deal +60%" with no button (**our proposal**), or delete the skill.
-- Beta-Plan D3: are the slow-time boons (Overdrive, Zanshin) too strong now that only enemies slow? Default: keep, judge in the headset.
+- Beta-Plan D3: are the slow-time boons (Overdrive, Zanshin) too strong now that only enemies slow? Default: keep
 - Beta-Plan D5 (Drovis Bounty adds nothing with Weakpoint Sight): **already fixed in code**, they add up (`BladeDamager.cs:384-387`). D6 (Riposte limit on the card): done.
 - Playtest-v0.18.1: can you tell each of the nine newer boons works? With Whetstone, do normal enemies die too fast?
 - Boon-Check-P13-15 (2026-12-22): no offered boon did nothing. Its table is older than the 0.18.3 boon swaps, so several rows no longer describe today's boons.

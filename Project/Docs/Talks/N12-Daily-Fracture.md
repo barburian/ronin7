@@ -46,14 +46,14 @@ Checked 2026-12-25 against the code. Not run in the game. Nothing here is decide
 
 ## 4. Questions for you (our suggestions, not decisions)
 1. Should the modifications change from day to day?
-   a) pick 4 ranks by the date (**our pick**, small change) · b) add new daily-only twists ("only Epic boons", "glass day") · c) keep the fixed set
+ b) add new daily-only twists ("only Epic boons", "glass day")
 2. Attempts?
-   a) unlimited, but Echoes only once a day (**our pick**) · b) truly one try · c) unlimited, change the text
+ b) truly one try 
 3. Fairness: should the daily use a set loadout?
-   a) set weapon by date, no relics, no upgrades (**our pick**, if there is ever a score) · b) keep your own gear
+   a) set weapon by date, no relics, no upgrades (**our pick**, if there is ever a score)
 4. A daily result to chase?
-   a) your own best time or fewest hits for today (**our pick**) · b) online leaderboard (needs the store) · c) none
+   a) your own best time or fewest hits for today (**our pick**)  online leaderboard (needs the store) will be added after release.
 5. Unlock?
-   a) after the first win, as now (**our pick**) · b) from the start
+   a) after the first win, as now (**our pick**)
 6. Are the pressure ranks themselves right?
-   a) keep, judge after a few played runs (**our pick**) · b) drop or merge some (tell us which)
+   a) keep, judge after a few played runs (**our pick**) 

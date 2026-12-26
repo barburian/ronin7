@@ -48,12 +48,12 @@ All 20 together cost 3850 Echoes. A win pays 320, a lost run 60 to 144, before b
 
 ## 4. Questions for you (our suggestions, not decisions)
 1. Should relics be able to beat the x2 damage limit?
-   a) keep the limit, say it on the relic (**our pick**) · b) relics sit outside it · c) leave as is
+   a) actually no more damage limit. but we don't buy more relics. just 1 for each upgrade it can give.
 2. Paper Ward?
-   a) give it another effect (**our pick**) · b) keep it, say it stacks with Lacquered Armor · c) make it cheaper
+   a) give it another effect (**our pick**)
 3. Three slots?
-   a) keep 3 (**our pick**, until we have data) · b) 2 · c) unlock a 4th late
+   a) 4 slots each one locked untill purchase
 4. Log equipped relics with each run so we can judge later?
-   a) yes (**our pick**) · b) no
+   a) yes (**our pick**) 
 5. Relics only from the Shrine, or also found in a run?
-   a) Shrine only (**our pick**, less to build) · b) also as a rare Treasure reward
+   a) Shrine only (**our pick**, less to build) 
