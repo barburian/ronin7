@@ -304,8 +304,11 @@ What is there already (checked 2026-12-25): `DamageInfo` carries point, directio
 - [ ] N10-6 All weapon skill cooldowns double (user, 2026-12-26): Charged Slash 12 s, Blade Throw 16 s, Kiai Palm 16 s, Spirit Blade 40 s, Chain Hook 10 s, Shield Bash 20 s; the Whip's two (Element Imbue 30 s, Rapid Lash 40 s) when it returns. Zanshin goes from 5 s to 10 s. Mirror stays at 30 s. Judge the feel in the headset
 
 **N11 Talk: achievements. OPEN, started 2026-12-26.** Idea: one for a full encyclopedia.
-- [ ] N11-1 Every achievement unlocks something cosmetic for the weapon (user, 2026-12-26). Replaces the "badges only" default (D1). Two parts per weapon, blade and hilt, each chosen by the player, for every weapon (user, 2026-12-26). Picked under its own entry in the menu, only for weapon customization (user, 2026-12-26). Open: which look belongs to which achievement
+- [ ] N11-1 Every achievement unlocks something cosmetic for the weapon (user, 2026-12-26). Replaces the "badges only" default (D1). Two parts per weapon, blade and hilt, each chosen by the player, for every weapon (user, 2026-12-26). Picked under its own entry in the menu, only for weapon customization (user, 2026-12-26). The Whip follows when it returns. A look earned works on every weapon, and every weapon keeps its own choice (user, 2026-12-26). Glowing parts: gold is allowed (user), red is not (it means dodge); the left katana keeps its red until another blade is picked
 - [ ] N11-2 Double Elite rooms do not count for First Steps, Untouched and Elite Hunter (confirmed in the code, `AchievementTracker.cs`, `NoteRoom`): fix. Fully Laden becomes "fill all 4 slots" (N10-4)
+- [ ] N11-3 Which look belongs to which achievement (user: yes, 2026-12-26): 14 blades and 13 hilts, names and pictures in `Backups/n11/looks_sheet.jpg` (Katana, preview only). Five Times Over gives a golden edge instead of deep blue steel. Open: the user's verdict on the pictures
+- [ ] N11-4 New achievements (user: yes, 2026-12-26): full encyclopedia, 100-hit combo, 50 staggered enemies killed; 27 together. Three Scratches only counts on Normal or Hard. The achievement Return to Sender becomes Sent Back. Meta and Steam achievements come with the store release
+- [ ] N11-5 On the user's own save every achievement is set as reached, so all looks are open (user, 2026-12-26). Done together with the build that has the looks, after a backup of the save
 
 **N12 Talk: Daily Fracture modifications.**
 
