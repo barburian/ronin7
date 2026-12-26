@@ -303,7 +303,9 @@ What is there already (checked 2026-12-25): `DamageInfo` carries point, directio
 - [ ] N10-5 The other 13 relics stay as they are (user, 2026-12-26), Spirit Lantern too (1.5 s per kill). Check Third Stroke in the posture trial (N15); Merchant's Seal depends on the shop talk (N13)
 - [ ] N10-6 All weapon skill cooldowns double (user, 2026-12-26): Charged Slash 12 s, Blade Throw 16 s, Kiai Palm 16 s, Spirit Blade 40 s, Chain Hook 10 s, Shield Bash 20 s; the Whip's two (Element Imbue 30 s, Rapid Lash 40 s) when it returns. Zanshin goes from 5 s to 10 s. Mirror stays at 30 s. Judge the feel in the headset
 
-**N11 Talk: achievements.** Idea: one for a full encyclopedia.
+**N11 Talk: achievements. OPEN, started 2026-12-26.** Idea: one for a full encyclopedia.
+- [ ] N11-1 Every achievement unlocks something cosmetic for the weapon (user, 2026-12-26). Replaces the "badges only" default (D1). Open: which parts, where the player picks them, which reward belongs to which achievement
+- [ ] N11-2 Double Elite rooms do not count for First Steps, Untouched and Elite Hunter (confirmed in the code, `AchievementTracker.cs`, `NoteRoom`): fix. Fully Laden becomes "fill all 4 slots" (N10-4)
 
 **N12 Talk: Daily Fracture modifications.**
 
