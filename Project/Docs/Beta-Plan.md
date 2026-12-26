@@ -297,7 +297,9 @@ What is there already (checked 2026-12-25): `DamageInfo` carries point, directio
 
 **N10 Talk: relics. OPEN, started 2026-12-26.** Relics stay (the user first chose to remove them all, then took that back). Built only after all the talks.
 - [ ] N10-1 Removed (user, 2026-12-26): Duelist's Ribbon, First Blood, Storm Nail, Leech Fang, Crowd Drum. 15 of 20 relics left. Old saves that own or wear one must still load. This also settles the Storm Nail question and the relic part of N9-1
-- [ ] N10-2 Still to talk about: the user's own idea for relics, if there is more to it, and the questions in `Talks/N10-Relics.md` (the user answered them in the file, but the answers are not in the saved copy). Its question 1 is already settled: the x2 damage limit goes (N9-6, Q5)
+- [ ] N10-2 Settled by the user, 2026-12-26: no other relic idea is open (the idea was cutting the weak ones). Relics come only from the Shrine, never from inside a run. The run log records the relics worn. Nothing is paid back for the five removed relics
+- [ ] N10-3 Paper Ward gets a new job (user, 2026-12-26): in each room, the first hit that would break the combo does not break it; the damage still lands. Needs the new combo rule (N9-6, Q5)
+- [ ] N10-4 Four relic slots instead of three, and each one has to be bought (user, 2026-12-26). Open: prices, and what players who already have three slots keep
 
 **N11 Talk: achievements.** Idea: one for a full encyclopedia.
 
