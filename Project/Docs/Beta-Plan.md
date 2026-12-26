@@ -295,7 +295,9 @@ What is there already (checked 2026-12-25): `DamageInfo` carries point, directio
 - [ ] N16-3 Pieces still never block the player, blades or shots, the room clears on the kill as today, the Bone Caller's revived bodies come back whole, and the Dismemberment switch turns this off too
 - [ ] N16-4 Cost on the Quest, together with N4-5: one cut is about 1.5 ms on the PC and is still not measured on the headset
 
-**N10 Talk: relics. OPEN.** The user first chose to remove them all, then took that back (2026-12-26: "hold on on relics. i have a different idea"). Nothing is decided until that idea is written here.
+**N10 Talk: relics. OPEN, started 2026-12-26.** Relics stay (the user first chose to remove them all, then took that back). Built only after all the talks.
+- [ ] N10-1 Removed (user, 2026-12-26): Duelist's Ribbon, First Blood, Storm Nail, Leech Fang, Crowd Drum. 15 of 20 relics left. Old saves that own or wear one must still load. This also settles the Storm Nail question and the relic part of N9-1
+- [ ] N10-2 Still to talk about: the user's own idea for relics, if there is more to it, and the questions in `Talks/N10-Relics.md` (the user answered them in the file, but the answers are not in the saved copy). Its question 1 is already settled: the x2 damage limit goes (N9-6, Q5)
 
 **N11 Talk: achievements.** Idea: one for a full encyclopedia.
 
