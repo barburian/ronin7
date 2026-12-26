@@ -296,10 +296,12 @@ What is there already (checked 2026-12-25): `DamageInfo` carries point, directio
 - [ ] N16-4 Cost on the Quest, together with N4-5: one cut is about 1.5 ms on the PC and is still not measured on the headset
 
 **N10 Talk: relics. OPEN, started 2026-12-26.** Relics stay (the user first chose to remove them all, then took that back). Built only after all the talks.
-- [ ] N10-1 Removed (user, 2026-12-26): Duelist's Ribbon, First Blood, Storm Nail, Leech Fang, Crowd Drum. 15 of 20 relics left. Old saves that own or wear one must still load. This also settles the Storm Nail question and the relic part of N9-1
-- [ ] N10-2 Settled by the user, 2026-12-26: no other relic idea is open (the idea was cutting the weak ones). Relics come only from the Shrine, never from inside a run. The run log records the relics worn. Nothing is paid back for the five removed relics
-- [ ] N10-3 Paper Ward gets a new job (user, 2026-12-26): in each room, the first hit that would break the combo does not break it; the damage still lands. Needs the new combo rule (N9-6, Q5)
-- [ ] N10-4 Four relic slots instead of three, and each one has to be bought (user, 2026-12-26). Open: prices, and what players who already have three slots keep
+- [ ] N10-1 Removed (user, 2026-12-26): Duelist's Ribbon, First Blood, Storm Nail, Leech Fang, Crowd Drum, Temple Bell. 14 of 20 relics left. Old saves that own or wear one must still load. This also settles the Storm Nail question and the relic part of N9-1
+- [ ] N10-2 Settled by the user, 2026-12-26: no other relic idea is open (the idea was cutting the weak ones). Relics come only from the Shrine, never from inside a run. The run log records the relics worn. Nothing is paid back for removed relics
+- [ ] N10-3 Paper Ward gets a new job (user, 2026-12-26): in each room, the first hit that would break the combo does not break it; the damage still lands. Needs the new combo rule (N9-6, Q5). Price 200 instead of 300
+- [ ] N10-4 Four relic slots instead of three, and each one has to be bought (user, 2026-12-26). Prices 50, 100, 200 and 400 Echoes. Everyone starts with no slot, old saves too: owned relics stay owned but come off until slots are bought. The achievement FULLY LADEN (fill all 3 slots) follows
+- [ ] N10-5 The other 13 relics stay as they are (user, 2026-12-26), Spirit Lantern too (1.5 s per kill). Check Third Stroke in the posture trial (N15); Merchant's Seal depends on the shop talk (N13)
+- [ ] N10-6 Skill cooldowns get longer (user, 2026-12-26: "increase the cooldown of skills"). Open: by how much, and whether all skills are meant
 
 **N11 Talk: achievements.** Idea: one for a full encyclopedia.
 
