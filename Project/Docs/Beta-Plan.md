@@ -320,7 +320,22 @@ What is there already (checked 2026-12-25): `DamageInfo` carries point, directio
 - [ ] N12-4 After the run: today's hits taken and time, and the best Daily ever. A win comes first, then fewest hits, then time. An online leaderboard comes after the release (user, 2026-12-26)
 - [ ] N12-5 Still unlocked by the first win; the 8 pressure ranks stay and are judged after some runs (user, 2026-12-26)
 
-**N13 Talk: shop (user, 2026-12-25).** Both kinds are covered until the user says otherwise: the Shop rooms inside a run and what the Shrine sells.
+**N13 Talk: shop. FINISHED 2026-12-26 (user: yes to all).** Both kinds: the Shop rooms inside a run and the Shrine.
+- [ ] N13-1 Shards: 20 per cleared fight instead of 10; elites, treasure rooms and bosses 10 more each (30, 25, 50). First guess, check that two buys are normal
+- [ ] N13-2 The Shop room also sells one weapon skill card the player does not have (60 Shards) and a reroll of the shelf (15 Shards)
+- [ ] N13-3 MEND heals 50% instead of 25%, still 40 Shards. Merchant's Seal stays (25% cheaper)
+- [ ] N13-4 The Shrine sells nothing new for now; it holds about 5,200 Echoes, roughly 16 wins. The run event Kethel-7 Shrine becomes Kethel-7 Altar
+
+**BUILDING ORDER (all talks N9 to N13 finished 2026-12-26).** Steps 1 to 4 are the user's order, 5 to 9 are proposed, not confirmed.
+1. Posture bar trial on a Trooper and one boss (N15); the user judges it before it goes on every enemy
+2. Combo rules, counter, no damage caps (N9-6, Q5)
+3. All boon changes in one go (N9), with the ResistHint bug (N14-8); old saves must load
+4. Multiple cuts (N16), Trooper first, video
+5. Relics, bought slots, longer skill cooldowns (N10)
+6. Shop room and the renamed event (N13)
+7. Fracture: main menu button, Daily and Custom (N12)
+8. Achievements and weapon looks (N11)
+9. New encyclopedia pictures and texts, balance check, build for the headset (only on the user's yes)
 
 **N3 Demo (user, 2026-12-25).** A separate, smaller build: the tutorial plus the first three sectors we made (Rust, The Program, Silent Garden) with their bosses.
 - [ ] N3-1 One demo switch in the code that decides everything below, so the full game and the demo stay one project
